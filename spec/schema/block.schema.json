@@ -25,8 +25,10 @@
       ]
     },
     "layoutId": {
-      "const": "standard-seven-zone-2-3-2-pointy",
-      "default": "standard-seven-zone-2-3-2-pointy"
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "default": "standard-seven-zone-2-3-2-pointy",
+      "description": "Id of a layout declared in spec/data/block-layouts.json; validators and both loaders reject undeclared ids."
     },
     "isCentralCore": {
       "type": "boolean",
@@ -76,7 +78,7 @@
       },
       "minItems": 6,
       "maxItems": 6,
-      "description": "Derived boundary-space ids: E1â†’h3, E2â†’h4, E3â†’h5, E4â†’h6, E5â†’h7, E6â†’h2 when the corresponding entrance is open."
+      "description": "Derived boundary-space ids: for each open entrance, the spaces covering the ring zone that entrance maps to in the block's layout (standard: E1->h3, E2->h4, E3->h5, E4->h6, E5->h7, E6->h2)."
     },
     "bonusFragments": {
       "type": "integer",
@@ -153,15 +155,9 @@
   },
   "$defs": {
     "zoneId": {
-      "enum": [
-        "h1",
-        "h2",
-        "h3",
-        "h4",
-        "h5",
-        "h6",
-        "h7"
-      ]
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "A zone id declared by the block's layout in spec/data/block-layouts.json (h1-h7 for the standard layout); checked against that layout by validators and both loaders."
     },
     "capacity": {
       "oneOf": [

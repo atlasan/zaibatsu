@@ -74,7 +74,9 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | ICE faces (authored override) | `engine.iceFacesFor(faces, ice)` | `iceFacesFor(faces, ice)` — prefers `block.iceFaces`, else the category |
 | Black ICE elimination | `resolveBlackIceFailure(isBlack, …)` (`iceValue==black \|\| block.blackIce`) | `resolveBlackIceFailure(isBlack, …)` |
 | Effective ability (attach grants/removes) | `engine.effectiveAbility(gd, pawn, atts, name)` | `effectiveAbility(gd, pawn, atts, name)` — removes win, else innate, else a granted card-activated ability |
-| Boundary-space derivation | `domain.(*Block).DeriveBoundarySpaces()` (at load) | `deriveBoundarySpaces(block)` (at load) — E1→h3 … E6→h2 from open edges + zoneIds |
+| Block layout registry | `domain.BlockLayout`, `GameData.Layouts`, `domain.LayoutByID`, `(*BlockLayout).EdgeZones()` | `BlockLayout`, `GameData.layouts`, `layoutById`, `layoutEdgeZones` — loaded from `spec/data/block-layouts.json` |
+| Layout resolution at load | `domain.ResolveBlockLayouts(blocks, layouts)` | `resolveBlockLayouts(blocks, layouts)` — rejects undeclared layout/zone ids, then derives boundaries |
+| Boundary-space derivation | `domain.(*Block).DeriveBoundarySpaces(edgeZones)` (at load) | `deriveBoundarySpaces(block, edgeZones)` (at load) — open edges + zoneIds via the block layout's entrance map (standard: E1→h3 … E6→h2) |
 | Space adjacency graph | `engine.StepTargets(gd, cy, coord, spaceID)` | `stepTargets(gd, cy, coord, spaceId)` — intra-block neighbours + cross-edge boundary hops (rotation- and direction-aware) |
 | One validated step | `engine.MoveStep(s, gd, pawnID, coord, spaceID)` | `moveStep(s, gd, pawnId, coord, spaceId)` — reachability + capacity checked |
 | Path move under budget | `engine.MoveSteps(s, gd, pawnID, path)` / action `move-steps` | `moveSteps(s, gd, pawnId, path)` / action `"move-steps"` — pass occupied, end where capacity permits, unused steps lost |

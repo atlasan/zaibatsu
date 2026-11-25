@@ -3,6 +3,7 @@ import {blockSourceErrors,controlCardSourceErrors} from "./validate-blocks.ts";
 import blocks from "../spec/data/speedrunners/blocks.json";
 import pawns from "../spec/data/speedrunners/pawns.json";
 import cards from "../spec/data/speedrunners/control-cards.json";
+import layouts from "../spec/data/block-layouts.json";
 
 test("Pink/Gynoid source cross-references validate native timing and matching controlled placement",()=>{
  const b:any=structuredClone(blocks.blocks.find(b=>b.id==="pink-district")!),p:any=structuredClone(pawns.pawns.find(p=>p.id==="gynoid")!);expect(blockSourceErrors([b],[p],cards.controlCards)).toEqual([]);expect(controlCardSourceErrors([p],cards.controlCards)).toEqual([]);
@@ -71,4 +72,13 @@ test("Cleaner B matching home, hand arrow and physical card reject a reversed ar
 
 test("Arms Industry paired reserve allocation/collection requires exact timing, amount and mandatory transfer",()=>{
  const b:any=structuredClone(blocks.blocks.find(b=>b.id==="arms-industry")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);for(const kind of ["missing","amount","target","optional","timing"]){const c=structuredClone(b);if(kind==="missing")delete c.effects.underControl;if(kind==="amount")c.effects.inCybernet.amount=2;if(kind==="target")c.effects.underControl.target="p1";if(kind==="optional")c.effects.underControl.optional=true;if(kind==="timing")[c.effects.inCybernet,c.effects.underControl]=[c.effects.underControl,c.effects.inCybernet];expect(blockSourceErrors([c],pawns.pawns,cards.controlCards).length).toBeGreaterThan(0);}
+});
+
+test("block checks read zones and entrances from the block's declared layout",()=>{
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="pink-district")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);
+ expect(blockSourceErrors([{...b,layoutId:"missing-layout"}],pawns.pawns,cards.controlCards).join(" ")).toContain("unknown layoutId");
+ const z=structuredClone(b);z.spaces[0].zoneIds=["h9"];expect(blockSourceErrors([z],pawns.pawns,cards.controlCards).join(" ")).toContain("is not in layout");
+ // Rotating the entrance map in the layout must change the expected boundaries.
+ const rotated=structuredClone(layouts.layouts);rotated[0]!.edges=rotated[0]!.edges.map((e:any,i:number,all:any[])=>({...e,zoneId:all[(i+1)%6].zoneId}));
+ expect(blockSourceErrors([b],pawns.pawns,cards.controlCards,rotated).join(" ")).toContain("boundaries must match");
 });

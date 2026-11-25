@@ -3,6 +3,7 @@
 
 import type { Rng } from "./rng.ts";
 import type { Cybernet } from "./hex.ts";
+import type { BlockLayout } from "./layout.ts";
 
 export type Expansion = "speedrunners" | "shadowraiders";
 
@@ -62,7 +63,8 @@ export interface Space {
   id: string;
   /** `double` remains readable for legacy data only; new canonical data uses explicit capacity. */
   type: SpaceType;
-  zoneIds?: ("h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "h7")[];
+  /** Zone ids declared by the block's layout (spec/data/block-layouts.json). */
+  zoneIds?: string[];
   capacity?: ExplicitSpaceCapacity;
   capacityNote?: string;
   /** Source-facing rendering only; zoneIds and capacity remain authoritative. */
@@ -146,12 +148,12 @@ export interface CardEffect {
 export interface SpaceArrow {from:string;to:string;}
 export interface Block {
   spaceArrows?:SpaceArrow[];
-  nonPlayableZoneIds?: ("h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "h7")[];
+  nonPlayableZoneIds?: string[];
   id: string;
   name: string;
   expansion: Expansion;
-  /** Standardized internal placement layout: h2/h3, h7/h1/h4, h6/h5. */
-  layoutId?: "standard-seven-zone-2-3-2-pointy";
+  /** Declared block layout id (spec/data/block-layouts.json); defaults to the standard 2-3-2 layout. */
+  layoutId?: string;
   isCentralCore?: boolean;
   iceValue?: IceValue;
   /** Specific 1-6 die faces a successful Icebreak must match; overrides iceValue derivation. */
@@ -361,6 +363,8 @@ export interface GameData {
   threats?: Threat[];
   missions?: MissionCard[];
   modes?: Mode[];
+  /** Declared block layouts from spec/data/block-layouts.json. */
+  layouts?: BlockLayout[];
 }
 
 export function blockById(data: GameData, id: string): Block | undefined {

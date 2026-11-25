@@ -82,3 +82,21 @@ def test_standard_anchor_suggestions_follow_2_3_2_layout():
     anchors = detect.standard_zone_centers((500, 500), 300)
     assert anchors["h2"][1] < anchors["h1"][1] == anchors["h4"][1]
     assert anchors["h6"][1] > anchors["h1"][1]
+
+def test_zone_constants_match_block_layout_registry():
+    """hexvision's baked anchors and ring must stay aligned with spec/data/block-layouts.json,
+    the single source both engines read for zones, adjacency and entrances."""
+    import json
+    with open(os.path.join(REPO, "spec", "data", "block-layouts.json"), encoding="utf-8") as fh:
+        layouts = json.load(fh)["layouts"]
+    layout = next(l for l in layouts if l["id"] == "standard-seven-zone-2-3-2-pointy")
+    zones = {z["id"]: z for z in layout["zones"]}
+    assert tuple(zones) == detect._ZONE_ORDER
+    assert set(detect.STANDARD_ZONE_ANCHORS) == set(zones)
+    for a, b in detect._RING_ADJ:
+        assert b in zones[a]["touches"] and a in zones[b]["touches"], (a, b)
+    # Anchors use a centred frame; layout coordinates are 0..100 with the centre at 50.
+    for zone_id, (ax, ay) in detect.STANDARD_ZONE_ANCHORS.items():
+        lx, ly = zones[zone_id]["x"] - 50, zones[zone_id]["y"] - 50
+        assert (ax > 0.05) == (lx > 1) and (ax < -0.05) == (lx < -1), zone_id
+        assert (ay > 0.05) == (ly > 1) and (ay < -0.05) == (ly < -1), zone_id

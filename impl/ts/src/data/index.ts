@@ -14,7 +14,7 @@ import type {
   Threat,
   MissionCard,
 } from "../domain/types.ts";
-import { deriveBoundarySpaces } from "../domain/pawn_board.ts";
+import { resolveBlockLayouts, type BlockLayout } from "../domain/layout.ts";
 
 type ValidationManifest = {
   manifestVersion: number;
@@ -96,13 +96,25 @@ function assertValidatedSpecData(specDataDir: string, expansion: string): void {
   }
 }
 
+/**
+ * Reads block-layouts.json beside the expansion directories. A frozen corpus
+ * that does not carry its own copy (spec/fixtures) uses the canonical spec/data
+ * layouts. Mirrors loadLayouts in data.go.
+ */
+function loadLayouts(specDataDir: string): BlockLayout[] {
+  let path = join(specDataDir, "block-layouts.json");
+  if (!existsSync(path)) path = join(findSpecDir(), "block-layouts.json");
+  const layouts = readJson<{ layouts?: BlockLayout[] }>(path).layouts ?? [];
+  if (!layouts.length) throw new Error(`${path} declares no block layouts`);
+  return layouts;
+}
+
 /** Loads game data for the given expansion from the given spec/data directory. */
 export function loadGameData(specDataDir: string, expansion: string): GameData {
   assertValidatedSpecData(specDataDir, expansion);
   const base = join(specDataDir, expansion);
 
   const blocks = readJson<{ blocks: Block[] }>(join(base, "blocks.json")).blocks;
-  blocks.forEach(deriveBoundarySpaces); // fill the derived cross-edge boundary map
   const pawns = readJson<{ pawns: Pawn[] }>(join(base, "pawns.json")).pawns;
   const cards = readJson<{ cards: ActionCard[] }>(
     join(base, "action-cards.json"),
@@ -113,7 +125,11 @@ export function loadGameData(specDataDir: string, expansion: string): GameData {
   const threats = readOptionalJson<{ threats: Threat[] }>(join(base, "threats.json"), { threats: [] }).threats;
   const missions = readOptionalJson<{ missions: MissionCard[] }>(join(base, "missions.json"), { missions: [] }).missions;
   const modes = readOptionalJson<{ modes: Mode[] }>(join(base, "modes.json"), { modes: [mode] }).modes;
-  const data: GameData = { blocks, pawns, cards, mode, controlCards, threats, missions, modes };
+  const layouts = loadLayouts(specDataDir);
+  // Check each block against its declared layout and fill the derived
+  // cross-edge boundary map from that layout's entrance mapping.
+  resolveBlockLayouts(blocks, layouts);
+  const data: GameData = { blocks, pawns, cards, mode, controlCards, threats, missions, modes, layouts };
   validate(data);
   return data;
 }

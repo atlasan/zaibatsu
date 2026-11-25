@@ -4,9 +4,13 @@ export function controlCardSourceErrors(pawns:any[],cards:any[]):string[] {
  const errors=pawns.flatMap(p=>(p.phaseEffects??[]).flatMap((e:any)=>e.trigger!=="begin-turn" || e.kind!=="steal-random-card" || e.amount!==1 || e.scope!=="cybernet" || e.target!=="another-pawn" || e.optional!==true || cards.filter(c=>c.subject?.kind==="pawn" && c.subject.id===p.id).length!==1?[`${p.id}: invalid native pawn phase effect/control card`]:[]));
  return [...errors,...pawns.filter(p=>p.controlMarkerEffect).flatMap(p=>cards.filter(c=>c.subject?.kind==="pawn" && c.subject.id===p.id).length===1?[]:[`${p.id}: a control-marker effect requires one physical control card`])];
 }
-export function blockSourceErrors(blocks:any[],pawns:any[],controlCards:any[]):string[] {
- const errors:string[]=[],zones=["h1","h2","h3","h4","h5","h6","h7"],edgeZones=["h3","h4","h5","h6","h7","h2"],pawnIds=new Set(pawns.map(p=>p.id));
+/** Every zone and entrance mapping comes from the block's declared layout in spec/data/block-layouts.json. */
+export function blockSourceErrors(blocks:any[],pawns:any[],controlCards:any[],blockLayouts:any[]=layouts.layouts):string[] {
+ const errors:string[]=[],pawnIds=new Set(pawns.map(p=>p.id));
  for(const b of blocks) {
+  const layout=blockLayouts.find((l:any)=>l.id===(b.layoutId??"standard-seven-zone-2-3-2-pointy"));
+  if(!layout) {errors.push(`${b.id}: unknown layoutId ${String(b.layoutId)}`);continue;}
+  const zones:string[]=layout.zones.map((z:any)=>z.id),edgeZones:string[]=layout.edges.map((e:any)=>e.zoneId);
   const spaces=b.spaces??[],ids=new Set(spaces.map((sp:any)=>sp.id)),used=new Set<string>(),excluded=b.nonPlayableZoneIds??[];
   for(const trigger of ["inCybernet","underControl"]) {const e=b.effects?.[trigger];if(e?.kind==="controller-core" && (trigger!=="underControl" || b.isCentralCore || (e.amount??0)!==0 || (e.minimumControlledPawns??0)!==0 || spaces.filter((sp:any)=>sp.id===e.target && sp.type==="special" && sp.capacity==="unlimited").length!==1))errors.push(`${b.id}: controller Core permission requires one unlimited special landing space and under-control timing`);}
   for(const trigger of ["inCybernet","underControl"]) {const e=b.effects?.[trigger];if(e?.kind==="place-controlled-pawn" && (trigger!=="underControl" || !pawnIds.has(e.target) || (e.amount??0)!==0 || (e.minimumControlledPawns??0)!==0 || spaces.filter((sp:any)=>sp.type==="pawn" && sp.pawnId===e.target).length!==1 || controlCards.filter(c=>c.subject?.kind==="pawn" && c.subject.id===e.target).length!==1))errors.push(`${b.id}: controlled placement requires a matching pawn/space/card and under-control timing`);}
@@ -27,11 +31,11 @@ export function blockSourceErrors(blocks:any[],pawns:any[],controlCards:any[]):s
    const e=sp.effect;if(e && (sp.type!=="effect" || e.kind!=="discard-attachment" || !["add-on","gadget"].includes(e.cardType) || e.scope!=="cybernet" || e.optional!==true)) errors.push(`${b.id}/${sp.id}: unsupported optional attachment effect`);
    const m=sp.modifier;if(m?.kind==="hand-size" && (!Number.isInteger(m.amount) || m.amount===0 || m.dice!==undefined))errors.push(`${b.id}/${sp.id}: hand-size space requires a nonzero signed amount without defense dice`);if(m?.dice!==undefined && (m.kind!=="defense" || m.amount!==undefined && m.amount!==0 || !Array.isArray(m.dice) || !m.dice.length || new Set(m.dice.map((d:any)=>d.value)).size!==m.dice.length)) errors.push(`${b.id}/${sp.id}: printed defense dice require unique faces and shielding without a numeric adjustment`);
    if(sp.pawnId && !pawnIds.has(sp.pawnId)) errors.push(`${b.id}/${sp.id}: unknown pawn ${sp.pawnId}`);
-   for(const z of sp.zoneIds??[]) {if(used.has(z) && !b.provisional) errors.push(`${b.id}: duplicate gameplay zone ${z}`);used.add(z);}
+   for(const z of sp.zoneIds??[]) {if(!zones.includes(z)) errors.push(`${b.id}/${sp.id}: zone ${z} is not in layout ${layout.id}`);if(used.has(z) && !b.provisional) errors.push(`${b.id}: duplicate gameplay zone ${z}`);used.add(z);}
    if(!b.provisional) {
     if(sp.type==="pawn" && !sp.pawnId) errors.push(`${b.id}/${sp.id}: printed pawn spaces need a named pawn`);
     for(const n of sp.neighbors??[]) if(!ids.has(n) || !(spaces.find((s:any)=>s.id===n)?.neighbors??[]).includes(sp.id)) errors.push(`${b.id}/${sp.id}: neighbors must exist and be reciprocal`);
-    const expected=spaces.filter((other:any)=>other.id!==sp.id && (sp.zoneIds??[]).some((z:string)=>layouts.layouts[0]!.zones.find(zone=>zone.id===z)?.touches.some(t=>other.zoneIds?.includes(t)))).map((other:any)=>other.id).sort();
+    const expected=spaces.filter((other:any)=>other.id!==sp.id && (sp.zoneIds??[]).some((z:string)=>layout.zones.find((zone:any)=>zone.id===z)?.touches.some((t:string)=>other.zoneIds?.includes(t)))).map((other:any)=>other.id).sort();
     if(JSON.stringify([...(sp.neighbors??[])].sort())!==JSON.stringify(expected)) errors.push(`${b.id}/${sp.id}: neighbors must match touching authored zones`);
     if(m?.kind==="defense" && !m.dice?.length) errors.push(`${b.id}/${sp.id}: verified defense spaces need printed faces`);
    }

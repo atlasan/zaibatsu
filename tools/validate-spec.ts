@@ -209,6 +209,29 @@ for (const path of transcriptPaths) {
   if (!existsSync(join(root, path))) fail(`missing tracked transcript ${path}`);
 }
 const blockLayoutData = readJson(join(root, "spec/data/block-layouts.json"));
+validateFileAgainstSchema(join(root, "spec/data/block-layouts.json"), allowComment(readJson(join(root, "spec/schema/block-layout.schema.json"))), "block-layouts.json");
+// Layout registry: every block layout is self-consistent data the engines read directly.
+const declaredLayoutIds = new Set<string>();
+for (const layout of (blockLayoutData.layouts as Json[] | undefined) ?? []) {
+  const id = String(layout.id);
+  if (declaredLayoutIds.has(id)) fail(`block layout ${id} is declared twice`);
+  declaredLayoutIds.add(id);
+  const zones = Array.isArray(layout.zones) ? layout.zones as Json[] : [];
+  const zoneIdsInLayout = new Set(zones.map((zone) => String(zone.id)));
+  if (zoneIdsInLayout.size !== zones.length) fail(`block layout ${id} has duplicate zone ids`);
+  if (layout.smallHexCount !== zones.length) fail(`block layout ${id} smallHexCount must equal its zone count`);
+  const edges = Array.isArray(layout.edges) ? layout.edges as Json[] : [];
+  edges.forEach((edge, index) => {
+    if (edge.id !== `e${index + 1}`) fail(`block layout ${id} entrances must be listed clockwise as e1..e6 (found ${String(edge.id)} at position ${index + 1})`);
+    if (!zoneIdsInLayout.has(String(edge.zoneId))) fail(`block layout ${id} entrance ${String(edge.id)} maps to undeclared zone ${String(edge.zoneId)}`);
+  });
+  for (const zone of zones) {
+    for (const other of strings(zone.touches)) {
+      const target = zones.find((candidate) => candidate.id === other);
+      if (!target || other === zone.id || !strings(target.touches).includes(String(zone.id))) fail(`block layout ${id} zone ${String(zone.id)} touch ${other} must name another declared zone that touches it back`);
+    }
+  }
+}
 const standardBlockLayout = (blockLayoutData.layouts as Json[] | undefined)?.find((layout) => layout.id === "standard-seven-zone-2-3-2-pointy");
 const standardZoneIds = new Set(["h1", "h2", "h3", "h4", "h5", "h6", "h7"]);
 if (!standardBlockLayout || standardBlockLayout.smallHexCount !== 7 || !Array.isArray(standardBlockLayout.zones) || standardBlockLayout.zones.length !== 7 || !Array.isArray(standardBlockLayout.corners) || standardBlockLayout.corners.length !== 6 || !Array.isArray(standardBlockLayout.edges) || standardBlockLayout.edges.length !== 6) {
@@ -321,7 +344,7 @@ for (const expansion of ["speedrunners", "shadowraiders"]) {
       const ids = new Set<string>();
       for (const record of records as Json[]) {
         if (!validId(record.id) || ids.has(record.id)) fail(`${expansion}/${name} has invalid or duplicate record id ${String(record.id)}`);
-        if (group === "blocks" && record.layoutId !== "standard-seven-zone-2-3-2-pointy") fail(`${expansion}/${name} block ${String(record.id)} must use the standard 2-3-2 seven-hex layout`);
+        if (group === "blocks" && !declaredLayoutIds.has(String(record.layoutId ?? "standard-seven-zone-2-3-2-pointy"))) fail(`${expansion}/${name} block ${String(record.id)} must use a layout declared in spec/data/block-layouts.json`);
         if (group === "cards" && isObject(record.attach) && (record.attach.class !== undefined || record.attach.forbiddenClasses !== undefined) && !["pawn","enemy"].includes(String(record.attach.as))) fail(`${expansion}/${name} card ${String(record.id)} target-class restrictions require a pawn or enemy attachment`);
         if(group==="cards" && isObject(record.attach) && record.attach.delete!==undefined) {
           const attach=record.attach;
@@ -437,6 +460,8 @@ const speedrunnersLoaderFiles = [
   join(root, "spec/data/speedrunners/pawns.json"),
   join(root, "spec/data/speedrunners/action-cards.json"),
   join(root, "spec/data/speedrunners/mode.json"),
+  join(root, "spec/data/block-layouts.json"),
+  join(root, "spec/schema/block-layout.schema.json"),
   join(root, "spec/schema/block.schema.json"),
   join(root, "spec/schema/pawn.schema.json"),
   join(root, "spec/schema/action-card.schema.json"),

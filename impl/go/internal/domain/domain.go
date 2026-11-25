@@ -435,6 +435,8 @@ type GameData struct {
 	Threats           []Threat
 	Missions          []MissionCard
 	Modes             []Mode
+	// Layouts are the declared block layouts from spec/data/block-layouts.json.
+	Layouts []BlockLayout
 }
 
 // BlockByID returns the block definition with the given id.

@@ -6,6 +6,10 @@
       "expansion": "speedrunners",
       "files": [
         {
+          "path": "spec/data/block-layouts.json",
+          "sha256": "7024adb74c67cc263119b741860fe866c3d619815d13c1be076b7a040466c90d"
+        },
+        {
           "path": "spec/data/speedrunners/action-cards.json",
           "sha256": "6a835a67b5a4faeca4fd6e3b40a1a75b9383f325167010cd5823892ac54cedf0"
         },
@@ -34,8 +38,12 @@
           "sha256": "939b6c9fa0f565fceaefd47560315799b83a123ea4cb6a030debf4fd980a50c0"
         },
         {
+          "path": "spec/schema/block-layout.schema.json",
+          "sha256": "369d88bb683fa7c026545253a75c95edb693f26f695a2beb7f9288ff70058682"
+        },
+        {
           "path": "spec/schema/block.schema.json",
-          "sha256": "f1ccc5d5d0c2db2026b2368c8cdf950957bbb8bb3db6db970a42c0467126f847"
+          "sha256": "a93ea4bcc37dcd7c4f6f6716e331b5cc92c84fba0300148291fcaac8c155e2e8"
         },
         {
           "path": "spec/schema/control-card.schema.json",

@@ -164,13 +164,46 @@ func Load(specDataDir, expansion string) (*domain.GameData, error) {
 	if err := loadOptionalContent(base, gd); err != nil {
 		return nil, err
 	}
-	for i := range gd.Blocks {
-		gd.Blocks[i].DeriveBoundarySpaces() // fill the derived cross-edge boundary map
+	layouts, err := loadLayouts(specDataDir)
+	if err != nil {
+		return nil, err
+	}
+	gd.Layouts = layouts
+	// Check each block against its declared layout and fill the derived
+	// cross-edge boundary map from that layout's entrance mapping.
+	if err := domain.ResolveBlockLayouts(gd.Blocks, gd.Layouts); err != nil {
+		return nil, err
 	}
 	if err := validate(gd); err != nil {
 		return nil, err
 	}
 	return gd, nil
+}
+
+type layoutsFile struct {
+	Layouts []domain.BlockLayout `json:"layouts"`
+}
+
+// loadLayouts reads block-layouts.json beside the expansion directories. A
+// frozen corpus that does not carry its own copy (spec/fixtures) uses the
+// canonical spec/data layouts.
+func loadLayouts(specDataDir string) ([]domain.BlockLayout, error) {
+	path := filepath.Join(specDataDir, "block-layouts.json")
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		canonical, findErr := FindSpecDir()
+		if findErr != nil {
+			return nil, fmt.Errorf("block-layouts.json not found beside %s: %w", specDataDir, findErr)
+		}
+		path = filepath.Join(canonical, "block-layouts.json")
+	}
+	var lf layoutsFile
+	if err := readJSON(path, &lf); err != nil {
+		return nil, err
+	}
+	if len(lf.Layouts) == 0 {
+		return nil, fmt.Errorf("%s declares no block layouts", path)
+	}
+	return lf.Layouts, nil
 }
 
 // LoadDefault locates spec/data and loads the given expansion.

@@ -56,12 +56,25 @@ A hexagonal tile forming the Cybernet.
 - `iceFaces?: int[]` — the specific 1–6 die faces a successful Icebreak must match. When present the engine uses these instead of deriving from `iceValue`.
 - `blackIce?: bool` — a failed Icebreak against this block eliminates the attacker.
 - `spaces: Space[]` — the cells pawns occupy
-- `edges: bool[6]` — which of the 6 outer entrances are open. Each has one standardized target hex in clockwise order: `E1→h3`, `E2→h4`, `E3→h5`, `E4→h6`, `E5→h7`, `E6→h2`.
-- `boundarySpaces: SpaceId[][6]` — derived from each open entrance's target hex and its current gameplay-space owner; authors do not hand-enter it.
+- `edges: bool[6]` — which of the 6 outer entrances are open. Each maps to one target zone declared by the block's layout, in clockwise order (standard layout: `E1→h3`, `E2→h4`, `E3→h5`, `E4→h6`, `E5→h7`, `E6→h2`).
+- `boundarySpaces: SpaceId[][6]` — derived from each open entrance's layout target zone and its current gameplay-space owner; authors do not hand-enter it. Verified records that store it must match the derivation (`tools/validate-blocks.ts`).
 - `bonusFragments: int` — count of one-third bonus-icon corners (0..6), mirrored by the true count in `bonusCorners` when present
 - `bonusCorners?: bool[6]` — source-layout flags for the six clockwise corners; when present their true count equals `bonusFragments`. Together with block placement they drive deterministic bonus-icon formation.
 - `assetRefs?: assetId[]` — source-linked physical assets resolved from the asset manifest.
 - `effects: { inCybernet?, underControl? }` — each is a legacy effect-id string **or** a typed effect `{ kind: gain-control-card|place-pawn|place-neutral-pawn|area-attack|all-players|modify-ice|custom, amount?, target?, text? }`, fired on placement / on gaining control. Typed area attacks and source neutral placement dispatch in both mirrors. Historical/synthetic controlled placement stays distinct; complete source under-control matching-space/pawn effects remain T-RULES-006. Other effect kinds stay planned.
+
+### Block layouts
+`spec/data/block-layouts.json` (schema `block-layout.schema.json`) is the single
+source for block placement geometry. Each layout declares `zones` (id,
+coordinates, `touches` adjacency), six clockwise `edges` (`e1`..`e6`, each with
+the `zoneId` it opens onto) and render anchors. Both loaders read it
+(`GameData.layouts`), reject blocks whose `layoutId` or zone ids are undeclared,
+and derive `boundarySpaces` from the block's own layout
+(`ResolveBlockLayouts` / `resolveBlockLayouts`). The spec validators,
+neighbour inference and the hexvision drift test read the same file, so a new
+layout is a data change: add it, then author blocks against it. The block editor
+still only authors the standard layout. A frozen corpus without its own copy
+(`spec/fixtures/provisional-v1`) uses the canonical file.
 
 ### Space
 A cell on a block.
@@ -72,8 +85,8 @@ A cell on a block.
 - `pawnId?` — for `pawn` spaces, the pawn that belongs there
 - `effectId?` — for `effect` spaces, optional activatable effect
 - `location?: { x, y }` — normalized 0..100 source-layout position used by content tools; it is **not** a movement coordinate.
-- `layoutId: standard-seven-zone-2-3-2-pointy` - every block uses seven standardized point-up placement hexes arranged `h2 h3 / h7 h1 h4 / h6 h5`. Outer tile points, entrances, corners, and source artwork remain separate geometry; canonical anchors live in `spec/data/block-layouts.json`.
-- `zoneIds: ZoneId[]` - one or more standardized placement hexes; a zone has one gameplay-space owner. Verified blocks account for all seven exactly once.
+- `layoutId: LayoutId` (default `standard-seven-zone-2-3-2-pointy`) - the block's declared layout; see **Block layouts** below. Every current block uses the standard seven point-up placement hexes arranged `h2 h3 / h7 h1 h4 / h6 h5`. Outer tile points, entrances, corners, and source artwork remain separate geometry.
+- `zoneIds: ZoneId[]` - one or more placement zones declared by the block's layout; a zone has one gameplay-space owner. Verified blocks account for every layout zone exactly once.
 - `displayShape?: auto | circle | capsule | compound` - source-facing editor metadata derived from the mapping unless reviewed otherwise; it has no engine behaviour.
 - `capacity: positive int | unlimited` - explicit occupancy. The editor defaults finite capacity to selected-zone count; a different value needs `capacityNote` evidence. `special` and pawn-home spaces default to `unlimited`.
 - `neighbors: SpaceId[]` - symmetric gameplay-space links inferred from touching selected zones and loaded by both mirrors. `StepTargets` traverses them for executable intra-block movement; source transcription still reviews each record before it becomes non-provisional.
