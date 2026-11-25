@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zaibatsu/spec/schema/vision-candidate.schema.json",
+  "title": "Vision candidate document",
+  "description": "Review-only hexvision output for one source artifact: tmp/artifacts/build/<artifactId>/hexvision/<artifactId>.vision.json. Candidates are evidence, never canonical data; tools/promote.ts and the block editor read them, and only reviewed editor patches reach spec/data. Fields consumed by tooling are strict; nested OCR/icon evidence stays open. See DOCS/artifacts/ingestion.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/blockDocument"
+    },
+    {
+      "$ref": "#/$defs/actionCardDocument"
+    }
+  ],
+  "$defs": {
+    "assetId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+-p[0-9]{2}-c[0-9]{2}$"
+    },
+    "zoneId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer"
+      }
+    },
+    "sixFlags": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "boolean"
+      }
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "blockDocument": {
+      "type": "object",
+      "required": [
+        "tool",
+        "schemaVersion",
+        "asset",
+        "kind",
+        "provisional",
+        "tiles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "const": "hexvision"
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "kind": {
+          "const": "block"
+        },
+        "provisional": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blockTile"
+          }
+        }
+      }
+    },
+    "blockTile": {
+      "type": "object",
+      "required": [
+        "asset",
+        "center",
+        "inradius",
+        "vertices",
+        "edges",
+        "whiteCorners",
+        "bonusCorners",
+        "spaces",
+        "iceDiceCandidates",
+        "iceCorner"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/assetId"
+        },
+        "center": {
+          "$ref": "#/$defs/point"
+        },
+        "inradius": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "vertices": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "edges": {
+          "$ref": "#/$defs/sixFlags"
+        },
+        "whiteCorners": {
+          "$ref": "#/$defs/sixFlags"
+        },
+        "bonusCorners": {
+          "$ref": "#/$defs/sixFlags"
+        },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/space"
+          }
+        },
+        "iceDiceCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "iceCorner": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "space": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "r",
+        "kind",
+        "suggestedZoneIds",
+        "suggestionConfidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -1.5,
+          "maximum": 1.5
+        },
+        "y": {
+          "type": "number",
+          "minimum": -1.5,
+          "maximum": 1.5
+        },
+        "r": {
+          "type": "number",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string"
+        },
+        "suggestedZoneIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/zoneId"
+          }
+        },
+        "suggestionConfidence": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    },
+    "actionCardDocument": {
+      "type": "object",
+      "required": [
+        "tool",
+        "schemaVersion",
+        "asset",
+        "kind",
+        "provisional",
+        "tiles",
+        "duplicateGroups"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "const": "hexvision"
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "kind": {
+          "const": "action-card"
+        },
+        "provisional": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actionCardTile"
+          }
+        },
+        "duplicateGroups": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/$defs/assetId"
+            }
+          }
+        }
+      }
+    },
+    "actionCardTile": {
+      "type": "object",
+      "required": [
+        "asset",
+        "kind",
+        "orientation",
+        "zones",
+        "printedTextCandidate",
+        "textRegions",
+        "iconCandidates",
+        "proposals",
+        "perceptualHash",
+        "confidence",
+        "reviewRequired",
+        "reasons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/assetId"
+        },
+        "kind": {
+          "const": "action-card"
+        },
+        "orientation": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "zones": {
+          "type": "object"
+        },
+        "printedTextCandidate": {
+          "type": "string"
+        },
+        "textRegions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "iconCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "proposals": {
+          "$ref": "#/$defs/cardProposals"
+        },
+        "perceptualHash": {
+          "type": "string",
+          "pattern": "^[01]{256}$"
+        },
+        "confidence": {
+          "$ref": "#/$defs/unit"
+        },
+        "reviewRequired": {
+          "const": true
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cardProposals": {
+      "type": "object",
+      "required": [
+        "nameCandidate",
+        "titleCandidate",
+        "classes",
+        "activates",
+        "movements",
+        "attach",
+        "candidates"
+      ],
+      "properties": {
+        "nameCandidate": {
+          "type": "string"
+        },
+        "titleCandidate": {
+          "type": "string"
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "activates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "movements": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "attach": {
+          "type": "object"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldCandidate"
+          }
+        }
+      }
+    },
+    "fieldCandidate": {
+      "type": "object",
+      "required": [
+        "field",
+        "zone",
+        "confidence",
+        "reason"
+      ],
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/unit"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

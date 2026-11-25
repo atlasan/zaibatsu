@@ -87,8 +87,11 @@ bun run test:play
   selected source or all sources. Bulk HexVision creates drafts only where one
   does not already exist and reports skipped/unavailable assets.
 
-The editor never writes `spec/data` itself. Review and apply exported patches
-through the normal source/provenance workflow. Canonical status, source links,
+The editor never writes `spec/data` itself. Each patch targets the data file
+the ingest recipe declares (`spec/ingest/<game>.recipe.json`). Apply a reviewed
+patch with `bun tools/promote.ts apply <patch.json>` (try `--dry-run` first).
+It rejects stale, undeclared or schema-invalid patches and records provenance;
+see `DOCS/artifacts/ingestion.md`. Canonical status, source links,
 asset links, and doc relations are finalized when reviewed changes land in
 `spec/data/`, `spec/provenance/`, `spec/assets/manifest.json`, and the
 generated `spec/knowledge/` outputs.

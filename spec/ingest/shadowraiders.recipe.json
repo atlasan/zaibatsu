@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/ingest-recipe.schema.json",
+  "$comment": "How each catalogued printable role of this product is cut (artifacts detector), analyzed (hexvision analyzer) and promoted (target data file). Read by tools/artifacts, tools/hexvision, tools/promote.ts and the block editor. See DOCS/artifacts/ingestion.md.",
+  "game": "shadowraiders",
+  "core": [
+    "sh-en-action-cards",
+    "sh-en-control-cards",
+    "sh-en-blocks-a4",
+    "sh-en-pawns",
+    "sh-en-markers"
+  ],
+  "profiles": [
+    {
+      "role": "action-cards",
+      "kind": "action-card",
+      "detector": "grid",
+      "sheetKind": "action-card-sheet",
+      "analyzer": "action-card",
+      "target": {
+        "path": "spec/data/shadowraiders/action-cards.json",
+        "collection": "cards",
+        "schema": "spec/schema/action-card.schema.json"
+      }
+    },
+    {
+      "role": "blocks-a4",
+      "kind": "block",
+      "detector": "block-hex",
+      "sheetKind": "block-sheet",
+      "analyzer": "block",
+      "target": {
+        "path": "spec/data/shadowraiders/blocks.json",
+        "collection": "blocks",
+        "schema": "spec/schema/block.schema.json"
+      }
+    },
+    {
+      "role": "blocks-letter",
+      "kind": "block",
+      "detector": "block-hex",
+      "sheetKind": "block-sheet",
+      "analyzer": "block",
+      "target": {
+        "path": "spec/data/shadowraiders/blocks.json",
+        "collection": "blocks",
+        "schema": "spec/schema/block.schema.json"
+      }
+    },
+    {
+      "role": "chaos-card",
+      "kind": "chaos-card",
+      "detector": "grid",
+      "sheetKind": "chaos-card-sheet"
+    },
+    {
+      "role": "control-cards",
+      "kind": "control-card",
+      "detector": "grid",
+      "sheetKind": "control-card-sheet"
+    },
+    {
+      "role": "markers",
+      "kind": "marker",
+      "detector": "page-content",
+      "sheetKind": "marker-sheet"
+    },
+    {
+      "role": "markers-color-type-b",
+      "kind": "markers-color-type-b",
+      "detector": "grid",
+      "sheetKind": "markers-color-type-b-sheet"
+    },
+    {
+      "role": "markers-color-type-c",
+      "kind": "markers-color-type-c",
+      "detector": "grid",
+      "sheetKind": "markers-color-type-c-sheet"
+    },
+    {
+      "role": "pawns",
+      "kind": "pawn",
+      "detector": "page-content",
+      "sheetKind": "pawn-sheet"
+    },
+    {
+      "role": "pawns-acetate-type-b",
+      "kind": "pawns-acetate-type-b",
+      "detector": "grid",
+      "sheetKind": "pawns-acetate-type-b-sheet"
+    },
+    {
+      "role": "pawns-acetate-type-c",
+      "kind": "pawns-acetate-type-c",
+      "detector": "grid",
+      "sheetKind": "pawns-acetate-type-c-sheet"
+    },
+    {
+      "role": "pawns-color-type-b",
+      "kind": "pawns-color-type-b",
+      "detector": "grid",
+      "sheetKind": "pawns-color-type-b-sheet"
+    },
+    {
+      "role": "pawns-color-type-c",
+      "kind": "pawns-color-type-c",
+      "detector": "grid",
+      "sheetKind": "pawns-color-type-c-sheet"
+    }
+  ]
+}

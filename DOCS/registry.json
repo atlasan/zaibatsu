@@ -225,6 +225,22 @@
       ]
     },
     {
+      "id": "artifacts-ingestion",
+      "path": "DOCS/artifacts/ingestion.md",
+      "title": "Ingestion: recipes, candidates and promotion",
+      "class": "source-guide",
+      "canonical": true,
+      "owner": "sources",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "spec/ingest",
+        "tools/artifacts",
+        "tools/hexvision",
+        "tools/promote.ts",
+        "tools/block-editor"
+      ]
+    },
+    {
       "id": "artifacts-traceability",
       "path": "DOCS/artifacts/traceability.md",
       "title": "Initial traceability matrix",

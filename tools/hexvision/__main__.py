@@ -24,6 +24,7 @@ import cv2
 
 from . import detect
 from . import cards
+from .recipes import analyzer_for
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_BUILD = os.path.join("tmp", "artifacts", "build")
@@ -44,6 +45,35 @@ def _asset_id(path: str) -> str:
     return os.path.splitext(os.path.basename(path))[0]
 
 
+def _analyze_block(path: str, aid: str):
+    tile = detect.extract_tile(path, aid)
+    bgr, _ = detect.load_tile(path)
+    return tile.to_dict(), detect.draw_overlay(bgr, tile)
+
+
+def _analyze_card(path: str, aid: str):
+    card = cards.extract_card(path, aid)
+    return card, cards.overlay(cv2.imread(path, cv2.IMREAD_COLOR), card)
+
+
+def _reextract_block(path: str, aid: str) -> dict:
+    return detect.extract_tile(path, aid).to_dict()
+
+
+# Analyzer registry: name -> (tile png, asset id) -> (candidate dict, overlay).
+# Ingest recipes select an analyzer per role; the candidate document they emit
+# is described by spec/schema/vision-candidate.schema.json.
+ANALYZERS = {"block": _analyze_block, "action-card": _analyze_card}
+REEXTRACT = {"block": _reextract_block, "action-card": cards.extract_card}
+
+
+def _analyzer(args: argparse.Namespace) -> str:
+    name = args.analyzer or analyzer_for(args.asset)
+    if name not in ANALYZERS:
+        raise ValueError(f"unknown analyzer {name!r}; registered: {', '.join(ANALYZERS)}")
+    return name
+
+
 def cmd_generate(args: argparse.Namespace) -> int:
     paths = _tile_paths(args.build_dir, args.asset)
     if not paths:
@@ -54,19 +84,12 @@ def cmd_generate(args: argparse.Namespace) -> int:
     ov_dir = os.path.join(out, "overlays")
     os.makedirs(ov_dir, exist_ok=True)
     tiles = []
-    kind = "action-card" if "action-cards" in args.asset else "block"
+    kind = _analyzer(args)
     for p in paths:
         aid = _asset_id(p)
-        if kind == "block":
-            tile = detect.extract_tile(p, aid)
-            bgr, _ = detect.load_tile(p)
-            cv2.imwrite(os.path.join(ov_dir, f"{aid}.overlay.png"), detect.draw_overlay(bgr, tile))
-            tiles.append(tile.to_dict())
-        else:
-            card = cards.extract_card(p, aid)
-            image = cv2.imread(p, cv2.IMREAD_COLOR)
-            cv2.imwrite(os.path.join(ov_dir, f"{aid}.overlay.png"), cards.overlay(image, card))
-            tiles.append(card)
+        candidate, overlay = ANALYZERS[kind](p, aid)
+        cv2.imwrite(os.path.join(ov_dir, f"{aid}.overlay.png"), overlay)
+        tiles.append(candidate)
     duplicate_groups: dict[str, list[str]] = {}
     if kind == "action-card":
         for item in tiles:
@@ -169,7 +192,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     mismatches = 0
     for p in paths:
         aid = _asset_id(p)
-        fresh = (cards.extract_card(p, aid) if doc.get("kind") == "action-card" else detect.extract_tile(p, aid).to_dict())
+        fresh = REEXTRACT[doc.get("kind", "block")](p, aid)
         if stored.get(aid) != fresh:
             mismatches += 1
             print(f"verify: {aid} differs from stored JSON (re-run generate)", file=sys.stderr)
@@ -187,12 +210,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--asset", default="sp-en-blocks-a4", help="asset id (default: sp-en-blocks-a4)")
     ap.add_argument("--build-dir", default=DEFAULT_BUILD, help="artifacts build dir with cut tiles")
     ap.add_argument("--out", default=None, help="output dir (default: <build>/<asset>/hexvision)")
+    ap.add_argument("--analyzer", default=None, choices=sorted(ANALYZERS),
+                    help="override the analyzer the ingest recipe selects for the asset")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn in (("generate", cmd_generate), ("check", cmd_check), ("verify", cmd_verify)):
         sp = sub.add_parser(name)
         sp.set_defaults(func=fn)
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

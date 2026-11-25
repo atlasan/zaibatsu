@@ -41,7 +41,13 @@ python -m hexvision verify       # re-extract; confirm determinism vs the JSON
 
 Options: `--asset` (default `sp-en-blocks-a4`), `--build-dir`
 (default `tmp/artifacts/build`), `--out` (default
-`<build>/<asset>/hexvision/`).
+`<build>/<asset>/hexvision/`), `--analyzer` (override the recipe).
+
+The analyzer (`block` or `action-card`) comes from the asset's ingest recipe,
+`spec/ingest/<game>.recipe.json`, through the source catalog; an uncatalogued
+asset needs `--analyzer`. The output document conforms to
+`spec/schema/vision-candidate.schema.json`; `bun tools/promote.ts check`
+validates it. See `DOCS/artifacts/ingestion.md`.
 
 Outputs live under the artifacts pipeline's own build tree —
 `tmp/artifacts/build/<asset>/hexvision/` (overlays + `<asset>.vision.json`) — so
@@ -55,9 +61,10 @@ together. It's **git-ignored** (regenerate any time); the JSON is marked
 2. `generate` → review `out/overlays/*.overlay.png`.
 3. Correct low-confidence tiles (`check` flags all-open/all-wall edges and
    space-less tiles) by hand.
-4. Promote the verified geometry into `spec/data/speedrunners/blocks.json`
-   (`edges`, `boundarySpaces`, bonus-corner fragments) — the fields the engine's
-   data-gated items need (see `DOCS/engine-resume-plan.md`).
+4. Review in the block editor, export a patch and apply it with
+   `bun tools/promote.ts apply` into the recipe target (for example
+   `spec/data/speedrunners/blocks.json`). `bun tools/promote.ts drift` then
+   compares promoted records with these candidates and lists unclaimed tiles.
 
 ## Tests
 

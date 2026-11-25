@@ -1,0 +1,95 @@
+# Ingestion: recipes, candidates and promotion
+
+How printable source sheets become canonical `spec/data` records, and where
+each decision lives. The flow is the same for every product and expansion:
+
+```
+source PDF ──artifacts (detector)──► cut assets ──hexvision (analyzer)──► vision candidates
+                                                                              │ review in the block editor
+canonical spec/data ◄──tools/promote.ts apply── editor patch ◄────────────────┘
+        │
+        └──tools/promote.ts drift──► report: record vs candidate, unclaimed assets
+```
+
+## Ingest recipes
+
+`spec/ingest/<game>.recipe.json` (schema `spec/schema/ingest-recipe.schema.json`)
+is the single source for how a catalogued role is handled. There is one recipe
+per `game` value in `DOCS/artifacts/source-catalog.json`, including `shared`
+for the printable backs. Each `profiles[]` entry names a catalog `role` and
+declares:
+
+- `kind` and `sheetKind`: the asset-manifest kinds for cut components and for
+  whole-sheet crops.
+- `detector`: a name in the artifacts detector registry
+  (`tools/artifacts/pipeline.py` `DETECTORS`: `grid`, `block-hex`,
+  `page-content`).
+- `analyzer` (optional): a name in the hexvision analyzer registry
+  (`tools/hexvision/__main__.py` `ANALYZERS`: `block`, `action-card`).
+- `target` (optional, requires `analyzer`): the data file, collection key and
+  item schema that reviewed records are promoted into.
+
+`core` lists the artifacts that `python -m tools.artifacts refresh-core`
+rebuilds. A new product or expansion adds catalog entries and a recipe; a new
+cutting or analysis technique adds a registry entry and extends the schema
+enum. Python and TypeScript tests keep each schema enum equal to its registry.
+`bun tools/validate-spec.ts` rejects a printable catalog role without a
+profile, a core artifact from another game, and a target outside the game's
+`spec/data/<game>/` directory or with a missing schema.
+
+## Vision candidates
+
+`python -m tools.hexvision --asset <artifactId> generate` picks the analyzer
+from the recipe (override with `--analyzer`) and writes
+`tmp/artifacts/build/<artifactId>/hexvision/<artifactId>.vision.json`. The
+document conforms to `spec/schema/vision-candidate.schema.json`: fields that
+tools consume (tile geometry, edges, corners, suggested zones, card proposals,
+perceptual hash) are strict, while nested OCR and icon evidence stays open.
+Candidates are always `provisional: true` evidence. They never become data
+without human review.
+
+`bun tools/promote.ts check [artifactId...]` validates candidate documents
+against the schema.
+
+## Drift
+
+`bun tools/promote.ts drift [--game <game>] [--json] [--strict]` pairs every
+record in a recipe target with the candidate tiles of the assets in its
+`assetRefs` and reports:
+
+- per-record findings. Blocks compare `edges`, `bonusCorners` and the set of
+  space zones against the suggested zones. Action cards compare whether the
+  name appears in the OCR text and whether the expected `activates` were
+  detected; both checks are skipped when OCR produced no text.
+- `unclaimed` candidate tiles that no record references yet. This is the
+  remaining import work for that artifact.
+- `missing` asset refs whose artifact has candidates but no matching tile.
+
+Drift is advisory because the detectors are heuristic. `--strict` fails only
+for non-provisional records and for invalid candidate documents.
+
+## Promotion
+
+The block editor exports `tools/block-editor/exports/<name>.patch.json`, using
+the recipe target as `targetPath`. Apply a reviewed patch with:
+
+```bash
+bun tools/promote.ts apply tools/block-editor/exports/<name>.patch.json --dry-run
+bun tools/promote.ts apply tools/block-editor/exports/<name>.patch.json
+```
+
+`apply` fails closed and writes nothing if any of these hold:
+
+- the patch format or resource type is unknown;
+- the target is not declared by a recipe for that kind;
+- the target changed since export (the base SHA-256 differs);
+- a record violates the target item schema, repeats an existing id, or names an
+  expansion other than the target game;
+- a record's source asset is not in `spec/assets/manifest.json` or is missing
+  from its `assetRefs`.
+
+On success it appends the records and writes `<kind>/<id>` provenance into
+`spec/provenance/<game>.json`. If the target file does not exist yet, `apply`
+creates it. Knowledge hints are reported, not applied. Afterwards run
+`bun tools/validate-spec.ts`, `bun test` and `go test ./...`, then update the
+rule modules, parity and the backlog as `AGENTS.md` requires.

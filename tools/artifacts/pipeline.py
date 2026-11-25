@@ -6,7 +6,7 @@ import shutil
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -280,3 +280,17 @@ def manifest_entry(asset: DetectedAsset, dpi: int, source_sha256: str, png_hash:
     if asset.mask is not None:
         entry["mask"] = {"kind": "polygon", "points": [{"x": x, "y": y} for x, y in asset.mask]}
     return entry
+
+
+# Detector registry: name -> (artifact id, page, rendered page, recipe profile)
+# -> cut assets. Recipe profiles (spec/ingest/*.recipe.json) select a detector
+# by name; spec/schema/ingest-recipe.schema.json enumerates the same names.
+Detector = Callable[[str, int, Image.Image, dict], list[DetectedAsset]]
+
+DETECTORS: dict[str, Detector] = {
+    "grid": lambda artifact_id, page, image, profile: detected_assets(
+        artifact_id, page, profile["kind"], detect_crops(image)),
+    "block-hex": lambda artifact_id, page, image, profile: detect_block_hex_assets(artifact_id, page, image),
+    "page-content": lambda artifact_id, page, image, profile: detected_sheet_asset(
+        artifact_id, page, profile["sheetKind"], detect_page_content(image)),
+}

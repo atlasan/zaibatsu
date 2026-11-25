@@ -66,6 +66,20 @@ def evaluate_card_drafts(build_dir: str = DEFAULT_BUILD, session_path: str = CAR
     return rows
 
 
+def card_scores(rows: list[dict]) -> dict:
+    """Aggregate card-vision rows: share of cards whose expected activates were all
+    detected, slot accuracy over cards that have a slot, and title-in-OCR rate."""
+    def rate(values):
+        values = [v for v in values if v is not None]
+        return round(sum(1 for v in values if v) / len(values), 3) if values else None
+    return {
+        "cards": len(rows),
+        "activatesRecall": rate([r["activates"][2] for r in rows]),
+        "slotAcc": rate([r["slot"][2] for r in rows]),
+        "titleInOCR": rate([r["titleInOCR"] for r in rows]),
+    }
+
+
 def evaluate_truth(build_dir: str = DEFAULT_BUILD, truth_path: str = BLOCKS_TRUTH) -> list[dict]:
     """Compare detection against the source-verified block ground truth
     (`blocks-truth.json`): open-edge count, bonus corners, space count, ICE dice.
@@ -196,16 +210,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"    zones exp={r['zonesExpected']} det={r['zonesDetected']}")
     print(f"AGGREGATE ({report['tiles']} tiles): zoneF1={report['zoneF1']} "
           f"edgeAcc={report['edgeAcc']} cornerAcc={report['cornerAcc']}")
+    cards = evaluate_card_drafts(build)
+    if cards:
+        print("\ncard vision vs human drafts (expected -> detected):")
+        for c in cards:
+            print(f"  {c['name']}: activates {c['activates'][0]}->{c['activates'][1]} ({'ok' if c['activates'][2] else 'MISS'}) "
+                  f"slot {c['slot'][0]}->{c['slot'][1]} ({'ok' if c['slot'][2] else 'miss' if c['slot'][2] is False else '-'}) "
+                  f"titleInOCR={c['titleInOCR']}")
+        score = card_scores(cards)
+        print(f"CARD AGGREGATE ({score['cards']} cards): activatesRecall={score['activatesRecall']} "
+              f"slotAcc={score['slotAcc']} titleInOCR={score['titleInOCR']}")
     truth = evaluate_truth(build)
     if truth:
         print("\nvs source ground truth (detected/expected):")
-        cards = evaluate_card_drafts(build)
-        if cards:
-            print("\ncard vision vs human drafts (expected -> detected):")
-            for c in cards:
-                print(f"  {c['name']}: activates {c['activates'][0]}->{c['activates'][1]} ({'ok' if c['activates'][2] else 'MISS'}) "
-                      f"slot {c['slot'][0]}->{c['slot'][1]} ({'ok' if c['slot'][2] else 'miss' if c['slot'][2] is False else '-'}) "
-                      f"titleInOCR={c['titleInOCR']}")
         for r in truth:
             print(f"  {r['name']}: edgesOpen={r['edgesOpen'][0]}/{r['edgesOpen'][1]} "
                   f"bonusCorners={r['bonusCorners'][0]}/{r['bonusCorners'][1]} "

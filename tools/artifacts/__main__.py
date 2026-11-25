@@ -12,9 +12,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from .pipeline import (contact_sheet, crop_asset, detected_assets, detected_sheet_asset,
-                       detect_block_hex_assets, detect_crops, detect_page_content, manifest_entry, pdftoppm_path,
+from .pipeline import (DETECTORS, contact_sheet, crop_asset, manifest_entry, pdftoppm_path,
                        render_pdf, source_catalog, verified_source, write_json)
+from .recipes import core_artifacts, profile_for, role_profile
 
 
 def repo_root() -> Path:
@@ -26,37 +26,18 @@ def output_root(repo: Path) -> Path:
 
 
 def kind_for(role: str) -> str:
-    return {
-        "blocks-a4": "block", "blocks-letter": "block", "action-cards": "action-card",
-        "control-cards": "control-card", "pawns": "pawn", "markers": "marker",
-        "chaos-card": "chaos-card", "block-backs": "block-back", "card-backs": "card-back",
-        "token-and-minihex-backs": "token-back",
-    }.get(role, role)
+    return role_profile(role)["kind"]
 
 
 def detector_for(role: str, requested: str) -> str:
-    if requested != "auto":
-        return requested
-    if role in {"blocks-a4", "blocks-letter"}:
-        return "block-hex"
-    if role in {"pawns", "markers"}:
-        return "page-content"
-    return "grid"
+    return role_profile(role)["detector"] if requested == "auto" else requested
 
 
 def sheet_kind_for(role: str) -> str:
-    return {
-        "blocks-a4": "block-sheet", "blocks-letter": "block-sheet",
-        "pawns": "pawn-sheet", "markers": "marker-sheet",
-    }.get(role, f"{kind_for(role)}-sheet")
+    return role_profile(role)["sheetKind"]
 
 
-CORE_ARTIFACTS = (
-    "sp-en-blocks-a4", "sp-en-pawns", "sp-en-markers",
-    "sp-en-action-cards", "sh-en-action-cards",
-    "sp-en-control-cards", "sh-en-control-cards",
-    "sh-en-blocks-a4", "sh-en-pawns", "sh-en-markers",
-)
+CORE_ARTIFACTS = core_artifacts()
 
 
 def artifact(args: argparse.Namespace) -> tuple[Path, dict]:
@@ -85,15 +66,11 @@ def detect(args: argparse.Namespace) -> int:
     if not path.exists():
         raise FileNotFoundError(f"render page first: {path}")
     image = Image.open(path)
-    detector = detector_for(item["role"], args.detector)
-    if detector == "grid":
-        assets = detected_assets(args.artifact, args.page, kind_for(item["role"]), detect_crops(image))
-    elif detector == "block-hex":
-        assets = detect_block_hex_assets(args.artifact, args.page, image)
-    elif detector == "page-content":
-        assets = detected_sheet_asset(args.artifact, args.page, sheet_kind_for(item["role"]), detect_page_content(image))
-    else:
+    profile = profile_for(item)
+    detector = profile["detector"] if args.detector == "auto" else args.detector
+    if detector not in DETECTORS:
         raise ValueError(f"unsupported detector: {detector}")
+    assets = DETECTORS[detector](args.artifact, args.page, image, profile)
     detections = {"version": 1, "artifactId": args.artifact, "page": args.page, "renderDpi": args.dpi,
                   "detector": detector,
                   "assets": [{"assetId": a.asset_id, "kind": a.kind, "ordinal": a.ordinal,
@@ -258,7 +235,7 @@ def parser() -> argparse.ArgumentParser:
     common.add_argument("--page", type=int, default=1)
     common.add_argument("--minimum-confidence", type=float, default=0.70)
     common.add_argument("--atlas-size", type=int, default=2048)
-    common.add_argument("--detector", choices=("auto", "grid", "block-hex", "page-content"), default="auto")
+    common.add_argument("--detector", choices=("auto", *DETECTORS), default="auto")
     root = argparse.ArgumentParser(description="Zaibatsu printable-artifact pipeline")
     commands = root.add_subparsers(dest="command", required=True)
     for name, func in (("render", render), ("detect", detect), ("extract", extract), ("atlas", atlas), ("build", build)):
@@ -272,7 +249,7 @@ def parser() -> argparse.ArgumentParser:
     refresh_common.add_argument("--pdftoppm")
     refresh_common.add_argument("--minimum-confidence", type=float, default=0.70)
     refresh_common.add_argument("--atlas-size", type=int, default=2048)
-    refresh_common.add_argument("--detector", choices=("auto", "grid", "block-hex", "page-content"), default="auto")
+    refresh_common.add_argument("--detector", choices=("auto", *DETECTORS), default="auto")
     refresh_parser = commands.add_parser("refresh-core", parents=[refresh_common])
     refresh_parser.set_defaults(func=refresh_core)
     verify_parser = commands.add_parser("verify")

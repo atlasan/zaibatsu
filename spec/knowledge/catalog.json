@@ -8720,6 +8720,30 @@
       }
     },
     {
+      "entryId": "doc/docs/artifacts/ingestion.md",
+      "kind": "doc",
+      "localId": "docs/artifacts/ingestion.md",
+      "title": "Ingestion: recipes, candidates and promotion",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/artifacts/ingestion.md"
+        ],
+        "docPaths": [
+          "DOCS/artifacts/ingestion.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "doc/docs/artifacts/readme.md",
       "kind": "doc",
       "localId": "docs/artifacts/readme.md",

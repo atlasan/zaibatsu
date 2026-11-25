@@ -27,7 +27,7 @@ fails closed when a grid cannot be detected or a crop falls below the configured
 confidence threshold. The detection preview and generated manifest live in
 `tmp/artifacts/`.
 
-`build` selects a detector from the catalogued source role. Regular cards use
+`build` selects a detector from the catalogued source role through its ingest recipe (`spec/ingest/<game>.recipe.json`, see [ingestion](ingestion.md)). Regular cards use
 the grid detector. Both English block PDFs use the source-layout `block-hex`
 cutter: it produces three individual, polygon-masked `*-pNN-cNN` block assets
 per page (24 for Speedrunners and 24 for Shadowraiders). English pawn and

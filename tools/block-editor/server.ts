@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join, resolve, sep } from "node:path";
 import { editorCoverageCatalog } from "./coverage.ts";
+import { loadCatalog, targetFor, visionCandidatePaths } from "../ingest-lib.ts";
 import { buildActionCardPatch, buildPatch, migrateSession, sha256, validateActionDeck, validateDocument, type ActionCardDocument, type AssetRecord, type BlockLayout, type EditorDocument, type EditorSession, type HexVisionTile } from "./model";
 import { createPlayScenario, createPlaySession, exportPlayTrace, getMovementOptions, getPlaySession, getPlayPlayerView, importPlayTrace, listPlayScenarios, resetPlaySession, submitPlayCommand, undoPlayCommand, type PlayCommand, type PlaySetup, type PlayTrace } from "./play";
 
@@ -67,7 +68,7 @@ function sessionPath(name: string) { return join(sessionsRoot, `${name}.editor.j
 function sessionNames() { return readdirSync(sessionsRoot).filter((name) => name.endsWith(".editor.json")).map((name) => basename(name, ".editor.json")); }
 function contentType(path: string) { return ({ ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".webp": "image/webp" } as Record<string, string>)[extname(path)] ?? "application/octet-stream"; }
 async function body<T>(request: Request): Promise<T> { return await request.json() as T; }
-function visionFor(asset: AssetRecord) { const candidates = [join(repoRoot, "tmp", "artifacts", "build", asset.artifactId, "hexvision", `${asset.artifactId}.vision.json`), join(repoRoot, "tools", "hexvision", "out", `${asset.artifactId}.vision.json`)]; const file = candidates.find(existsSync); if (!file) return null; const document = readJson<{ tiles?: HexVisionTile[] }>(file); return document.tiles?.find((tile) => tile.asset === asset.assetId) ?? null; }
+function visionFor(asset: AssetRecord) { const file = visionCandidatePaths(asset.artifactId, repoRoot).find(existsSync); if (!file) return null; const document = readJson<{ tiles?: HexVisionTile[] }>(file); return document.tiles?.find((tile) => tile.asset === asset.assetId) ?? null; }
 function visionsForAssets() { return Object.fromEntries(blockAssets().flatMap((asset) => { const vision = visionFor(asset); return vision ? [[asset.assetId, vision]] : []; })); }
 const cardZones = { title: [0, 0, .58, .20], "slot-type-banner": [.56, 0, .44, .22], "action-strip": [0, .80, 1, .20], attachment: [.56, .20, .44, .60], "main-face": [0, .20, .56, .60], "rule-text": [0, .20, 1, .60] };
 /** Bridge existing, generated v2 evidence while the next HexVision run writes
@@ -102,7 +103,10 @@ function actionCardVisionCatalog() {
   }
   return { visions, copyGroupCandidates };
 }
-function expansionForAsset(asset: AssetRecord) { return asset.assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners"; }
+const catalogGames = new Map(loadCatalog(repoRoot).map((item) => [item.id, item.game]));
+function expansionForAsset(asset: AssetRecord) { return catalogGames.get(asset.artifactId) ?? (asset.assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners"); }
+/** Promotion target from the ingest recipe (spec/ingest/<game>.recipe.json); tools/promote.ts applies the exported patch. */
+function recipeTarget(expansion: string, kind: "block" | "action-card") { const target = targetFor(expansion, kind); if (!target) throw new Error(`No ${kind} promotion target for ${expansion} in spec/ingest/${expansion}.recipe.json.`); return target.path; }
 
 const server = Bun.serve({
   port: Number(process.env.BLOCK_EDITOR_PORT ?? 4173),
@@ -173,8 +177,8 @@ const server = Bun.serve({
         const outputs = [] as Array<{ expansion: string; patch: string; report: string }>;
         for (const expansion of ["speedrunners", "shadowraiders"] as const) {
           const cards = documents.filter((document) => document.actionCard.expansion === expansion); if (!cards.length) continue;
-          const target = join(repoRoot, "spec", "data", expansion, "action-cards.json"); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
-          const patch = { format: "zaibatsu-editor-patch/v2", resourceType: "action-card", targetPath: `spec/data/${expansion}/action-cards.json`, baseDataSha256: base, targetAbsent: base === null, operations: cards.map((document) => ({ op: "add", path: "/cards/-", value: document.actionCard, sourceAssetId: document.source.assetId, provenance: document.provenance })) };
+          const targetPath = recipeTarget(expansion, "action-card"); const target = join(repoRoot, targetPath); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
+          const patch = { format: "zaibatsu-editor-patch/v2", resourceType: "action-card", targetPath, baseDataSha256: base, targetAbsent: base === null, operations: cards.map((document) => ({ op: "add", path: "/cards/-", value: document.actionCard, sourceAssetId: document.source.assetId, provenance: document.provenance })) };
           const report = { format: "zaibatsu-action-deck-review/v1", generatedAt: new Date().toISOString(), expansion, validation: { errors: [] }, cards: cards.map((document) => ({ assetIds: document.actionCard.assetRefs, cardId: document.actionCard.id, acceptedVisionFields: document.transcription.vision?.acceptedFields ?? [], rejectedVisionFields: document.transcription.vision?.rejectedFields ?? [], unresolvedVisionFields: (document.transcription.vision?.proposals?.candidates as Array<{ field?: string }> | undefined)?.map((candidate) => candidate.field).filter((field) => field && !document.transcription.vision?.acceptedFields?.includes(field) && !document.transcription.vision?.rejectedFields?.includes(field)) ?? [], copyGroupConfirmed: document.transcription.duplicateGroupConfirmed })) };
           const suffix = `${name}-${expansion}`; await Bun.write(join(exportsRoot, `${suffix}.patch.json`), `${JSON.stringify(patch, null, 2)}\n`); await Bun.write(join(exportsRoot, `${suffix}.report.json`), `${JSON.stringify(report, null, 2)}\n`); outputs.push({ expansion, patch: `tools/block-editor/exports/${suffix}.patch.json`, report: `tools/block-editor/exports/${suffix}.report.json` });
         }
@@ -183,8 +187,8 @@ const server = Bun.serve({
       if (url.pathname === "/api/export" && request.method === "POST") {
         const payload = await body<{ name: string; document: EditorDocument }>(request); const name = safeName(payload.name); if (!name) return json({ error: "Export name must use lowercase letters, digits, and hyphens." }, 400);
         const errors = validateDocument(payload.document, assetRecords(), blockLayouts().layouts[0]); if (errors.length) return json({ errors }, 400);
-        const isBlock = payload.document.resourceType === "block"; const expansion = isBlock ? payload.document.block.expansion : payload.document.actionCard.expansion; const filename = isBlock ? "blocks.json" : "action-cards.json"; const target = join(repoRoot, "spec", "data", expansion, filename); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
-        const patch = isBlock ? buildPatch(payload.document, base ?? "") : buildActionCardPatch(payload.document, base); const report = { format: "zaibatsu-editor-report/v2", generatedAt: new Date().toISOString(), documentId: payload.document.id, assetId: payload.document.source.assetId, knowledge: payload.document.knowledge ?? null, vision: visionFor(assetRecords().find((item) => item.assetId === payload.document.source.assetId)!), validation: { errors }, patchSha256: sha256(JSON.stringify(patch)) };
+        const isBlock = payload.document.resourceType === "block"; const expansion = isBlock ? payload.document.block.expansion : payload.document.actionCard.expansion; const targetPath = recipeTarget(expansion, isBlock ? "block" : "action-card"); const target = join(repoRoot, targetPath); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
+        const patch = isBlock ? buildPatch(payload.document, base ?? "", targetPath) : buildActionCardPatch(payload.document, base, targetPath); const report = { format: "zaibatsu-editor-report/v2", generatedAt: new Date().toISOString(), documentId: payload.document.id, assetId: payload.document.source.assetId, knowledge: payload.document.knowledge ?? null, vision: visionFor(assetRecords().find((item) => item.assetId === payload.document.source.assetId)!), validation: { errors }, patchSha256: sha256(JSON.stringify(patch)) };
         await Bun.write(join(exportsRoot, `${name}.patch.json`), `${JSON.stringify(patch, null, 2)}\n`); await Bun.write(join(exportsRoot, `${name}.report.json`), `${JSON.stringify(report, null, 2)}\n`); return json({ ok: true, patch: `tools/block-editor/exports/${name}.patch.json`, report: `tools/block-editor/exports/${name}.report.json` });
       }
       if (url.pathname.startsWith("/api/artifact/")) { const assetId = decodeURIComponent(url.pathname.slice("/api/artifact/".length)); const asset = manifest().assets.find((record) => record.assetId === assetId); const output = asset?.outputs?.png ? resolve(repoRoot, asset.outputs.png) : null; if (!asset || !output || !output.startsWith(`${repoRoot}${sep}`) || !existsSync(output)) return json({ error: "Local extracted image is unavailable. Run the artifact refresh first." }, 404); return new Response(Bun.file(output), { headers: { "Content-Type": contentType(output), "Cache-Control": "no-store" } }); }

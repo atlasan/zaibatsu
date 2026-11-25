@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/ingest-recipe.schema.json",
+  "$comment": "Printable backs shared by both products (catalog game \"shared\"). See DOCS/artifacts/ingestion.md.",
+  "game": "shared",
+  "core": [],
+  "profiles": [
+    {
+      "role": "block-backs",
+      "kind": "block-back",
+      "detector": "grid",
+      "sheetKind": "block-back-sheet"
+    },
+    {
+      "role": "card-backs",
+      "kind": "card-back",
+      "detector": "grid",
+      "sheetKind": "card-back-sheet"
+    },
+    {
+      "role": "token-and-minihex-backs",
+      "kind": "token-back",
+      "detector": "grid",
+      "sheetKind": "token-back-sheet"
+    }
+  ]
+}

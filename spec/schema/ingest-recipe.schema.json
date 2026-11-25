@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zaibatsu/spec/schema/ingest-recipe.schema.json",
+  "title": "Ingest recipe",
+  "description": "Per-product ingestion profile: for every catalogued printable role, how the artifacts pipeline cuts it, which hexvision analyzer proposes candidates, and which data file reviewed records are promoted into. One file per source-catalog game at spec/ingest/<game>.recipe.json. See DOCS/artifacts/ingestion.md.",
+  "type": "object",
+  "required": ["game", "core", "profiles"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "game": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The source-catalog game this recipe covers; must match the file name." },
+    "core": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Source artifacts rebuilt and re-promoted by `python -m tools.artifacts refresh-core`.",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/profile" }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "required": ["role", "kind", "detector", "sheetKind"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Source-catalog role this profile applies to." },
+        "kind": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Asset-manifest kind for individually cut components." },
+        "detector": { "enum": ["grid", "block-hex", "page-content"], "description": "Registered artifacts detector (tools/artifacts/pipeline.py DETECTORS)." },
+        "sheetKind": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Asset kind used when the page-content detector keeps a whole sheet." },
+        "analyzer": { "enum": ["block", "action-card"], "description": "Registered hexvision analyzer (tools/hexvision/__main__.py ANALYZERS). Omitted when cut assets get no vision candidates." },
+        "target": { "$ref": "#/$defs/target" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "description": "Where reviewed records for this role are promoted by tools/promote.ts.",
+      "required": ["path", "collection", "schema"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "pattern": "^spec/data/[a-z0-9-]+/[a-z0-9-]+\\.json$" },
+        "collection": { "type": "string", "pattern": "^[A-Za-z]+$" },
+        "schema": { "type": "string", "pattern": "^spec/schema/[a-z0-9-]+\\.schema\\.json$" }
+      }
+    }
+  }
+}
