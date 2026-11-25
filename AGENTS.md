@@ -29,6 +29,10 @@ in code. `DOCS/governance.md` defines authority and required updates.
 
 ## Workflow
 
+- **Setup:** `./setup.sh` (Linux/macOS) or `setup.bat` (Windows) installs every
+  toolchain and dependency and runs the quick checks. Python tools run from
+  `.venv` (`.venv/bin/python`); Go may live in `~/.local/go/bin`.
+
 - **Docs:** design decisions and canonical explanations live in `DOCS/`. Keep
   `DOCS/domain-model.md` as the shared model description. Register new authored
   docs in `DOCS/registry.json`; ADRs and generated transcripts retain their own

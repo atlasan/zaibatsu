@@ -42,6 +42,10 @@ impl/ts/dist/
 impl/ts/coverage/
 bun.lockb.bak
 
+# ── Python tooling (setup.sh / setup.bat) ─────────────────────
+.venv/
+.pytest_cache/
+
 # ── Scratch ───────────────────────────────────────────────────
 *.log
 tmp/

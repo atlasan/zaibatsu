@@ -32,6 +32,27 @@ tracked through the documentation and provenance workflow.
 
 ## Quick start
 
+**Install everything (one command)**
+
+```bash
+./setup.sh          # Linux / macOS
+```
+
+```bat
+setup.bat           :: Windows
+```
+
+Setup installs Bun and Go when they are missing (Go must be at least the
+version in `impl/go/go.mod`). Linux/macOS put Go in `~/.local/go` without sudo;
+Windows uses winget. It then installs the Bun packages for `impl/ts` and
+`tools/block-editor` from their lockfiles, the Python tooling (artifacts,
+hexvision, ruletext, pytest) into `.venv` from `requirements.txt`, and
+Playwright Chromium, and finally runs the quick checks. It only checks system
+tools: `pdftoppm` (Poppler, needed for PDF artifact extraction) and the optional
+`tesseract` OCR, printing the install command when they are missing. Rerunning
+it is safe. Options: `--no-browsers` / `--no-verify` (Windows: `-NoBrowsers` /
+`-NoVerify`).
+
 **Windows shortcuts**
 
 From the repository root, double-click or run these commands from `cmd.exe`:
@@ -42,6 +63,7 @@ From the repository root, double-click or run these commands from `cmd.exe`:
 | `run-editor.bat` | Start the local game-data editor at `http://localhost:4173/` (`/action-cards/` shares the same host). |
 | `stop-local-server.bat` | Stop the local tool process listening on port `4173`. |
 | `check-docs.bat` | Validate governed docs, rebuild knowledge, and validate specs/artifacts. |
+| `setup.bat` | Install all toolchains and dependencies, then run the quick checks. |
 | `test-engines.bat` | Run the Bun and Go regression suites. |
 
 The full check list is [`.github/localonly_workflows/verify.yml`](.github/localonly_workflows/verify.yml).

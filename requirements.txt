@@ -1,0 +1,6 @@
+# All Python tooling for the repo (artifact extraction, hexvision, ruletext) plus
+# the test runner. Installed into .venv by ./setup.sh or setup.bat.
+-r tools/artifacts/requirements.txt
+-r tools/hexvision/requirements.txt
+-r tools/ruletext/requirements.txt
+pytest>=8,<9
