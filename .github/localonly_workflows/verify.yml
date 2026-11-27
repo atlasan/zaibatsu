@@ -31,10 +31,13 @@ jobs:
       - run: bun tools/verify-artifacts.ts
       - run: bun tools/rules-coverage.ts --check
       - run: bun tools/verify-regression.ts
+      - run: bun tools/work-queue.ts --check
       - run: bun test
       - run: go test ./...
         working-directory: impl/go
       - run: bun run typecheck
+        working-directory: impl/ts
+      - run: bun run typecheck:tools
         working-directory: impl/ts
       - run: git diff --exit-code -- spec/knowledge/catalog.json spec/knowledge/relations.json spec/validation/manifest.json
       - run: bunx playwright install --with-deps chromium

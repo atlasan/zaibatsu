@@ -10,7 +10,8 @@
 //
 // Drift is a report: candidates are evidence, never authority. --strict fails
 // only for non-provisional records. Apply fails closed on a stale base hash, an
-// undeclared target, a schema violation or a duplicate id. See
+// undeclared target, a schema violation, a duplicate id or a leftover
+// tools/scaffold.ts placeholder. See
 // DOCS/artifacts/ingestion.md.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -119,7 +120,17 @@ export interface PatchOperation { op: string; path: string; value: Json; sourceA
 export interface EditorPatch { format: string; resourceType: string; targetPath: string; baseDataSha256: string | null; targetAbsent?: boolean; operations: PatchOperation[] }
 export interface ApplyResult { targetPath: string; added: string[]; provenancePath: string; provenanceAdded: string[]; knowledgeHintsSkipped: number; created: boolean }
 
-const PATCH_FORMATS: Record<string, string> = { "zaibatsu-editor-patch/v4": "block", "zaibatsu-editor-patch/v2": "action-card" };
+export const PATCH_FORMATS: Record<string, string> = { "zaibatsu-editor-patch/v4": "block", "zaibatsu-editor-patch/v2": "action-card" };
+
+/** Marks a value tools/scaffold.ts left for a reviewer to fill in; apply rejects any record still carrying one. */
+export const SCAFFOLD_PLACEHOLDER = "TODO(scaffold)";
+
+/** JSON paths of string values that still start with the scaffold placeholder. */
+export function placeholderPaths(value: unknown, path = "$"): string[] {
+  if (typeof value === "string") return value.startsWith(SCAFFOLD_PLACEHOLDER) ? [path] : [];
+  if (Array.isArray(value)) return value.flatMap((item, index) => placeholderPaths(item, `${path}[${index}]`));
+  return isObject(value) ? Object.entries(value).flatMap(([key, item]) => placeholderPaths(item, `${path}.${key}`)) : [];
+}
 
 /** Validate and apply an editor patch. Throws with every problem found; writes nothing unless all checks pass and dryRun is false. */
 export function applyPatch(patch: EditorPatch, options: { root?: string; dryRun?: boolean } = {}): ApplyResult {
@@ -156,6 +167,7 @@ export function applyPatch(patch: EditorPatch, options: { root?: string; dryRun?
     if (op.op !== "add" || op.path !== `/${collection}/-`) { problems.push(`${label}: only "add" to /${collection}/- is supported`); continue; }
     const id = String(op.value?.id);
     for (const message of schemaErrors(op.value, itemSchema)) problems.push(`${label} (${id}): ${message}`);
+    for (const placeholder of placeholderPaths(op.value)) problems.push(`${label} (${id}): ${placeholder} still holds a ${SCAFFOLD_PLACEHOLDER} placeholder`);
     if (ids.has(id)) problems.push(`${label}: ${collection} already contains id ${id}`);
     ids.add(id);
     if (!assetIds.has(op.sourceAssetId)) problems.push(`${label}: source asset ${op.sourceAssetId} is not in spec/assets/manifest.json`);

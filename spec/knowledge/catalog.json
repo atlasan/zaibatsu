@@ -9680,6 +9680,30 @@
       }
     },
     {
+      "entryId": "doc/docs/work-queue.md",
+      "kind": "doc",
+      "localId": "docs/work-queue.md",
+      "title": "Agent work queue",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/work-queue.md"
+        ],
+        "docPaths": [
+          "DOCS/work-queue.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "doc/readme.md",
       "kind": "doc",
       "localId": "readme.md",

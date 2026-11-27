@@ -87,9 +87,25 @@ bun tools/promote.ts apply tools/block-editor/exports/<name>.patch.json
   expansion other than the target game;
 - a record's source asset is not in `spec/assets/manifest.json` or is missing
   from its `assetRefs`.
+- a record still holds a `TODO(scaffold)` placeholder written by
+  `tools/scaffold.ts`.
 
 On success it appends the records and writes `<kind>/<id>` provenance into
 `spec/provenance/<game>.json`. If the target file does not exist yet, `apply`
 creates it. Knowledge hints are reported, not applied. Afterwards run
 `bun tools/validate-spec.ts`, `bun test` and `go test ./...`, then update the
 rule modules, parity and the backlog as `AGENTS.md` requires.
+
+## Work queue
+
+The [agent work queue](../work-queue.md) turns this flow into small items.
+`import-record` items in `tasks/queue.json` list reviewed assets that have no
+record in their recipe target. With `--live`, `review-candidate` and
+`fix-drift` items list unclaimed tiles and drifting records from `drift`.
+`bun tools/scaffold.ts record <id>` writes a patch skeleton under
+`tmp/patches/`. `apply` rejects it until every `TODO(scaffold)` placeholder is
+replaced. An import into a declared target file that does not exist yet is
+blocked (`target-file:<path>`): `bun tools/validate-spec.ts` validates every
+existing recipe target against its declared schema and fails until the file is
+in the validation manifest, so the file must be wired into validation and both
+loaders before records go into it.

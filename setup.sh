@@ -125,6 +125,7 @@ if [ "$VERIFY" = 1 ]; then
   bun test
   (cd impl/go && go test ./...)
   (cd impl/ts && bun run typecheck)
+  (cd impl/ts && bun run typecheck:tools)
   .venv/bin/python -m pytest -q tools/hexvision
   .venv/bin/python -m unittest discover -q -s tools/artifacts/tests
 fi

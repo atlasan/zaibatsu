@@ -216,7 +216,7 @@ for (const [id, title, docs, workflowTag] of [
     status: "cataloged",
     expansion: "shared",
     tags: ["status:cataloged", "game:shared", resourceTag("workflow-step"), workflowTag],
-    refs: { filePaths: docs, docPaths: docs, assetIds: [], sourceIds: [] },
+    refs: { filePaths: [...docs], docPaths: [...docs], assetIds: [], sourceIds: [] },
   });
 }
 
@@ -462,7 +462,19 @@ const graph = {
     || (left.note ?? "").localeCompare(right.note ?? "")),
 };
 
-writeJson(join(root, "spec/knowledge/catalog.json"), catalog);
-writeJson(join(root, "spec/knowledge/relations.json"), graph);
+const outputs: Array<[string, unknown]> = [["spec/knowledge/catalog.json", catalog], ["spec/knowledge/relations.json", graph]];
+if (process.argv.includes("--check")) {
+  // Compare with the files on disk (not git), so uncommitted but regenerated knowledge passes.
+  const stale = outputs.filter(([path, value]) => {
+    try { return readFileSync(join(root, path), "utf8") !== `${JSON.stringify(value, null, 2)}\n`; } catch { return true; }
+  }).map(([path]) => path);
+  if (stale.length) {
+    console.error(`error: ${stale.join(", ")} ${stale.length === 1 ? "is" : "are"} stale; run bun tools/build-knowledge.ts`);
+    process.exit(1);
+  }
+  console.log(`knowledge is current: ${catalog.entries.length} entries, ${graph.relations.length} relations`);
+  process.exit(0);
+}
+for (const [path, value] of outputs) writeJson(join(root, path), value);
 
 console.log(`knowledge build complete: ${catalog.entries.length} entries, ${graph.relations.length} relations`);

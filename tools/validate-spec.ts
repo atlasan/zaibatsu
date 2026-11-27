@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, relative, resolve } from "node:path";
 import {blockSourceErrors,controlCardSourceErrors} from "./validate-blocks.ts";
 import { allowComment, collectionSchema, schemaErrors, type Schema } from "./schema-lib.ts";
-import { recipeErrors } from "./ingest-lib.ts";
+import { loadRecipes, recipeErrors } from "./ingest-lib.ts";
 
 type Json = Record<string, unknown>;
 const root = resolve(import.meta.dir, "..");
@@ -32,7 +32,9 @@ function rel(path: string): string { return relative(root, path).replaceAll("\\"
 
 type ManifestEntry = { expansion: string; files: Array<{ path: string; sha256: string }> };
 
+const schemaValidated = new Set<string>();
 function validateFileAgainstSchema(path: string, schema: Schema, label: string): void {
+  schemaValidated.add(rel(path));
   const data = readJson(path);
   for (const message of schemaErrors(data, schema)) fail(`${label}: ${message}`);
 }
@@ -352,6 +354,16 @@ validationManifestEntries.push(buildValidationManifestEntry("shadowraiders", [
   join(root,"spec/data/shadowraiders/threats.json"),join(root,"spec/data/shadowraiders/missions.json"),join(root,"spec/data/shadowraiders/control-cards.json"),join(root,"spec/data/shadowraiders/modes.json"),
   join(root,"spec/schema/threat.schema.json"),join(root,"spec/schema/mission-card.schema.json"),join(root,"spec/schema/control-card.schema.json"),join(root,"spec/schema/mode.schema.json")
 ]));
+// Every promotion target declared by an ingest recipe is held to its declared schema once the file exists, and
+// must be wired into the validation manifest (and therefore the loaders) so imported records are never dead data.
+const manifestPaths = new Set(validationManifestEntries.flatMap((entry) => entry.files.map((file) => file.path)));
+const recipeTargets = new Map(loadRecipes(root).flatMap((recipe) => recipe.profiles.flatMap((profile) => profile.target ? [[profile.target.path, profile.target] as const] : [])));
+for (const target of [...recipeTargets.values()].sort((a, b) => a.path.localeCompare(b.path))) {
+  if (!existsSync(join(root, target.path))) continue;
+  if (!schemaValidated.has(target.path)) validateFileAgainstSchema(join(root, target.path), collectionSchema(target.collection, readJson(join(root, target.schema)) as Schema), target.path);
+  if (!manifestPaths.has(target.path)) fail(`recipe target ${target.path} exists but is not in the validation manifest or either loader; wire it into tools/validate-spec.ts, both loaders and DOCS/domain-model.md before importing records (see DOCS/work-queue.md#import-record)`);
+}
+
 if (failures.length) {
   for (const message of failures) console.error(`error: ${message}`);
   process.exit(1);

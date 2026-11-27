@@ -123,7 +123,12 @@ run:
 bun tools/validate-docs.ts
 bun tools/verify-artifacts.ts
 bun tools/validate-spec.ts
+bun tools/work-queue.ts --check
+(cd impl/ts && bun run typecheck:tools)
 ```
+
+To pick up queued work, use `bun tools/work-queue.ts next` and
+`bun tools/check-task.ts <id>`; see [the agent work queue](DOCS/work-queue.md).
 
 ## License
 

@@ -12,6 +12,7 @@ copying status into a second document.
 | Transcribing or interpreting rules | [structured rulesets](rules/README.md) | the game landing page, transcripts, provenance, and [lifecycle](lifecycle.md) |
 | Implementing a Go/TS mirror change | [parity contract](parity.md) | the affected rules module, `spec/`, and `tasks/BACKLOG.md` |
 | Maintaining content tools | [block-editor plan](block-editor-plan.md) | [artifacts](artifacts/README.md), [knowledge guide](knowledge/INDEX.md), and [governance](governance.md) |
+| Picking up queued import or implementation work | [agent work queue](work-queue.md) | `tasks/queue.json`, the item's rule module, and [parity contract](parity.md) |
 | Maintaining the local tester | [web-sandbox-plan](web-sandbox-plan.md) | [turn flow](turn-flow.md), [parity contract](parity.md), and `tools/block-editor/README.md` |
 
 ## Canonical document map
@@ -25,6 +26,7 @@ copying status into a second document.
 | Mirror contract | engine | [parity.md](parity.md) | Go/TypeScript structural and behavioral parity |
 | Delivery | delivery | [roadmap.md](roadmap.md), [../tasks/BACKLOG.md](../tasks/BACKLOG.md) | phase outcomes and ordered live work |
 | Lifecycle | delivery | [lifecycle.md](lifecycle.md) | required evidence from source to shipped behavior |
+| Work queue | delivery | [work-queue.md](work-queue.md) | generated agent work items, lanes, scaffolds and acceptance checks |
 | Decisions | engine | [adr/](adr/) | accepted, durable architecture and delivery decisions |
 | Sources and audit | sources | [artifacts/](artifacts/) | source catalog, rights, and artifact workflow |
 | Knowledge catalog | sources | [knowledge/](knowledge/) | human guide to machine-readable cross-references |

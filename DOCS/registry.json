@@ -125,6 +125,23 @@
       ]
     },
     {
+      "id": "work-queue",
+      "path": "DOCS/work-queue.md",
+      "title": "Agent work queue",
+      "class": "workflow",
+      "canonical": true,
+      "owner": "delivery",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "tasks/queue.json",
+        "spec/schema/work-queue.schema.json",
+        "tools/task-lib.ts",
+        "tools/work-queue.ts",
+        "tools/check-task.ts",
+        "tools/scaffold.ts"
+      ]
+    },
+    {
       "id": "roadmap",
       "path": "DOCS/roadmap.md",
       "title": "Roadmap",

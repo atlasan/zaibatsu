@@ -81,6 +81,7 @@ if (-not $NoVerify) {
   Invoke-Checked { bun test } "bun test"
   Push-Location impl/go; Invoke-Checked { go test ./... } "go test"; Pop-Location
   Push-Location impl/ts; Invoke-Checked { bun run typecheck } "typecheck"; Pop-Location
+  Push-Location impl/ts; Invoke-Checked { bun run typecheck:tools } "tools typecheck"; Pop-Location
   Invoke-Checked { & $venvPy -m pytest -q tools/hexvision } "hexvision tests"
   Invoke-Checked { & $venvPy -m unittest discover -q -s tools/artifacts/tests } "artifacts tests"
 }

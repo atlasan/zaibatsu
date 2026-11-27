@@ -13,6 +13,14 @@ phase, status and affected artifact areas.
 Complex work may add `tasks/T-NNN-<slug>.md`, but the backlog remains the
 canonical ordered list.
 
+`queue.json` is the generated agent work queue: small, independently checkable
+items derived from the coverage, rule-module, recipe and data ledgers. Do not
+edit it by hand. Regenerate it with `bun tools/work-queue.ts`, pick work with
+`bun tools/work-queue.ts next`, and verify an item with
+`bun tools/check-task.ts <id>`. See
+[the agent work queue](../DOCS/work-queue.md). The backlog stays the narrative
+record of each delivery wave.
+
 An implementation task is done only after shared spec/provenance (where
 applicable), both mirrors, parity documentation and equivalent tests are
 updated. Cite ADRs, rules digests and source catalog ids directly in a task when
