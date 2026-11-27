@@ -11,6 +11,7 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Enum values | typed string consts | string-literal union types |
 | Package / module dir | `internal/<layer>` | `src/<layer>` |
 | Tests | `*_test.go` (`go test`) | `*.test.ts` (`bun test`) |
+| Effect op (catalog id `attack-pawn`) | `internal/engine/op_attack_pawn.go`, tests `TestOpAttackPawn…` | `src/engine/op-attack-pawn.ts`, tests `test/op-attack-pawn.test.ts` |
 
 ## Layer ↔ directory map
 
@@ -103,6 +104,12 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Effective slots | `engine.EffectivePawnSlots(...)` | `effectivePawnSlots(...)` |
 | Canonical state snapshot | `engine.Snapshot(state)` | `snapshot(state)` |
 | Win check / winner | `engine` (internal `checkWin`) / `engine.Winner` | `win.ts` `checkWin` / `winner` ² |
+| Effect op definition | `engine.OpDef` | `OpDef` (`ops-define.ts`) |
+| Effect op context / effect / binding | `engine.OpContext` / `engine.OpEffect` / `engine.OpBinding` | `OpContext` / `OpEffect` / `OpBinding` |
+| Effect op surface / status | `engine.OpSurface` / `engine.OpStatus` | `OpSurface` / `OpStatus` |
+| Register an op | internal `registerOp(def)` from `init()` in `op_<snake_id>.go` | `defineOp({...})` exported as `op` from `op-<id>.ts`, listed in `ops-index.ts` `builtinOps()` (not exported from `index.ts`) |
+| Op index construction | internal `opIndex.add` (`newOpIndex`) | `indexOps(list)` (`ops-registry.ts`) — same rejection messages |
+| Bound op / registered ops | internal `boundOp(surface, kind)` / `registeredOps()` | `boundOp(surface, kind)` / `registeredOps()` (`ops-registry.ts`, lazily indexed; not exported from `index.ts`) |
 
 ¹ **Naming exception:** `delete` is a reserved word in JavaScript, so the TS
 export is `deleteAbility`. This is the only intentional name divergence; behavior
@@ -119,6 +126,11 @@ both sides).
 **shared**. A data or schema change is a single edit in the shared contract,
 then `bun tools/validate-spec.ts` refreshes the validation manifest both
 loaders require before they will read the bundle.
+
+`spec/engine/ops.json` (the effect-op catalog, ADR-0027) is a shared contract
+read only by the op parity tests and `tools/ops-lib.ts`. Neither engine loads
+it, and it is not in the validation manifest. If an engine ever loads it, it
+must join both expansion entries with a provisional-v1 fallback.
 
 ## Determinism contract
 
@@ -158,6 +170,7 @@ divergence here and compare states *modulo* RNG-internal fields.
 | Card attachment | ✅ | ✅ | attach to pawn/enemy/block, slot + cost checks, discard+refund on elimination/takeover; granted slots, recycle draw/hand modifiers, ICE-face / ICE-dice / Black-ICE modifiers, armor-style `defenseOverride`, ICE nullification, granted stealth reporting, and explicit attachment-granted movement activation with card / once-per-turn / `perTurn` / `d6` move-use budgets now resolve identically |
 | Bonus economy | ✅ | ✅ | bonus icons form from authored block corners, collect once when one player controls all three contributing blocks, and pay/refund attachment costs; identical across mirrors |
 | Typed effect execution | ✅ | ✅ | typed block `area-attack` and `place-pawn`, plus card-triggered `place-pawn`, execute in both mirrors with structured `pawn-placed` / combat events for the explicitly authored/tested slice; source accuracy is tracked independently |
+| Effect op registry | ✅ | ✅ | typed block effects dispatch through one-op-per-file registries (14 ops, 18 block bindings, 4 reserved) that equal `spec/engine/ops.json`; card dispatch moves in T-DATA-005 |
 | Block visual layout metadata | OK | OK | six entrances, bonus corners, asset refs, and the source-aligned 2–3–2 point-up placement layout; displayShape renders circle/capsule/compound source coverage only, with no effect or movement resolution |
 | Space-to-space movement | ✅ | ✅ | intra-block neighbours + rotation-aware cross-edge boundary hops; path/capacity/budget behavior is mirror-tested, while provisional data records still need source review |
 | Card-use: move / attach | ✅ | ✅ | card movement consumes its printed-budget card; attachment actions are live; attached effect grants/removals remain a separate gap |
@@ -507,3 +520,15 @@ Source protocol/checksum advances to v20/block-bonus-counters, older source trac
 SR-BOARD-022/SR-PAWN-009/T-RULES-048 add the bilingual Cleaner (B) block, pawn and control card on the existing place-controlled-pawn, defense, hand-size and space-arrow contracts. No engine branch or schema symbol is added. Both mirrors load the same non-provisional records: five spaces, all-open edges, high ICE 6, one V3 fragment, hand−1, unshielded defense faces 1 and 2, one hand-to-circuit arrow, and one classless pawn with card-activated movement, one-skull card Delete and Add-on/Weapon/Armor slots.
 
 Eight equivalent tests per mirror and golden/cleaner-b.json compare snapshots, options, views and ordered events through Search, placement, capture, hand limit, defense override, arrow rejection, attachment refund and same-controller retention, missing-piece rollback and last-marker victory. Sandbox replay, Undo and reset, and editor save/load of the target and arrow, use the same options. Source protocol/checksum advances to v21/cleaner-b-placement. Older source traces reject. Current source evidence refreshes because the added block changes the pile shuffle. The 22 frozen fixture files stay unchanged. The next printed tile is Cleaner A. No official mode is accepted.
+
+## Effect-op registry, block surface (T-DATA-004)
+
+ADR-0027 replaces the typed block-effect switch in both mirrors with an op registry. The 14 bound block kinds each moved verbatim into one op file per mirror (`op_<snake_id>.go` / `op-<id>.ts`), and the dispatcher now resolves `boundOp("block", kind)`. Reserved kinds (`all-players`, `custom`, `gain-control-card`, `modify-ice`) and string-form ids stay inert. The internal dispatcher gains the triggering slot; `ApplyBlockEffect`, `ApplyBlockEffectForTrigger` and their TS twins keep their signatures. TS `placePawnEffect` becomes exported for `op-place-pawn.ts`. The skull helper (`skullsFromBlockEffect` / `skullsFromEffect`) moves into the area-attack op file in each mirror. Card effects still use the legacy switch until T-DATA-005.
+
+`spec/engine/ops.json` catalogs the block surface, 14 ops and 18 bindings, checked by `tools/ops-lib.ts` from validate-spec. New tests per mirror: registry/catalog parity (including a directory listing that rejects stray or unregistered `op_*.go` / `op-*.ts` files), index rejection, and a shared 79-row dispatch characterization table (block kinds on both slots and direct calls, string form, card kinds with and without a coordinate and an empty player) plus reserved-kind inertness. Go adds four tests and TS five (TS also checks frozen definitions). `tools/ops-lib.test.ts` adds six. The characterization tables passed on the pre-move switch and are unchanged by the move.
+
+All feature goldens are byte-identical. The 22 frozen fixture files, the validation manifest and `rulesVersion` `source-v21` are unchanged, because no trace changes. Temporary mirror gaps, copied verbatim and recorded in the catalog:
+- T-DATA-008: constructor validator order differs between mirrors (pre-existing).
+- T-DATA-015: TS `firstOpenSpace` filters `blockSpace` and Go does not (place-pawn).
+- T-DATA-016: absent-vs-zero descriptor predicates differ (Go `== 0`/`== ""`, TS `=== undefined`). Controlled placement also reports a different guard message for a missing controlled block or pawn/card. Both mirrors reject.
+

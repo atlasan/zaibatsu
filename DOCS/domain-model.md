@@ -31,6 +31,7 @@ the engine.
   `lovedoll`, `cyberdeck`, `malware`, `trade-secret`, `explosive`, `brainchip`,
   `hazard`, `accelerator`, `e-synapse`, `bomb`, `mercenary`, `shadowraider`, …
 - **ThreatType** _(shadowraiders)_: `drone` | `token` | `mark` | `chaos`
+- **Block effect kind**: the schema enum in `spec/schema/block.schema.json`; each kind's disposition (op, reserved) is listed in the [effect-op catalog](../spec/engine/ops.json). See "Effect operation catalog" below.
 
 ## Value objects
 
@@ -538,3 +539,21 @@ Arms Industry uses exact four-space chain geometry, center/effect exclusions, fo
 ## Cleaner B controlled placement
 
 Cleaner (B) reuses `underControl.kind = place-controlled-pawn` with target `cleaner-b`. No new effect symbol is added. The block record carries the verified spaces: hand-size −1, unshielded defense faces 1 and 2, one hand-to-circuit arrow, high ICE face 6, one V3 bonus fragment, all-open edges and the unlimited matching pawn home. The pawn record is classless, has no ICE faces, card-activated one-skull Delete, card-activated movement without a printed step count, Add-on/Weapon/Armor slots, and shielded defense 1–4. Placement does not deploy the pawn; capture does, and immediate victory still stops first. See SR-BOARD-022 and SR-PAWN-009.
+
+## Effect operation catalog
+
+ADR-0027. An **effect op** is the executable unit behind a typed content effect. It has a surface-agnostic kebab id (`attack-pawn`, `place-pawn`) and exactly one handler file per mirror. The shared catalog `spec/engine/ops.json` lists every op with:
+- status, params schema and owning constructor validator;
+- resolution kind, pending-choice kind, suspension class, RNG use and events;
+- rules, data records, handlers, test evidence and goldens.
+
+Engines never read the catalog. Parity tests and `tools/ops-lib.ts` hold both registries and `spec/data` to it.
+
+- **Op status**: `implemented` (resolves the effect) | `blocked` (registered, always rejects because the rule is unresolved; today `return-control-marker`) | `planned` (catalogued, never registered).
+- **Binding**: `(surface, kind)` → disposition `op` (dispatched) | `reserved` (schema enum only, inert until T-DATA-009) | `delegated` (resolved by another engine path) | `legacy` (still on its old dispatcher). Binding triggers equal the slots the kind's constructor validator accepts; a kind with no validator lists every surface trigger.
+- **Surfaces**: `block` (triggers `inCybernet`, `underControl`) dispatches through the registry. Card effects move in T-DATA-005; attachment phase, pawn phase, space, prevention and control-marker effects follow as later ports.
+- **Op context** (`OpContext`): state, data, surface, triggering slot (`""` for a direct apply), source id, actor and coordinate, plus the event sink. For blocks, the source id is the placed block id, the actor is its owner (`""` when uncontrolled) and the coordinate is always set. The op reads randomness only through the state's seeded RNG.
+- **Op effect** (`OpEffect`): the authored block or card descriptor, never mutated.
+
+Ownership: `spec/engine/ops.json` changes together with both mirrors' op files. See [the catalog workflow](../spec/engine/README.md) and the parity rows in [the parity contract](parity.md).
+

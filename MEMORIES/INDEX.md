@@ -65,3 +65,4 @@ type: decision | domain | constraint | reference
 - [cleaner-b-placement.md](cleaner-b-placement.md) — decision: Cleaner B reuses controlled placement; white faces are defense.
 - [local-verification.md](local-verification.md) — decision: the verification recipe stays outside GitHub Actions and runs on this machine.
 - [agent-work-queue.md](agent-work-queue.md) — decision: tasks/queue.json is generated from ledgers; pick with next/lanes, verify with check-task.
+- [effect-op-registry.md](effect-op-registry.md) — decision: one op per file per mirror, registries equal spec/engine/ops.json, engines never read it.

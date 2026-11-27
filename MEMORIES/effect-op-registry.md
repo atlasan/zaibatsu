@@ -1,0 +1,9 @@
+---
+title: Effect ops live one per file and match the shared catalog
+type: decision
+---
+Typed effects dispatch through an op registry in each mirror (ADR-0027). Each op has one file per mirror: Go `impl/go/internal/engine/op_<snake_id>.go` registers from `init()` via `registerOp`, and TS `impl/ts/src/engine/op-<id>.ts` exports `op = defineOp(...)` listed in `ops-index.ts`. A binding table maps `(surface, kind)` to an op. Reserved kinds stay inert until T-DATA-009. `spec/engine/ops.json` is the catalog, and both registries must equal it (`TestOpRegistryMatchesCatalog`, `impl/ts/test/ops-catalog.test.ts`). `tools/ops-lib.ts` checks it from validate-spec.
+
+**Why:** One shared switch per mirror gave no proof that both languages handled the same kinds. A per-op file lets parallel agents add or port effects without conflicts, and the catalog makes every schema kind's disposition explicit.
+
+**How to apply:** Engines never read `ops.json`; it is not in the validation manifest. Keep TS registration lazy: never read an imported value at an op module's top level, and keep `ops-define.ts` type-only. In Go, never call `boundOp` from a package-level var initialiser. When moving legacy code into an op, copy it verbatim per mirror. Record any Go/TS difference as `knownDivergence` with a task id instead of fixing it in the move. The shared characterization tables must not change in a pure move.

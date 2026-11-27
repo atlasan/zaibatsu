@@ -12,13 +12,6 @@ const (
 	BlockEffectUnderControl BlockEffectTrigger = "underControl"
 )
 
-func skullsFromBlockEffect(effect *domain.BlockEffect) int {
-	if effect != nil && effect.Amount > 0 {
-		return effect.Amount
-	}
-	return 1
-}
-
 func amountFromCardEffect(effect domain.CardEffect) int {
 	if effect.Amount > 0 {
 		return effect.Amount
@@ -69,67 +62,21 @@ func placePawnEffect(s *domain.GameState, gd *domain.GameData, playerID string, 
 	return &EffectResolution{Kind: "place-pawn", Pawn: pawn}, nil
 }
 
-func applyTypedBlockEffect(s *domain.GameState, gd *domain.GameData, coord domain.Coord, effect *domain.BlockEffect, sinks ...*[]EngineEvent) (*EffectResolution, error) {
+// applyTypedBlockEffect dispatches a typed block effect through the op registry (ADR-0027).
+// Kinds with no bound op (reserved schema kinds) stay inert until T-DATA-009.
+func applyTypedBlockEffect(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, effect *domain.BlockEffect, sinks ...*[]EngineEvent) (*EffectResolution, error) {
 	if effect == nil {
 		return nil, nil
 	}
-	switch effect.Kind {
-	case "place-block-bonus":
-		return &EffectResolution{Kind: "block-bonus"}, PlaceBlockBonus(s, gd, coord, phaseEventSink(sinks))
-	case "collect-block-bonus":
-		return &EffectResolution{Kind: "block-bonus"}, CollectBlockBonus(s, gd, coord, phaseEventSink(sinks))
-	case "discard-hands-above-markers":
-		return &EffectResolution{Kind: "marker-hand-discard"}, DiscardHandsAboveMarkers(s, gd, coord, effect, phaseEventSink(sinks))
-	case "discard-pawn-attachments":
-		return &EffectResolution{Kind: "pending-block-detach"}, BeginBlockDetach(s, gd, coord)
-	case "attack-pawn":
-		return &EffectResolution{Kind: "pending-block-attack"}, BeginBlockAttack(s, gd, coord, effect)
-	case "place-controlled-pawn":
-		pawn, err := placeControlledPawn(s, gd, coord, effect.Target, phaseEventSink(sinks))
-		return &EffectResolution{Kind: "place-pawn", Pawn: pawn}, err
-	case "place-neutral-pawn":
-		return PlaceNeutralPawn(s, gd, coord, effect.Target)
-	case "controller-core":
-		return &EffectResolution{Kind: "controller-core"}, nil
-	case "gain-bonus-all-players":
-		if effect.Amount < 1 || effect.Target != "" {
-			return nil, fmt.Errorf("unsupported all-player bonus award descriptor")
-		}
-		if err := RequireBonusReserve(s, len(s.Players)*effect.Amount); err != nil {
-			return nil, err
-		}
-		ids := []string{}
-		for _, p := range s.Players {
-			if err := GrantBonusCounters(s, p.ID, effect.Amount); err != nil {
-				return nil, err
-			}
-			ids = append(ids, p.ID)
-		}
-		return &EffectResolution{Kind: "gain-bonus-all-players", PlayerIDs: ids, Amount: effect.Amount}, nil
-	case "sacrifice-per-player":
-		if err := BeginBlockSacrifices(s, gd, coord, effect); err != nil {
-			return nil, err
-		}
-		return &EffectResolution{Kind: "pending-sacrifice"}, nil
-	case "discard-per-controlled-pawn":
-		if err := BeginBlockDiscards(s, gd, coord); err != nil {
-			return nil, err
-		}
-		return &EffectResolution{Kind: "pending-discard"}, nil
-	case "return-control-marker":
-		return nil, fmt.Errorf("Cybernet marker removal is unresolved; Hacktivism remains provisional")
-	case "area-attack":
-		result, err := resolveDeleteAreaAtCoord(s, gd, coord, skullsFromBlockEffect(effect))
-		return &EffectResolution{Kind: "area-attack", Result: &result}, err
-	case "place-pawn":
-		placed := s.Cybernet.At(coord)
-		if placed == nil || placed.OwnerID == "" {
-			return nil, nil
-		}
-		return placePawnEffect(s, gd, placed.OwnerID, coord, effect.Target)
-	default:
-		return nil, nil
+	op := boundOp(OpSurfaceBlock, effect.Kind)
+	if op == nil {
+		return nil, nil // legacy default branch: reserved kinds stay inert until T-DATA-009
 	}
+	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceBlock, Trigger: string(trigger), Coord: &coord, Events: phaseEventSink(sinks)}
+	if placed := s.Cybernet.At(coord); placed != nil {
+		ctx.SourceID, ctx.Actor = placed.BlockID, placed.OwnerID
+	}
+	return op.Resolve(ctx, OpEffect{Block: effect})
 }
 
 func PlaceNeutralPawn(s *domain.GameState, gd *domain.GameData, coord domain.Coord, pawnID string) (*EffectResolution, error) {
@@ -178,10 +125,15 @@ func PlaceNeutralPawn(s *domain.GameState, gd *domain.GameData, coord domain.Coo
 }
 
 func ApplyBlockEffect(s *domain.GameState, gd *domain.GameData, coord domain.Coord, effect *domain.BlockEffect, sinks ...*[]EngineEvent) (*EffectResolution, error) {
+	return applyBlockEffectAt(s, gd, coord, "", effect, sinks...)
+}
+
+// applyBlockEffectAt is ApplyBlockEffect with the slot that triggered it ("" for a direct call).
+func applyBlockEffectAt(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, effect *domain.BlockEffect, sinks ...*[]EngineEvent) (*EffectResolution, error) {
 	if effect == nil || effect.Kind == "" {
 		return nil, nil
 	}
-	return applyTypedBlockEffect(s, gd, coord, effect, sinks...)
+	return applyTypedBlockEffect(s, gd, coord, trigger, effect, sinks...)
 }
 
 func ApplyBlockEffectForTrigger(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, sinks ...*[]EngineEvent) (*EffectResolution, error) {
@@ -195,9 +147,9 @@ func ApplyBlockEffectForTrigger(s *domain.GameState, gd *domain.GameData, coord 
 	}
 	switch trigger {
 	case BlockEffectInCybernet:
-		return ApplyBlockEffect(s, gd, coord, block.Effects.InCybernet, sinks...)
+		return applyBlockEffectAt(s, gd, coord, trigger, block.Effects.InCybernet, sinks...)
 	case BlockEffectUnderControl:
-		return ApplyBlockEffect(s, gd, coord, block.Effects.UnderControl, sinks...)
+		return applyBlockEffectAt(s, gd, coord, trigger, block.Effects.UnderControl, sinks...)
 	default:
 		return nil, nil
 	}

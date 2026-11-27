@@ -1,0 +1,50 @@
+// Op registry parity with spec/engine/ops.json (ADR-0027). Mirrors impl/go/internal/engine/ops_catalog_test.go.
+// Imports ops-registry.ts first (before any engine module) to exercise the lazy, TDZ-safe registration.
+import {indexOps,registeredOps} from "../src/engine/ops-registry.ts";
+import {defineOp,type OpDef} from "../src/engine/ops-define.ts";
+import {expect,test} from "bun:test";
+import {readFileSync,readdirSync} from "node:fs";
+import {join} from "node:path";
+import {readOpCatalog,repoRoot} from "./ops-catalog-reader.ts";
+
+// Grows as surfaces move onto the registry (card: T-DATA-005; Phase-5 surfaces later).
+const REGISTRY_SURFACES=new Set(["block"]);
+const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
+
+test("op registry matches spec/engine/ops.json in both directions",async()=>{
+  const catalog=readOpCatalog(),problems:string[]=[],registered=new Map(registeredOps().map(op=>[op.id,op]));
+  for(const c of catalog.ops){
+    const op=registered.get(c.id);
+    if(c.status==="planned"){if(op)problems.push(`op ${c.id} is planned in spec/engine/ops.json but registered in TS`);continue;}
+    if(!op){problems.push(`catalog op ${c.id} has no TS registration (bun tools/scaffold.ts op ${c.id})`);continue;}
+    registered.delete(c.id);
+    if(op.status!==c.status || !!op.eligible!==(c.eligibility.search!==null) || !!op.demand!==c.demand)problems.push(`op ${c.id}: TS status/eligible/demand diverge from spec/engine/ops.json`);
+    const file=`impl/ts/src/engine/op-${c.id}.ts`;
+    if(c.handlers?.ts!==file || ((await import(join(repoRoot,file))) as {op?:OpDef}).op!==op)problems.push(`op ${c.id} must be exported as \`op\` from ${file}`);
+    for(const ev of c.tests.ts)if(!readFileSync(join(repoRoot,ev.path),"utf8").includes(ev.contains))problems.push(`op ${c.id}: test evidence ${ev.path} does not contain "${ev.contains}"`);
+  }
+  for(const id of registered.keys())problems.push(`TS registers op ${id} that spec/engine/ops.json does not list`);
+  const files=readdirSync(join(repoRoot,"impl/ts/src/engine")).filter(name=>/^op-[a-z0-9-]+\.ts$/.test(name)).sort();
+  const expected=registeredOps().map(op=>`op-${op.id}.ts`).sort();
+  if(files.join()!==expected.join())problems.push(`op files ${files.join(",")} != registered ops ${expected.join(",")}`);
+  const want=catalog.bindings.filter(b=>REGISTRY_SURFACES.has(b.surface) && b.disposition==="op").map(b=>bindingString(b.surface,b.kind,b.op!,b.triggers)).sort();
+  const got=registeredOps().flatMap(op=>op.bindings.map(b=>bindingString(b.surface,b.kind,op.id,b.triggers))).sort();
+  expect(problems).toEqual([]);
+  expect(got).toEqual(want);
+});
+
+test("op index rejects incomplete, duplicate and rebinding ops",()=>{
+  const a=defineOp({id:"a",status:"implemented",bindings:[{surface:"block",kind:"k",triggers:[]}],resolve:()=>undefined});
+  expect(()=>indexOps([a,a])).toThrow(/duplicate op/);
+  expect(()=>indexOps([a,{...a,id:"b"}])).toThrow(/rebinds block\/k/);
+  expect(()=>indexOps([{...a,bindings:[]}])).toThrow(/needs an id/);
+  expect(()=>indexOps([{...a,status:"planned" as "implemented"}])).toThrow(/unsupported status/);
+  expect(indexOps([a]).ops.get("a")).toBe(a);
+});
+
+test("op definitions are frozen",()=>{
+  for(const op of registeredOps()){
+    expect(Object.isFrozen(op)).toBe(true);
+    for(const binding of op.bindings)expect(Object.isFrozen(binding) && Object.isFrozen(binding.triggers)).toBe(true);
+  }
+});

@@ -1,0 +1,56 @@
+# Effect-op catalog
+
+`ops.json` is the shared catalog of executable effect operations
+([ADR-0027](../../DOCS/adr/0027-effect-op-registry.md)). Its shape is
+[`spec/schema/ops-catalog.schema.json`](../schema/ops-catalog.schema.json).
+
+It is a **contract, not engine input**. Neither engine reads it at runtime,
+and it is not in `spec/validation/manifest.json`. Three checks hold it:
+
+- `TestOpRegistryMatchesCatalog` (Go) and `impl/ts/test/ops-catalog.test.ts`
+  (TS) require each mirror's op registry to equal it in both directions. They
+  compare ops, statuses, hook presence, the registering file and every
+  `disposition: "op"` binding with its triggers.
+- `tools/ops-lib.ts`, called from `bun tools/validate-spec.ts`, checks the
+  schema, canonical formatting and sort order. It requires each surface's
+  binding kinds to equal the schema enums named in `schemaKinds` (both
+  directions), binding triggers to be surface triggers, op `params` to use the
+  schema-lib subset, and every typed `spec/data` block effect to sit on a bound
+  slot, match its op's `params` (with `kind` removed) and appear in its op's
+  `data` list. Handlers, test evidence, goldens and rule ids must exist.
+- The shared characterization tables (`ops_characterization_test.go` /
+  `ops-characterization.test.ts`) pin dispatch results for every bound,
+  reserved and string-form kind.
+
+## Vocabulary
+
+- **Op**: a surface-agnostic kebab id with one handler file per mirror:
+  `impl/go/internal/engine/op_<snake_id>.go` (registered in `init()`) and
+  `impl/ts/src/engine/op-<id>.ts` (listed in `ops-index.ts`).
+- **Status**: `implemented` (resolves the effect), `blocked` (registered, but
+  always rejects because the rule is unresolved) or `planned` (catalogued,
+  never registered).
+- **Binding**: `(surface, kind)` mapped to a disposition:
+  - `op`: dispatched to the named op;
+  - `reserved`: schema enum only, inert until T-DATA-009 rejects it;
+  - `delegated`: resolved by another engine path;
+  - `legacy`: still on its old dispatcher.
+- **Binding triggers** equal exactly what the kind's constructor validator
+  accepts. A kind without a validator lists every surface trigger.
+- **`events`** are event types the op's own code appends, from its resolver or
+  its choice responder. Events from shared elimination and cleanup helpers are
+  not listed. **`callerEvents`** are emitted by the trigger site, not the op.
+- **`actorScoped`** marks an op whose resolver takes its acting player from
+  the context actor.
+- **`eligibility.search`** and **`demand`** describe the registry's search
+  eligibility and bonus demand hooks. They stay `null`/`false` until T-DATA-006
+  moves those clauses onto the ops. `vectors` arrive with T-DATA-006/007.
+
+## Workflow
+
+1. Edit `ops.json` and keep it canonical (`JSON.stringify(x, null, 2)` plus a
+   newline): ops sorted by id, bindings by surface then kind.
+2. Change both mirrors' op files (and `ops-index.ts`) to match.
+3. Run `bun tools/validate-spec.ts`, `go test ./...` and `bun test`.
+4. Update [the parity contract](../../DOCS/parity.md) and
+   [the domain model](../../DOCS/domain-model.md).

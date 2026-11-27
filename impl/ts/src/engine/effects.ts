@@ -1,12 +1,6 @@
-import {placeBlockBonus,collectBlockBonus} from "./block-bonus.ts";
-import {beginBlockDetach} from "./block-detach.ts";
-import {discardHandsAboveMarkers} from "./block-hand-discards.ts";
-import {beginBlockAttack} from "./block-attacks.ts";
-import {placeControlledPawn} from "./controlled-placement.ts";
 import type {EngineEvent} from "./index.ts";
-import {grantBonusCounters,requireBonusReserve} from "./bonus-pool.ts";
-import {beginBlockSacrifices} from "./block-sacrifices.ts";
-import {beginBlockDiscards} from "./block-discards.ts";
+import {grantBonusCounters} from "./bonus-pool.ts";
+import {boundOp} from "./ops-registry.ts";
 import { setPawnControl } from "./control.ts";
 import { gainPawnControl } from "./control-markers.ts";
 import type { Coord } from "../domain/hex.ts";
@@ -22,7 +16,7 @@ import {
   type GameData,
   type GameState,
 } from "../domain/types.ts";
-import { resolveDeleteAreaAtCoord, type DeleteAreaResult } from "./combat.ts";
+import type { DeleteAreaResult } from "./combat.ts";
 import { canEndOn } from "./movement.ts";
 
 export type BlockEffectTrigger = "inCybernet" | "underControl";
@@ -38,10 +32,6 @@ export type EffectResolution =
   | { kind: "area-attack"; result: DeleteAreaResult }
   | { kind: "place-pawn"; pawn: PawnOnBoard }
   | { kind: "gain-bonus"; playerId: string; amount: number };
-
-function skullsFromEffect(effect: Exclude<BlockEffect, string>): number {
-  return Number.isInteger(effect.amount) && effect.amount! > 0 ? effect.amount! : 1;
-}
 
 function amountFromCardEffect(effect: CardEffect): number {
   return Number.isInteger(effect.amount) && effect.amount! > 0 ? effect.amount! : 1;
@@ -64,7 +54,7 @@ function firstOpenSpace(
   return undefined;
 }
 
-function placePawnEffect(
+export function placePawnEffect(
   s: GameState,
   gd: GameData,
   playerId: string,
@@ -84,39 +74,20 @@ function placePawnEffect(
   return { kind: "place-pawn", pawn };
 }
 
+/** Dispatches a typed block effect through the op registry (ADR-0027); kinds with no bound op stay inert until T-DATA-009. */
 function applyTypedBlockEffect(
   s: GameState,
   gd: GameData,
   coord: Coord,
+  trigger: BlockEffectTrigger | "",
   effect: Exclude<BlockEffect, string> | undefined,
   events:EngineEvent[],
 ): EffectResolution | undefined {
   if (!effect) return undefined;
-  switch (effect.kind) {
-    case "place-block-bonus":placeBlockBonus(s,gd,coord,events);return {kind:"block-bonus"};
-    case "collect-block-bonus":collectBlockBonus(s,gd,coord,events);return {kind:"block-bonus"};
-    case "discard-hands-above-markers":discardHandsAboveMarkers(s,gd,coord,effect,events);return {kind:"marker-hand-discard"};
-    case "discard-pawn-attachments":beginBlockDetach(s,gd,coord);return {kind:"pending-block-detach"};
-    case "attack-pawn":beginBlockAttack(s,gd,coord,effect);return {kind:"pending-block-attack"};
-    case "place-controlled-pawn": return {kind:"place-pawn",pawn:placeControlledPawn(s,gd,coord,effect.target,events)};
-    case "controller-core": return {kind:"controller-core"};
-    case "gain-bonus-all-players": {
-      if(!Number.isInteger(effect.amount) || effect.amount!<1 || effect.target!==undefined)throw new Error("unsupported all-player bonus award descriptor");
-      requireBonusReserve(s,s.players.length*effect.amount!);for(const p of s.players)grantBonusCounters(s,p.id,effect.amount!);return {kind:"gain-bonus-all-players",playerIds:s.players.map(p=>p.id),amount:effect.amount!};
-    }
-    case "sacrifice-per-player": beginBlockSacrifices(s,gd,coord,effect);return {kind:"pending-sacrifice"};
-    case "discard-per-controlled-pawn": beginBlockDiscards(s,gd,coord);return {kind:"pending-discard"};
-    case "return-control-marker": throw new Error("Cybernet marker removal is unresolved; Hacktivism remains provisional");
-    case "area-attack":
-      return { kind: "area-attack", result: resolveDeleteAreaAtCoord(s, gd, coord, skullsFromEffect(effect)) };
-    case "place-neutral-pawn": return placeNeutralPawn(s,gd,coord,effect.target);
-    case "place-pawn": {
-      const ownerId = s.cybernet.at(coord)?.ownerId ?? "";
-      return ownerId ? placePawnEffect(s, gd, ownerId, coord, effect.target) : undefined;
-    }
-    default:
-      return undefined;
-  }
+  const op = boundOp("block", effect.kind);
+  if (!op) return undefined; // legacy default branch: reserved kinds stay inert until T-DATA-009
+  const placed = s.cybernet.at(coord);
+  return op.resolve({state:s,data:gd,surface:"block",trigger,sourceId:placed?.blockId ?? "",actor:placed?.ownerId ?? "",coord,events},{block:effect});
 }
 
 /** Placement-triggered pieces enter on their matching printed pawn space, uncontrolled. */
@@ -141,7 +112,7 @@ export function applyBlockEffect(
   events:EngineEvent[]=[],
 ): EffectResolution | undefined {
   if (!effect || typeof effect === "string") return undefined;
-  return applyTypedBlockEffect(s, gd, coord, effect,events);
+  return applyTypedBlockEffect(s, gd, coord, "", effect,events);
 }
 
 export function applyBlockEffectForTrigger(
@@ -155,7 +126,9 @@ export function applyBlockEffectForTrigger(
   if (!placed) return undefined;
   const block = blockById(gd, placed.blockId);
   if (!block) return undefined;
-  return applyBlockEffect(s, gd, coord, trigger === "inCybernet" ? block.effects?.inCybernet : block.effects?.underControl,events);
+  const effect = trigger === "inCybernet" ? block.effects?.inCybernet : block.effects?.underControl;
+  if (!effect || typeof effect === "string") return undefined;
+  return applyTypedBlockEffect(s, gd, coord, trigger, effect, events);
 }
 
 function cardEffectsForTrigger(

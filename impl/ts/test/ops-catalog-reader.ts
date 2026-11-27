@@ -1,0 +1,17 @@
+// Typed view of spec/engine/ops.json for the op parity and characterization tests (ADR-0027).
+// Engines never read the catalog; only tests and tools/ops-lib.ts do.
+import {readFileSync} from "node:fs";
+import {join} from "node:path";
+
+export const repoRoot=join(import.meta.dir,"../../..");
+export interface CatalogEvidence{path:string;contains:string}
+export interface CatalogOp{
+  id:string;status:"implemented"|"blocked"|"planned";demand:boolean;eligibility:{search:string|null};
+  handlers:{go:string;ts:string}|null;tests:{go:CatalogEvidence[];ts:CatalogEvidence[]};
+}
+export interface CatalogBinding{surface:string;kind:string;triggers:string[];disposition:"op"|"reserved"|"delegated"|"legacy";op?:string}
+export interface OpCatalog{ops:CatalogOp[];bindings:CatalogBinding[]}
+
+export function readOpCatalog():OpCatalog{
+  return JSON.parse(readFileSync(join(repoRoot,"spec/engine/ops.json"),"utf8")) as OpCatalog;
+}

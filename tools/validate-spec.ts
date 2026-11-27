@@ -9,6 +9,7 @@ import { join, relative, resolve } from "node:path";
 import {blockSourceErrors,controlCardSourceErrors} from "./validate-blocks.ts";
 import { allowComment, collectionSchema, schemaErrors, type Schema } from "./schema-lib.ts";
 import { loadRecipes, recipeErrors } from "./ingest-lib.ts";
+import { opsCatalogErrors } from "./ops-lib.ts";
 
 type Json = Record<string, unknown>;
 const root = resolve(import.meta.dir, "..");
@@ -254,6 +255,7 @@ validateFileAgainstSchema(join(root, "spec/data/shadowraiders/threats.json"), co
 validateFileAgainstSchema(join(root, "spec/data/shadowraiders/missions.json"), collectionSchema("missions", missionCardSchema), "shadowraiders/missions.json");
 for(const error of blockSourceErrors((readJson(join(root,"spec/data/speedrunners/blocks.json")).blocks as Json[])??[],(readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
 for(const error of controlCardSourceErrors((readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
+for (const error of opsCatalogErrors(root)) fail(error);
 
 // The knowledge layer is the canonical cross-reference index across sources, assets, data, and docs.
 if (knowledgeTaxonomy.taxonomyVersion !== 1) fail("spec/knowledge/taxonomy.json must declare taxonomyVersion 1");

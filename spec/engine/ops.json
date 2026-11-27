@@ -1,0 +1,1251 @@
+{
+  "$comment": "Effect-op catalog (ADR-0027). Both mirrors' op registries must equal it (TestOpRegistryMatchesCatalog, impl/ts/test/ops-catalog.test.ts). Engines never read this file. Canonical format: JSON.stringify(x, null, 2) plus newline; ops sorted by id; bindings sorted by surface, kind. See spec/engine/README.md.",
+  "catalogVersion": 1,
+  "surfaces": [
+    {
+      "id": "block",
+      "dispatch": "registry",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "schemaKinds": [
+        "spec/schema/block.schema.json#/$defs/effect/oneOf/1/properties/kind/enum"
+      ],
+      "actor": "owner of the placed source block, empty when uncontrolled",
+      "coord": "source block coordinate"
+    }
+  ],
+  "ops": [
+    {
+      "id": "area-attack",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Roll `amount` skulls (default 1) once and apply that roll to every pawn on the source block, eliminating each pawn the roll defeats.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "area-attack",
+      "choice": null,
+      "events": [],
+      "callerEvents": [
+        "roll"
+      ],
+      "rng": true,
+      "rules": [],
+      "provenance": "legacy synthetic effect exercised only by engine tests (data-haven override); no printed block in spec/data uses it",
+      "data": [],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_area_attack.go",
+        "ts": "impl/ts/src/engine/op-area-attack.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/effects_test.go",
+            "contains": "TestApplyBlockEffectAreaAttack"
+          },
+          {
+            "path": "impl/go/internal/engine/effects_test.go",
+            "contains": "TestApplyBlockEffectForTriggerUsesPlacedBlockEffect"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/effects.test.ts",
+            "contains": "typed area-attack effects resolve against every pawn on the block"
+          },
+          {
+            "path": "impl/ts/test/effects.test.ts",
+            "contains": "trigger lookup reads the placed block's typed effect"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "attack-pawn",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The source block's controller may make one Delete attack of `amount` skulls against one pawn on a physically adjacent block.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "scope",
+          "optional"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "const": "adjacent-blocks"
+          },
+          "optional": {
+            "const": true
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBlockAttack",
+        "ts": "validateBlockAttack"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": "pending-block-attack",
+      "choice": "block-attack",
+      "events": [
+        "block-attack-targeted",
+        "roll"
+      ],
+      "callerEvents": [],
+      "rng": true,
+      "rules": [
+        "SR-BOARD-015"
+      ],
+      "data": [
+        "yakuza"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_attack_pawn.go",
+        "ts": "impl/ts/src/engine/op-attack-pawn.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/yakuza_test.go",
+            "contains": "TestYakuzaBilingualGeometryAndSharedAttackPreventionEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/yakuza_test.go",
+            "contains": "TestYakuzaDescriptorValidationAndIsolatedStrictAcceptance"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/yakuza.test.ts",
+            "contains": "Yakuza: bilingual geometry, flat defense and adjacent attack/prevention windows share byte evidence"
+          },
+          {
+            "path": "impl/ts/test/yakuza.test.ts",
+            "contains": "Yakuza: malformed attack descriptors fail construction"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/yakuza.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "collect-block-bonus",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The source block's controller collects the physical bonus counter held on the block, once; later controllers receive nothing.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBlockBonus",
+        "ts": "validateBlockBonus"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "block-bonus",
+      "choice": null,
+      "events": [
+        "bonus-collected"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-021"
+      ],
+      "data": [
+        "arms-industry"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_collect_block_bonus.go",
+        "ts": "impl/ts/src/engine/op-collect-block-bonus.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/arms_industry_test.go",
+            "contains": "TestArmsIndustryBilingualFundedPlacementCollectionAndSharedByteEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/arms_industry_test.go",
+            "contains": "TestArmsTakeoverNeverMintsASecondCounterOrChangesReceipt"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/arms-industry.test.ts",
+            "contains": "Arms Industry: bilingual geometry, funded placement, icon-before-block collection"
+          },
+          {
+            "path": "impl/ts/test/arms-industry.test.ts",
+            "contains": "Arms Industry: capturing and taking over never mint a second counter"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/arms-industry.json"
+      ],
+      "gaps": [
+        "T-RULES-031: reserve-shortage policy keeps strict official construction rejecting the place/collect pair"
+      ],
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "controller-core",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "While the block is controlled, its controller may use the named unlimited special space as a Central Core Reboot destination.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateControllerCore",
+        "ts": "validateControllerCore"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "controller-core",
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-013"
+      ],
+      "data": [
+        "clandestine-broadcast"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_controller_core.go",
+        "ts": "impl/ts/src/engine/op-controller-core.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/broadcast_test.go",
+            "contains": "TestBroadcastBilingualGeometryAndSharedRebootEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/broadcast_test.go",
+            "contains": "TestBroadcastDescriptorValidationAndStrictHandlerAcceptance"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/broadcast.test.ts",
+            "contains": "Broadcast: bilingual special space, exact ICE and optional Core use"
+          },
+          {
+            "path": "impl/ts/test/broadcast.test.ts",
+            "contains": "Broadcast: malformed permissions fail construction"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/broadcast.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "discard-hands-above-markers",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every player with more than `markerThreshold` physical control markers in the Cybernet discards their whole hand.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "markerThreshold"
+        ],
+        "properties": {
+          "markerThreshold": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateMarkerHandDiscard",
+        "ts": "validateMarkerHandDiscard"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "marker-hand-discard",
+      "choice": null,
+      "events": [
+        "block-hand-discarded",
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-016"
+      ],
+      "data": [
+        "corporate-scandal"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_hands_above_markers.go",
+        "ts": "impl/ts/src/engine/op-discard-hands-above-markers.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/corporate_scandal_test.go",
+            "contains": "TestCorporateScandalSixthMarkerAllHandsPaymentAndDuplicateConservation"
+          },
+          {
+            "path": "impl/go/internal/engine/corporate_scandal_test.go",
+            "contains": "TestCorporateScandalDescriptorValidationAndIsolatedStrictAcceptance"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/corporate-scandal.test.ts",
+            "contains": "Corporate Scandal: the newly placed sixth marker triggers every qualifying hand"
+          },
+          {
+            "path": "impl/ts/test/corporate-scandal.test.ts",
+            "contains": "Corporate Scandal: malformed thresholds, trigger and cost/target additions fail construction"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/corporate-scandal.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "discard-pawn-attachments",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The source block's controller must choose one live Cybernet pawn; every attachment on it is discarded and refunded.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "const": "cybernet"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBlockDetach",
+        "ts": "validateBlockDetach"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": "pending-block-detach",
+      "choice": "block-detach",
+      "events": [
+        "block-attachments-discarded",
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-017"
+      ],
+      "data": [
+        "black-clinic"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_pawn_attachments.go",
+        "ts": "impl/ts/src/engine/op-discard-pawn-attachments.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/black_clinic_test.go",
+            "contains": "TestBlackClinicBilingualGeometryDecisionsCleanupAndHandRecyclingSharedByteEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/black_clinic_test.go",
+            "contains": "TestBlackClinicMalformedDescriptorsHandSpacesAndIsolatedStrictAcceptance"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/black-clinic.test.ts",
+            "contains": "Black Clinic: bilingual geometry, target decision, physical cleanup"
+          },
+          {
+            "path": "impl/ts/test/black-clinic.test.ts",
+            "contains": "Black Clinic: invalid scope/timing/costs"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/black-clinic.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "discard-per-controlled-pawn",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every player privately commits one hand-card discard per pawn they control; all discards apply together in stable seat order.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "batch",
+      "resolution": "pending-discard",
+      "choice": "block-discard",
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-009"
+      ],
+      "data": [
+        "chiba-city"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_per_controlled_pawn.go",
+        "ts": "impl/ts/src/engine/op-discard-per-controlled-pawn.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/sprawl_test.go",
+            "contains": "TestSprawlGeometryAndSharedCommitmentEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/sprawl_test.go",
+            "contains": "TestSprawlShortfallAndHacktivismDoNotSilentlySkipRules"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/sprawl.test.ts",
+            "contains": "Sprawl: bilingual page-one geometry and independent player commitments share full evidence"
+          },
+          {
+            "path": "impl/ts/test/sprawl.test.ts",
+            "contains": "Sprawl: shortfalls preserve the revealed paid Search"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/sprawl.json"
+      ],
+      "gaps": [
+        "T-RULES-026: global commitment order and hand shortfall remain provisional interpretations"
+      ],
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "gain-bonus-all-players",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every player, in s.Players order, takes `amount` counters from the physical reserve; the whole award rejects on shortfall.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateGlobalBonusEffect",
+        "ts": "validateGlobalBonusEffect"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "gain-bonus-all-players",
+      "choice": null,
+      "events": [],
+      "callerEvents": [
+        "bonus-awarded"
+      ],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-012"
+      ],
+      "data": [
+        "copyleft"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_gain_bonus_all_players.go",
+        "ts": "impl/ts/src/engine/op-gain-bonus-all-players.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/copyleft_test.go",
+            "contains": "TestCopyleftFourPlayerAwardAndDetachedPublicPoolQueries"
+          },
+          {
+            "path": "impl/go/internal/engine/copyleft_test.go",
+            "contains": "TestCopyleftMalformedAmountsTargetsAndTiming"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/copyleft.test.ts",
+            "contains": "Copyleft: all four players receive reserve counters once"
+          },
+          {
+            "path": "impl/ts/test/copyleft.test.ts",
+            "contains": "Copyleft: malformed amount, phantom target and wrong trigger"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/copyleft.json"
+      ],
+      "gaps": [
+        "T-RULES-030/031: reserve exhaustion policy keeps strict official construction rejecting the award"
+      ],
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "place-block-bonus",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Put one physical bonus counter from the reserve on the newly placed source block, rejecting the placement on shortfall.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "const": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBlockBonus",
+        "ts": "validateBlockBonus"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "block-bonus",
+      "choice": null,
+      "events": [
+        "bonus-counter-placed"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-021"
+      ],
+      "data": [
+        "arms-industry"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_place_block_bonus.go",
+        "ts": "impl/ts/src/engine/op-place-block-bonus.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/arms_industry_test.go",
+            "contains": "TestArmsRevealAllocatesNothingPlacementHasOnePublicDetachedCounterAndPureOptions"
+          },
+          {
+            "path": "impl/go/internal/engine/arms_industry_test.go",
+            "contains": "TestArmsMalformedPairsAndDisguisedOfficialContentRejectInsteadOfIgnoring"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/arms-industry.test.ts",
+            "contains": "Arms Industry: reveal allocates nothing, funded placement holds one public counter"
+          },
+          {
+            "path": "impl/ts/test/arms-industry.test.ts",
+            "contains": "Arms Industry: malformed effect pairs and disguised official content reject"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/arms-industry.json"
+      ],
+      "gaps": [
+        "T-RULES-031: reserve-shortage policy keeps strict official construction rejecting the place/collect pair"
+      ],
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "place-controlled-pawn",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Put the named physical pawn on its matching printed space of the source block under the block controller, relocating it and transferring its control card if needed.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateControlledPlacement",
+        "ts": "validateControlledPlacement"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "place-pawn",
+      "choice": null,
+      "events": [
+        "card-discarded",
+        "control-changed",
+        "pawn-placed",
+        "pawn-relocated"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-014",
+        "SR-BOARD-018",
+        "SR-BOARD-019",
+        "SR-BOARD-020",
+        "SR-BOARD-022"
+      ],
+      "data": [
+        "cleaner-b",
+        "combat-prototypes",
+        "engineering-war",
+        "military-development",
+        "pink-district"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_place_controlled_pawn.go",
+        "ts": "impl/ts/src/engine/op-place-controlled-pawn.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/gynoid_test.go",
+            "contains": "TestGynoidPinkBilingualRecordsAndSharedByteEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/cleaner_b_test.go",
+            "contains": "TestCleanerBPlacementDeploysNothingAndCaptureUsesTheOnePhysicalPawn"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/gynoid.test.ts",
+            "contains": "Pink District and Gynoid: bilingual records, physical placement"
+          },
+          {
+            "path": "impl/ts/test/cleaner-b.test.ts",
+            "contains": "Cleaner B: placement deploys nothing; capture uses the one physical pawn"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/cleaner-b.json",
+        "golden/drone-probe.json",
+        "golden/drone-turret.json",
+        "golden/engineering-war.json",
+        "golden/gynoid.json"
+      ],
+      "knownDivergence": "Guard order differs in the rejection message only: Go checks the controlled block first and the matching pawn/card second, TS combines both guards under the first message. Copied verbatim per mirror; T-DATA-016.",
+      "vectors": []
+    },
+    {
+      "id": "place-neutral-pawn",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Put the named physical pawn from the reserve on its one matching printed pawn space of the source block, free of player control.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "place-pawn",
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-006",
+        "SR-BOARD-007"
+      ],
+      "data": [
+        "idoru"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_place_neutral_pawn.go",
+        "ts": "impl/ts/src/engine/op-place-neutral-pawn.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/toyeku_test.go",
+            "contains": "TestToyekuNeutralPlacementSharedWindowsAndEvents"
+          },
+          {
+            "path": "impl/go/internal/engine/toyeku_test.go",
+            "contains": "TestToyekuUnavailablePiecesRejectCommittedPlacement"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/toyeku.test.ts",
+            "contains": "Toyeku: Search places Idoru on its pawn space without control"
+          },
+          {
+            "path": "impl/ts/test/toyeku.test.ts",
+            "contains": "Toyeku: unavailable pieces and malformed source mappings reject the placement"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/search-choice.json",
+        "golden/toyeku.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "place-pawn",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Put the named pawn on the first open space of the source block under the actor's control; silently does nothing when ineligible (no coord, no actor, pawn unavailable).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": true,
+      "suspends": "never",
+      "resolution": "place-pawn",
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [],
+      "provenance": "legacy provisional-v1 fixture (blocks idoru/chiba-city underControl, card on-icebreak); cracker on-attach is blocked by SupportsAttachmentTiming",
+      "data": [
+        "cracker"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_place_pawn.go",
+        "ts": "impl/ts/src/engine/op-place-pawn.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/effects_test.go",
+            "contains": "TestApplyBlockEffectForTriggerPlacePawnOnControl"
+          },
+          {
+            "path": "impl/go/internal/engine/prevention_test.go",
+            "contains": "TestLifecycleReservePlacementAndCommonCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/effects.test.ts",
+            "contains": "under-control place-pawn effects place the authored pawn"
+          },
+          {
+            "path": "impl/ts/test/prevention.test.ts",
+            "contains": "lifecycle: typed placement consumes reserve"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/game1.snap",
+        "golden/prevention.events.json",
+        "golden/prevention.snap"
+      ],
+      "knownDivergence": "TS firstOpenSpace skips spaces failing blockSpace() (effects.ts); Go firstOpenSpace (movement.go) relies on CanEndOn. Copied verbatim per mirror; T-DATA-015.",
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "return-control-marker",
+      "class": "primitive",
+      "status": "blocked",
+      "summary": "Every player returns one control marker from the Cybernet. Blocked: Resolve always rejects until Idoru's counted-card removal and lost-control lifecycle are accepted.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "const": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-008"
+      ],
+      "data": [
+        "hacktivism"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_return_control_marker.go",
+        "ts": "impl/ts/src/engine/op-return-control-marker.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/sprawl_test.go",
+            "contains": "TestSprawlShortfallAndHacktivismDoNotSilentlySkipRules"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/sprawl.test.ts",
+            "contains": "Hacktivism's unresolved marker effect never silently executes"
+          }
+        ]
+      },
+      "goldens": [],
+      "gaps": [
+        "T-RULES-025: Cybernet marker removal and Idoru counted-card refill are unresolved"
+      ],
+      "vectors": [],
+      "provisional": true
+    },
+    {
+      "id": "sacrifice-per-player",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every player controlling at least `minimumControlledPawns` pawns must sacrifice one; public selections apply together in stable seat order.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "minimumControlledPawns"
+        ],
+        "properties": {
+          "amount": {
+            "const": 1
+          },
+          "minimumControlledPawns": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBlockSacrifices",
+        "ts": "validateBlockSacrifices"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "batch",
+      "resolution": "pending-sacrifice",
+      "choice": "block-sacrifice",
+      "events": [
+        "pawn-sacrifice-selected"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-011"
+      ],
+      "data": [
+        "electromagnetic-pulse"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_sacrifice_per_player.go",
+        "ts": "impl/ts/src/engine/op-sacrifice-per-player.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/emp_test.go",
+            "contains": "TestEMPGeometryAndSharedSacrificeEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/emp_test.go",
+            "contains": "TestEMPMalformedDescriptorsAndOfficialPolicyGate"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/emp.test.ts",
+            "contains": "EMP: bilingual geometry and owner-selected sacrifice share intermediate evidence"
+          },
+          {
+            "path": "impl/ts/test/emp.test.ts",
+            "contains": "EMP: malformed effect data and cleared provisional flags cannot bypass official rejection"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/emp.json"
+      ],
+      "gaps": [
+        "T-RULES-029: global sacrifice ordering and retained-pawn eligibility remain unresolved"
+      ],
+      "vectors": [],
+      "provisional": true
+    }
+  ],
+  "bindings": [
+    {
+      "surface": "block",
+      "kind": "all-players",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "block",
+      "kind": "area-attack",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "area-attack"
+    },
+    {
+      "surface": "block",
+      "kind": "attack-pawn",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "attack-pawn"
+    },
+    {
+      "surface": "block",
+      "kind": "collect-block-bonus",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "collect-block-bonus"
+    },
+    {
+      "surface": "block",
+      "kind": "controller-core",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "controller-core"
+    },
+    {
+      "surface": "block",
+      "kind": "custom",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "block",
+      "kind": "discard-hands-above-markers",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "discard-hands-above-markers"
+    },
+    {
+      "surface": "block",
+      "kind": "discard-pawn-attachments",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "discard-pawn-attachments"
+    },
+    {
+      "surface": "block",
+      "kind": "discard-per-controlled-pawn",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "discard-per-controlled-pawn"
+    },
+    {
+      "surface": "block",
+      "kind": "gain-bonus-all-players",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "gain-bonus-all-players"
+    },
+    {
+      "surface": "block",
+      "kind": "gain-control-card",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "block",
+      "kind": "modify-ice",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "block",
+      "kind": "place-block-bonus",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "place-block-bonus"
+    },
+    {
+      "surface": "block",
+      "kind": "place-controlled-pawn",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "place-controlled-pawn"
+    },
+    {
+      "surface": "block",
+      "kind": "place-neutral-pawn",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "place-neutral-pawn"
+    },
+    {
+      "surface": "block",
+      "kind": "place-pawn",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "place-pawn"
+    },
+    {
+      "surface": "block",
+      "kind": "return-control-marker",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "return-control-marker"
+    },
+    {
+      "surface": "block",
+      "kind": "sacrifice-per-player",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "sacrifice-per-player"
+    }
+  ],
+  "predicates": []
+}

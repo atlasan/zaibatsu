@@ -1,0 +1,30 @@
+# ADR-0027: Effect ops dispatch through registries checked against a shared catalog
+
+- Status: accepted
+- Date: 2026-11-27
+- Related: T-DATA-004 in [the backlog](../../tasks/BACKLOG.md), [catalog](../../spec/engine/README.md), [parity](../parity.md), [domain model](../domain-model.md), [memory](../../MEMORIES/effect-op-registry.md)
+
+## Context
+
+Typed block effects were resolved by one hand-written `switch` per mirror (`applyTypedBlockEffect`). Every new printed effect edited the same switch in both languages. Nothing proved the two switches handled the same kinds, or that each schema kind was executed, reserved or deliberately inert. Unknown kinds fell through silently. The data-driven plan (Phase 4, not the roadmap's game-modes phase) needs a stable unit of executable effect that agents can add, port and verify in parallel.
+
+## Decision
+
+1. **One op per file.** An op has a surface-agnostic kebab id and one handler per mirror. The Go handler is `internal/engine/op_<snake_id>.go`, registered from `init()` via `registerOp`; it records its file with `runtime.Caller`. The TS handler is `src/engine/op-<id>.ts`, exporting `op = defineOp({...})` and listed in `ops-index.ts` between marker lines.
+2. **A binding table** maps `(surface, kind)` to `op`, `reserved`, `delegated` or `legacy`. Dispatch looks up the bound op (`boundOp`). An unbound kind keeps the legacy inert default until T-DATA-009 fails it closed.
+3. **The catalog `spec/engine/ops.json` is a contract, never engine input.** Parity tests in both mirrors require each registry to equal it in both directions. `tools/ops-lib.ts` (from validate-spec) holds it to the schemas, `spec/data`, rule modules and cited files. It is not in the validation manifest. If an engine ever loads it, it must join both expansion entries with a provisional-v1 fallback.
+4. **Pure moves first.** Each existing kind maps 1:1 to an op whose body moves verbatim. Pre-existing Go/TS differences are copied per mirror and recorded as `knownDivergence` with a task id (T-DATA-015, T-DATA-016), never fixed in the move. Constructor validators stay whole-block; ops only name their owning validator.
+5. **TS registration is lazy and TDZ-safe.** `ops-define.ts` is a leaf with type-only imports. `ops-registry.ts` builds its index on the first lookup. Op modules never read an imported value at module top level. In Go, no package-level variable initialiser may call `boundOp`, because `init()` has not run yet.
+6. **Randomness** stays the injected seeded RNG (`State.RNG` / `state.rng`) reached through the op context.
+
+## Consequences
+
+- Adding or porting an effect is local: one catalog entry, two op files and two tests. The registry parity and characterization tests catch drift between the mirrors, and between code and catalog.
+- Slice 1 (T-DATA-004) moves the block switch only. Feature goldens, the 22 frozen fixture files and `rulesVersion` `source-v21` are unchanged. Later slices move the card surface (T-DATA-005), search eligibility and bonus demand (T-DATA-006) and constructor validators (T-DATA-007). Constructor precedence is aligned (T-DATA-008) and unbound kinds fail closed (T-DATA-009) before agent tooling and composition land.
+- TS `placePawnEffect` becomes an exported engine function so `op-place-pawn.ts` can call it.
+
+## Alternatives considered
+
+- **Engines load `ops.json` at runtime.** Rejected: it would add a runtime input to both loaders, the manifest and the frozen-fixture fallback, for metadata the engines do not need.
+- **Generated registration code or schema `$defs`.** Rejected: generated code conflicts with parallel edits and hides the mapping. Hand-written one-op files plus parity tests give the same guarantee.
+- **One op file per (surface, kind).** Rejected: `place-pawn` serves blocks and cards with one resolver. Surface-specific kinds with colliding names (card `area-attack`) stay separate bindings.

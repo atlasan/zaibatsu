@@ -1,0 +1,203 @@
+// Semantic checks for spec/engine/ops.json, the effect-op catalog (ADR-0027).
+// The engines never read the catalog: both mirrors' op registries are compared
+// with it by their parity tests, and this module (called from
+// tools/validate-spec.ts) keeps it consistent with the schemas, spec/data, the
+// rule modules and the files it cites. Every check is pure over a file reader,
+// so tests can overlay edited files on the real repository.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts";
+
+export const OPS_CATALOG_PATH = "spec/engine/ops.json";
+export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
+
+/** Returns a repository file's text, or undefined when it does not exist. */
+export type FileReader = (path: string) => string | undefined;
+
+export function repoReader(root: string): FileReader {
+  return (path) => {
+    const full = join(root, path);
+    return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+  };
+}
+
+/** A reader that answers from `files` first, then from `base` (tests edit single files this way). */
+export function overlayReader(base: FileReader, files: Record<string, string | undefined>): FileReader {
+  return (path) => (path in files ? files[path] : base(path));
+}
+
+/** Keywords tools/schema-lib.ts understands. Anything else would be silently ignored, so it is rejected. */
+const SUBSET_KEYWORDS = new Set([
+  "type", "properties", "required", "additionalProperties", "items", "minItems", "maxItems", "uniqueItems",
+  "enum", "const", "oneOf", "$ref", "minLength", "pattern", "minimum", "maximum", "$defs", "$comment", "title", "description",
+]);
+
+/** Keywords outside the schema-lib subset, and `additionalProperties` other than `false`, as "<path> ..." lines. */
+export function subsetKeywordErrors(schema: unknown, path = "$"): string[] {
+  if (!isObject(schema)) return [`${path} must be a schema object`];
+  const errors: string[] = [];
+  for (const [key, value] of Object.entries(schema)) {
+    if (!SUBSET_KEYWORDS.has(key)) { errors.push(`${path} uses unsupported schema keyword ${key}`); continue; }
+    if (key === "additionalProperties" && value !== false) errors.push(`${path} additionalProperties must be false when present`);
+    if ((key === "properties" || key === "$defs") && isObject(value)) {
+      for (const [name, child] of Object.entries(value)) errors.push(...subsetKeywordErrors(child, `${path}.${key}.${name}`));
+    }
+    if (key === "items") errors.push(...subsetKeywordErrors(value, `${path}.items`));
+    if (key === "oneOf") {
+      if (!Array.isArray(value)) errors.push(`${path}.oneOf must be an array`);
+      else value.forEach((child, index) => errors.push(...subsetKeywordErrors(child, `${path}.oneOf[${index}]`)));
+    }
+  }
+  return errors;
+}
+
+/** Resolves "<file>#/json/pointer" against the reader; undefined when the file or pointer is missing. */
+function pointerValue(read: FileReader, ref: string): unknown {
+  const [file, pointer = ""] = ref.split("#");
+  const text = file ? read(file) : undefined;
+  if (text === undefined) return undefined;
+  let current: unknown = JSON.parse(text);
+  for (const part of pointer.split("/").filter(Boolean)) {
+    const key = part.replaceAll("~1", "/").replaceAll("~0", "~");
+    if (Array.isArray(current)) current = current[Number(key)];
+    else if (isObject(current)) current = current[key];
+    else return undefined;
+  }
+  return current;
+}
+
+/** Rule ids declared by the registered rule modules (DOCS/registry.json class rule-module). */
+function registeredRuleIds(read: FileReader): Set<string> {
+  const ids = new Set<string>();
+  const registry = read("DOCS/registry.json");
+  if (registry === undefined) return ids;
+  for (const document of (JSON.parse(registry) as { documents?: Array<{ path: string; class: string }> }).documents ?? []) {
+    if (document.class !== "rule-module") continue;
+    for (const match of (read(document.path) ?? "").matchAll(/^## ((?:SR|SH)-[A-Z]+-\d{3})\s+—/gm)) ids.add(match[1]!);
+  }
+  return ids;
+}
+
+interface CatalogEvidence { path: string; contains: string }
+interface CatalogSurface { id: string; triggers: string[]; schemaKinds: string[] }
+interface CatalogBinding { surface: string; kind: string; triggers: string[]; disposition: string; op?: string; owner?: { go: string; ts: string } }
+interface CatalogOp {
+  id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[];
+  handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
+}
+interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[] }
+
+const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const bindingKey = (binding: { surface: string; kind: string }): string => `${binding.surface}/${binding.kind}`;
+
+/** Every problem with the catalog as seen through `read`; empty when it is consistent. */
+export function checkOpsCatalog(read: FileReader): string[] {
+  const text = read(OPS_CATALOG_PATH);
+  if (text === undefined) return [`missing ${OPS_CATALOG_PATH}`];
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch (error) { return [`cannot parse ${OPS_CATALOG_PATH}: ${(error as Error).message}`]; }
+  const schemaText = read(OPS_CATALOG_SCHEMA_PATH);
+  if (schemaText === undefined) return [`missing ${OPS_CATALOG_SCHEMA_PATH}`];
+  const shape = schemaErrors(raw, JSON.parse(schemaText) as Schema);
+  if (shape.length) return shape.map((error) => `${OPS_CATALOG_PATH}: ${error}`);
+  const errors: string[] = [];
+  const fail = (message: string): void => { errors.push(`${OPS_CATALOG_PATH}: ${message}`); };
+  if (text !== `${JSON.stringify(raw, null, 2)}\n`) fail("is not canonically formatted (JSON.stringify(x, null, 2) plus newline)");
+  const catalog = raw as Catalog;
+
+  const opIds = catalog.ops.map((op) => op.id);
+  if (opIds.join("\n") !== [...new Set(opIds)].sort(compare).join("\n")) fail("ops must be sorted by id with unique ids");
+  const keys = catalog.bindings.map(bindingKey);
+  const sortedKeys = [...catalog.bindings].sort((a, b) => compare(a.surface, b.surface) || compare(a.kind, b.kind)).map(bindingKey);
+  if (keys.join("\n") !== [...new Set(sortedKeys)].join("\n")) fail("bindings must be sorted by surface then kind, one per (surface, kind)");
+  const surfaceIds = catalog.surfaces.map((surface) => surface.id);
+  if (new Set(surfaceIds).size !== surfaceIds.length) fail("surface ids must be unique");
+
+  const ops = new Map(catalog.ops.map((op) => [op.id, op]));
+  const surfaces = new Map(catalog.surfaces.map((surface) => [surface.id, surface]));
+  const boundOps = new Set<string>();
+  for (const binding of catalog.bindings) {
+    const where = `binding ${bindingKey(binding)}`;
+    const surface = surfaces.get(binding.surface);
+    if (!surface) { fail(`${where} names unknown surface ${binding.surface}`); continue; }
+    for (const trigger of binding.triggers) if (!surface.triggers.includes(trigger)) fail(`${where} trigger ${trigger} is not a ${binding.surface} trigger`);
+    if (binding.disposition === "op") {
+      const op = binding.op === undefined ? undefined : ops.get(binding.op);
+      if (!op) fail(`${where} must name a catalogued op (got ${String(binding.op)})`);
+      else if (op.status !== "implemented" && op.status !== "blocked") fail(`${where} binds op ${op.id}, which is ${op.status}; only implemented or blocked ops can be bound`);
+      else boundOps.add(op.id);
+    } else if (binding.op !== undefined) {
+      fail(`${where} is ${binding.disposition} and must not name an op`);
+    }
+    if (binding.disposition === "delegated" && !binding.owner) fail(`${where} is delegated and must name its owner files`);
+    for (const path of binding.owner ? [binding.owner.go, binding.owner.ts] : []) if (read(path) === undefined) fail(`${where} owner ${path} does not exist`);
+  }
+
+  // Each surface's binding kinds equal the schema enums content may author on it, in both directions.
+  for (const surface of catalog.surfaces) {
+    const schemaKinds = new Set<string>();
+    for (const ref of surface.schemaKinds) {
+      const value = pointerValue(read, ref);
+      if (Array.isArray(value)) for (const kind of value) schemaKinds.add(String(kind));
+      else if (typeof value === "string") schemaKinds.add(value);
+      else fail(`surface ${surface.id} schemaKinds ${ref} must resolve to an enum or const`);
+    }
+    const bound = new Set(catalog.bindings.filter((binding) => binding.surface === surface.id).map((binding) => binding.kind));
+    for (const kind of schemaKinds) if (!bound.has(kind)) fail(`surface ${surface.id} schema kind ${kind} has no binding`);
+    for (const kind of bound) if (!schemaKinds.has(kind)) fail(`surface ${surface.id} binding ${kind} is not in its schema kinds`);
+  }
+
+  const ruleIds = registeredRuleIds(read);
+  for (const op of catalog.ops) {
+    const where = `op ${op.id}`;
+    for (const error of subsetKeywordErrors(op.params, "params")) fail(`${where} ${error}`);
+    if (op.class === "primitive" && op.status !== "planned" && !boundOps.has(op.id)) fail(`${where} is ${op.status} but no binding dispatches to it`);
+    for (const rule of op.rules) if (!ruleIds.has(rule)) fail(`${where} cites rule ${rule}, which no registered rule module declares`);
+    for (const id of op.dependsOn ?? []) if (!ops.has(id)) fail(`${where} depends on unknown op ${id}`);
+    if (op.handlers) {
+      const snake = op.id.replaceAll("-", "_");
+      if (op.handlers.go !== `impl/go/internal/engine/op_${snake}.go`) fail(`${where} Go handler must be impl/go/internal/engine/op_${snake}.go`);
+      if (op.handlers.ts !== `impl/ts/src/engine/op-${op.id}.ts`) fail(`${where} TS handler must be impl/ts/src/engine/op-${op.id}.ts`);
+      for (const path of [op.handlers.go, op.handlers.ts]) if (read(path) === undefined) fail(`${where} handler ${path} does not exist`);
+    } else if (op.status !== "planned") {
+      fail(`${where} is ${op.status} and must name its handler files`);
+    }
+    for (const [mirror, evidence] of [["go", op.tests.go], ["ts", op.tests.ts]] as const) {
+      for (const { path, contains } of evidence) {
+        const body = read(path);
+        if (body === undefined) fail(`${where} ${mirror} test evidence ${path} does not exist`);
+        else if (!body.includes(contains)) fail(`${where} ${mirror} test evidence ${path} does not contain ${JSON.stringify(contains)}`);
+      }
+    }
+    for (const golden of op.goldens) if (read(golden) === undefined) fail(`${where} golden ${golden} does not exist`);
+  }
+
+  // Every typed block effect in spec/data is bound on its slot and matches its op's params.
+  const bindings = new Map(catalog.bindings.map((binding) => [bindingKey(binding), binding]));
+  for (const expansion of ["speedrunners", "shadowraiders"]) {
+    const path = `spec/data/${expansion}/blocks.json`;
+    const blocksText = read(path);
+    if (blocksText === undefined) continue;
+    for (const block of ((JSON.parse(blocksText) as { blocks?: Json[] }).blocks ?? [])) {
+      const effects = isObject(block.effects) ? block.effects : {};
+      for (const [trigger, effect] of Object.entries(effects)) {
+        if (!isObject(effect)) continue;
+        const where = `${path} block ${String(block.id)} ${trigger}`;
+        const binding = bindings.get(`block/${String(effect.kind)}`);
+        if (!binding) { fail(`${where} effect kind ${String(effect.kind)} has no block binding`); continue; }
+        if (!binding.triggers.includes(trigger)) fail(`${where} effect kind ${binding.kind} is not bound on ${trigger}`);
+        const op = binding.disposition === "op" && binding.op ? ops.get(binding.op) : undefined;
+        if (!op) { fail(`${where} effect kind ${binding.kind} is ${binding.disposition}, not dispatched to an op`); continue; }
+        const { kind: _kind, ...params } = effect;
+        for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
+        if (!op.data.includes(String(block.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(block.id)}`);
+      }
+    }
+  }
+  return errors;
+}
+
+/** The catalog problems in the repository at `root` (tools/validate-spec.ts). */
+export function opsCatalogErrors(root: string): string[] {
+  return checkOpsCatalog(repoReader(root));
+}

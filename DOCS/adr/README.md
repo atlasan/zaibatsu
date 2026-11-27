@@ -60,3 +60,4 @@ immutable once accepted except for status and links to a superseding ADR.
 
 | [0025](0025-any-player-turn-abilities-and-played-card-owners.md) | accepted | Typed permitted-turn abilities, authorized public assignments and paying-player recycling |
 | [0026](0026-physical-bonus-counters-on-blocks.md) | accepted | Physical block counters, ordered transfer and explicit reserve-shortage gate |
+| [0027](0027-effect-op-registry.md) | accepted | Effect ops dispatch through one-op-per-file registries checked against the shared spec/engine/ops.json catalog |

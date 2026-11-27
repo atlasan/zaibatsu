@@ -1,0 +1,141 @@
+{
+  "$comment": "Shape of spec/engine/ops.json (ADR-0027). Schema-lib subset only; tools/ops-lib.ts enforces the semantic rules.",
+  "title": "Effect op catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalogVersion", "surfaces", "ops", "bindings", "predicates"],
+  "properties": {
+    "$comment": { "type": "string" },
+    "catalogVersion": { "const": 1 },
+    "surfaces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/surface" } },
+    "ops": { "type": "array", "items": { "$ref": "#/$defs/op" } },
+    "bindings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/binding" } },
+    "predicates": { "type": "array", "items": { "$ref": "#/$defs/predicate" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "path": { "type": "string", "pattern": "^(impl|golden|spec|tools)/[A-Za-z0-9_./-]+$" },
+    "mirrorPaths": {
+      "type": "object", "additionalProperties": false, "required": ["go", "ts"],
+      "properties": { "go": { "$ref": "#/$defs/path" }, "ts": { "$ref": "#/$defs/path" } }
+    },
+    "mirrorNames": {
+      "type": "object", "additionalProperties": false, "required": ["go", "ts"],
+      "properties": { "go": { "type": "string", "pattern": "^Validate[A-Za-z]+$" }, "ts": { "type": "string", "pattern": "^validate[A-Za-z]+$" } }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["path", "contains"],
+      "properties": { "path": { "$ref": "#/$defs/path" }, "contains": { "type": "string", "minLength": 1 } }
+    },
+    "surface": {
+      "type": "object", "additionalProperties": false, "required": ["id", "dispatch", "triggers", "schemaKinds"],
+      "properties": {
+        "id": { "enum": ["block", "card", "card-attach", "attach-phase", "pawn-phase", "space-effect", "space-modifier", "elimination-prevention", "control-marker"] },
+        "dispatch": { "enum": ["registry", "legacy"] },
+        "triggers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "defaultTrigger": { "type": "string", "minLength": 1 },
+        "schemaKinds": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^spec/schema/[a-z-]+\\.schema\\.json#/.+$" } },
+        "actor": { "type": "string" },
+        "coord": { "type": "string" },
+        "legacyOwner": { "$ref": "#/$defs/mirrorPaths" }
+      }
+    },
+    "binding": {
+      "type": "object", "additionalProperties": false, "required": ["surface", "kind", "triggers", "disposition"],
+      "properties": {
+        "surface": { "type": "string", "minLength": 1 },
+        "kind": { "$ref": "#/$defs/slug" },
+        "triggers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "disposition": { "enum": ["op", "reserved", "delegated", "legacy"] },
+        "op": { "$ref": "#/$defs/slug" },
+        "owner": { "$ref": "#/$defs/mirrorPaths" },
+        "note": { "type": "string" }
+      }
+    },
+    "vector": {
+      "type": "object", "additionalProperties": false, "required": ["name", "surface", "trigger", "effect", "expect"],
+      "properties": {
+        "name": { "$ref": "#/$defs/slug" },
+        "surface": { "enum": ["block", "card"] },
+        "trigger": { "type": "string", "minLength": 1 },
+        "effect": { "type": "object" },
+        "spaces": { "type": "array" },
+        "players": { "type": "integer", "minimum": 1 },
+        "expect": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "search": { "type": "boolean" },
+            "validate": { "type": "string", "minLength": 1 },
+            "validateStrict": { "type": "string", "minLength": 1 },
+            "demand": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "port": {
+      "type": "object", "additionalProperties": false, "required": ["surface", "kinds", "legacy", "order"],
+      "properties": {
+        "surface": { "type": "string" },
+        "kinds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" } },
+        "legacy": {
+          "type": "object", "additionalProperties": false, "required": ["go", "ts"],
+          "properties": { "go": { "type": "array", "items": { "type": "string" } }, "ts": { "type": "array", "items": { "type": "string" } } }
+        },
+        "order": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "predicate": {
+      "type": "object", "additionalProperties": false, "required": ["id", "summary", "params", "tests"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "summary": { "type": "string" },
+        "params": { "type": "object" },
+        "tests": {
+          "type": "object", "additionalProperties": false, "required": ["go", "ts"],
+          "properties": { "go": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }, "ts": { "type": "array", "items": { "$ref": "#/$defs/evidence" } } }
+        }
+      }
+    },
+    "op": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "class", "status", "summary", "params", "validator", "eligibility", "demand", "actorScoped", "suspends",
+                   "resolution", "choice", "events", "callerEvents", "rng", "rules", "data", "handlers", "tests", "goldens", "vectors"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "class": { "enum": ["primitive", "composer"] },
+        "status": { "enum": ["implemented", "blocked", "planned"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "params": { "type": "object" },
+        "nodeParams": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "validator": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/mirrorNames" }] },
+        "eligibility": {
+          "type": "object", "additionalProperties": false, "required": ["search"],
+          "properties": { "search": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] } }
+        },
+        "demand": { "type": "boolean" },
+        "actorScoped": { "type": "boolean" },
+        "suspends": { "enum": ["never", "pending-choice", "batch"] },
+        "resolution": { "oneOf": [{ "type": "null" }, { "enum": ["block-bonus", "marker-hand-discard", "pending-block-detach", "pending-block-attack", "controller-core", "gain-bonus-all-players", "pending-sacrifice", "pending-discard", "area-attack", "place-pawn", "gain-bonus"] }] },
+        "choice": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] },
+        "events": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "callerEvents": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "rng": { "type": "boolean" },
+        "rules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^(SR|SH)-[A-Z]+-\\d{3}$" } },
+        "provenance": { "type": "string" },
+        "data": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "handlers": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/mirrorPaths" }] },
+        "tests": {
+          "type": "object", "additionalProperties": false, "required": ["go", "ts"],
+          "properties": { "go": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }, "ts": { "type": "array", "items": { "$ref": "#/$defs/evidence" } } }
+        },
+        "goldens": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^golden/[a-z0-9.-]+$" } },
+        "vectors": { "type": "array", "items": { "$ref": "#/$defs/vector" } },
+        "knownDivergence": { "type": "string" },
+        "gaps": { "type": "array", "items": { "type": "string" } },
+        "dependsOn": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "port": { "$ref": "#/$defs/port" },
+        "provisional": { "type": "boolean" }
+      }
+    }
+  }
+}

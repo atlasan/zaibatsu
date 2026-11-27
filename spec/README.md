@@ -6,6 +6,7 @@ It contains no executable game behavior.
 | Location | Role |
 |----------|------|
 | `schema/` | JSON Schema definitions for individual content records |
+| `engine/ops.json` | Effect-op catalog (ADR-0027): a contract both mirrors' op registries must equal; read by tests and `tools/ops-lib.ts`, never by the engines ([workflow](engine/README.md)) |
 | `data/<expansion>/` | Shared mode and game-content JSON |
 | `validation/manifest.json` | Generated checksum gate proving `tools/validate-spec.ts` last approved the executable data bundle |
 | `provenance/<expansion>.json` | Source evidence for canonical transcriptions |

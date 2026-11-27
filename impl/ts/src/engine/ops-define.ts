@@ -1,0 +1,47 @@
+// Effect-op types and defineOp (ADR-0027). A leaf module: type-only imports, so every
+// op-*.ts can call defineOp at module top level whatever module is imported first.
+// Mirror: impl/go/internal/engine/ops_registry.go.
+import type {Block,BlockEffect,CardEffect,GameData,GameState} from "../domain/types.ts";
+import type {Coord} from "../domain/hex.ts";
+import type {EngineEvent} from "./index.ts";
+import type {EffectResolution} from "./effects.ts";
+
+/** A content surface whose effect discriminators dispatch through the op registry. */
+export type OpSurface="block"|"card";
+/** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
+export type OpStatus="implemented"|"blocked";
+export type TypedBlockEffect=Exclude<BlockEffect,string>;
+/** One data discriminator (surface, kind) bound to an op; triggers are enforced only by T-DATA-009. */
+export interface OpBinding{readonly surface:OpSurface;readonly kind:string;readonly triggers:readonly string[];}
+/** The authored effect, exactly one side set. Loaded data: never mutate. */
+export type OpEffect={readonly block:TypedBlockEffect;readonly card?:undefined}|{readonly card:CardEffect;readonly block?:undefined};
+/** Everything a resolver may read or write. Randomness: ctx.state.rng only. */
+export interface OpContext{
+  readonly state:GameState;readonly data:GameData;readonly surface:OpSurface;
+  /** block: "inCybernet" | "underControl" | "" (direct applyBlockEffect); card: caller trigger */
+  readonly trigger:string;
+  /** block id under coord, or the card id */
+  readonly sourceId:string;
+  /** block: owner of the placed block ("" if none); card: the playing player */
+  readonly actor:string;
+  /** block: always set; card: caller-supplied, may be absent */
+  readonly coord?:Coord;
+  readonly events:EngineEvent[];
+}
+/** Whether an op's effect may appear in official content for a use ("search"); T-DATA-006. */
+export interface OpEligibility{readonly use:"search";readonly block:Block;readonly effect:TypedBlockEffect;}
+export interface OpDef{
+  readonly id:string;readonly status:OpStatus;readonly bindings:readonly OpBinding[];
+  /** absent: never eligible (T-DATA-006) */
+  readonly eligible?:(q:OpEligibility)=>boolean;
+  /** reserve counters the placement awards (T-DATA-006) */
+  readonly demand?:(s:GameState,effect:TypedBlockEffect)=>number;
+  /** Throws where the Go resolver returns an error. */
+  readonly resolve:(ctx:OpContext,effect:OpEffect)=>EffectResolution|undefined;
+}
+/** The authored target of whichever effect is set. */
+export const opTarget=(e:OpEffect):string|undefined=>(e.block??e.card)!.target;
+/** Freezes an op definition; called once at module top level by each op-<id>.ts. */
+export function defineOp(op:OpDef):OpDef{
+  return Object.freeze({...op,bindings:Object.freeze(op.bindings.map(b=>Object.freeze({...b,triggers:Object.freeze([...b.triggers])})))});
+}
