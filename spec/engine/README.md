@@ -9,15 +9,19 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
 
 - `TestOpRegistryMatchesCatalog` (Go) and `impl/ts/test/ops-catalog.test.ts`
   (TS) require each mirror's op registry to equal it in both directions. They
-  compare ops, statuses, hook presence, the registering file and every
-  `disposition: "op"` binding with its triggers.
+  compare ops, statuses, hook presence, the registering file, every
+  `disposition: "op"` binding with its triggers, and the `delegated` bindings
+  (Go `delegatedOpKinds`, TS `DELEGATED_OP_KINDS`).
 - `tools/ops-lib.ts`, called from `bun tools/validate-spec.ts`, checks the
   schema, canonical formatting and sort order. It requires each surface's
   binding kinds to equal the schema enums named in `schemaKinds` (both
   directions), binding triggers to be surface triggers, op `params` to use the
   schema-lib subset, and every typed `spec/data` block effect to sit on a bound
   slot, match its op's `params` (with `kind` removed) and appear in its op's
-  `data` list. Handlers, test evidence, goldens and rule ids must exist.
+  `data` list. Every `spec/data` card effect must sit on a bound trigger (the
+  surface `defaultTrigger` when absent) and be either delegated or match its
+  op's `params` and `data` list. Handlers, test evidence, goldens and rule ids
+  must exist.
 - The shared characterization tables (`ops_characterization_test.go` /
   `ops-characterization.test.ts`) pin dispatch results for every bound,
   reserved and string-form kind.

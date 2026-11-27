@@ -5,7 +5,11 @@ import {placePawnEffect} from "./effects.ts"; // read only inside the resolver (
 
 export const op=defineOp({
   id:"place-pawn",status:"implemented",
-  bindings:[{surface:"block",kind:"place-pawn",triggers:["inCybernet","underControl"]}],
+  bindings:[
+    {surface:"block",kind:"place-pawn",triggers:["inCybernet","underControl"]},
+    {surface:"card",kind:"place-pawn",triggers:["on-play","begin-turn","end-turn","on-control","on-icebreak","continuous","on-attach"]},
+  ],
   // Block: the placed block is uncontrolled (or absent) -> actor "" -> undefined, as before the registry.
+  // Card: no caller coord -> undefined; an unknown player ("") already returned undefined inside placePawnEffect.
   resolve:(ctx,e)=>ctx.coord && ctx.actor ? placePawnEffect(ctx.state,ctx.data,ctx.actor,ctx.coord,opTarget(e)) : undefined,
 });

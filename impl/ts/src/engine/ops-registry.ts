@@ -29,3 +29,5 @@ const index=():OpIndex=>builtin??=indexOps(builtinOps());
 export const boundOp=(surface:OpSurface,kind:string):OpDef|undefined=>index().bindings.get(bindingKey(surface,kind));
 /** Every registered op sorted by id. */
 export const registeredOps=():OpDef[]=>[...index().ops.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+/** Catalog bindings with disposition "delegated": resolved by another engine path (the value names it), never by the op registry. */
+export const DELEGATED_OP_KINDS:ReadonlyMap<string,string>=new Map([["card/gain-target-control","attach"]]);

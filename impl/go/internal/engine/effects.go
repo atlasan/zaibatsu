@@ -12,13 +12,6 @@ const (
 	BlockEffectUnderControl BlockEffectTrigger = "underControl"
 )
 
-func amountFromCardEffect(effect domain.CardEffect) int {
-	if effect.Amount > 0 {
-		return effect.Amount
-	}
-	return 1
-}
-
 type EffectResolution struct {
 	PlayerIDs []string            `json:"playerIds,omitempty"`
 	Kind      string              `json:"kind"`
@@ -173,33 +166,23 @@ func cardEffectsForTrigger(gd *domain.GameData, cardID, trigger string) []domain
 	return out
 }
 
-func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID string, coord *domain.Coord, effect domain.CardEffect) (*EffectResolution, error) {
-	switch effect.Kind {
-	case "place-pawn":
-		if coord == nil {
-			return nil, nil
-		}
-		return placePawnEffect(s, gd, playerID, *coord, effect.Target)
-	case "gain-bonus":
-		player := s.PlayerByID(playerID)
-		if player == nil {
-			return nil, nil
-		}
-		amount := amountFromCardEffect(effect)
-		if err := GrantBonusCounters(s, playerID, amount); err != nil {
-			return nil, err
-		}
-		return &EffectResolution{Kind: "gain-bonus", PlayerID: playerID, Amount: amount}, nil
-	default:
-		return nil, nil
+// applyCardEffect dispatches one authored card effect through the op registry (ADR-0027).
+// Reserved kinds and the delegated gain-target-control (resolved by attach.go) have no bound op and
+// stay inert here until T-DATA-009.
+func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord, effect domain.CardEffect) (*EffectResolution, error) {
+	op := boundOp(OpSurfaceCard, effect.Kind)
+	if op == nil {
+		return nil, nil // legacy default branch: reserved and delegated kinds stay inert until T-DATA-009
 	}
+	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCard, Trigger: trigger, SourceID: cardID, Actor: playerID, Coord: coord, Events: phaseEventSink(nil)}
+	return op.Resolve(ctx, OpEffect{Card: &effect})
 }
 
 func ApplyCardEffectsForTrigger(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord) ([]*EffectResolution, error) {
 	effects := cardEffectsForTrigger(gd, cardID, trigger)
 	out := make([]*EffectResolution, 0, len(effects))
 	for _, effect := range effects {
-		resolution, err := applyCardEffect(s, gd, playerID, coord, effect)
+		resolution, err := applyCardEffect(s, gd, playerID, cardID, trigger, coord, effect)
 		if err != nil {
 			return nil, err
 		}

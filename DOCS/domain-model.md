@@ -32,6 +32,7 @@ the engine.
   `hazard`, `accelerator`, `e-synapse`, `bomb`, `mercenary`, `shadowraider`, …
 - **ThreatType** _(shadowraiders)_: `drone` | `token` | `mark` | `chaos`
 - **Block effect kind**: the schema enum in `spec/schema/block.schema.json`; each kind's disposition (op, reserved) is listed in the [effect-op catalog](../spec/engine/ops.json). See "Effect operation catalog" below.
+- **Card effect kind**: the `genericCardEffect` enum plus the `gain-target-control` const in `spec/schema/action-card.schema.json`; each kind's disposition (op, reserved, delegated) is listed in the [effect-op catalog](../spec/engine/ops.json).
 
 ## Value objects
 
@@ -111,7 +112,7 @@ chooses exactly one use; the others are void.
 - `movement?: int` — steps it grants through the card-consuming `play-move`
   action, independent of the pawn's once-per-turn movement
 - `activates?: Ability[]` — abilities it can activate when played
-- `effects?: { kind: gain-control-card|gain-target-control|place-pawn|area-attack|all-players|modify-ice|draw-cards|gain-bonus|sacrifice-pawn|custom, amount?: int, target?: string, text?: string, trigger?: on-attach|on-play|begin-turn|end-turn|on-control|on-icebreak|continuous }[]`
+- `effects?: { kind: gain-control-card|gain-target-control|place-pawn|area-attack|all-players|modify-ice|draw-cards|gain-bonus|sacrifice-pawn|custom, amount?: int, target?: string, text?: string, trigger?: on-attach|on-play|begin-turn|end-turn|on-control|on-icebreak|continuous }[]` — which kinds execute, and how, is the card surface of the [effect-op catalog](../spec/engine/ops.json)
 - `attach?: { as: 'pawn'|'enemy'|'block', slot?: SlotType, class?: Class[] (accepted targets), forbiddenClasses?: Class[] (excluded targets), forbiddenDestinations?: central-core[], grants?: Ability|move[], removes?: Ability|move[], grantsSlot?: SlotType[], grantsMovement?: MovementGrant[], grantsStealth?: bool, abilityUses?: AbilityUse[], defenseOverride?: DefenseDie[], nullifiesIce?: bool, iceModifier?: { faces?: int[], deltaDice?: int, black?: bool }, drawModifier?: int, handModifier?: int, effectText?: string, effectTrigger?: ... , cost?: int }`
 - Live resolution currently uses:
   - `grants` / `removes` for ability availability;
@@ -551,8 +552,8 @@ Engines never read the catalog. Parity tests and `tools/ops-lib.ts` hold both re
 
 - **Op status**: `implemented` (resolves the effect) | `blocked` (registered, always rejects because the rule is unresolved; today `return-control-marker`) | `planned` (catalogued, never registered).
 - **Binding**: `(surface, kind)` → disposition `op` (dispatched) | `reserved` (schema enum only, inert until T-DATA-009) | `delegated` (resolved by another engine path) | `legacy` (still on its old dispatcher). Binding triggers equal the slots the kind's constructor validator accepts; a kind with no validator lists every surface trigger.
-- **Surfaces**: `block` (triggers `inCybernet`, `underControl`) dispatches through the registry. Card effects move in T-DATA-005; attachment phase, pawn phase, space, prevention and control-marker effects follow as later ports.
-- **Op context** (`OpContext`): state, data, surface, triggering slot (`""` for a direct apply), source id, actor and coordinate, plus the event sink. For blocks, the source id is the placed block id, the actor is its owner (`""` when uncontrolled) and the coordinate is always set. The op reads randomness only through the state's seeded RNG.
+- **Surfaces**: `block` (triggers `inCybernet`, `underControl`) and `card` (the seven card triggers; an absent trigger means `on-play`) dispatch through the registry. On cards, `place-pawn` and `gain-bonus` are ops (`place-pawn` is the same op as on blocks), `gain-target-control` is delegated to the attachment path, and the other seven kinds are reserved. Attachment phase, pawn phase, space, prevention and control-marker effects follow as later ports.
+- **Op context** (`OpContext`): state, data, surface, triggering slot (`""` for a direct apply), source id, actor and coordinate, plus the event sink. For blocks, the source id is the placed block id, the actor is its owner (`""` when uncontrolled) and the coordinate is always set. For cards, the source id is the card id, the actor is the playing player, the trigger is the caller's trigger and the coordinate is the caller's (absent for an off-board award). The op reads randomness only through the state's seeded RNG.
 - **Op effect** (`OpEffect`): the authored block or card descriptor, never mutated.
 
 Ownership: `spec/engine/ops.json` changes together with both mirrors' op files. See [the catalog workflow](../spec/engine/README.md) and the parity rows in [the parity contract](parity.md).

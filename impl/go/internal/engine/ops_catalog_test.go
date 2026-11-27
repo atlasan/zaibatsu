@@ -65,16 +65,16 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 	return cat, root
 }
 
-// registrySurfaces grows as surfaces move onto the registry (card: T-DATA-005; Phase-5 surfaces later).
-var registrySurfaces = map[string]bool{"block": true}
+// registrySurfaces grows as surfaces move onto the registry (Phase-5 surfaces later).
+var registrySurfaces = map[string]bool{"block": true, "card": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
 	return surface + "/" + kind + "->" + op + "@" + strings.Join(triggers, ",")
 }
 
 // TestOpRegistryMatchesCatalog checks the Go registry against spec/engine/ops.json in both directions:
-// ops, statuses, hook presence, registering file, stray op_*.go files, test evidence and every op binding
-// with its triggers.
+// ops, statuses, hook presence, registering file, stray op_*.go files, test evidence, every op binding
+// with its triggers, and the delegated kinds (delegatedOpKinds).
 // Mirrors impl/ts/test/ops-catalog.test.ts.
 func TestOpRegistryMatchesCatalog(t *testing.T) {
 	cat, root := readOpCatalog(t)
@@ -130,10 +130,14 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 	if !slices.Equal(files, expected) {
 		t.Errorf("op files %s != registered ops %s", strings.Join(files, ","), strings.Join(expected, ","))
 	}
-	var want, got []string
+	var want, got, wantDelegated, gotDelegated []string
 	for _, b := range cat.Bindings {
-		if registrySurfaces[b.Surface] && b.Disposition == "op" {
+		switch {
+		case !registrySurfaces[b.Surface]:
+		case b.Disposition == "op":
 			want = append(want, opBindingString(b.Surface, b.Kind, b.Op, b.Triggers))
+		case b.Disposition == "delegated":
+			wantDelegated = append(wantDelegated, b.Surface+"/"+b.Kind)
 		}
 	}
 	for _, op := range registeredOps() {
@@ -141,10 +145,20 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 			got = append(got, opBindingString(string(b.Surface), b.Kind, op.ID, b.Triggers))
 		}
 	}
-	slices.Sort(want)
-	slices.Sort(got)
+	for k := range delegatedOpKinds {
+		gotDelegated = append(gotDelegated, string(k.surface)+"/"+k.kind)
+		if boundOp(k.surface, k.kind) != nil {
+			t.Errorf("delegated kind %s/%s is also bound to an op", k.surface, k.kind)
+		}
+	}
+	for _, l := range [][]string{want, got, wantDelegated, gotDelegated} {
+		slices.Sort(l)
+	}
 	if !slices.Equal(got, want) {
 		t.Errorf("Go op bindings %v != catalog %v", got, want)
+	}
+	if !slices.Equal(gotDelegated, wantDelegated) {
+		t.Errorf("Go delegated kinds %v != catalog %v", gotDelegated, wantDelegated)
 	}
 }
 

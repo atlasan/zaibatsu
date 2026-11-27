@@ -14,6 +14,26 @@
       ],
       "actor": "owner of the placed source block, empty when uncontrolled",
       "coord": "source block coordinate"
+    },
+    {
+      "id": "card",
+      "dispatch": "registry",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "defaultTrigger": "on-play",
+      "schemaKinds": [
+        "spec/schema/action-card.schema.json#/$defs/genericCardEffect/properties/kind/enum",
+        "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/const"
+      ],
+      "actor": "playing player",
+      "coord": "caller-supplied, may be absent"
     }
   ],
   "ops": [
@@ -532,6 +552,69 @@
       "provisional": true
     },
     {
+      "id": "gain-bonus",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The playing player takes `amount` counters (1 when absent or not positive) from the physical reserve, rejecting on reserve shortfall; does nothing for an unknown player.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": true,
+      "suspends": "never",
+      "resolution": "gain-bonus",
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BONUS-001"
+      ],
+      "provenance": "legacy provisional-v1 card effect kind; no printed card uses it. Direct awards take reserve counters (SR-BONUS-001).",
+      "data": [],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_gain_bonus.go",
+        "ts": "impl/ts/src/engine/op-gain-bonus.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/copyleft_test.go",
+            "contains": "TestPhysicalBonusCardThreatGuardsAndInvalidAllocationRejection"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/copyleft.test.ts",
+            "contains": "Bonus pool: card and threat awards share the reserve guard"
+          }
+        ]
+      },
+      "goldens": [],
+      "gaps": [
+        "T-RULES-031: reserve-shortage policy; the award rejects atomically on shortfall"
+      ],
+      "vectors": [],
+      "provisional": true
+    },
+    {
       "id": "gain-bonus-all-players",
       "class": "primitive",
       "status": "implemented",
@@ -855,7 +938,7 @@
       "id": "place-pawn",
       "class": "primitive",
       "status": "implemented",
-      "summary": "Put the named pawn on the first open space of the source block under the actor's control; silently does nothing when ineligible (no coord, no actor, pawn unavailable).",
+      "summary": "Put the named pawn on the first open space of the block at the coord under the actor's control (block: the placed block's owner; card: the playing player at the caller-supplied coord); silently does nothing when ineligible (no coord, no actor, pawn unavailable).",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -1245,6 +1328,154 @@
       ],
       "disposition": "op",
       "op": "sacrifice-per-player"
+    },
+    {
+      "surface": "card",
+      "kind": "all-players",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "card",
+      "kind": "area-attack",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "card",
+      "kind": "custom",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "card",
+      "kind": "draw-cards",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "card",
+      "kind": "gain-bonus",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "op",
+      "op": "gain-bonus"
+    },
+    {
+      "surface": "card",
+      "kind": "gain-control-card",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "card",
+      "kind": "gain-target-control",
+      "triggers": [
+        "on-attach"
+      ],
+      "disposition": "delegated",
+      "owner": {
+        "go": "impl/go/internal/engine/attach.go",
+        "ts": "impl/ts/src/engine/attach.ts"
+      },
+      "note": "Virus: resolved by the attach path (attach.go / attach.ts), never by applyCardEffect; becomes an op in T-DATA-023"
+    },
+    {
+      "surface": "card",
+      "kind": "modify-ice",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+    },
+    {
+      "surface": "card",
+      "kind": "place-pawn",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "op",
+      "op": "place-pawn"
+    },
+    {
+      "surface": "card",
+      "kind": "sacrifice-pawn",
+      "triggers": [
+        "on-play",
+        "begin-turn",
+        "end-turn",
+        "on-control",
+        "on-icebreak",
+        "continuous",
+        "on-attach"
+      ],
+      "disposition": "reserved",
+      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
     }
   ],
   "predicates": []

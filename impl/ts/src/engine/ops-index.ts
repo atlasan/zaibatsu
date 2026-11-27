@@ -9,6 +9,7 @@ import {op as controllerCore} from "./op-controller-core.ts";
 import {op as discardHandsAboveMarkers} from "./op-discard-hands-above-markers.ts";
 import {op as discardPawnAttachments} from "./op-discard-pawn-attachments.ts";
 import {op as discardPerControlledPawn} from "./op-discard-per-controlled-pawn.ts";
+import {op as gainBonus} from "./op-gain-bonus.ts";
 import {op as gainBonusAllPlayers} from "./op-gain-bonus-all-players.ts";
 import {op as placeBlockBonus} from "./op-place-block-bonus.ts";
 import {op as placeControlledPawn} from "./op-place-controlled-pawn.ts";
@@ -28,6 +29,7 @@ export function builtinOps():readonly OpDef[]{
     discardHandsAboveMarkers,
     discardPawnAttachments,
     discardPerControlledPawn,
+    gainBonus,
     gainBonusAllPlayers,
     placeBlockBonus,
     placeControlledPawn,

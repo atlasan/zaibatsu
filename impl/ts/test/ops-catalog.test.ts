@@ -1,14 +1,14 @@
 // Op registry parity with spec/engine/ops.json (ADR-0027). Mirrors impl/go/internal/engine/ops_catalog_test.go.
 // Imports ops-registry.ts first (before any engine module) to exercise the lazy, TDZ-safe registration.
-import {indexOps,registeredOps} from "../src/engine/ops-registry.ts";
+import {DELEGATED_OP_KINDS,boundOp,indexOps,registeredOps} from "../src/engine/ops-registry.ts";
 import {defineOp,type OpDef} from "../src/engine/ops-define.ts";
 import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
 import {join} from "node:path";
 import {readOpCatalog,repoRoot} from "./ops-catalog-reader.ts";
 
-// Grows as surfaces move onto the registry (card: T-DATA-005; Phase-5 surfaces later).
-const REGISTRY_SURFACES=new Set(["block"]);
+// Grows as surfaces move onto the registry (Phase-5 surfaces later).
+const REGISTRY_SURFACES=new Set(["block","card"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
 test("op registry matches spec/engine/ops.json in both directions",async()=>{
@@ -29,8 +29,14 @@ test("op registry matches spec/engine/ops.json in both directions",async()=>{
   if(files.join()!==expected.join())problems.push(`op files ${files.join(",")} != registered ops ${expected.join(",")}`);
   const want=catalog.bindings.filter(b=>REGISTRY_SURFACES.has(b.surface) && b.disposition==="op").map(b=>bindingString(b.surface,b.kind,b.op!,b.triggers)).sort();
   const got=registeredOps().flatMap(op=>op.bindings.map(b=>bindingString(b.surface,b.kind,op.id,b.triggers))).sort();
+  const wantDelegated=catalog.bindings.filter(b=>REGISTRY_SURFACES.has(b.surface) && b.disposition==="delegated").map(b=>`${b.surface}/${b.kind}`).sort();
+  for(const key of DELEGATED_OP_KINDS.keys()){
+    const [surface,kind]=key.split("/") as ["block"|"card",string];
+    if(boundOp(surface,kind))problems.push(`delegated kind ${key} is also bound to an op`);
+  }
   expect(problems).toEqual([]);
   expect(got).toEqual(want);
+  expect([...DELEGATED_OP_KINDS.keys()].sort()).toEqual(wantDelegated);
 });
 
 test("op index rejects incomplete, duplicate and rebinding ops",()=>{

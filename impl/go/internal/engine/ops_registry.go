@@ -139,6 +139,10 @@ func registerOp(def OpDef) {
 	}
 }
 
+// delegatedOpKinds are catalog bindings with disposition "delegated": resolved by another engine
+// path (the value names it), never by the op registry. TestOpRegistryMatchesCatalog checks them.
+var delegatedOpKinds = map[opBindingKey]string{{OpSurfaceCard, "gain-target-control"}: "attach"}
+
 // boundOp returns the op bound to (surface, kind), or nil for reserved, delegated and unknown kinds.
 func boundOp(surface OpSurface, kind string) *OpDef {
 	return builtinOps.bindings[opBindingKey{surface, kind}]

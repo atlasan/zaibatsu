@@ -1,5 +1,4 @@
 import type {EngineEvent} from "./index.ts";
-import {grantBonusCounters} from "./bonus-pool.ts";
 import {boundOp} from "./ops-registry.ts";
 import { setPawnControl } from "./control.ts";
 import { gainPawnControl } from "./control-markers.ts";
@@ -32,10 +31,6 @@ export type EffectResolution =
   | { kind: "area-attack"; result: DeleteAreaResult }
   | { kind: "place-pawn"; pawn: PawnOnBoard }
   | { kind: "gain-bonus"; playerId: string; amount: number };
-
-function amountFromCardEffect(effect: CardEffect): number {
-  return Number.isInteger(effect.amount) && effect.amount! > 0 ? effect.amount! : 1;
-}
 
 function firstOpenSpace(
   s: GameState,
@@ -140,26 +135,21 @@ function cardEffectsForTrigger(
   return (card?.effects ?? []).filter((effect) => (effect.trigger ?? "on-play") === trigger);
 }
 
+/**
+ * Dispatches one authored card effect through the op registry (ADR-0027). Reserved kinds and the
+ * delegated gain-target-control (resolved by attach.ts) have no bound op and stay inert until T-DATA-009.
+ */
 function applyCardEffect(
   s: GameState,
   gd: GameData,
   playerId: string,
+  cardId: string,
+  trigger: CardEffectTrigger,
   coord: Coord | undefined,
   effect: CardEffect,
 ): EffectResolution | undefined {
-  switch (effect.kind) {
-    case "place-pawn":
-      return coord ? placePawnEffect(s, gd, playerId, coord, effect.target) : undefined;
-    case "gain-bonus": {
-      const player = playerById(s, playerId);
-      if (!player) return undefined;
-      const amount = amountFromCardEffect(effect);
-      grantBonusCounters(s,playerId,amount);
-      return { kind: "gain-bonus", playerId, amount };
-    }
-    default:
-      return undefined;
-  }
+  const op = boundOp("card", effect.kind);
+  return op?.resolve({state:s,data:gd,surface:"card",trigger,sourceId:cardId,actor:playerId,coord,events:[]},{card:effect});
 }
 
 export function applyCardEffectsForTrigger(
@@ -171,6 +161,6 @@ export function applyCardEffectsForTrigger(
   coord?: Coord,
 ): EffectResolution[] {
   return cardEffectsForTrigger(gd, cardId, trigger)
-    .map((effect) => applyCardEffect(s, gd, playerId, coord, effect))
+    .map((effect) => applyCardEffect(s, gd, playerId, cardId, trigger, coord, effect))
     .filter((effect): effect is EffectResolution => !!effect);
 }

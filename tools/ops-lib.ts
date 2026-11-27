@@ -79,7 +79,7 @@ function registeredRuleIds(read: FileReader): Set<string> {
 }
 
 interface CatalogEvidence { path: string; contains: string }
-interface CatalogSurface { id: string; triggers: string[]; schemaKinds: string[] }
+interface CatalogSurface { id: string; triggers: string[]; defaultTrigger?: string; schemaKinds: string[] }
 interface CatalogBinding { surface: string; kind: string; triggers: string[]; disposition: string; op?: string; owner?: { go: string; ts: string } }
 interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[];
@@ -135,6 +135,7 @@ export function checkOpsCatalog(read: FileReader): string[] {
 
   // Each surface's binding kinds equal the schema enums content may author on it, in both directions.
   for (const surface of catalog.surfaces) {
+    if (surface.defaultTrigger !== undefined && !surface.triggers.includes(surface.defaultTrigger)) fail(`surface ${surface.id} default trigger ${surface.defaultTrigger} is not one of its triggers`);
     const schemaKinds = new Set<string>();
     for (const ref of surface.schemaKinds) {
       const value = pointerValue(read, ref);
@@ -191,6 +192,31 @@ export function checkOpsCatalog(read: FileReader): string[] {
         const { kind: _kind, ...params } = effect;
         for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
         if (!op.data.includes(String(block.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(block.id)}`);
+      }
+    }
+  }
+
+  // Every card effect in spec/data is bound on its trigger (absent: the surface default) and is
+  // either delegated to its owning engine path or matches its op's params.
+  const cardSurface = surfaces.get("card");
+  for (const expansion of ["speedrunners", "shadowraiders"]) {
+    const path = `spec/data/${expansion}/action-cards.json`;
+    const cardsText = cardSurface ? read(path) : undefined;
+    if (cardsText === undefined) continue;
+    for (const card of ((JSON.parse(cardsText) as { cards?: Json[] }).cards ?? [])) {
+      for (const [index, effect] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
+        if (!isObject(effect)) continue;
+        const where = `${path} card ${String(card.id)} effect ${index}`;
+        const binding = bindings.get(`card/${String(effect.kind)}`);
+        if (!binding) { fail(`${where} kind ${String(effect.kind)} has no card binding`); continue; }
+        const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
+        if (trigger === undefined || !binding.triggers.includes(trigger)) fail(`${where} kind ${binding.kind} is not bound on ${String(trigger)}`);
+        if (binding.disposition === "delegated") continue;
+        const op = binding.disposition === "op" && binding.op ? ops.get(binding.op) : undefined;
+        if (!op) { fail(`${where} kind ${binding.kind} is ${binding.disposition}, not dispatched to an op`); continue; }
+        const { kind: _kind, ...params } = effect;
+        for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
+        if (!op.data.includes(String(card.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(card.id)}`);
       }
     }
   }

@@ -16,6 +16,7 @@ function errorsAfter(edit: (catalog: Catalog) => void, files: Record<string, str
 }
 const op = (catalog: Catalog, id: string) => catalog.ops.find((entry) => entry.id === id)!;
 const binding = (catalog: Catalog, kind: string) => catalog.bindings.find((entry) => entry.surface === "block" && entry.kind === kind)!;
+const cardBinding = (catalog: Catalog, kind: string) => catalog.bindings.find((entry) => entry.surface === "card" && entry.kind === kind)!;
 
 test("ops catalog: the repository catalog is consistent", () => {
   expect(opsCatalogErrors(root)).toEqual([]);
@@ -36,8 +37,8 @@ test("ops catalog: formatting, order and shape are enforced", () => {
 });
 
 test("ops catalog: bindings must match the schema enum, surface triggers and catalogued ops", () => {
-  expect(errorsAfter((catalog) => { catalog.bindings = catalog.bindings.filter((entry) => entry.kind !== "modify-ice"); })).toEqual([`${OPS_CATALOG_PATH}: surface block schema kind modify-ice has no binding`]);
-  expect(errorsAfter((catalog) => { catalog.bindings.push({ surface: "block", kind: "zz-invented", triggers: ["inCybernet"], disposition: "reserved" }); })).toEqual([`${OPS_CATALOG_PATH}: surface block binding zz-invented is not in its schema kinds`]);
+  expect(errorsAfter((catalog) => { catalog.bindings = catalog.bindings.filter((entry) => !(entry.surface === "block" && entry.kind === "modify-ice")); })).toEqual([`${OPS_CATALOG_PATH}: surface block schema kind modify-ice has no binding`]);
+  expect(errorsAfter((catalog) => { catalog.bindings.splice(catalog.bindings.findIndex((entry) => entry.surface !== "block"), 0, { surface: "block", kind: "zz-invented", triggers: ["inCybernet"], disposition: "reserved" }); })).toEqual([`${OPS_CATALOG_PATH}: surface block binding zz-invented is not in its schema kinds`]);
   expect(errorsAfter((catalog) => { binding(catalog, "controller-core").triggers = ["on-play"]; })).toContain(`${OPS_CATALOG_PATH}: binding block/controller-core trigger on-play is not a block trigger`);
   expect(errorsAfter((catalog) => { binding(catalog, "area-attack").op = "missing-op"; })).toContain(`${OPS_CATALOG_PATH}: binding block/area-attack must name a catalogued op (got missing-op)`);
   expect(errorsAfter((catalog) => { binding(catalog, "custom").op = "area-attack"; })).toContain(`${OPS_CATALOG_PATH}: binding block/custom is reserved and must not name an op`);
@@ -50,6 +51,28 @@ test("ops catalog: spec/data effects must sit on a bound slot and match their op
   expect(strict).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block yakuza underControl does not match op attack-pawn params: $.scope is not allowed`);
   expect(errorsAfter((catalog) => { op(catalog, "attack-pawn").data = []; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block yakuza underControl uses op attack-pawn, whose data list omits yakuza`);
   expect(errorsAfter((catalog) => { op(catalog, "area-attack").params = { type: "object", not: {} }; })).toContain(`${OPS_CATALOG_PATH}: op area-attack params uses unsupported schema keyword not`);
+});
+
+test("ops catalog: card bindings must match both action-card schema kind sources", () => {
+  // genericCardEffect.kind enum and cardEffect.oneOf[0].kind const are both card kinds.
+  expect(errorsAfter((catalog) => { catalog.bindings = catalog.bindings.filter((entry) => !(entry.surface === "card" && entry.kind === "draw-cards")); })).toEqual([`${OPS_CATALOG_PATH}: surface card schema kind draw-cards has no binding`]);
+  expect(errorsAfter((catalog) => { catalog.bindings = catalog.bindings.filter((entry) => !(entry.surface === "card" && entry.kind === "gain-target-control")); })).toEqual([
+    `${OPS_CATALOG_PATH}: surface card schema kind gain-target-control has no binding`,
+    `${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card virus effect 0 kind gain-target-control has no card binding`,
+  ]);
+  expect(errorsAfter((catalog) => { cardBinding(catalog, "place-pawn").triggers = ["underControl"]; })).toContain(`${OPS_CATALOG_PATH}: binding card/place-pawn trigger underControl is not a card trigger`);
+  expect(errorsAfter((catalog) => { delete cardBinding(catalog, "gain-target-control").owner; })).toEqual([`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must name its owner files`]);
+  expect(errorsAfter((catalog) => { (catalog as unknown as { surfaces: Array<Record<string, unknown>> }).surfaces[1]!.defaultTrigger = "inCybernet"; })).toContain(`${OPS_CATALOG_PATH}: surface card default trigger inCybernet is not one of its triggers`);
+});
+
+test("ops catalog: spec/data card effects must sit on a bound trigger and match their op params", () => {
+  expect(errorsAfter((catalog) => { cardBinding(catalog, "place-pawn").triggers = ["on-play"]; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 kind place-pawn is not bound on on-attach`);
+  expect(errorsAfter((catalog) => { op(catalog, "place-pawn").data = []; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 uses op place-pawn, whose data list omits cracker`);
+  const strict = errorsAfter((catalog) => { op(catalog, "place-pawn").params = { type: "object", additionalProperties: false, properties: { target: { type: "string" } } }; });
+  expect(strict).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 does not match op place-pawn params: $.trigger is not allowed`);
+  // The delegated Virus effect is owned by the attach path; its catalog binding alone covers it.
+  expect(errorsAfter((catalog) => { cardBinding(catalog, "gain-target-control").triggers = ["on-play"]; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card virus effect 0 kind gain-target-control is not bound on on-attach`);
+  expect(errorsAfter((catalog) => { cardBinding(catalog, "place-pawn").disposition = "reserved"; delete cardBinding(catalog, "place-pawn").op; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 kind place-pawn is reserved, not dispatched to an op`);
 });
 
 test("ops catalog: handlers, evidence, goldens and rule ids must exist", () => {

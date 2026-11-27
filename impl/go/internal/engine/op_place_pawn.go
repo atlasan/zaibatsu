@@ -5,9 +5,13 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "place-pawn", Status: OpImplemented,
-		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "place-pawn", Triggers: []string{"inCybernet", "underControl"}}},
+		Bindings: []OpBinding{
+			{Surface: OpSurfaceBlock, Kind: "place-pawn", Triggers: []string{"inCybernet", "underControl"}},
+			{Surface: OpSurfaceCard, Kind: "place-pawn", Triggers: []string{"on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous", "on-attach"}},
+		},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			// Block: the placed block is uncontrolled (or absent) -> Actor "" -> nil, as before the registry.
+			// Card: no caller coord -> nil; an unknown player ("") already returned nil inside placePawnEffect.
 			if ctx.Coord == nil || ctx.Actor == "" {
 				return nil, nil
 			}
