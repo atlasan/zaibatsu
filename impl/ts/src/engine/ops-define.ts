@@ -9,9 +9,11 @@ import type {SpaceRef} from "./movement.ts";
 
 /**
  * A content surface whose effect discriminators dispatch through the op registry. "attach-phase" is an attached
- * card's beginning/end phase effect (card attach.phaseEffects), resolved by phase-effects.ts drain (T-DATA-017).
+ * card's beginning/end phase effect (card attach.phaseEffects), resolved by phase-effects.ts drain (T-DATA-017);
+ * "pawn-phase" is a pawn's native beginning phase effect (pawn phaseEffects, Gynoid), resolved by the same drain
+ * (T-DATA-018).
  */
-export type OpSurface="block"|"card"|"attach-phase";
+export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase";
 /** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
 export type OpStatus="implemented"|"blocked";
 /** Mirrors the catalog `class`: a composer has no binding and is reached only as a vocabulary node (T-DATA-011). */
@@ -26,7 +28,8 @@ export interface OpBinding{readonly surface:OpSurface;readonly kind:string;reado
  * The authored effect. Exactly one of block, card and phase is set for a primitive; node is set as well when the
  * effect was authored as a vocabulary node (block/card is then the legacy descriptor nodeEffect built from
  * it), and alone for a composer. phase is the pending attach-phase effect (its authored descriptor plus the pawn
- * and card carrying it, T-DATA-017). Loaded data or the pending effect: never mutate.
+ * and card carrying it, T-DATA-017) or the pending pawn-phase effect (its native descriptor plus the source pawn,
+ * T-DATA-018). Loaded data or the pending effect: never mutate.
  */
 export type OpEffect=
   |{readonly block:TypedBlockEffect;readonly card?:undefined;readonly node?:EffectNode;readonly phase?:undefined}
@@ -62,12 +65,19 @@ export interface OpChoiceOutcome{
 }
 /**
  * Answers one PendingChoice kind that an op's resolve opens (surface hooks, T-DATA-017). The surface owns the
- * shell around it: resolvePhaseChoice checks the choice is current, runs resolve on the effect that opened it,
- * retires that effect and resumes the phase. Mirror: OpChoice in ops_registry.go.
+ * shell around it: resolvePhaseChoice (attach-phase) or resolvePawnTheft (pawn-phase, T-DATA-018) checks the choice
+ * is current, runs resolve on the effect that opened it and retires that effect; the phase then resumes.
+ * applyActionWithEvents reaches the shell through resolveOpChoice before its legacy chain. Mirror: OpChoice in
+ * ops_registry.go.
  */
 export interface OpChoice{
   /** the destination spaces offered with the open choice (availableActions); absent: none */
   readonly targets?:(s:GameState,gd:GameData)=>SpaceRef[];
+  /**
+   * the legal responses to the open choice; when set, availableActions offers the choice with exactly these
+   * responses (steal-card, T-DATA-018); absent: none
+   */
+  readonly responses?:(s:GameState,gd:GameData)=>Action[];
   /** applies the chooser's response a to the open choice; throws to reject it atomically */
   readonly resolve:(ctx:OpContext,effect:OpEffect,choice:PendingChoice,a:Action)=>OpChoiceOutcome;
 }
@@ -106,7 +116,7 @@ export interface OpDef{
   readonly resolve:(ctx:OpContext,effect:OpEffect)=>EffectResolution|undefined;
   /**
    * answer the PendingChoice kinds resolve opens, keyed by kind (catalog `choice`). Only ops on a surface whose
-   * hook routes choices through the registry declare them (attach-phase, T-DATA-017).
+   * hook routes choices through the registry declare them (attach-phase, T-DATA-017; pawn-phase, T-DATA-018).
    */
   readonly choices?:Readonly<Record<string,OpChoice>>;
 }

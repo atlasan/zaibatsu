@@ -1,4 +1,4 @@
-import {pawnPhaseEffects,pawnPhaseSourceAvailable} from "./pawn-phase-effects.ts";
+import {pawnPhaseEffects,pawnPhaseSourceAvailable,resolvePawnTheft} from "./pawn-phase-effects.ts";
 import {offerSpaceEffect,spaceStopError} from "./space-effects.ts";
 import {clearControlledUseMarkers} from "./use-markers.ts";
 import { discardPawnAttachment } from "./attachment-slots.ts";
@@ -9,17 +9,25 @@ import { canEndOn, movementEntryError, type SpaceRef } from "./movement.ts";
 import type { Coord } from "../domain/hex.ts";
 import { resetThreats } from "./threats.ts";
 import { boundOp, choiceOp } from "./ops-registry.ts";
-import type { OpContext, OpEffect } from "./ops-define.ts";
+import type { OpContext, OpDef, OpEffect } from "./ops-define.ts";
+
+/** The op surface of a pending phase effect: pawn-phase for a pawn's native effect (T-DATA-018), attach-phase otherwise (T-DATA-017). */
+const phaseOpSurface=(effect: PendingEffect): "attach-phase"|"pawn-phase" => effect.source==="pawn" ? "pawn-phase" : "attach-phase";
 
 /**
- * The OpContext of a pending attach-phase effect: the attached card is the source and the effect's player (the
- * pawn's controller) the actor; there is no coordinate (T-DATA-017).
+ * The OpContext of a pending phase effect: the effect's player (the pawn's controller) is the actor and there is no
+ * coordinate. The source is the attached card on attach-phase (T-DATA-017) and the source pawn on pawn-phase
+ * (T-DATA-018).
  */
-function phaseOpContext(s: GameState, gd: GameData, effect: PendingEffect, events: EngineEvent[]): OpContext {
-  return {state:s,data:gd,surface:"attach-phase",trigger:effect.trigger,sourceId:effect.cardId,actor:effect.playerId,events};
+export function phaseOpContext(s: GameState, gd: GameData, effect: PendingEffect, events: EngineEvent[]): OpContext {
+  const surface=phaseOpSurface(effect);
+  return {state:s,data:gd,surface,trigger:effect.trigger,sourceId:surface==="pawn-phase" ? effect.pawnId : effect.cardId,actor:effect.playerId,events};
 }
 
-/** Opens the PendingChoice of kind answering the pending attach-phase effect; it stays pending until resolvePhaseChoice retires it. */
+/**
+ * Opens the PendingChoice of kind answering the pending phase effect (attach-phase or pawn-phase); it stays pending
+ * until its surface shell (resolvePhaseChoice, resolvePawnTheft) retires it.
+ */
 export function openPhaseChoice(ctx: OpContext, e: OpEffect, kind: PendingChoice["kind"]): void {
   const effect=e.phase!;
   ctx.state.pendingChoice={id:effect.id,playerId:ctx.actor,kind,effectId:effect.id,pawnId:effect.pawnId,cardId:effect.cardId,...(effect.amount ? {amount:effect.amount} : {})};
@@ -52,13 +60,11 @@ function drain(s: GameState, gd: GameData, events: EngineEvent[]): void {
     const effect=s.pendingEffects[0]!;
     const pawn=s.cybernet.pawnById(effect.pawnId);
     if (effect.source==="pawn" ? !pawnPhaseSourceAvailable(s,gd,effect) : !pawn || pawn.ownerId!==effect.playerId || !pawn.attachments?.some(att=>att.cardId===effect.cardId)) {s.pendingEffects.shift();continue;}
-    const owner=s.players.find(p=>p.id===effect.playerId)!;
-    if(effect.source==="pawn") {s.pendingChoice={id:effect.id,playerId:owner.id,kind:"steal-card",effectId:effect.id,pawnId:effect.pawnId,cardId:"",amount:effect.amount};return;}
-    // Surface hook (T-DATA-017): every attach-phase kind resolves through its bound op.
-    const op=boundOp("attach-phase",effect.kind);
+    // Surface hooks: every attach-phase (T-DATA-017) and pawn-phase (T-DATA-018) kind resolves through its bound op.
+    const op=boundOp(phaseOpSurface(effect),effect.kind);
     if (!op) throw new Error(`unsupported phase effect "${effect.kind}"`);
     op.resolve(phaseOpContext(s,gd,effect,events),{phase:effect});
-    if (op.suspends!=="never") return; // the op opened its choice; resolvePhaseChoice retires the effect once it is answered
+    if (op.suspends!=="never") return; // the op opened its choice; its surface shell retires the effect once it is answered
     s.pendingEffects.shift();
   }
   finish(s);
@@ -139,15 +145,26 @@ export function discardChosen(s: GameState, playerId: string, cardIds: string[],
 }
 
 /**
+ * Answers the open choice that registry op opened through the shell of the op's surface (T-DATA-018): the
+ * pawn-phase shell resolvePawnTheft, after which the phase resumes, or the attach-phase shell resolvePhaseChoice,
+ * which resumes it itself. Mirror: resolveOpChoice in phase_effects.go.
+ */
+export function resolveOpChoice(s: GameState, gd: GameData, op: OpDef, a: Action, events: EngineEvent[]): void {
+  if (op.bindings.some(b=>b.surface==="pawn-phase")) {resolvePawnTheft(s,gd,a,events);resumePhaseEffects(s,gd,events);}
+  else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,events);
+}
+
+/**
  * Answers the open attach-phase choice through the op that opened it (its OpChoice, T-DATA-017), then retires the
- * pending effect, offers a normal-movement stop its space effect and resumes.
+ * pending effect, offers a normal-movement stop its space effect and resumes. A choice answered by an op on another
+ * surface (pawn-phase steal-card, T-DATA-018) is unsupported here.
  */
 export function resolvePhaseChoice(s: GameState, gd: GameData, choiceId: string|undefined, optionId: string|undefined, cardIds: string[] = [], coord?: Coord, spaceId?: string, events: EngineEvent[] = []): void {
   const choice=s.pendingChoice;
   const effect=s.pendingEffects?.[0];
   if (!choice || choice.id!==choiceId || effect?.id!==choice.effectId) throw new Error("unknown or stale phase choice");
-  const answer=choiceOp(choice.kind)?.choice;
-  if (!answer) throw new Error("unsupported pending phase choice");
+  const answered=choiceOp(choice.kind),answer=answered?.choice;
+  if (!answer || !answered.op.bindings.some(b=>b.surface==="attach-phase")) throw new Error("unsupported pending phase choice");
   const response: Action={type:"resolve-choice",choiceId,optionId:optionId as Action["optionId"],cardIds,coord,spaceId};
   const outcome=answer.resolve(phaseOpContext(s,gd,effect!,events),{phase:effect!},choice,response);
   delete s.pendingChoice;s.pendingEffects!.shift();if(outcome.stoppedPawn) offerSpaceEffect(s,gd,outcome.stoppedPawn);drain(s,gd,events);

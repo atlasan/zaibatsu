@@ -2,7 +2,9 @@ import {test,expect} from "bun:test";
 import {readFileSync} from "node:fs";
 import {loadDefault} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
-import {newGame,applyActionWithEvents,advancePhase,availableActions,snapshot,cloneGameState,playerView,eventsForPlayer,gainPawnControl,grantBonusCounters,eliminatePawn,stepTargets,discardPawnAttachment,type Action} from "../src/engine/index.ts";
+import {newGame,applyActionWithEvents,advancePhase,availableActions,snapshot,cloneGameState,playerView,eventsForPlayer,gainPawnControl,grantBonusCounters,eliminatePawn,stepTargets,discardPawnAttachment,pawnTheftResponses,resolvePhaseChoice,type Action} from "../src/engine/index.ts";
+import {boundOp,choiceOp} from "../src/engine/ops-registry.ts";
+import {resolvePawnTheft} from "../src/engine/pawn-phase-effects.ts";
 
 function fixture(){
  const gd=loadDefault("speedrunners"),s=newGame({data:gd,allowProvisional:true,playerNames:["A","B","C"],seed:42});s.phase="action";s.deck.push(...s.players.flatMap(p=>p.hand));for(const p of s.players)p.hand=[];
@@ -64,4 +66,35 @@ test("Gynoid: ordinary turn handoffs and pawn takeover move the next beginning d
  expect(f.s.pendingChoice).toBeUndefined();next();expect(f.s.currentPlayer).toBe(1);expect(f.s.phase).toBe("action");expect(f.s.pendingChoice).toBeUndefined();
  accept(f,{type:"play-move",pawnId:f.target,cardId:"move-2",path:[{coord:{q:1,r:0},spaceId:"gynoid"}]});f.s.rng=newRng(1);accept(f,{type:"play-icebreak-pawn",pawnId:f.target,cardId:"move-1",targetId:"gynoid"});expect(f.s.cybernet.pawnById("gynoid")!.ownerId).toBe("p2");expect(f.s.pendingChoice).toBeUndefined();
  next();expect(f.s.currentPlayer).toBe(2);expect(f.s.pendingChoice).toBeUndefined();next();expect(f.s.currentPlayer).toBe(0);expect(f.s.pendingChoice).toBeUndefined();next();expect(f.s.currentPlayer).toBe(1);expect(f.s.pendingChoice).toMatchObject({kind:"steal-card",playerId:"p2"});reject(f,{...response(f,f.actor),playerId:"p1"});const r=accept(f,response(f,f.actor));expect(r.events.find(e=>e.type==="card-stolen")).toMatchObject({fromOwnerId:"p1",toOwnerId:"p2"});
+});
+
+test("Gynoid: pawn-phase effect and choice dispatch through the op registry",()=>{
+ // Mirrors TestPawnPhaseEffectsDispatchThroughStealRandomCardOp (T-DATA-018): the native beginning effect opens its
+ // choice through the op bound on pawn-phase, availableActions offers that op choice's responses, and the
+ // pending-choice reducer answers it through the registry ahead of its legacy chain. Construction accepts only a bound
+ // kind, the pawn-phase shell rejects a stale or mismatched effect, and the attach-phase shell does not answer steal-card.
+ const gd=loadDefault("speedrunners");
+ gd.pawns.find(p=>p.id==="gynoid")!.phaseEffects![0]!.kind="unbound" as "steal-random-card";
+ expect(()=>newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/^unsupported native pawn phase effect$/);
+
+ const f=ready();begin(f);
+ const effect=f.s.pendingEffects![0]!;
+ expect(f.s.pendingChoice).toEqual({id:effect.id,playerId:effect.playerId,kind:"steal-card",effectId:effect.id,pawnId:effect.pawnId,cardId:"",amount:1});
+ const answered=choiceOp("steal-card");
+ expect(answered?.op).toBe(boundOp("pawn-phase","steal-random-card")!);
+ expect(answered?.choice.responses).toBeDefined();expect(answered?.choice.targets).toBeUndefined();
+ const options=availableActions(f.s,f.gd);
+ expect(options.length).toBe(1);expect(options[0]!.responses).toEqual(pawnTheftResponses(f.s,f.gd));expect(options[0]!.responses!.length).toBeGreaterThanOrEqual(2);
+
+ const before=snapshot(f.s);
+ expect(()=>resolvePhaseChoice(f.s,f.gd,f.s.pendingChoice!.id,"steal")).toThrow("unsupported pending phase choice");
+ expect(()=>resolvePawnTheft(f.s,f.gd,{type:"resolve-choice",choiceId:"stale",optionId:"skip"},[])).toThrow("unknown or stale pawn theft choice");
+ f.s.pendingChoice!.kind="discard-cards"; // answered by an attach-phase op, not the one bound to the effect
+ expect(()=>resolvePawnTheft(f.s,f.gd,response(f),[])).toThrow("unknown or stale pawn theft choice");
+ f.s.pendingChoice!.kind="steal-card";
+ expect(snapshot(f.s)).toBe(before);
+
+ const r=accept(f,response(f,f.target));
+ expect(r.events.filter(e=>e.type==="card-stolen").length).toBe(1);
+ expect(f.s.pendingChoice).toBeUndefined();expect(f.s.pendingEffects).toBeUndefined();expect(f.s.phase).toBe("action");
 });

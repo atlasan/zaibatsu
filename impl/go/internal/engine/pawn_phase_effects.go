@@ -6,6 +6,9 @@ import (
 	"slices"
 )
 
+// ValidatePawnPhaseEffects rejects unsupported native pawn phase effects before execution. The kind must
+// have an op bound on the pawn-phase surface (T-DATA-018); the other fields must equal the steal-random-card
+// catalog params.
 func ValidatePawnPhaseEffects(pawn *domain.Pawn, gd *domain.GameData, strict ...bool) error {
 	if len(strict) > 0 && strict[0] && len(pawn.PhaseEffects) > 0 {
 		return fmt.Errorf("native phase-effect ordering is unresolved in official content")
@@ -14,7 +17,7 @@ func ValidatePawnPhaseEffects(pawn *domain.Pawn, gd *domain.GameData, strict ...
 		return fmt.Errorf("unsupported multiple native pawn phase effects")
 	}
 	for _, e := range pawn.PhaseEffects {
-		if e.Trigger != "begin-turn" || e.Kind != "steal-random-card" || e.Amount != 1 || e.Scope != "cybernet" || e.Target != "another-pawn" || !e.Optional {
+		if e.Trigger != "begin-turn" || boundOp(OpSurfacePawnPhase, e.Kind) == nil || e.Amount != 1 || e.Scope != "cybernet" || e.Target != "another-pawn" || !e.Optional {
 			return fmt.Errorf("unsupported native pawn phase effect")
 		}
 		count := 0
@@ -98,30 +101,22 @@ func PawnTheftResponses(s *domain.GameState, gd *domain.GameData) []Action {
 	}
 	return out
 }
+
+// ResolvePawnTheft is the pawn-phase choice shell (T-DATA-018): it checks the open choice is current and
+// answered by the op bound to the pending effect's kind, runs that op's OpChoice (steal-random-card answers
+// steal-card) and retires the effect. resolveOpChoice then resumes the phase.
 func ResolvePawnTheft(s *domain.GameState, gd *domain.GameData, a Action, events *[]EngineEvent) error {
 	c := s.PendingChoice
-	if c == nil || c.Kind != "steal-card" || a.ChoiceID != c.ID || len(s.PendingEffects) == 0 {
+	if c == nil || a.ChoiceID != c.ID || len(s.PendingEffects) == 0 {
 		return fmt.Errorf("unknown or stale pawn theft choice")
 	}
+	op, answer := choiceOp(c.Kind)
 	e := s.PendingEffects[0]
-	if e.Source != "pawn" || e.Kind != "steal-random-card" || !PawnPhaseSourceAvailable(s, gd, e) {
+	if answer.Resolve == nil || e.Source != "pawn" || boundOp(OpSurfacePawnPhase, e.Kind) != op || !PawnPhaseSourceAvailable(s, gd, e) {
 		return fmt.Errorf("unknown or stale pawn theft choice")
 	}
-	if a.CardID != "" || len(a.CardIDs) > 0 || len(a.TargetIDs) > 0 || a.Coord != nil || a.SpaceID != "" || len(a.Path) > 0 || a.PawnID != "" && a.PawnID != c.PawnID || a.MovementIndex != 0 || a.Dir != 0 || a.Rotation != 0 || a.ExtraSkulls != 0 || a.ExtraRollDice != 0 || a.Joint {
-		return fmt.Errorf("a pawn theft cannot spend cards, move or change its source")
-	}
-	if !slices.ContainsFunc(PawnTheftResponses(s, gd), func(r Action) bool { return r.OptionID == a.OptionID && r.TargetID == a.TargetID }) {
-		return fmt.Errorf("select a current pawn theft target or decline")
-	}
-	if a.OptionID == "steal" {
-		target := s.Cybernet.PawnByID(a.TargetID)
-		from := s.PlayerByID(target.OwnerID)
-		to := s.PlayerByID(c.PlayerID)
-		at := s.RNG.Intn(len(from.Hand))
-		cardID := from.Hand[at]
-		from.Hand = slices.Delete(from.Hand, at, at+1)
-		to.Hand = append(to.Hand, cardID)
-		*events = append(*events, EngineEvent{Type: "card-stolen", PlayerID: to.ID, PawnID: c.PawnID, Element: "pawn", ElementID: target.PawnID, FromOwnerID: from.ID, ToOwnerID: to.ID, CardID: cardID, CardRevealed: ControllerHandRevealed(s, gd, from.ID) || ControllerHandRevealed(s, gd, to.ID)})
+	if _, err := answer.Resolve(phaseOpContext(s, gd, e, events), OpEffect{Phase: &e}, c, a); err != nil {
+		return err
 	}
 	s.PendingChoice = nil
 	s.PendingEffects = s.PendingEffects[1:]

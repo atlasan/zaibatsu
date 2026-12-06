@@ -20,14 +20,29 @@ func discardPhaseSource(s *domain.GameState, gd *domain.GameData, e domain.Pendi
 	}
 }
 
-// phaseOpContext is the OpContext of a pending attach-phase effect: the attached card is the source and the
-// effect's player (the pawn's controller) the actor; there is no coordinate (T-DATA-017).
-func phaseOpContext(s *domain.GameState, gd *domain.GameData, effect domain.PendingEffect, events *[]EngineEvent) *OpContext {
-	return &OpContext{State: s, Data: gd, Surface: OpSurfaceAttachPhase, Trigger: effect.Trigger, SourceID: effect.CardID, Actor: effect.PlayerID, Events: events}
+// phaseOpSurface is the op surface of a pending phase effect: pawn-phase for a pawn's native effect
+// (Source "pawn", T-DATA-018), attach-phase for an attached card's effect (T-DATA-017).
+func phaseOpSurface(effect domain.PendingEffect) OpSurface {
+	if effect.Source == "pawn" {
+		return OpSurfacePawnPhase
+	}
+	return OpSurfaceAttachPhase
 }
 
-// openPhaseChoice opens the PendingChoice of kind that answers the pending attach-phase effect e; the effect
-// stays pending until ResolvePhaseChoice retires it.
+// phaseOpContext is the OpContext of a pending phase effect: the effect's player (the pawn's controller) is
+// the actor and there is no coordinate. The source is the attached card on attach-phase (T-DATA-017) and the
+// source pawn on pawn-phase (T-DATA-018).
+func phaseOpContext(s *domain.GameState, gd *domain.GameData, effect domain.PendingEffect, events *[]EngineEvent) *OpContext {
+	surface, sourceID := phaseOpSurface(effect), effect.CardID
+	if surface == OpSurfacePawnPhase {
+		sourceID = effect.PawnID
+	}
+	return &OpContext{State: s, Data: gd, Surface: surface, Trigger: effect.Trigger, SourceID: sourceID, Actor: effect.PlayerID, Events: events}
+}
+
+// openPhaseChoice opens the PendingChoice of kind that answers the pending phase effect e (attach-phase or
+// pawn-phase); the effect stays pending until its surface shell (ResolvePhaseChoice, ResolvePawnTheft)
+// retires it.
 func openPhaseChoice(ctx *OpContext, e OpEffect, kind string) {
 	effect := e.Phase
 	ctx.State.PendingChoice = &domain.PendingChoice{ID: effect.ID, PlayerID: ctx.Actor, Kind: kind, Amount: effect.Amount, EffectID: effect.ID, PawnID: effect.PawnID, CardID: effect.CardID}
@@ -85,13 +100,9 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 			s.PendingEffects = s.PendingEffects[1:]
 			continue
 		}
-		owner := s.PlayerByID(effect.PlayerID)
-		if effect.Source == "pawn" {
-			s.PendingChoice = &domain.PendingChoice{ID: effect.ID, PlayerID: owner.ID, Kind: "steal-card", EffectID: effect.ID, PawnID: effect.PawnID, Amount: effect.Amount}
-			return nil
-		}
-		// Surface hook (T-DATA-017): every attach-phase kind resolves through its bound op.
-		op := boundOp(OpSurfaceAttachPhase, effect.Kind)
+		// Surface hooks: every attach-phase (T-DATA-017) and pawn-phase (T-DATA-018) kind resolves through its
+		// bound op.
+		op := boundOp(phaseOpSurface(effect), effect.Kind)
 		if op == nil {
 			return fmt.Errorf("unsupported phase effect %q", effect.Kind)
 		}
@@ -99,7 +110,7 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 			return err
 		}
 		if op.Suspends != OpSuspendsNever {
-			return nil // the op opened its choice; ResolvePhaseChoice retires the effect once it is answered
+			return nil // the op opened its choice; its surface shell retires the effect once it is answered
 		}
 		s.PendingEffects = s.PendingEffects[1:]
 	}
@@ -250,8 +261,22 @@ func discardChosen(s *domain.GameState, playerID string, cardIDs []string, amoun
 	return nil
 }
 
+// resolveOpChoice answers the open choice that registry op opened through the shell of the op's surface
+// (T-DATA-018): the pawn-phase shell ResolvePawnTheft, after which the phase resumes, or the attach-phase
+// shell ResolvePhaseChoice, which resumes it itself.
+func resolveOpChoice(s *domain.GameState, gd *domain.GameData, op *OpDef, a Action, events *[]EngineEvent) error {
+	if opBindingKind(op, OpSurfacePawnPhase) != "" {
+		if err := ResolvePawnTheft(s, gd, a, events); err != nil {
+			return err
+		}
+		return ResumePhaseEffects(s, gd, events)
+	}
+	return ResolvePhaseChoice(s, gd, a.ChoiceID, a.OptionID, a.CardIDs, a.Coord, a.SpaceID, events)
+}
+
 // ResolvePhaseChoice answers the open attach-phase choice through the op that opened it (its OpChoice,
 // T-DATA-017), then retires the pending effect, offers a normal-movement stop its space effect and resumes.
+// A choice answered by an op on another surface (pawn-phase steal-card, T-DATA-018) is unsupported here.
 func ResolvePhaseChoice(s *domain.GameState, gd *domain.GameData, choiceID, optionID string, cardIDs []string, coord *domain.Coord, spaceID string, sinks ...*[]EngineEvent) error {
 	events := phaseEventSink(sinks)
 	choice := s.PendingChoice
@@ -259,8 +284,8 @@ func ResolvePhaseChoice(s *domain.GameState, gd *domain.GameData, choiceID, opti
 		return fmt.Errorf("unknown or stale phase choice")
 	}
 	effect := s.PendingEffects[0]
-	_, answer := choiceOp(choice.Kind)
-	if answer.Resolve == nil {
+	op, answer := choiceOp(choice.Kind)
+	if answer.Resolve == nil || opBindingKind(op, OpSurfaceAttachPhase) == "" {
 		return fmt.Errorf("unsupported pending phase choice")
 	}
 	response := Action{Type: ActResolveChoice, ChoiceID: choiceID, OptionID: optionID, CardIDs: cardIDs, Coord: coord, SpaceID: spaceID}
@@ -297,7 +322,9 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 	before, from := watchState(s), s.Phase
 	effects := []EngineEvent{}
 	var err error
-	if choice.Kind == "block-detach" {
+	if op, answer := choiceOp(choice.Kind); answer.Resolve != nil {
+		err = resolveOpChoice(s, gd, op, a, &effects) // a registry op's choice (T-DATA-018), ahead of the legacy chain
+	} else if choice.Kind == "block-detach" {
 		err = ResolveBlockDetach(s, gd, a, &effects)
 		if err == nil {
 			err = ResumePhaseEffects(s, gd, &effects)
@@ -309,11 +336,6 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 		}
 	} else if choice.Kind == effectChoiceKind {
 		err = ResolveEffectChoice(s, gd, a, &effects)
-		if err == nil {
-			err = ResumePhaseEffects(s, gd, &effects)
-		}
-	} else if choice.Kind == "steal-card" {
-		err = ResolvePawnTheft(s, gd, a, &effects)
 		if err == nil {
 			err = ResumePhaseEffects(s, gd, &effects)
 		}

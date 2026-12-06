@@ -492,3 +492,64 @@ func TestGynoidOrdinaryTurnsAndPawnTakeoverMoveTheNextBeginningDecision(t *testi
 		t.Fatal("new-controller theft")
 	}
 }
+
+// TestPawnPhaseEffectsDispatchThroughStealRandomCardOp pins the pawn-phase surface hook (T-DATA-018): Gynoid's
+// native beginning effect opens its choice through the op bound on pawn-phase, AvailableActions offers that op
+// choice's responses, and the pending-choice reducer answers it through the registry ahead of its legacy chain.
+// Construction accepts only a bound kind, the pawn-phase shell rejects a stale or mismatched effect, and the
+// attach-phase shell does not answer steal-card. Mirrors "Gynoid: pawn-phase effect and choice dispatch through
+// the op registry" in impl/ts/test/gynoid.test.ts.
+func TestPawnPhaseEffectsDispatchThroughStealRandomCardOp(t *testing.T) {
+	gd, err := data.LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, _ := gd.PawnByID("gynoid")
+	p.PhaseEffects[0].Kind = "unbound"
+	if _, err := NewGame(Config{Data: gd, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || err.Error() != "unsupported native pawn phase effect" {
+		t.Fatalf("an unbound native kind: %v", err)
+	}
+
+	f := gynoidReady(t)
+	gynoidBegin(t, f)
+	effect := f.s.PendingEffects[0]
+	want := domain.PendingChoice{ID: effect.ID, PlayerID: effect.PlayerID, Kind: "steal-card", EffectID: effect.ID, PawnID: effect.PawnID, Amount: 1}
+	if f.s.PendingChoice == nil || !reflect.DeepEqual(*f.s.PendingChoice, want) {
+		t.Fatalf("pawn-phase choice %+v, want %+v", f.s.PendingChoice, want)
+	}
+	op, answer := choiceOp("steal-card")
+	if op == nil || op != boundOp(OpSurfacePawnPhase, "steal-random-card") || answer.Responses == nil || answer.Targets != nil {
+		t.Fatal("steal-card is not answered by the pawn-phase steal-random-card op")
+	}
+	options := AvailableActions(f.s, f.gd)
+	if len(options) != 1 || !reflect.DeepEqual(options[0].Responses, PawnTheftResponses(f.s, f.gd)) || len(options[0].Responses) < 2 {
+		t.Fatalf("available responses %+v", options)
+	}
+
+	before := Snapshot(f.s)
+	if err := ResolvePhaseChoice(f.s, f.gd, f.s.PendingChoice.ID, "steal", nil, nil, ""); err == nil || err.Error() != "unsupported pending phase choice" || Snapshot(f.s) != before {
+		t.Fatalf("the attach-phase shell answered steal-card: %v", err)
+	}
+	if err := ResolvePawnTheft(f.s, f.gd, Action{Type: ActResolveChoice, ChoiceID: "stale", OptionID: "skip"}, &[]EngineEvent{}); err == nil || err.Error() != "unknown or stale pawn theft choice" {
+		t.Fatalf("stale choice: %v", err)
+	}
+	f.s.PendingChoice.Kind = "discard-cards" // answered by an attach-phase op, not the one bound to the effect
+	if err := ResolvePawnTheft(f.s, f.gd, gynoidResponse(f, ""), &[]EngineEvent{}); err == nil || err.Error() != "unknown or stale pawn theft choice" {
+		t.Fatalf("a choice answered by another op: %v", err)
+	}
+	f.s.PendingChoice.Kind = "steal-card"
+	if Snapshot(f.s) != before {
+		t.Fatal("rejected pawn-phase choices changed state")
+	}
+
+	r := antroAccept(t, f, gynoidResponse(f, f.target))
+	stolen := 0
+	for _, e := range r.Events {
+		if e.Type == "card-stolen" {
+			stolen++
+		}
+	}
+	if stolen != 1 || f.s.PendingChoice != nil || len(f.s.PendingEffects) != 0 || f.s.Phase != domain.PhaseAction {
+		t.Fatalf("the reducer did not answer steal-card through the op: %d thefts, phase %s", stolen, f.s.Phase)
+	}
+}

@@ -264,3 +264,7 @@ Capability note: effect nodes can now ask a player to choose one of several effe
 ## Effect-op registry attach-phase surface hook (T-DATA-017)
 
 Delivery note: attached-card phase effects (Selective Disclosure, Rootkit, Electric Sheep, Toxin, Insider Trading, Jetpack) now resolve through the effect-op registry in both mirrors, with no coverage change. Each of the six `attach.phaseEffects` kinds is an op in `spec/engine/ops.json`, and the three that wait for a decision answer it themselves. Behaviour, messages, goldens and the frozen fixture are byte-identical. No rule, component or mode status changes. The protocol stays source-v21.
+
+## Effect-op registry pawn-phase surface hook (T-DATA-018)
+
+Delivery note: Gynoid's native beginning theft now resolves through the effect-op registry in both mirrors, with no coverage change. The `steal-random-card` pawn phase effect is an op in `spec/engine/ops.json` that opens and answers its own `steal-card` decision, and the pending-choice reducer reaches registry-answered decisions before its other handlers. Behaviour, messages, randomness, `golden/gynoid.json` and the frozen fixture are byte-identical. No rule, component or mode status changes. The protocol stays source-v21.

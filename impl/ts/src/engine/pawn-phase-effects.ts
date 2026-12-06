@@ -1,12 +1,17 @@
 import {pawnById,type GameData,type GameState,type Pawn,type PendingEffect} from "../domain/types.ts";
 import type {Action,EngineEvent} from "./index.ts";
-import {controllerHandRevealed} from "./player-view.ts";
+import {boundOp,choiceOp} from "./ops-registry.ts";
+import {phaseOpContext} from "./phase-effects.ts";
 
+/**
+ * Rejects unsupported native pawn phase effects before execution. The kind must have an op bound on the pawn-phase
+ * surface (T-DATA-018); the other fields must equal the steal-random-card catalog params.
+ */
 export function validatePawnPhaseEffects(pawn:Pawn,gd:GameData,strict=false):void {
  if(strict && pawn.phaseEffects?.length)throw new Error("native phase-effect ordering is unresolved in official content");
  if((pawn.phaseEffects?.length??0)>1)throw new Error("unsupported multiple native pawn phase effects");
  for(const effect of pawn.phaseEffects??[]) {
-  if(effect.trigger!=="begin-turn" || effect.kind!=="steal-random-card" || effect.amount!==1 || effect.scope!=="cybernet" || effect.target!=="another-pawn" || effect.optional!==true)throw new Error("unsupported native pawn phase effect");
+  if(effect.trigger!=="begin-turn" || !boundOp("pawn-phase",effect.kind) || effect.amount!==1 || effect.scope!=="cybernet" || effect.target!=="another-pawn" || effect.optional!==true)throw new Error("unsupported native pawn phase effect");
   if(gd.controlCards?.filter(c=>c.subject.kind==="pawn" && c.subject.id===pawn.id).length!==1)throw new Error("native pawn phase effects require one physical control card");
  }
 }
@@ -32,15 +37,16 @@ export function pawnTheftResponses(s:GameState,gd:GameData):Action[] {
  return [{...base,optionId:"skip"},...s.cybernet.pawns.filter(p=>p.pawnId!==choice.pawnId && pawnById(gd,p.pawnId) && s.players.some(owner=>owner.id===p.ownerId && owner.hand.length>0)).map(p=>({...base,optionId:"steal" as const,targetId:p.pawnId}))];
 }
 
+/**
+ * The pawn-phase choice shell (T-DATA-018): checks the open choice is current and answered by the op bound to the
+ * pending effect's kind, runs that op's OpChoice (steal-random-card answers steal-card) and retires the effect.
+ * resolveOpChoice then resumes the phase. Mirror: ResolvePawnTheft in pawn_phase_effects.go.
+ */
 export function resolvePawnTheft(s:GameState,gd:GameData,a:Action,events:EngineEvent[]):void {
  const choice=s.pendingChoice,e=s.pendingEffects?.[0];
- if(choice?.kind!=="steal-card" || a.choiceId!==choice.id || e?.source!=="pawn" || e.kind!=="steal-random-card" || !pawnPhaseSourceAvailable(s,gd,e))throw new Error("unknown or stale pawn theft choice");
- if(a.cardId || a.cardIds?.length || a.targetIds?.length || a.coord || a.spaceId || a.path?.length || a.pawnId && a.pawnId!==choice.pawnId || (a.movementIndex??0)!==0 || (a.dir??0)!==0 || (a.rotation??0)!==0 || (a.extraSkulls??0)!==0 || (a.extraRollDice??0)!==0 || a.joint)throw new Error("a pawn theft cannot spend cards, move or change its source");
- if(!pawnTheftResponses(s,gd).some(r=>r.optionId===a.optionId && r.targetId===a.targetId))throw new Error("select a current pawn theft target or decline");
- if(a.optionId==="steal") {
-  const target=s.cybernet.pawnById(a.targetId!)!,from=s.players.find(p=>p.id===target.ownerId)!,to=s.players.find(p=>p.id===choice.playerId)!;
-  const at=s.rng.intn(from.hand.length),cardId=from.hand.splice(at,1)[0]!;to.hand.push(cardId);
-  events.push({type:"card-stolen",playerId:to.id,pawnId:choice.pawnId,element:"pawn",elementId:target.pawnId,fromOwnerId:from.id,toOwnerId:to.id,cardId,...(controllerHandRevealed(s,gd,from.id)||controllerHandRevealed(s,gd,to.id)?{cardRevealed:true}:{})});
- }
+ if(!choice || a.choiceId!==choice.id || !e)throw new Error("unknown or stale pawn theft choice");
+ const answered=choiceOp(choice.kind);
+ if(!answered || e.source!=="pawn" || boundOp("pawn-phase",e.kind)!==answered.op || !pawnPhaseSourceAvailable(s,gd,e))throw new Error("unknown or stale pawn theft choice");
+ answered.choice.resolve(phaseOpContext(s,gd,e,events),{phase:e},choice,a);
  delete s.pendingChoice;s.pendingEffects!.shift();
 }

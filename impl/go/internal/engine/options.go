@@ -80,8 +80,11 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 	if s.PendingChoice != nil && s.PendingChoice.Kind == effectChoiceKind {
 		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: EffectChoiceResponses(s, gd)}}
 	}
-	if s.PendingChoice != nil && s.PendingChoice.Kind == "steal-card" {
-		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: PawnTheftResponses(s, gd)}}
+	if s.PendingChoice != nil {
+		if _, answer := choiceOp(s.PendingChoice.Kind); answer.Responses != nil {
+			// a registry op's choice offers exactly its responses (steal-card, T-DATA-018)
+			return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: answer.Responses(s, gd)}}
+		}
 	}
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "space-discard" {
 		responses, err := SpaceEffectResponses(s, gd)

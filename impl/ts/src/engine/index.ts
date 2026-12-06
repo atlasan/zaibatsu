@@ -1,5 +1,5 @@
 import {validateBlockContent} from "./block-validation.ts";
-import {validateDeclaredOps} from "./ops-registry.ts";
+import {choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
@@ -9,7 +9,7 @@ import {resolveEffectChoice} from "./effect-choice.ts";
 export {blockAttackResponses} from "./block-attacks.ts";
 export {effectChoiceResponses} from "./effect-choice.ts";
 import {validateAbilityTurn,permittedAbilityTurn,permittedAttackAssignment} from "./ability-turns.ts";
-import {validatePawnPhaseEffects,resolvePawnTheft} from "./pawn-phase-effects.ts";
+import {validatePawnPhaseEffects} from "./pawn-phase-effects.ts";
 export {pawnTheftResponses} from "./pawn-phase-effects.ts";
 export * from "./reboot-destinations.ts";
 import {bonusCounterPool} from "./bonus-pool.ts";
@@ -52,7 +52,7 @@ import { consumeCard, playDelete, playDeleteArea, playDeleteMulti, playIcebreakB
 import { attachToBlock, attachToEnemy, attachToPawn, playerAttachmentModifiers } from "./attach.ts";
 
 import { rollDelete, assignDelete, assignThreatAttack, collectThreat, resetThreats, deployThreats, awakenThreats } from "./threats.ts";
-import { startPhaseEffects, resolvePhaseChoice, resumePhaseEffects, validatePhaseEffect } from "./phase-effects.ts";
+import { startPhaseEffects, resolveOpChoice, resolvePhaseChoice, resumePhaseEffects, validatePhaseEffect } from "./phase-effects.ts";
 import { draw } from "./deck.ts";
 export * from "./threats.ts";
 export * from "./placement.ts";
@@ -680,10 +680,11 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
     const backup=cloneGameState(s),before=watchState(s),fromPhase=s.phase;
     try {
       const effects: EngineEvent[]=[];
-      if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
+      const answered=choiceOp(choice.kind);
+      if(answered) resolveOpChoice(s,gd,answered.op,a,effects); // a registry op's choice (T-DATA-018), ahead of the legacy chain
+      else if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
-      else if(choice.kind==="steal-card") {resolvePawnTheft(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="space-discard") {resolveSpaceEffect(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-sacrifice") resolveBlockSacrifice(s,gd,a,effects);
       else if(choice.kind==="block-discard") resolveBlockDiscard(s,gd,a,effects);

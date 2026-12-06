@@ -68,7 +68,7 @@
     },
     {
       "id": "pawn-phase",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "begin-turn"
       ],
@@ -76,11 +76,7 @@
         "spec/schema/pawn.schema.json#/properties/phaseEffects/items/properties/kind/const"
       ],
       "actor": "controller of the source pawn",
-      "coord": "none; the pending effect names the pawn",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/pawn_phase_effects.go",
-        "ts": "impl/ts/src/engine/pawn-phase-effects.ts"
-      }
+      "coord": "none; the pending effect names the pawn"
     },
     {
       "id": "space-effect",
@@ -3257,7 +3253,7 @@
     {
       "id": "steal-random-card",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "At turn beginning the source pawn's controller may steal one random hand card from another pawn's controller in the Cybernet, or decline (Gynoid).",
       "params": {
         "type": "object",
@@ -3307,7 +3303,10 @@
       "data": [
         "gynoid"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_steal_random_card.go",
+        "ts": "impl/ts/src/engine/op-steal-random-card.ts"
+      },
       "tests": {
         "go": [
           {
@@ -3326,9 +3325,6 @@
         "golden/gynoid.json"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-018: port from the legacy pawn-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "pawn-phase",
         "kinds": [
@@ -3336,10 +3332,15 @@
         ],
         "legacy": {
           "go": [
-            "impl/go/internal/engine/pawn_phase_effects.go"
+            "impl/go/internal/engine/pawn_phase_effects.go",
+            "impl/go/internal/engine/phase_effects.go",
+            "impl/go/internal/engine/options.go"
           ],
           "ts": [
-            "impl/ts/src/engine/pawn-phase-effects.ts"
+            "impl/ts/src/engine/pawn-phase-effects.ts",
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts",
+            "impl/ts/src/engine/options.ts"
           ]
         },
         "order": 6
@@ -3759,7 +3760,7 @@
       "triggers": [
         "begin-turn"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "steal-random-card"
     },
     {

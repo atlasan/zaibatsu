@@ -25,6 +25,9 @@ const (
 	// OpSurfaceAttachPhase is an attached card's beginning/end phase effect (card attach.phaseEffects):
 	// drainPhaseEffects resolves each pending effect through its bound op (surface hook, T-DATA-017).
 	OpSurfaceAttachPhase OpSurface = "attach-phase"
+	// OpSurfacePawnPhase is a pawn's native beginning phase effect (pawn phaseEffects, Gynoid):
+	// drainPhaseEffects resolves each pawn-sourced pending effect through its bound op (surface hook, T-DATA-018).
+	OpSurfacePawnPhase OpSurface = "pawn-phase"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -65,7 +68,8 @@ type OpBinding struct {
 // OpEffect is the authored effect. Exactly one of Block, Card and Phase is set for a primitive; Node is
 // set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
 // descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
-// effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017). Pointers are loaded
+// effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017) or the pending
+// pawn-phase effect (its native descriptor plus the source pawn, T-DATA-018). Pointers are loaded
 // data or a copy of the pending effect: never mutate.
 type OpEffect struct {
 	Block *domain.BlockEffect
@@ -113,11 +117,16 @@ type OpEligibility struct {
 }
 
 // OpChoice answers one PendingChoice kind that an op's Resolve opens (surface hooks, T-DATA-017). The
-// surface owns the shell around it: ResolvePhaseChoice checks the choice is current, runs Resolve on the
-// effect that opened it, retires that effect and resumes the phase. Mirror: OpChoice in ops-define.ts.
+// surface owns the shell around it: ResolvePhaseChoice (attach-phase) or ResolvePawnTheft (pawn-phase,
+// T-DATA-018) checks the choice is current, runs Resolve on the effect that opened it and retires that
+// effect; the phase then resumes. applyPendingChoice reaches the shell through resolveOpChoice before its
+// legacy chain. Mirror: OpChoice in ops-define.ts.
 type OpChoice struct {
 	// Targets lists the destination spaces offered with the open choice (AvailableActions); nil: none.
 	Targets func(s *domain.GameState, gd *domain.GameData) []SpaceRef
+	// Responses lists the legal responses to the open choice; when set, AvailableActions offers the choice
+	// with exactly these responses (steal-card, T-DATA-018); nil: none.
+	Responses func(s *domain.GameState, gd *domain.GameData) []Action
 	// Resolve applies the chooser's response a to the open choice; an error rejects the response atomically.
 	Resolve func(ctx *OpContext, e OpEffect, choice *domain.PendingChoice, a Action) (OpChoiceOutcome, error)
 }
@@ -153,7 +162,8 @@ type OpDef struct {
 	Demand  func(s *domain.GameState, e OpEffect) int
 	Resolve func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
 	// Choices answer the PendingChoice kinds Resolve opens, keyed by kind (catalog `choice`). Only ops on a
-	// surface whose hook routes choices through the registry declare them (attach-phase, T-DATA-017).
+	// surface whose hook routes choices through the registry declare them (attach-phase, T-DATA-017;
+	// pawn-phase, T-DATA-018).
 	Choices map[string]OpChoice
 	file    string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
 }

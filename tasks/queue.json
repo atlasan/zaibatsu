@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "d77dcb9acf89d03f8f37ceea51ce450827e75de7f8c40d2956bf56de018ab30e"
+      "sha256": "8d3dddfc3f4263de9910c436aab76b954cfce14de1efd2790e9d045e75be3dc8"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -115,7 +115,7 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-op": 9,
+      "implement-op": 8,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -125,10 +125,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 167
+      "speedrunners": 166
     },
     "byStatus": {
-      "blocked": 149,
+      "blocked": 148,
       "open": 156
     }
   },
@@ -13204,65 +13204,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "implement-op:steal-random-card",
-      "type": "implement-op",
-      "title": "Port pawn-phase steal-random-card onto effect op steal-random-card",
-      "game": "speedrunners",
-      "priority": 76,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-pawn-005-gynoid-beginning-of-turn-theft",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "steal-random-card",
-        "rule": "SR-PAWN-005"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "p.2 cell3"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38."
-        }
-      ],
-      "tasks": [
-        "T-DATA-018"
-      ],
-      "blockedBy": [
-        "surface-hook:pawn-phase"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_steal_random_card.go",
-        "impl/go/internal/engine/op_steal_random_card_test.go",
-        "impl/ts/src/engine/op-steal-random-card.ts",
-        "impl/ts/test/op-steal-random-card.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-steal-random-card.json",
-        "impl/go/internal/engine/pawn_phase_effects.go",
-        "impl/ts/src/engine/pawn-phase-effects.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:pawn-phase",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-steal-random-card.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpStealRandomCard')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-steal-random-card.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "implement-op:space-discard-attachment",

@@ -122,10 +122,11 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   Nothing on a legacy surface may dispatch to an op; a surface hook flips the
   surface to `registry` (`surface-hook:<surface>` in the work queue). A
   registry surface names no `legacyOwner` and keeps no `legacy` binding.
-  `attach-phase` was the first hook (T-DATA-017). Each of its ops that opens a
-  pending choice also answers it through `OpDef.Choices`, keyed by the op's
-  catalog `choice` (`TestOpChoicesMatchCatalog` and its TS twin). A ported op
-  keeps its `port` entry as provenance.
+  `attach-phase` was the first hook (T-DATA-017) and `pawn-phase` the second
+  (T-DATA-018). Each of their ops that opens a pending choice also answers it
+  through `OpDef.Choices`, keyed by the op's catalog `choice`
+  (`TestOpChoicesMatchCatalog` and its TS twin). A ported op keeps its `port`
+  entry as provenance.
 - **Planned ops and ports**: a `reserved` or `legacy` binding may name the
   `planned` op it will dispatch to. A planned op names no handlers. A `port`
   (surface, kinds, legacy files, order) marks a planned op that moves an
