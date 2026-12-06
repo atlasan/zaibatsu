@@ -11,6 +11,8 @@ import (
 func init() {
 	registerOp(OpDef{
 		ID: "gain-bonus-all-players", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params:   []string{"amount", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "gain-bonus-all-players", Triggers: []string{"inCybernet"}}},
 		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist
 		// (Go absent==zero semantics kept; T-DATA-016).

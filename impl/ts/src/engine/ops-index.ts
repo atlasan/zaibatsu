@@ -17,6 +17,7 @@ import {op as placeNeutralPawn} from "./op-place-neutral-pawn.ts";
 import {op as placePawn} from "./op-place-pawn.ts";
 import {op as returnControlMarker} from "./op-return-control-marker.ts";
 import {op as sacrificePerPlayer} from "./op-sacrifice-per-player.ts";
+import {op as sequence} from "./op-sequence.ts";
 // ops:imports:end
 
 export function builtinOps():readonly OpDef[]{
@@ -37,6 +38,7 @@ export function builtinOps():readonly OpDef[]{
     placePawn,
     returnControlMarker,
     sacrificePerPlayer,
+    sequence,
     // ops:list:end
   ];
 }

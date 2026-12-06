@@ -206,16 +206,23 @@ function mergeEvidence(prior: Evidence[] | undefined, added: Evidence): Evidence
 /** The spec/engine/ops.json fields the op scaffold reads and rewrites; every other field is preserved. */
 interface ScaffoldCatalog {
   surfaces: Array<{ id: string; dispatch: string }>;
-  ops: Array<Json & { id: string; status: string; summary: string; port?: { surface: string } }>;
+  ops: Array<Json & { id: string; status: string; summary: string; suspends?: string; port?: { surface: string } }>;
   bindings: Array<Json & { surface: string; kind: string; triggers: string[]; disposition: string; op?: string }>;
 }
 export const OPS_INDEX_PATH = "impl/ts/src/engine/ops-index.ts";
 const OPS_INDEX_MARKERS = { imports: ["// ops:imports:begin", "// ops:imports:end"], list: ["// ops:list:begin", "// ops:list:end"] } as const;
 const GO_SURFACES: Record<string, string> = { block: "OpSurfaceBlock", card: "OpSurfaceCard" };
+/** Go constants for the catalog `suspends` values (OpDef.Suspends, T-DATA-011). */
+const GO_SUSPENSIONS: Record<string, string> = { never: "OpSuspendsNever", "pending-choice": "OpSuspendsPendingChoice", batch: "OpSuspendsBatch" };
+/** The catalog params property names other than trigger, sorted: OpDef.Params / OpDef.params (T-DATA-011). */
+export function nodeParamNames(entry: Json): string[] {
+  const params = isObject(entry.params) && isObject(entry.params.properties) ? entry.params.properties : {};
+  return Object.keys(params).filter((name) => name !== "trigger").sort();
+}
 const lowerCamel = (slug: string): string => { const value = pascal(slug); return value.charAt(0).toLowerCase() + value.slice(1); };
 
 /** The Go file registering op `id`; it registers the catalog bindings and a stub resolver that always fails. */
-export function goOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"]): string {
+export function goOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"], suspends = "never", params: string[] = []): string {
   const lines = bindings.map((binding) => `\t\t\t{Surface: ${GO_SURFACES[binding.surface] ?? `OpSurface(${JSON.stringify(binding.surface)})`}, Kind: ${JSON.stringify(binding.kind)}, Triggers: []string{${binding.triggers.map((trigger) => JSON.stringify(trigger)).join(", ")}}},`);
   return `package engine
 
@@ -226,8 +233,11 @@ import "fmt"
 // ${SCAFFOLD_PLACEHOLDER}: implement Resolve (and Eligible/Demand when the catalog sets eligibility.search/demand).
 func init() {
 \tregisterOp(OpDef{
-\t\tID:     ${JSON.stringify(id)},
-\t\tStatus: OpImplemented,
+\t\tID:       ${JSON.stringify(id)},
+\t\tStatus:   OpImplemented,
+\t\tClass:    OpPrimitive,
+\t\tSuspends: ${GO_SUSPENSIONS[suspends] ?? `OpSuspension(${JSON.stringify(suspends)})`},
+\t\tParams:   []string{${params.map((name) => JSON.stringify(name)).join(", ")}},
 \t\tBindings: []OpBinding{
 ${lines.join("\n")}
 \t\t},
@@ -268,11 +278,11 @@ func TestOp${name}SharedGolden(t *testing.T) {
 `;
 }
 
-export function tsOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"]): string {
+export function tsOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"], suspends = "never", params: string[] = []): string {
   return `import {defineOp} from "./ops-define.ts";
 // op ${id}: ${summary} Mirror: impl/go/internal/engine/op_${id.replaceAll("-", "_")}.go
 // ${SCAFFOLD_PLACEHOLDER}: implement resolve (and eligible/demand when the catalog sets them).
-export const op=defineOp({id:${JSON.stringify(id)},status:"implemented",
+export const op=defineOp({id:${JSON.stringify(id)},status:"implemented",class:"primitive",suspends:${JSON.stringify(suspends)},params:${JSON.stringify(params)},
   bindings:[${bindings.map((binding) => `{surface:${JSON.stringify(binding.surface)},kind:${JSON.stringify(binding.kind)},triggers:[${binding.triggers.map((trigger) => JSON.stringify(trigger)).join(",")}]}`).join(",")}],
   resolve:()=>{throw new Error(${JSON.stringify(`op ${id} is not implemented`)});}});
 `;
@@ -339,9 +349,9 @@ export function scaffoldOp(id: string, options: ScaffoldOptions): ScaffoldResult
   index = insertBetween(index, OPS_INDEX_MARKERS.imports, `import {op as ${name}} from "./op-${id}.ts";`);
   index = insertBetween(index, OPS_INDEX_MARKERS.list, `    ${name},`);
 
-  writeNew(root, files.goOp, goOpStub(id, entry.summary, bindings), force);
+  writeNew(root, files.goOp, goOpStub(id, entry.summary, bindings, entry.suspends, nodeParamNames(entry)), force);
   writeNew(root, files.goTest, goOpTestStub(id), force);
-  writeNew(root, files.tsOp, tsOpStub(id, entry.summary, bindings), force);
+  writeNew(root, files.tsOp, tsOpStub(id, entry.summary, bindings, entry.suspends, nodeParamNames(entry)), force);
   writeNew(root, files.tsTest, tsOpTestStub(id), force);
   writeFileSync(indexPath, index);
   entry.status = "implemented";

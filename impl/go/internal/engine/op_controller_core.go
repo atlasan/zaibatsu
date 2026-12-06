@@ -5,6 +5,8 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "controller-core", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params:   []string{"target", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "controller-core", Triggers: []string{"underControl"}}},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			return &EffectResolution{Kind: "controller-core"}, nil

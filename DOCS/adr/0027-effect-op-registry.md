@@ -28,3 +28,13 @@ Typed block effects were resolved by one hand-written `switch` per mirror (`appl
 - **Engines load `ops.json` at runtime.** Rejected: it would add a runtime input to both loaders, the manifest and the frozen-fixture fallback, for metadata the engines do not need.
 - **Generated registration code or schema `$defs`.** Rejected: generated code conflicts with parallel edits and hides the mapping. Hand-written one-op files plus parity tests give the same guarantee.
 - **One op file per (surface, kind).** Rejected: `place-pawn` serves blocks and cards with one resolver. Surface-specific kinds with colliding names (card `area-attack`) stay separate bindings.
+
+## Addendum: vocabulary (T-DATA-011)
+
+Status unchanged (accepted). A block slot or card effect may be an **effect node** `{op, trigger?, when?, target?, params?, text?}` instead of a legacy `{kind, ...}` descriptor; the grammar lives in `spec/schema/effect.schema.json`, whose `vocab-*` definitions are copied byte-identically into the block and action-card schemas (no generated schema text).
+
+1. **Nodes name ops, not kinds.** A primitive node resolves through its op exactly as its binding's legacy descriptor on that surface would: the engines build that descriptor from the node params (`nodeEffect`), so no op resolver changes. A **composer** op (catalog `class: "composer"`, `nodeParams`) has no binding and resolves child nodes; `sequence` is the first.
+2. **Ops declare their class and suspension.** `OpDef` carries `Class`, `Suspends` and `NodeParams`, compared with the catalog. Composer steps must never suspend; a continuation stack for suspending steps is deferred (T-DATA-024).
+3. **Go decodes nodes strictly.** `BlockEffect` / `CardEffect` decode an `op` object into `EffectNode` with unknown fields rejected, so Go's default decoder cannot drop node keys (`TestTypedDecodeDropsNothing`), and reject an unexpanded `use` reference. The TS loader applies the same checks to its raw JSON.
+4. **Fail closed on what cannot be policed.** Construction rejects nodes with `when` (no predicate yet) or a `target` selector, and primitive nodes whose op is owned by a whole-block constructor validator: those validators read the legacy slot descriptor, so they cannot see inside a node, and their ops re-read that descriptor when they resolve. Lifting this needs node-aware validators.
+5. **No content adopts nodes in Phase 4.** Feature goldens stay byte-identical; `golden/op-sequence.json` is the synthetic cross-mirror proof.

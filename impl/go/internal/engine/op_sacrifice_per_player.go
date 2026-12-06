@@ -5,6 +5,8 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "sacrifice-per-player", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsBatch,
+		Params:   []string{"amount", "minimumControlledPawns", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "sacrifice-per-player", Triggers: []string{"inCybernet"}}},
 		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist.
 		Eligible: func(q OpEligibility) bool {

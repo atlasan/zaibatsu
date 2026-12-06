@@ -31,6 +31,25 @@ const (
 	OpBlocked     OpStatus = "blocked"     // Resolve always rejects: the rule is unresolved
 )
 
+// OpClass mirrors the catalog `class`: a primitive is reached through its (surface, kind) bindings
+// and its node form; a composer has no binding and is reached only as a vocabulary node (T-DATA-011).
+type OpClass string
+
+const (
+	OpPrimitive OpClass = "primitive"
+	OpComposer  OpClass = "composer"
+)
+
+// OpSuspension mirrors the catalog `suspends`: whether resolving the op can leave the game waiting
+// on a decision. Composer steps must be OpSuspendsNever (no continuation stack yet, T-DATA-024).
+type OpSuspension string
+
+const (
+	OpSuspendsNever         OpSuspension = "never"          // resolves completely in one call
+	OpSuspendsPendingChoice OpSuspension = "pending-choice" // opens a PendingChoice answered later
+	OpSuspendsBatch         OpSuspension = "batch"          // opens a simultaneous off-turn batch
+)
+
 // OpBinding maps one data discriminator (surface, kind) to an op. Triggers are the slots
 // content may use it in; validateDeclaredOps enforces them for block slots (T-DATA-009).
 type OpBinding struct {
@@ -39,10 +58,13 @@ type OpBinding struct {
 	Triggers []string
 }
 
-// OpEffect is the authored effect, exactly one field set. Pointers are loaded data: never mutate.
+// OpEffect is the authored effect. Exactly one of Block and Card is set for a primitive; Node is
+// set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
+// descriptor nodeEffect built from it), and alone for a composer. Pointers are loaded data: never mutate.
 type OpEffect struct {
 	Block *domain.BlockEffect
 	Card  *domain.CardEffect
+	Node  *domain.EffectNode
 }
 
 // Target is the authored target of whichever effect is set.
@@ -82,11 +104,19 @@ type OpEligibility struct {
 type OpDef struct {
 	ID       string
 	Status   OpStatus
-	Bindings []OpBinding
-	Eligible func(q OpEligibility) bool                           // nil: never eligible (T-DATA-006)
-	Demand   func(s *domain.GameState, e *domain.BlockEffect) int // reserve counters the placement awards (T-DATA-006)
-	Resolve  func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
-	file     string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
+	Class    OpClass      // catalog class; a composer has no bindings
+	Suspends OpSuspension // catalog suspends
+	// Params are the catalog params property names other than trigger, sorted: the only params a
+	// vocabulary node naming this op may set (nodeEffect), so a node cannot carry a descriptor field
+	// the op does not take (a misplaced field the whole-block validators would reject in a legacy slot).
+	Params []string
+	// NodeParams are a composer's params holding child nodes (catalog nodeParams), e.g. ["steps"].
+	NodeParams []string
+	Bindings   []OpBinding
+	Eligible   func(q OpEligibility) bool                           // nil: never eligible (T-DATA-006)
+	Demand     func(s *domain.GameState, e *domain.BlockEffect) int // reserve counters the placement awards (T-DATA-006)
+	Resolve    func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
+	file       string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
 }
 
 type opBindingKey struct {
@@ -110,10 +140,18 @@ var builtinOps = newOpIndex()
 // add is pure over the receiver so tests can exercise it on a fresh index without touching builtinOps.
 func (x *opIndex) add(def OpDef) error {
 	switch {
-	case def.ID == "" || def.Resolve == nil || len(def.Bindings) == 0:
+	case def.ID == "" || def.Resolve == nil || (def.Class != OpComposer && len(def.Bindings) == 0):
 		return fmt.Errorf("op %q needs an id, a resolver and at least one binding", def.ID)
 	case def.Status != OpImplemented && def.Status != OpBlocked:
 		return fmt.Errorf("op %q has unsupported status %q", def.ID, def.Status)
+	case def.Class != OpPrimitive && def.Class != OpComposer:
+		return fmt.Errorf("op %q has unsupported class %q", def.ID, def.Class)
+	case def.Suspends != OpSuspendsNever && def.Suspends != OpSuspendsPendingChoice && def.Suspends != OpSuspendsBatch:
+		return fmt.Errorf("op %q has unsupported suspension %q", def.ID, def.Suspends)
+	case def.Class == OpComposer && (len(def.Bindings) > 0 || len(def.NodeParams) == 0):
+		return fmt.Errorf("op %q is a composer: it takes node params and no bindings", def.ID)
+	case def.Class == OpPrimitive && len(def.NodeParams) > 0:
+		return fmt.Errorf("op %q is a primitive and cannot take node params", def.ID)
 	case x.ops[def.ID] != nil:
 		return fmt.Errorf("duplicate op %q", def.ID)
 	}
@@ -147,6 +185,11 @@ var delegatedOpKinds = map[opBindingKey]string{{OpSurfaceCard, "gain-target-cont
 // boundOp returns the op bound to (surface, kind), or nil for reserved, delegated and unknown kinds.
 func boundOp(surface OpSurface, kind string) *OpDef {
 	return builtinOps.bindings[opBindingKey{surface, kind}]
+}
+
+// registeredOp returns the registered op with id, or nil (vocabulary nodes name ops by id).
+func registeredOp(id string) *OpDef {
+	return builtinOps.ops[id]
 }
 
 // registeredOps lists every registered op sorted by id.
@@ -185,6 +228,12 @@ func validateDeclaredOps(gd *domain.GameData) error {
 			if slot.e == nil {
 				continue
 			}
+			if slot.e.Node != nil {
+				if err := validateEffectNode(OpSurfaceBlock, slot.trigger, slot.e.Node, nil); err != nil {
+					return fmt.Errorf("block %s %s: %w", b.ID, slot.trigger, err)
+				}
+				continue
+			}
 			if slot.e.Kind == "" {
 				return fmt.Errorf("legacy block effect id %q on %s is supported only by the provisional-v1 fixture", slot.e.ID, b.ID)
 			}
@@ -196,10 +245,72 @@ func validateDeclaredOps(gd *domain.GameData) error {
 	}
 	for _, card := range gd.Cards {
 		for _, e := range card.Effects {
+			if e.Node != nil {
+				if err := validateEffectNode(OpSurfaceCard, e.Trigger, e.Node, nil); err != nil {
+					return fmt.Errorf("card %s: %w", card.ID, err)
+				}
+				continue
+			}
 			if boundOp(OpSurfaceCard, e.Kind) == nil && delegatedOpKinds[opBindingKey{OpSurfaceCard, e.Kind}] == "" {
 				return fmt.Errorf("unsupported card effect %q", e.Kind)
 			}
 		}
+	}
+	return nil
+}
+
+// blockValidatorOwning names the whole-block constructor validator that owns op id, or "".
+func blockValidatorOwning(id string) string {
+	for _, v := range blockContentValidators {
+		if slices.Contains(v.Ops, id) {
+			return v.Name
+		}
+	}
+	return ""
+}
+
+// validateEffectNode fails closed on a vocabulary node the engine cannot execute (T-DATA-011), on
+// surface in slot trigger (a card node's own trigger; card triggers are not checked, as for legacy
+// card effects). parent is the composer whose step node is, or nil for a slot or card effect. It
+// rejects: an unregistered op; a `when` or `target` (Phase 4); a trigger on a block slot node or on
+// a composer step; a composer step that can suspend (no continuation stack yet, T-DATA-024); a
+// primitive not bound on the surface, or (block) not bound on the slot; a primitive owned by a
+// whole-block constructor validator, which reads the legacy slot descriptor and so cannot police a
+// node (the ops it owns re-read that descriptor when they resolve); and params the descriptor
+// adapter (nodeEffect) rejects. Mirror: validateEffectNode in impl/ts/src/engine/ops-registry.ts.
+func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNode, parent *OpDef) error {
+	op := registeredOp(node.Op)
+	switch {
+	case op == nil:
+		return fmt.Errorf("unsupported effect op %q", node.Op)
+	case parent != nil && op.Suspends != OpSuspendsNever:
+		return fmt.Errorf("composer %q step op %q suspends (%s); composer steps must never suspend", parent.ID, op.ID, op.Suspends)
+	case parent != nil && node.Trigger != "":
+		return fmt.Errorf("composer %q step op %q must not carry a trigger", parent.ID, op.ID)
+	case parent == nil && surface == OpSurfaceBlock && node.Trigger != "":
+		return fmt.Errorf("block slot effect node op %q must not carry a trigger", op.ID)
+	}
+	if _, _, err := nodeEffect(surface, node); err != nil {
+		return err
+	}
+	if op.Class == OpComposer {
+		steps, err := composerSteps(op, node)
+		if err != nil {
+			return err
+		}
+		for _, step := range steps {
+			if err := validateEffectNode(surface, trigger, step, op); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	kind := opBindingKind(op, surface)
+	if surface == OpSurfaceBlock && !opBindingAllows(op, surface, kind, trigger) {
+		return fmt.Errorf("unsupported block effect op %q on %s", op.ID, trigger)
+	}
+	if name := blockValidatorOwning(op.ID); name != "" {
+		return fmt.Errorf("op %q is policed by the whole-block validator %s and cannot be authored as an effect node yet", op.ID, name)
 	}
 	return nil
 }

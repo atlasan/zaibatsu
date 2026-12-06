@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { BLOCK_VALIDATION_PATHS, checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, surfaceKinds, zeroValuePaths } from "./ops-lib.ts";
+import { BLOCK_VALIDATION_PATHS, checkOpsCatalog, EFFECT_SCHEMA_PATH, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, surfaceKinds, vocabularyErrors, zeroValuePaths } from "./ops-lib.ts";
 
 const root = resolve(import.meta.dir, "..");
 const base = repoReader(root);
@@ -223,3 +223,72 @@ test("ops catalog: surface kinds are read from the bindings (editor kind lists)"
   expect(surfaceKinds(catalog, "block")).toContain("controller-core");
   expect(surfaceKinds(catalog, "nowhere")).toEqual([]);
 });
+
+test("ops catalog: the vocabulary schema copies are byte-identical and referenced (T-DATA-011)", () => {
+  expect(vocabularyErrors(base)).toEqual([]);
+  const blockPath = "spec/schema/block.schema.json", cardPath = "spec/schema/action-card.schema.json";
+  const block = JSON.parse(base(blockPath)!) as { $defs: Record<string, { oneOf?: unknown[]; enum?: string[] }> };
+  block.$defs["vocab-selector"]!.enum = ["cybernet"];
+  block.$defs.effect!.oneOf = block.$defs.effect!.oneOf!.slice(0, 2);
+  expect(vocabularyErrors(overlayReader(base, { [blockPath]: canonical(block) }))).toEqual([
+    `${blockPath} $defs.vocab-selector differs from ${EFFECT_SCHEMA_PATH}; copy it byte-identically`,
+    `${blockPath} /$defs/effect/oneOf must reference #/$defs/vocab-node`,
+  ]);
+  const card = JSON.parse(base(cardPath)!) as { $defs: Record<string, unknown> };
+  card.$defs["vocab-extra"] = { type: "string" };
+  delete card.$defs["vocab-use"];
+  expect(vocabularyErrors(overlayReader(base, { [cardPath]: canonical(card) }))).toEqual([
+    `${cardPath} $defs.vocab-use differs from ${EFFECT_SCHEMA_PATH}; copy it byte-identically`,
+    `${cardPath} $defs.vocab-extra is not defined by ${EFFECT_SCHEMA_PATH}`,
+  ]);
+  const effect = JSON.parse(base(EFFECT_SCHEMA_PATH)!) as { $defs: Record<string, Record<string, unknown>> };
+  effect.$defs["vocab-id"]!.format = "slug";
+  expect(vocabularyErrors(overlayReader(base, { [EFFECT_SCHEMA_PATH]: canonical(effect) }))).toContain(`${EFFECT_SCHEMA_PATH} $.$defs.vocab-id uses unsupported schema keyword format`);
+});
+
+test("ops catalog: composers take node params and no binding (T-DATA-011)", () => {
+  expect(errorsAfter((catalog) => { delete op(catalog, "sequence").nodeParams; })).toContain(`${OPS_CATALOG_PATH}: op sequence is a composer and must declare nodeParams`);
+  expect(errorsAfter((catalog) => { op(catalog, "sequence").nodeParams = ["children"]; })).toContain(`${OPS_CATALOG_PATH}: op sequence node param children must be an array property of its params`);
+  expect(errorsAfter((catalog) => { op(catalog, "area-attack").nodeParams = ["steps"]; })).toContain(`${OPS_CATALOG_PATH}: op area-attack is a primitive and cannot declare nodeParams`);
+  expect(errorsAfter((catalog) => { binding(catalog, "custom").op = "sequence"; })).toContain(`${OPS_CATALOG_PATH}: op sequence is a composer, so no binding may name it`);
+});
+
+test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", () => {
+  const blocksPath = "spec/data/speedrunners/blocks.json", cardsPath = "spec/data/speedrunners/action-cards.json";
+  const withBlockNode = (node: unknown, trigger = "inCybernet"): Record<string, string> => {
+    const blocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
+    blocks.blocks.find((entry) => entry.id === "server-farm")!.effects = { [trigger]: node };
+    return { [blocksPath]: canonical(blocks) };
+  };
+  const listData = (catalog: Catalog) => { for (const id of ["sequence", "area-attack", "place-pawn", "gain-bonus-all-players", "attack-pawn", "discard-per-controlled-pawn"]) (op(catalog, id).data as string[]).push("server-farm", "move-1"); };
+  const where = `${OPS_CATALOG_PATH}: ${blocksPath} block server-farm inCybernet`;
+  const valid = { op: "sequence", params: { steps: [{ op: "area-attack", params: { amount: 2 } }, { op: "place-pawn", params: { target: "cracker" } }] } };
+  expect(errorsAfter(listData, withBlockNode(valid))).toEqual([]);
+  expect(errorsAfter(() => {}, withBlockNode(valid))).toEqual([`${where} uses op sequence, whose data list omits server-farm`, `${where} steps[0] uses op area-attack, whose data list omits server-farm`, `${where} steps[1] uses op place-pawn, whose data list omits server-farm`]);
+  const cases: Array<[unknown, string]> = [
+    [{ op: "no-such-op" }, `${where} names op no-such-op, which spec/engine/ops.json does not catalogue`],
+    [{ op: "steal-random-card" }, `${where} names op steal-random-card, which is planned; only implemented or blocked ops can be authored`],
+    [{ use: "controlled-pawn-arrives" }, `${where} is a {use} behaviour reference, which the loaders do not expand yet (T-DATA-012)`],
+    [{ op: "area-attack", trigger: "inCybernet" }, `${where} block slot effect node op area-attack must not carry a trigger`],
+    [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack has a target selector, which the engines do not support yet`],
+    [{ op: "area-attack", when: { test: "always" } }, `${where} op area-attack has a when condition always, but spec/engine/ops.json catalogues no such predicate`],
+    [{ op: "area-attack", params: { amount: 0 } }, `${where} op area-attack params.amount is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`],
+    [{ op: "area-attack", params: { amount: "2" } }, `${where} does not match op area-attack params: $.amount must be an integer`],
+    [{ op: "gain-bonus" }, `${where} op gain-bonus is not bound on the block surface`],
+    [{ op: "gain-bonus-all-players", params: { amount: 1 } }, `${where} op gain-bonus-all-players is policed by a whole-block validator and cannot be authored as an effect node yet`],
+    [{ op: "sequence", params: { steps: [{ op: "discard-per-controlled-pawn" }] } }, `${where} steps[0] composer sequence step op discard-per-controlled-pawn suspends (batch); composer steps must never suspend`],
+    [{ op: "sequence", params: { steps: [{ op: "area-attack", trigger: "inCybernet" }] } }, `${where} steps[0] composer sequence step op area-attack must not carry a trigger`],
+    [{ op: "sequence", params: { steps: [] } }, `${where} does not match op sequence params: $.steps must have at least 1 item(s)`],
+    // A composer step is shape-checked against spec/schema/effect.schema.json, as the engines' strict decoders check it.
+    [{ op: "sequence", params: { steps: [{ op: "place-pawn", bogus: 1, params: { target: "cracker" } }] } }, `${where} steps[0] is not a valid effect node: $.bogus is not allowed`],
+    [{ op: "sequence", params: { steps: [{ op: "area-attack", trigger: "" }] } }, `${where} steps[0] is not a valid effect node: $.trigger must be at least 1 character(s)`],
+    [{ op: "sequence", params: { steps: [{ op: "area-attack", target: "nowhere" }] } }, `${where} steps[0] is not a valid effect node: $.target must be one of "source-controller", "source-block", "each-player", "each-controlled-pawn", "adjacent-blocks", "cybernet"`],
+  ];
+  for (const [node, want] of cases) expect(errorsAfter(listData, withBlockNode(node))).toContain(want);
+  expect(errorsAfter(listData, withBlockNode({ op: "place-pawn", params: { target: "cracker" } }, "underControl"))).toEqual([]);
+  const cards = JSON.parse(base(cardsPath)!) as { cards: Array<{ id: string; effects?: unknown[] }> };
+  cards.cards.find((entry) => entry.id === "move-1")!.effects = [{ op: "place-pawn", params: { target: "cracker", trigger: "on-play" } }, { op: "sequence", trigger: "end-turn", params: { steps: [{ op: "gain-bonus", params: { amount: 2 } }] } }];
+  const cardErrors = errorsAfter((catalog) => { listData(catalog); (op(catalog, "gain-bonus").data as string[]).push("move-1"); }, { [cardsPath]: canonical(cards) });
+  expect(cardErrors).toEqual([`${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 op place-pawn param trigger is not a card descriptor field`]);
+});
+

@@ -171,7 +171,7 @@
       ]
     },
     "effect": {
-      "description": "A block effect: a bare source effect-id (legacy) or a typed action.",
+      "description": "A block effect: a bare source effect-id (legacy), a typed action, or an effect vocabulary node (spec/schema/effect.schema.json).",
       "oneOf": [
         {
           "type": "string"
@@ -233,6 +233,9 @@
               "minimum": 1
             }
           }
+        },
+        {
+          "$ref": "#/$defs/vocab-node"
         }
       ]
     },
@@ -389,6 +392,95 @@
           }
         }
       }
+    },
+    "vocab-node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vocab-op"
+        },
+        {
+          "$ref": "#/$defs/vocab-use"
+        }
+      ]
+    },
+    "vocab-op": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/vocab-id"
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "$ref": "#/$defs/vocab-condition"
+        },
+        "target": {
+          "$ref": "#/$defs/vocab-selector"
+        },
+        "params": {
+          "type": "object"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "vocab-use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use"
+      ],
+      "properties": {
+        "use": {
+          "$ref": "#/$defs/vocab-id"
+        },
+        "with": {
+          "type": "object"
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "vocab-selector": {
+      "enum": [
+        "source-controller",
+        "source-block",
+        "each-player",
+        "each-controlled-pawn",
+        "adjacent-blocks",
+        "cybernet"
+      ]
+    },
+    "vocab-condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test"
+      ],
+      "properties": {
+        "test": {
+          "$ref": "#/$defs/vocab-id"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "vocab-id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     }
   }
 }

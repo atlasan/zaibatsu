@@ -6,6 +6,7 @@ It contains no executable game behavior.
 | Location | Role |
 |----------|------|
 | `schema/` | JSON Schema definitions for individual content records |
+| `schema/effect.schema.json` | Effect vocabulary node (T-DATA-011): the canonical `vocab-*` definitions, copied byte-identically into `block.schema.json` and `action-card.schema.json` (checked by `tools/ops-lib.ts`); not in the validation manifest itself |
 | `engine/ops.json` | Effect-op catalog (ADR-0027): a contract both mirrors' op registries must equal; read by tests and `tools/ops-lib.ts`, never by the engines ([workflow](engine/README.md)) |
 | `data/<expansion>/` | Shared mode and game-content JSON |
 | `validation/manifest.json` | Generated checksum gate proving `tools/validate-spec.ts` last approved the executable data bundle |

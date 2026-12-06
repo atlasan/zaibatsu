@@ -2546,6 +2546,76 @@
       "provisional": true
     },
     {
+      "id": "sequence",
+      "class": "composer",
+      "status": "implemented",
+      "summary": "Resolve the `steps` effect nodes in order on the same surface and context, stopping at the first error; the resolution lists each non-nil step resolution. Steps must never suspend.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "steps"
+        ],
+        "properties": {
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "nodeParams": [
+        "steps"
+      ],
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "sequence",
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [],
+      "provenance": "effect vocabulary composer (ADR-0027 addendum, T-DATA-011); no spec/data record authors effect nodes in Phase 4",
+      "data": [],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_sequence.go",
+        "ts": "impl/ts/src/engine/op-sequence.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_sequence_test.go",
+            "contains": "TestOpSequenceSharedGolden"
+          },
+          {
+            "path": "impl/go/internal/engine/op_sequence_test.go",
+            "contains": "TestOpSequenceConstructionRejectsUnexecutableNodes"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-sequence.test.ts",
+            "contains": "op sequence: shared golden evidence"
+          },
+          {
+            "path": "impl/ts/test/op-sequence.test.ts",
+            "contains": "op sequence: construction rejects unexecutable nodes"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-sequence.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "space-attack-bonus",
       "class": "primitive",
       "status": "planned",

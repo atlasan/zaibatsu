@@ -138,18 +138,42 @@ type BlockEffect struct {
 	Amount                 int    `json:"amount,omitempty"`
 	Target                 string `json:"target,omitempty"`
 	Text                   string `json:"text,omitempty"`
+	// Node is set (and every other field empty) when the slot holds an effect vocabulary node
+	// (T-DATA-011); see EffectNode.
+	Node *EffectNode `json:"-"`
 }
 
+// UnmarshalJSON decodes a block effect: a legacy string id, a typed {kind, ...} descriptor, or a
+// vocabulary node when the object has an "op" key (strict decode). A "use" key is
+// ErrUnexpandedBehaviour.
 func (e *BlockEffect) UnmarshalJSON(b []byte) error {
 	b = bytes.TrimSpace(b)
 	if len(b) > 0 && b[0] == '"' {
 		return json.Unmarshal(b, &e.ID)
+	}
+	use, op, err := effectObjectForm(b)
+	if err != nil {
+		return err
+	}
+	if use {
+		return ErrUnexpandedBehaviour
+	}
+	if op {
+		node, err := DecodeEffectNode(b)
+		if err != nil {
+			return err
+		}
+		*e = BlockEffect{Node: node}
+		return nil
 	}
 	type raw BlockEffect
 	return json.Unmarshal(b, (*raw)(e))
 }
 
 func (e BlockEffect) MarshalJSON() ([]byte, error) {
+	if e.Node != nil {
+		return json.Marshal(e.Node)
+	}
 	if e.Kind == "" {
 		return json.Marshal(e.ID)
 	}
@@ -172,6 +196,9 @@ type CardEffect struct {
 	Target  string `json:"target,omitempty"`
 	Text    string `json:"text,omitempty"`
 	Trigger string `json:"trigger,omitempty"`
+	// Node is set when the effect is an effect vocabulary node (T-DATA-011); Kind is then empty and
+	// Trigger mirrors Node.Trigger. See EffectNode.
+	Node *EffectNode `json:"-"`
 }
 
 // Block is a hexagonal Cybernet tile.

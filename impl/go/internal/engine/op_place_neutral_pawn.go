@@ -5,6 +5,8 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "place-neutral-pawn", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params:   []string{"target", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "place-neutral-pawn", Triggers: []string{"inCybernet", "underControl"}}},
 		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist:
 		// the target names exactly one printed pawn space on the block (Go absent==zero kept; T-DATA-016).

@@ -5,7 +5,7 @@ import { delimiter, join } from "node:path";
 import { homedir } from "node:os";
 import { repoRoot } from "./ingest-lib.ts";
 import { applyPatch, type EditorPatch } from "./promote.ts";
-import { OPS_INDEX_PATH, main, scaffoldGolden, scaffoldOp, scaffoldRecord, slugify } from "./scaffold.ts";
+import { OPS_INDEX_PATH, goOpStub, main, nodeParamNames, scaffoldGolden, scaffoldOp, scaffoldRecord, slugify, tsOpStub } from "./scaffold.ts";
 import { BLOCKS, FIXTURE_OPS_INDEX, addOps, centralCore, makeFixture, read, write } from "./task-fixture.ts";
 import { OPS_PATH, buildQueue, loadItems } from "./task-lib.ts";
 import { writeQueue } from "./work-queue.ts";
@@ -138,6 +138,13 @@ describe("op", () => {
     const [goOp, goTest, tsOp, tsTest] = OP_FILES.map((path) => readFileSync(join(root, path), "utf8"));
     expect(goOp).toContain('{Surface: OpSurfaceBlock, Kind: "probe-kind", Triggers: []string{"inCybernet", "underControl"}},');
     expect(goOp).toContain('return nil, fmt.Errorf("op %s is not implemented", "probe-op")');
+    // T-DATA-011: the stubs register the catalog class and suspension, which the parity tests compare.
+    expect(goOp).toContain("\t\tClass:    OpPrimitive,\n\t\tSuspends: OpSuspendsNever,\n\t\tParams:   []string{},");
+    expect(tsOp).toContain('status:"implemented",class:"primitive",suspends:"never",params:[],');
+    // The node params the stub registers are the catalog params property names minus trigger, sorted.
+    expect(nodeParamNames({ params: { properties: { text: {}, trigger: {}, amount: {} } } })).toEqual(["amount", "text"]);
+    expect(goOpStub("x", "X.", [], "never", ["amount", "text"])).toContain('\t\tParams:   []string{"amount", "text"},');
+    expect(tsOpStub("x", "X.", [], "never", ["amount", "text"])).toContain('params:["amount","text"],');
     expect(goTest).toContain('func TestOpProbeOpCatalogVectors(t *testing.T) { runOpVectors(t, "probe-op") }');
     expect(goTest).toContain('readGolden(t, "op-probe-op.json")');
     expect(tsOp).toContain('bindings:[{surface:"block",kind:"probe-kind",triggers:["inCybernet","underControl"]}]');

@@ -5,6 +5,8 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "discard-per-controlled-pawn", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsBatch,
+		Params:   []string{"text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "discard-per-controlled-pawn", Triggers: []string{"inCybernet", "underControl"}}},
 		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist
 		// (Go absent==zero semantics kept; T-DATA-016).

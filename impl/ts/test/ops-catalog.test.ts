@@ -1,11 +1,12 @@
 // Op registry parity with spec/engine/ops.json (ADR-0027). Mirrors impl/go/internal/engine/ops_catalog_test.go.
 // Imports ops-registry.ts first (before any engine module) to exercise the lazy, TDZ-safe registration.
 import {DELEGATED_OP_KINDS,boundOp,indexOps,registeredOps} from "../src/engine/ops-registry.ts";
-import {defineOp,type OpDef} from "../src/engine/ops-define.ts";
+import {defineOp,type OpDef,type OpSurface} from "../src/engine/ops-define.ts";
+import {NODE_PARAM_FIELDS} from "../src/engine/effects.ts";
 import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
 import {join} from "node:path";
-import {readOpCatalog,repoRoot} from "./ops-catalog-reader.ts";
+import {readOpCatalog,repoRoot,type CatalogOp} from "./ops-catalog-reader.ts";
 import {opVectorProblems,runOpVectors} from "./ops-vectors.ts";
 import {BLOCK_CONTENT_VALIDATORS} from "../src/engine/block-validation.ts";
 import {loadDefault} from "../src/data/index.ts";
@@ -15,6 +16,43 @@ import {loadDefault} from "../src/data/index.ts";
 const REGISTRY_SURFACES=new Set(["block","card"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
+/** An op's catalog params property names other than trigger, sorted (OpDef.params). */
+const catalogNodeParams=(c:CatalogOp):string[]=>Object.keys(c.params.properties??{}).filter(name=>name!=="trigger").sort();
+
+/** The JSON type a schema property admits: its "type", or the type of its const or first enum value. */
+function schemaPropertyType(prop:Record<string,unknown>|undefined):string{
+  if(!prop)return "";
+  if(typeof prop.type==="string")return prop.type;
+  const value="const" in prop?prop.const:Array.isArray(prop.enum)?prop.enum[0]:undefined;
+  if(typeof value==="number")return Number.isInteger(value)?"integer":"number";
+  return typeof value==="string" || typeof value==="boolean"?typeof value:"";
+}
+
+test("node param fields match the catalog and the descriptor schemas",()=>{
+  // Mirrors TestNodeParamFieldsMatchCatalogAndDescriptors: ties NODE_PARAM_FIELDS to the legacy descriptor schemas
+  // and to every registered primitive's catalog params on each surface it is bound on, names and JSON types.
+  const schema=(file:string)=>JSON.parse(readFileSync(join(repoRoot,"spec/schema",file),"utf8"));
+  const descriptors:Record<OpSurface,Record<string,Record<string,unknown>>>={
+    block:schema("block.schema.json").$defs.effect.oneOf[1].properties,
+    card:schema("action-card.schema.json").$defs.genericCardEffect.properties,
+  };
+  for(const surface of ["block","card"] as const){
+    const want=Object.fromEntries(Object.entries(descriptors[surface]).filter(([name])=>name!=="kind" && name!=="trigger").map(([name,prop])=>[name,schemaPropertyType(prop)]).sort());
+    const got=Object.fromEntries(Object.entries(NODE_PARAM_FIELDS[surface]).sort());
+    expect([surface,got]).toEqual([surface,want]);
+  }
+  const byId=new Map(readOpCatalog().ops.map(c=>[c.id,c]));
+  const problems:string[]=[];
+  for(const op of registeredOps()){
+    if(op.class!=="primitive")continue;
+    for(const binding of op.bindings)for(const name of op.params){
+      const want=schemaPropertyType(byId.get(op.id)?.params.properties?.[name]),got=NODE_PARAM_FIELDS[binding.surface][name];
+      if(got!==want)problems.push(`op ${op.id} param ${name} on ${binding.surface}: node param type "${got??""}", want the catalog type "${want}"`);
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 test("op registry matches spec/engine/ops.json in both directions",async()=>{
   const catalog=readOpCatalog(),problems:string[]=[],registered=new Map(registeredOps().map(op=>[op.id,op]));
   for(const c of catalog.ops){
@@ -23,6 +61,8 @@ test("op registry matches spec/engine/ops.json in both directions",async()=>{
     if(!op){problems.push(`catalog op ${c.id} has no TS registration (bun tools/scaffold.ts op ${c.id})`);continue;}
     registered.delete(c.id);
     if(op.status!==c.status || !!op.eligible!==(c.eligibility.search!==null) || !!op.demand!==c.demand)problems.push(`op ${c.id}: TS status/eligible/demand diverge from spec/engine/ops.json`);
+    if(op.params.join()!==catalogNodeParams(c).join())problems.push(`op ${c.id}: TS params ${op.params.join()} diverge from the spec/engine/ops.json params properties ${catalogNodeParams(c).join()} (minus trigger, sorted)`);
+    if(op.class!==c.class || op.suspends!==c.suspends || (op.nodeParams??[]).join()!==(c.nodeParams??[]).join())problems.push(`op ${c.id}: TS class/suspends/nodeParams ${op.class}/${op.suspends}/${(op.nodeParams??[]).join()} diverge from spec/engine/ops.json ${c.class}/${c.suspends}/${(c.nodeParams??[]).join()}`);
     const file=`impl/ts/src/engine/op-${c.id}.ts`;
     if(c.handlers?.ts!==file || ((await import(join(repoRoot,file))) as {op?:OpDef}).op!==op)problems.push(`op ${c.id} must be exported as \`op\` from ${file}`);
     for(const ev of c.tests.ts)if(!readFileSync(join(repoRoot,ev.path),"utf8").includes(ev.contains))problems.push(`op ${c.id}: test evidence ${ev.path} does not contain "${ev.contains}"`);
@@ -44,12 +84,20 @@ test("op registry matches spec/engine/ops.json in both directions",async()=>{
 });
 
 test("op index rejects incomplete, duplicate and rebinding ops",()=>{
-  const a=defineOp({id:"a",status:"implemented",bindings:[{surface:"block",kind:"k",triggers:[]}],resolve:()=>undefined});
+  const a=defineOp({id:"a",status:"implemented",class:"primitive",suspends:"never",params:[],bindings:[{surface:"block",kind:"k",triggers:[]}],resolve:()=>undefined});
   expect(()=>indexOps([a,a])).toThrow(/duplicate op/);
   expect(()=>indexOps([a,{...a,id:"b"}])).toThrow(/rebinds block\/k/);
   expect(()=>indexOps([{...a,bindings:[]}])).toThrow(/needs an id/);
   expect(()=>indexOps([{...a,status:"planned" as "implemented"}])).toThrow(/unsupported status/);
+  expect(()=>indexOps([{...a,class:"" as "primitive"}])).toThrow(/unsupported class/);
+  expect(()=>indexOps([{...a,suspends:"later" as "never"}])).toThrow(/unsupported suspension/);
+  expect(()=>indexOps([{...a,class:"composer",nodeParams:["steps"]}])).toThrow(/is a composer/);
+  expect(()=>indexOps([{...a,nodeParams:["steps"]}])).toThrow(/is a primitive/);
   expect(indexOps([a]).ops.get("a")).toBe(a);
+  // Mirrors the composer case of TestOpIndexRejectsIncompleteDuplicateAndRebinding: no binding is indexed.
+  const composer=indexOps([a,{...a,id:"seq",class:"composer",nodeParams:["steps"],bindings:[]}]);
+  expect(composer.ops.has("seq")).toBe(true);
+  expect(composer.bindings.size).toBe(1);
 });
 
 test("op definitions are frozen",()=>{

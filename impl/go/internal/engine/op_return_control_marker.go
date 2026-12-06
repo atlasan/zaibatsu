@@ -7,6 +7,8 @@ import "fmt"
 func init() {
 	registerOp(OpDef{
 		ID: "return-control-marker", Status: OpBlocked,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params:   []string{"amount", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "return-control-marker", Triggers: []string{"inCybernet", "underControl"}}},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			return nil, fmt.Errorf("Cybernet marker removal is unresolved; Hacktivism remains provisional")

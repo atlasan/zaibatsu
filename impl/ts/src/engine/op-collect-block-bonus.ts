@@ -4,7 +4,7 @@ import {defineOp} from "./ops-define.ts";
 import {collectBlockBonus} from "./block-bonus.ts";
 
 export const op=defineOp({
-  id:"collect-block-bonus",status:"implemented",
+  id:"collect-block-bonus",status:"implemented",class:"primitive",suspends:"never",params:["text"],
   bindings:[{surface:"block",kind:"collect-block-bonus",triggers:["underControl"]}],
   resolve:(ctx)=>{collectBlockBonus(ctx.state,ctx.data,ctx.coord!,ctx.events);return {kind:"block-bonus"};},
 });

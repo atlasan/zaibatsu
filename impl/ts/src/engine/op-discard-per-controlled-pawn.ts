@@ -4,7 +4,7 @@ import {defineOp} from "./ops-define.ts";
 import {beginBlockDiscards} from "./block-discards.ts";
 
 export const op=defineOp({
-  id:"discard-per-controlled-pawn",status:"implemented",
+  id:"discard-per-controlled-pawn",status:"implemented",class:"primitive",suspends:"batch",params:["text"],
   bindings:[{surface:"block",kind:"discard-per-controlled-pawn",triggers:["inCybernet","underControl"]}],
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist (TS presence semantics kept; T-DATA-016).
   eligible:({effect})=>effect.target===undefined && (effect.amount===undefined || effect.amount===0),

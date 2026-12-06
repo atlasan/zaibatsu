@@ -7,8 +7,8 @@ import (
 
 // SupportsSearchBlockEffect reports whether a block's placement effect is in the registered
 // subset a Search-drawn (or any official) tile may carry: no effect, or a typed effect whose
-// bound op declares it eligible (T-DATA-006). String-form ids ("" kind) and reserved kinds have
-// no bound op and are unsupported.
+// bound op declares it eligible (T-DATA-006). String-form ids ("" kind), reserved kinds and
+// effect nodes (T-DATA-011; "" kind) have no bound op and are unsupported.
 func SupportsSearchBlockEffect(block *domain.Block) bool {
 	effect := block.Effects.InCybernet
 	if effect == nil {
@@ -160,12 +160,15 @@ func ResolveSearchPlacement(s *domain.GameState, gd *domain.GameData, a Action, 
 	if err != nil {
 		return err
 	}
-	if result != nil && result.Kind == "area-attack" && result.Result != nil {
-		*events = append(*events, EngineEvent{Type: EventRoll, PlayerID: choice.PlayerID, ActionType: ActResolveChoice, Roll: append([]int{}, result.Result.Roll...)})
-	}
-	if result != nil && result.Kind == "gain-bonus-all-players" {
-		for _, id := range result.PlayerIDs {
-			*events = append(*events, EngineEvent{Type: EventBonusAwarded, PlayerID: id, Element: "block", ElementID: pb.BlockID, Amount: result.Amount})
+	// Caller events per primitive leaf: a single resolution is its own leaf; a sequence reports each step (T-DATA-011).
+	for _, leaf := range effectLeaves(result) {
+		if leaf.Kind == "area-attack" && leaf.Result != nil {
+			*events = append(*events, EngineEvent{Type: EventRoll, PlayerID: choice.PlayerID, ActionType: ActResolveChoice, Roll: append([]int{}, leaf.Result.Roll...)})
+		}
+		if leaf.Kind == "gain-bonus-all-players" {
+			for _, id := range leaf.PlayerIDs {
+				*events = append(*events, EngineEvent{Type: EventBonusAwarded, PlayerID: id, Element: "block", ElementID: pb.BlockID, Amount: leaf.Amount})
+			}
 		}
 	}
 	checkWin(s)

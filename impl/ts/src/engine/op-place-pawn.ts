@@ -4,7 +4,7 @@ import {defineOp,opTarget} from "./ops-define.ts";
 import {placePawnEffect} from "./effects.ts"; // read only inside the resolver (cycle-safe)
 
 export const op=defineOp({
-  id:"place-pawn",status:"implemented",
+  id:"place-pawn",status:"implemented",class:"primitive",suspends:"never",params:["target","text"],
   bindings:[
     {surface:"block",kind:"place-pawn",triggers:["inCybernet","underControl"]},
     {surface:"card",kind:"place-pawn",triggers:["on-play","begin-turn","end-turn","on-control","on-icebreak","continuous","on-attach"]},

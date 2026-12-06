@@ -10,6 +10,13 @@ import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts"
 
 export const OPS_CATALOG_PATH = "spec/engine/ops.json";
 export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
+/** The canonical effect vocabulary node schema (T-DATA-011); its vocab-* $defs are copied byte-identically into the embedding schemas. */
+export const EFFECT_SCHEMA_PATH = "spec/schema/effect.schema.json";
+/** Each schema embedding the vocabulary node, with the JSON pointer of the effect `oneOf` that must reference it. */
+export const VOCABULARY_EMBEDDINGS = [
+  { path: "spec/schema/block.schema.json", oneOf: "/$defs/effect/oneOf" },
+  { path: "spec/schema/action-card.schema.json", oneOf: "/$defs/cardEffect/oneOf" },
+] as const;
 /** The ordered whole-block constructor validator lists each mirror runs for every block (T-DATA-007); both follow the catalog blockValidatorOrder (T-DATA-008). */
 export const BLOCK_VALIDATION_PATHS = { go: "impl/go/internal/engine/block_validation.go", ts: "impl/ts/src/engine/block-validation.ts" } as const;
 
@@ -88,14 +95,14 @@ interface CatalogVector {
   expect: { search?: boolean; validate?: string; validateStrict?: string; demand?: number };
 }
 interface CatalogOp {
-  id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[];
+  id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[]; nodeParams?: string[]; suspends: string;
   eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
   vectors: CatalogVector[]; port?: CatalogPort;
 }
 /** A planned port of a legacy dispatcher onto the registry (T-DATA-010); tools/task-lib.ts turns it into an implement-op item. */
 interface CatalogPort { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number }
-interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[]; blockValidatorOrder: Array<{ go: string; ts: string }> }
+interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[]; predicates: Array<{ id: string }>; blockValidatorOrder: Array<{ go: string; ts: string }> }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -207,6 +214,101 @@ function surfaceInstances(read: FileReader): SurfaceInstance[] {
   return instances;
 }
 
+/** Problems with the vocabulary schemas (T-DATA-011): spec/schema/effect.schema.json uses the schema-lib subset, and
+ *  every embedding schema carries byte-identical vocab-* $defs and references vocab-node from its effect oneOf. */
+export function vocabularyErrors(read: FileReader): string[] {
+  const text = read(EFFECT_SCHEMA_PATH);
+  if (text === undefined) return [`missing ${EFFECT_SCHEMA_PATH}`];
+  const effect = JSON.parse(text) as Json;
+  const errors = subsetKeywordErrors(effect).map((error) => `${EFFECT_SCHEMA_PATH} ${error}`);
+  const defs = isObject(effect.$defs) ? effect.$defs : {};
+  const names = Object.keys(defs).filter((name) => name.startsWith("vocab-"));
+  if (!names.includes("vocab-node")) errors.push(`${EFFECT_SCHEMA_PATH} must define $defs.vocab-node`);
+  for (const embedding of VOCABULARY_EMBEDDINGS) {
+    const embeddingText = read(embedding.path);
+    if (embeddingText === undefined) { errors.push(`missing ${embedding.path}`); continue; }
+    const schema = JSON.parse(embeddingText) as Json;
+    const copies = isObject(schema.$defs) ? schema.$defs : {};
+    for (const name of names) {
+      if (JSON.stringify(copies[name]) !== JSON.stringify(defs[name])) errors.push(`${embedding.path} $defs.${name} differs from ${EFFECT_SCHEMA_PATH}; copy it byte-identically`);
+    }
+    for (const name of Object.keys(copies)) if (name.startsWith("vocab-") && !names.includes(name)) errors.push(`${embedding.path} $defs.${name} is not defined by ${EFFECT_SCHEMA_PATH}`);
+    const oneOf = pointerValue(read, `${embedding.path}#${embedding.oneOf}`);
+    if (!Array.isArray(oneOf) || !oneOf.some((option) => isObject(option) && option.$ref === "#/$defs/vocab-node")) errors.push(`${embedding.path} ${embedding.oneOf} must reference #/$defs/vocab-node`);
+  }
+  return errors;
+}
+
+/** The legacy descriptor fields a primitive node's params may set on a surface: the descriptor's properties
+ *  other than kind (and, for cards, trigger, which is the node's own). The engines' nodeEffect adapters accept
+ *  these (effects.go nodeParamFields / effects.ts NODE_PARAM_FIELDS, tied to the schemas by the mirrored
+ *  node-param-field tests) intersected with the op's catalog params (OpDef.Params / OpDef.params). */
+function nodeParamFieldNames(read: FileReader, surface: string): Set<string> {
+  const ref = surface === "block" ? "spec/schema/block.schema.json#/$defs/effect/oneOf/1/properties" : "spec/schema/action-card.schema.json#/$defs/genericCardEffect/properties";
+  const fields = Object.keys((pointerValue(read, ref) ?? {}) as Json).filter((name) => name !== "kind" && name !== "trigger");
+  return new Set(fields);
+}
+
+/** Violations of the vocab-op shape in spec/schema/effect.schema.json (unknown keys, wrong types, an empty
+ *  trigger, a selector outside the enum) by one node, as the engines' strict node decoders would reject it. */
+function effectNodeShapeErrors(read: FileReader, node: Json): string[] {
+  const text = read(EFFECT_SCHEMA_PATH);
+  if (text === undefined) return [`missing ${EFFECT_SCHEMA_PATH}`];
+  const effect = JSON.parse(text) as Json;
+  return schemaErrors(node, { $ref: "#/$defs/vocab-op", $defs: effect.$defs } as Schema);
+}
+
+/** Context for checking the vocabulary nodes spec/data authors (T-DATA-011). */
+interface NodeContext { read: FileReader; catalog: Catalog; ops: Map<string, CatalogOp>; surface: string; trigger: string | undefined; record: string; where: string }
+
+/**
+ * Problems with one authored vocabulary node and its composer steps (T-DATA-011), as the engines'
+ * validateEffectNode would see them plus the catalog facts only the spec gate knows: the op is implemented or
+ * blocked, a primitive is bound on the surface (and, on a block slot, on the slot), its params match the
+ * catalog params and are descriptor fields, no 0/false/"" param, no node `target` (Phase 4), no `when` while
+ * no predicate is catalogued, no trigger on a block slot node or a composer step, composer steps that never
+ * suspend, no primitive owned by a whole-block validator, and the op's data list names the record.
+ */
+export function nodeErrors(context: NodeContext, node: unknown, parent?: CatalogOp): string[] {
+  const { read, catalog, ops, surface, trigger, record, where } = context;
+  if (!isObject(node)) return [`${where} must be an effect node object`];
+  if ("use" in node) return [`${where} is a {use} behaviour reference, which the loaders do not expand yet (T-DATA-012)`];
+  // Shape first, against spec/schema/effect.schema.json: the slot schemas check only a top-level node and the
+  // sequence params schema types a step as a bare object, so a composer step reaches this check unvalidated.
+  const shape = effectNodeShapeErrors(read, node);
+  if (shape.length) return shape.map((error) => `${where} is not a valid effect node: ${error}`);
+  const id = String(node.op);
+  const op = ops.get(id);
+  if (!op) return [`${where} names op ${id}, which spec/engine/ops.json does not catalogue`];
+  if (op.status === "planned") return [`${where} names op ${id}, which is planned; only implemented or blocked ops can be authored`];
+  const errors: string[] = [];
+  const params = isObject(node.params) ? node.params : {};
+  if (node.target !== undefined) errors.push(`${where} op ${id} has a target selector, which the engines do not support yet`);
+  const when = isObject(node.when) ? node.when : undefined;
+  if (when && !catalog.predicates.some((predicate) => predicate.id === when.test)) errors.push(`${where} op ${id} has a when condition ${String(when.test)}, but spec/engine/ops.json catalogues no such predicate`);
+  if (parent && op.suspends !== "never") errors.push(`${where} composer ${parent.id} step op ${id} suspends (${op.suspends}); composer steps must never suspend`);
+  if (parent && node.trigger !== undefined) errors.push(`${where} composer ${parent.id} step op ${id} must not carry a trigger`);
+  if (!parent && surface === "block" && node.trigger !== undefined) errors.push(`${where} block slot effect node op ${id} must not carry a trigger`);
+  for (const path of zeroValuePaths(params, "params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
+  for (const error of schemaErrors(params, op.params)) errors.push(`${where} does not match op ${id} params: ${error}`);
+  if (!op.data.includes(record)) errors.push(`${where} uses op ${id}, whose data list omits ${record}`);
+  if (op.class === "composer") {
+    for (const name of op.nodeParams ?? []) {
+      const steps = params[name];
+      if (!Array.isArray(steps)) continue; // the params schema reports it
+      steps.forEach((step, index) => errors.push(...nodeErrors({ ...context, where: `${where} ${name}[${index}]` }, step, op)));
+    }
+    return errors;
+  }
+  const binding = catalog.bindings.find((entry) => entry.surface === surface && entry.disposition === "op" && entry.op === id);
+  if (!binding) return [...errors, `${where} op ${id} is not bound on the ${surface} surface`];
+  if (trigger === undefined || !binding.triggers.includes(trigger)) errors.push(`${where} op ${id} is not bound on ${String(trigger)}`);
+  const fields = nodeParamFieldNames(read, surface);
+  for (const name of Object.keys(params)) if (!fields.has(name)) errors.push(`${where} op ${id} param ${name} is not a ${surface} descriptor field`);
+  if (op.validator) errors.push(`${where} op ${id} is policed by a whole-block validator and cannot be authored as an effect node yet`);
+  return errors;
+}
+
 /** Kinds bound on a surface, in catalog order (bindings are sorted by kind). The block editor and its
  *  operator UI derive their effect-kind lists from this instead of hand-written copies (T-DATA-010). */
 export function surfaceKinds(catalog: { bindings: Array<{ surface: string; kind: string }> }, surface: string): string[] {
@@ -298,6 +400,14 @@ export function checkOpsCatalog(read: FileReader): string[] {
     const where = `op ${op.id}`;
     for (const error of subsetKeywordErrors(op.params, "params")) fail(`${where} ${error}`);
     if (op.class === "primitive" && op.status !== "planned" && !boundOps.has(op.id)) fail(`${where} is ${op.status} but no binding dispatches to it`);
+    // Composers (T-DATA-011) are reached only as vocabulary nodes: no binding names them, and each node param is an
+    // array of child nodes in their params schema. Primitives take no node params.
+    if (op.class === "composer") {
+      if (catalog.bindings.some((binding) => binding.op === op.id)) fail(`${where} is a composer, so no binding may name it`);
+      if (!op.nodeParams?.length) fail(`${where} is a composer and must declare nodeParams`);
+      const properties = isObject(op.params.properties) ? op.params.properties : {};
+      for (const name of op.nodeParams ?? []) if (!isObject(properties[name]) || properties[name].type !== "array") fail(`${where} node param ${name} must be an array property of its params`);
+    } else if (op.nodeParams?.length) fail(`${where} is a primitive and cannot declare nodeParams`);
     for (const rule of op.rules) if (!ruleIds.has(rule)) fail(`${where} cites rule ${rule}, which no registered rule module declares`);
     for (const id of op.dependsOn ?? []) if (!ops.has(id)) fail(`${where} depends on unknown op ${id}`);
     if (op.handlers) {
@@ -346,6 +456,10 @@ export function checkOpsCatalog(read: FileReader): string[] {
         const where = `${path} block ${String(block.id)} ${trigger}`;
         if (typeof effect === "string") { fail(`${where} is a legacy string-form effect id, rejected outside the provisional-v1 fixture`); continue; }
         if (!isObject(effect)) continue;
+        if ("op" in effect || "use" in effect) {
+          for (const error of nodeErrors({ read, catalog, ops, surface: "block", trigger, record: String(block.id), where }, effect)) fail(error);
+          continue;
+        }
         const binding = bindings.get(`block/${String(effect.kind)}`);
         if (!binding) { fail(`${where} effect kind ${String(effect.kind)} has no block binding`); continue; }
         if (!binding.triggers.includes(trigger)) fail(`${where} effect kind ${binding.kind} is not bound on ${trigger}`);
@@ -369,6 +483,11 @@ export function checkOpsCatalog(read: FileReader): string[] {
       for (const [index, effect] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
         if (!isObject(effect)) continue;
         const where = `${path} card ${String(card.id)} effect ${index}`;
+        if ("op" in effect || "use" in effect) {
+          const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
+          for (const error of nodeErrors({ read, catalog, ops, surface: "card", trigger, record: String(card.id), where }, effect)) fail(error);
+          continue;
+        }
         const binding = bindings.get(`card/${String(effect.kind)}`);
         if (!binding) { fail(`${where} kind ${String(effect.kind)} has no card binding`); continue; }
         const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
@@ -400,5 +519,6 @@ export function checkOpsCatalog(read: FileReader): string[] {
 
 /** The catalog problems in the repository at `root` (tools/validate-spec.ts). */
 export function opsCatalogErrors(root: string): string[] {
-  return checkOpsCatalog(repoReader(root));
+  const read = repoReader(root);
+  return [...checkOpsCatalog(read), ...vocabularyErrors(read)];
 }

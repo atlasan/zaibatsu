@@ -309,7 +309,8 @@ type DeleteAreaResult struct {
 }
 
 func resolveDeleteAreaAtCoord(s *domain.GameState, gd *domain.GameData, coord domain.Coord, skulls int) (DeleteAreaResult, error) {
-	res := DeleteAreaResult{Coord: coord}
+	// Targets starts empty, not nil, so an attack on an empty block marshals "targets":[] as TS does.
+	res := DeleteAreaResult{Coord: coord, Targets: []AreaTargetResult{}}
 	res.Roll = AttackRoll(s.RNG, skulls)
 	eliminatedIDs := []string{}
 	for _, pawn := range s.Cybernet.Pawns {

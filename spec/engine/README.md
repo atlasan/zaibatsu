@@ -81,6 +81,25 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   equal it, so content that breaks several validators reports the same first
   error in both mirrors (T-DATA-008).
 
+- **`class`**: `primitive` (reached through bindings or as an effect node leaf)
+  or `composer` (no binding; reached only as an effect node, with `nodeParams`
+  naming its array params of child nodes, e.g. `sequence` `steps`). **`suspends`**
+  is `never`, `pending-choice` or `batch`; composer steps must be `never`.
+  Class, suspension and node params, and the `params` property names other
+  than `trigger` (the only params an effect node naming the op may set), are
+  compared with both registries (T-DATA-011).
+- **Effect nodes** (`spec/schema/effect.schema.json`, T-DATA-011): a
+  `spec/data` block slot or card effect written as `{op, params}` is checked
+  by `nodeErrors`: every node, composer steps included, matches the
+  `vocab-op` shape of `effect.schema.json`; the op is implemented or blocked; a primitive is bound on
+  the surface and slot, its params are descriptor fields that match its
+  `params` and are never `0`, `false` or `""`, and it has no `validator`; no
+  node `target`; `when` only with a catalogued predicate; no trigger on a block
+  slot node or a composer step; composer steps never suspend; and every named
+  op's `data` lists the record. `vocabularyErrors` requires the `vocab-*`
+  `$defs` in `block.schema.json` and `action-card.schema.json` to equal the
+  canonical copy and their effect `oneOf` to reference `vocab-node`.
+
 - **Surface dispatch**: `registry` (effects dispatch through the op
   registry; both mirrors' test registry-surface sets must equal these
   surfaces) or `legacy` (still on the old dispatcher named by `legacyOwner`).

@@ -7,6 +7,10 @@ export const repoRoot=join(import.meta.dir,"../../..");
 export interface CatalogEvidence{path:string;contains:string}
 export interface CatalogOp{
   id:string;status:"implemented"|"blocked"|"planned";demand:boolean;eligibility:{search:string|null};
+  /** How the op composes as a vocabulary node (T-DATA-011). */
+  class:"primitive"|"composer";suspends:"never"|"pending-choice"|"batch";nodeParams?:string[];
+  /** The op's params schema; its property names (minus trigger) must equal OpDef.params. */
+  params:{properties?:Record<string,Record<string,unknown>>};
   /** The op's owning whole-block constructor validator (null: none). */
   validator:{go:string;ts:string}|null;
   handlers:{go:string;ts:string}|null;tests:{go:CatalogEvidence[];ts:CatalogEvidence[]};

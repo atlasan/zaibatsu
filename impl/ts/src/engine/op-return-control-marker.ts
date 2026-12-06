@@ -3,7 +3,7 @@
 import {defineOp} from "./ops-define.ts";
 
 export const op=defineOp({
-  id:"return-control-marker",status:"blocked",
+  id:"return-control-marker",status:"blocked",class:"primitive",suspends:"never",params:["amount","text"],
   bindings:[{surface:"block",kind:"return-control-marker",triggers:["inCybernet","underControl"]}],
   resolve:()=>{throw new Error("Cybernet marker removal is unresolved; Hacktivism remains provisional");},
 });

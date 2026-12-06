@@ -4,17 +4,17 @@ import {blockById,pawnById,currentPlayer,type Block,type GameData,type GameState
 import {neighbor} from "../domain/hex.ts";
 import {effectiveAbility,abilityUsedKey} from "./combat.ts";
 import {edgeHasSpace,validPlacements,placeBlock} from "./placement.ts";
-import {applyBlockEffectForTrigger} from "./effects.ts";
+import {applyBlockEffectForTrigger,effectLeaves} from "./effects.ts";
 import {boundOp} from "./ops-registry.ts";
 import {deployThreats} from "./threats.ts";
 import {checkWin} from "./win.ts";
 import type {Action,EngineEvent} from "./index.ts";
 
-/** No placement effect, or a typed one whose bound op declares it search-eligible (T-DATA-006). String-form ids and reserved kinds are unsupported. */
+/** No placement effect, or a typed one whose bound op declares it search-eligible (T-DATA-006). String-form ids, reserved kinds and effect nodes (T-DATA-011) are unsupported. */
 export function supportsSearchBlockEffect(block:Block):boolean {
   const effect=block.effects?.inCybernet;
   if(!effect)return true;
-  if(typeof effect==="string")return false;
+  if(typeof effect==="string" || effect.kind===undefined)return false;
   return !!boundOp("block",effect.kind)?.eligible?.({use:"search",block,effect});
 }
 
@@ -67,8 +67,11 @@ export function resolveSearchPlacement(s:GameState,gd:GameData,a:Action,events:E
   events.push({type:"block-placed",playerId:choice.playerId,pawnId:choice.pawnId,element:"block",elementId:pb.blockId,coord:{...pb.coord}});
   for(const icon of s.cybernet.bonusIcons) if(!bonusKeys.has(icon.key)) {events.push({type:"bonus-icon-created",element:"bonus-icon",elementId:icon.key});if(icon.counterPlaced)events.push({type:"bonus-counter-placed",element:"bonus-icon",elementId:icon.key,amount:1});}
   const result=applyBlockEffectForTrigger(s,gd,pb.coord,"inCybernet",events);
-  if(result?.kind==="area-attack") events.push({type:"roll",playerId:choice.playerId,actionType:"resolve-choice",roll:[...result.result.roll]});
-  if(result?.kind==="gain-bonus-all-players")for(const playerId of result.playerIds)events.push({type:"bonus-awarded",playerId,element:"block",elementId:pb.blockId,amount:result.amount});
+  // Caller events per primitive leaf: a single resolution is its own leaf; a sequence reports each step (T-DATA-011).
+  for(const leaf of effectLeaves(result)){
+    if(leaf.kind==="area-attack") events.push({type:"roll",playerId:choice.playerId,actionType:"resolve-choice",roll:[...leaf.result.roll]});
+    if(leaf.kind==="gain-bonus-all-players")for(const playerId of leaf.playerIds)events.push({type:"bonus-awarded",playerId,element:"block",elementId:pb.blockId,amount:leaf.amount});
+  }
   checkWin(s);
   if(!s.winnerId && !s.pendingBlockSacrifices && !s.pendingBlockDiscards) deployThreats(s,gd,pb.coord);
 }

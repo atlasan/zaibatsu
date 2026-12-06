@@ -8,7 +8,7 @@ function skullsFromEffect(effect:TypedBlockEffect):number{
 }
 
 export const op=defineOp({
-  id:"area-attack",status:"implemented",
+  id:"area-attack",status:"implemented",class:"primitive",suspends:"never",params:["amount","text"],
   bindings:[{surface:"block",kind:"area-attack",triggers:["inCybernet","underControl"]}],
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist.
   eligible:({effect})=>effect.target===undefined && (effect.amount===undefined || Number.isInteger(effect.amount) && effect.amount>=0),

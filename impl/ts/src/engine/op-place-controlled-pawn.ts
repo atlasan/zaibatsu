@@ -4,7 +4,7 @@ import {defineOp} from "./ops-define.ts";
 import {placeControlledPawn} from "./controlled-placement.ts";
 
 export const op=defineOp({
-  id:"place-controlled-pawn",status:"implemented",
+  id:"place-controlled-pawn",status:"implemented",class:"primitive",suspends:"never",params:["target","text"],
   bindings:[{surface:"block",kind:"place-controlled-pawn",triggers:["underControl"]}],
   resolve:(ctx,e)=>({kind:"place-pawn",pawn:placeControlledPawn(ctx.state,ctx.data,ctx.coord!,e.block!.target,ctx.events)}),
 });

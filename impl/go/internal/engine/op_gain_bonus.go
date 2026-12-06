@@ -7,6 +7,8 @@ import "github.com/zaibatsu/zaibatsu-go/internal/domain"
 func init() {
 	registerOp(OpDef{
 		ID: "gain-bonus", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params:   []string{"amount", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceCard, Kind: "gain-bonus", Triggers: []string{"on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous", "on-attach"}}},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			s, playerID := ctx.State, ctx.Actor

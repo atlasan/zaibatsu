@@ -4,7 +4,7 @@ import {defineOp} from "./ops-define.ts";
 import {placeNeutralPawn} from "./effects.ts"; // read only inside the resolver (cycle-safe)
 
 export const op=defineOp({
-  id:"place-neutral-pawn",status:"implemented",
+  id:"place-neutral-pawn",status:"implemented",class:"primitive",suspends:"never",params:["target","text"],
   bindings:[{surface:"block",kind:"place-neutral-pawn",triggers:["inCybernet","underControl"]}],
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist: the target
   // names exactly one printed pawn space on the block (TS presence semantics kept; T-DATA-016).

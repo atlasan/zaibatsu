@@ -4,7 +4,7 @@ import {defineOp} from "./ops-define.ts";
 import {placeBlockBonus} from "./block-bonus.ts";
 
 export const op=defineOp({
-  id:"place-block-bonus",status:"implemented",
+  id:"place-block-bonus",status:"implemented",class:"primitive",suspends:"never",params:["amount","text"],
   bindings:[{surface:"block",kind:"place-block-bonus",triggers:["inCybernet"]}],
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist.
   eligible:({effect})=>effect.amount===1 && effect.target===undefined,

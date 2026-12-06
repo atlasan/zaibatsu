@@ -1,0 +1,96 @@
+{
+  "$comment": "Effect vocabulary node (ADR-0027, T-DATA-011). Canonical copy of the vocab-* definitions: spec/schema/block.schema.json and spec/schema/action-card.schema.json carry byte-identical $defs entries (deep-equality checked by tools/ops-lib.ts). Op-specific params are checked against spec/engine/ops.json by tools/ops-lib.ts.",
+  "title": "Effect node",
+  "$ref": "#/$defs/vocab-node",
+  "$defs": {
+    "vocab-node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vocab-op"
+        },
+        {
+          "$ref": "#/$defs/vocab-use"
+        }
+      ]
+    },
+    "vocab-op": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/vocab-id"
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "$ref": "#/$defs/vocab-condition"
+        },
+        "target": {
+          "$ref": "#/$defs/vocab-selector"
+        },
+        "params": {
+          "type": "object"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "vocab-use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use"
+      ],
+      "properties": {
+        "use": {
+          "$ref": "#/$defs/vocab-id"
+        },
+        "with": {
+          "type": "object"
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "vocab-selector": {
+      "enum": [
+        "source-controller",
+        "source-block",
+        "each-player",
+        "each-controlled-pawn",
+        "adjacent-blocks",
+        "cybernet"
+      ]
+    },
+    "vocab-condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test"
+      ],
+      "properties": {
+        "test": {
+          "$ref": "#/$defs/vocab-id"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "vocab-id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    }
+  }
+}

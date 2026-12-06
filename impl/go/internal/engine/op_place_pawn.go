@@ -5,6 +5,8 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "place-pawn", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params: []string{"target", "text"},
 		Bindings: []OpBinding{
 			{Surface: OpSurfaceBlock, Kind: "place-pawn", Triggers: []string{"inCybernet", "underControl"}},
 			{Surface: OpSurfaceCard, Kind: "place-pawn", Triggers: []string{"on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous", "on-attach"}},

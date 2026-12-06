@@ -81,10 +81,33 @@ export interface Space {
   direction?: number;
 }
 
-/** A block effect: a bare source effect-id (legacy) or a typed action. */
-export type BlockEffect =
-  | string
-  | {
+/** A node's `target` selector (spec/schema/effect.schema.json `vocab-selector`); rejected by the engine until a composer reads it. */
+export type EffectSelector="source-controller"|"source-block"|"each-player"|"each-controlled-pawn"|"adjacent-blocks"|"cybernet";
+/** A node's `when` guard: a registered predicate id and its params. No predicate is registered yet (T-DATA-013). */
+export interface EffectCondition{test:string;params?:Record<string,unknown>;}
+/**
+ * An effect vocabulary node (spec/schema/effect.schema.json, ADR-0027, T-DATA-011): a content effect written
+ * as {op, params} instead of a legacy {kind, ...} descriptor. The legacy descriptor fields are declared
+ * absent (`never`) so block-slot and card-effect unions keep narrowing on `kind`. Mirror: domain.EffectNode
+ * in impl/go/internal/domain/effect_node.go.
+ */
+export interface EffectNode{
+  op:string;
+  trigger?:string;
+  when?:EffectCondition;
+  target?:EffectSelector;
+  params?:Record<string,unknown>;
+  text?:string;
+  kind?:never;amount?:never;markerThreshold?:never;scope?:never;optional?:never;minimumControlledPawns?:never;
+}
+/** A card effect written as a vocabulary node; its `trigger` is the card trigger. */
+export type CardEffectNode=EffectNode&{trigger?:CardEffectTrigger};
+
+/** A block effect: a bare source effect-id (legacy), a typed action, or an effect vocabulary node (T-DATA-011). */
+export type BlockEffect = string | BlockEffectDescriptor | EffectNode;
+/** The legacy typed block-effect descriptor: a bound kind plus its optional fields. */
+export type BlockEffectDescriptor =
+  {
     kind:
       | "discard-hands-above-markers"
       | "discard-pawn-attachments"
@@ -111,6 +134,7 @@ export type BlockEffect =
     amount?: number;
     target?: string;
     text?: string;
+    op?:never;
   };
 
 export interface BlockEffects {
@@ -143,7 +167,10 @@ export interface CardEffect {
   target?: string;
   text?: string;
   trigger?: CardEffectTrigger;
+  op?:never;
 }
+/** One authored card effect: a legacy descriptor or an effect vocabulary node (T-DATA-011). */
+export type CardEffectEntry=CardEffect|CardEffectNode;
 
 export interface SpaceArrow {from:string;to:string;}
 export interface Block {
@@ -292,7 +319,7 @@ export interface ActionCard {
   copies?: number;
   movement?: number;
   activates?: AbilityName[];
-  effects?: CardEffect[];
+  effects?: CardEffectEntry[];
   attach?: Attach;
   assetRefs?: string[];
   summary?: string;

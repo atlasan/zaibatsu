@@ -5,6 +5,8 @@ package engine
 func init() {
 	registerOp(OpDef{
 		ID: "attack-pawn", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsPendingChoice,
+		Params:   []string{"amount", "optional", "scope", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "attack-pawn", Triggers: []string{"underControl"}}},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			return &EffectResolution{Kind: "pending-block-attack"}, BeginBlockAttack(ctx.State, ctx.Data, *ctx.Coord, e.Block)

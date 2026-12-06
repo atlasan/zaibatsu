@@ -4,7 +4,7 @@ import {defineOp} from "./ops-define.ts";
 import {grantBonusCounters,requireBonusReserve} from "./bonus-pool.ts";
 
 export const op=defineOp({
-  id:"gain-bonus-all-players",status:"implemented",
+  id:"gain-bonus-all-players",status:"implemented",class:"primitive",suspends:"never",params:["amount","text"],
   bindings:[{surface:"block",kind:"gain-bonus-all-players",triggers:["inCybernet"]}],
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist (TS presence semantics kept; T-DATA-016).
   eligible:({effect})=>Number.isInteger(effect.amount) && effect.amount!>=1 && effect.target===undefined,

@@ -35,7 +35,7 @@
         },
         {
           "path": "spec/schema/action-card.schema.json",
-          "sha256": "939b6c9fa0f565fceaefd47560315799b83a123ea4cb6a030debf4fd980a50c0"
+          "sha256": "0dfff2c96e53e1e233b93b8000037fbae64a10cf696f4b0e5dc8005f92df7e83"
         },
         {
           "path": "spec/schema/block-layout.schema.json",
@@ -43,7 +43,7 @@
         },
         {
           "path": "spec/schema/block.schema.json",
-          "sha256": "a93ea4bcc37dcd7c4f6f6716e331b5cc92c84fba0300148291fcaac8c155e2e8"
+          "sha256": "a585f35497e32b10578e3cb7712c6c81c56ef8e907023faefb6b0404fe6037cb"
         },
         {
           "path": "spec/schema/control-card.schema.json",

@@ -15,6 +15,7 @@ import type {
   MissionCard,
 } from "../domain/types.ts";
 import { resolveBlockLayouts, type BlockLayout } from "../domain/layout.ts";
+import { checkEffectEntry } from "../domain/effect-node.ts";
 
 type ValidationManifest = {
   manifestVersion: number;
@@ -165,6 +166,10 @@ export function loadMode(expansion: string, modeId: string): GameData {
 
 /** Light structural checks the loader guarantees to the engine. */
 function validate(data: GameData): void {
+  // Go's typed decode rejects malformed effect vocabulary nodes and unexpanded {use} references
+  // (domain.DecodeEffectNode); the raw-JSON TS loader applies the same checks (T-DATA-011).
+  for (const block of data.blocks) for (const effect of [block.effects?.inCybernet, block.effects?.underControl]) checkEffectEntry(effect);
+  for (const card of data.cards) for (const effect of card.effects ?? []) checkEffectEntry(effect);
   if (data.blocks.length === 0) throw new Error("no blocks loaded");
   const cores = data.blocks.filter((b) => b.isCentralCore).length;
   if (cores !== 1) {

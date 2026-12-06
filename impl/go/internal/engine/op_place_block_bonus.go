@@ -7,6 +7,8 @@ import "github.com/zaibatsu/zaibatsu-go/internal/domain"
 func init() {
 	registerOp(OpDef{
 		ID: "place-block-bonus", Status: OpImplemented,
+		Class: OpPrimitive, Suspends: OpSuspendsNever,
+		Params:   []string{"amount", "text"},
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "place-block-bonus", Triggers: []string{"inCybernet"}}},
 		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist.
 		Eligible: func(q OpEligibility) bool { return q.Effect.Amount == 1 && q.Effect.Target == "" },

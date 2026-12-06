@@ -20,9 +20,17 @@ type catalogEvidence struct {
 }
 
 type catalogOp struct {
-	ID          string `json:"id"`
-	Status      string `json:"status"`
-	Demand      bool   `json:"demand"`
+	ID     string `json:"id"`
+	Status string `json:"status"`
+	// Class, Suspends and NodeParams describe how the op composes as a vocabulary node (T-DATA-011).
+	Class      string   `json:"class"`
+	Suspends   string   `json:"suspends"`
+	NodeParams []string `json:"nodeParams"`
+	// Params is the op's params schema; its property names (minus trigger) must equal OpDef.Params.
+	Params struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	} `json:"params"`
+	Demand      bool `json:"demand"`
 	Eligibility struct {
 		Search *string `json:"search"`
 	} `json:"eligibility"`
@@ -135,6 +143,12 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 		if string(op.Status) != c.Status || (op.Eligible != nil) != (c.Eligibility.Search != nil) || (op.Demand != nil) != c.Demand {
 			t.Errorf("op %s: Go status/eligible/demand diverge from spec/engine/ops.json", c.ID)
 		}
+		if string(op.Class) != c.Class || string(op.Suspends) != c.Suspends || !slices.Equal(op.NodeParams, c.NodeParams) {
+			t.Errorf("op %s: Go class/suspends/nodeParams %s/%s/%v diverge from spec/engine/ops.json %s/%s/%v", c.ID, op.Class, op.Suspends, op.NodeParams, c.Class, c.Suspends, c.NodeParams)
+		}
+		if want := catalogNodeParams(c); !slices.Equal(op.Params, want) {
+			t.Errorf("op %s: Go Params %v diverge from the spec/engine/ops.json params properties %v (minus trigger, sorted)", c.ID, op.Params, want)
+		}
 		want := "op_" + strings.ReplaceAll(c.ID, "-", "_") + ".go"
 		if c.Handlers == nil || filepath.Base(c.Handlers.Go) != want || op.file != want {
 			t.Errorf("op %s must be registered from %s (got %s)", c.ID, want, op.file)
@@ -199,6 +213,120 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 	}
 }
 
+// catalogNodeParams are an op's catalog params property names other than trigger, sorted (OpDef.Params).
+func catalogNodeParams(c catalogOp) []string {
+	out := []string{}
+	for name := range c.Params.Properties {
+		if name != "trigger" {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// schemaPropertyType is the JSON type a schema property admits: its "type", or the type of its const
+// or first enum value ("integer" for an integral number).
+func schemaPropertyType(raw json.RawMessage) string {
+	var prop struct {
+		Type  string `json:"type"`
+		Const any    `json:"const"`
+		Enum  []any  `json:"enum"`
+	}
+	if json.Unmarshal(raw, &prop) != nil {
+		return ""
+	}
+	value := prop.Const
+	switch {
+	case prop.Type != "":
+		return prop.Type
+	case value == nil && len(prop.Enum) > 0:
+		value = prop.Enum[0]
+	}
+	switch v := value.(type) {
+	case string:
+		return "string"
+	case bool:
+		return "boolean"
+	case float64:
+		if v == float64(int(v)) {
+			return "integer"
+		}
+		return "number"
+	}
+	return ""
+}
+
+// TestNodeParamFieldsMatchCatalogAndDescriptors ties the hand-written node param table (nodeParamFields)
+// to the legacy descriptor schemas (block.schema.json effect descriptor minus kind; action-card.schema.json
+// genericCardEffect minus kind and trigger) and to every registered primitive's catalog params on each
+// surface it is bound on, names and JSON types. Mirrors the TS test of the same name in ops-catalog.test.ts.
+func TestNodeParamFieldsMatchCatalogAndDescriptors(t *testing.T) {
+	cat, root := readOpCatalog(t)
+	descriptor := func(file string, path ...string) map[string]json.RawMessage {
+		raw, err := os.ReadFile(filepath.Join(root, "spec", "schema", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var node any
+		if err := json.Unmarshal(raw, &node); err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range path {
+			switch n := node.(type) {
+			case map[string]any:
+				node = n[key]
+			case []any:
+				var i int
+				fmt.Sscan(key, &i)
+				node = n[i]
+			}
+		}
+		props, _ := json.Marshal(node)
+		out := map[string]json.RawMessage{}
+		if err := json.Unmarshal(props, &out); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	schemas := map[OpSurface]map[string]json.RawMessage{
+		OpSurfaceBlock: descriptor("block.schema.json", "$defs", "effect", "oneOf", "1", "properties"),
+		OpSurfaceCard:  descriptor("action-card.schema.json", "$defs", "genericCardEffect", "properties"),
+	}
+	for surface, props := range schemas {
+		want := map[string]nodeParamType{}
+		for name, raw := range props {
+			if name != "kind" && name != "trigger" {
+				want[name] = nodeParamType(schemaPropertyType(raw))
+			}
+		}
+		got := map[string]nodeParamType{}
+		for name, typ := range nodeParamFields[surface] {
+			got[name] = typ
+		}
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Errorf("nodeParamFields[%s] %v, want the descriptor schema fields %v", surface, got, want)
+		}
+	}
+	byID := map[string]catalogOp{}
+	for _, c := range cat.Ops {
+		byID[c.ID] = c
+	}
+	for _, op := range registeredOps() {
+		if op.Class != OpPrimitive {
+			continue
+		}
+		for _, b := range op.Bindings {
+			for _, name := range op.Params {
+				want := nodeParamType(schemaPropertyType(byID[op.ID].Params.Properties[name]))
+				if got, ok := nodeParamFields[b.Surface][name]; !ok || got != want {
+					t.Errorf("op %s param %s on %s: node param type %q, want the catalog type %q", op.ID, name, b.Surface, got, want)
+				}
+			}
+		}
+	}
+}
+
 // TestOpRegistrySurfacesMatchCatalogDispatch requires the registry surfaces to equal the catalog surfaces
 // whose dispatch is "registry"; the others are legacy surfaces still on their old dispatchers (T-DATA-010).
 // Mirrors "registry surfaces match the catalog dispatch" in impl/ts/test/ops-catalog.test.ts.
@@ -222,21 +350,29 @@ func TestOpRegistrySurfacesMatchCatalogDispatch(t *testing.T) {
 
 func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	x := newOpIndex()
-	ok := OpDef{ID: "a", Status: OpImplemented, Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "k"}}, Resolve: func(*OpContext, OpEffect) (*EffectResolution, error) { return nil, nil }}
+	ok := OpDef{ID: "a", Status: OpImplemented, Class: OpPrimitive, Suspends: OpSuspendsNever, Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "k"}}, Resolve: func(*OpContext, OpEffect) (*EffectResolution, error) { return nil, nil }}
 	if err := x.add(ok); err != nil {
 		t.Fatal(err)
 	}
-	dup, rebind, empty, planned := ok, ok, ok, ok
+	dup, rebind, empty, planned, classless, suspension, boundComposer, primitiveSteps := ok, ok, ok, ok, ok, ok, ok, ok
 	rebind.ID = "b"
 	empty.ID, empty.Resolve = "c", nil
 	planned.ID, planned.Status, planned.Bindings = "d", "planned", []OpBinding{{Surface: OpSurfaceBlock, Kind: "other"}}
-	for _, bad := range []OpDef{dup, rebind, empty, planned} {
+	classless.ID, classless.Class, classless.Bindings = "e", "", []OpBinding{{Surface: OpSurfaceBlock, Kind: "e"}}
+	suspension.ID, suspension.Suspends, suspension.Bindings = "f", "later", []OpBinding{{Surface: OpSurfaceBlock, Kind: "f"}}
+	boundComposer.ID, boundComposer.Class, boundComposer.NodeParams, boundComposer.Bindings = "g", OpComposer, []string{"steps"}, []OpBinding{{Surface: OpSurfaceBlock, Kind: "g"}}
+	primitiveSteps.ID, primitiveSteps.NodeParams, primitiveSteps.Bindings = "h", []string{"steps"}, []OpBinding{{Surface: OpSurfaceBlock, Kind: "h"}}
+	for _, bad := range []OpDef{dup, rebind, empty, planned, classless, suspension, boundComposer, primitiveSteps} {
 		if x.add(bad) == nil {
 			t.Errorf("op %s accepted", bad.ID)
 		}
 	}
 	if len(x.ops) != 1 || len(x.bindings) != 1 {
 		t.Errorf("rejected ops changed the index: %d ops, %d bindings", len(x.ops), len(x.bindings))
+	}
+	composer := OpDef{ID: "seq", Status: OpImplemented, Class: OpComposer, Suspends: OpSuspendsNever, NodeParams: []string{"steps"}, Resolve: ok.Resolve}
+	if err := x.add(composer); err != nil || len(x.bindings) != 1 {
+		t.Errorf("a composer with node params and no bindings must register without a binding: %v", err)
 	}
 }
 
