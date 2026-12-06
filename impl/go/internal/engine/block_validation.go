@@ -13,8 +13,9 @@ type blockContentValidator struct {
 	Run func(b *domain.Block, gd *domain.GameData, strict bool) error
 }
 
-// blockContentValidators keeps the Go constructor order that NewGame has always used. The TS
-// list (block-validation.ts) keeps its own current order; aligning them is T-DATA-008.
+// blockContentValidators is the shared constructor order: it equals spec/engine/ops.json
+// blockValidatorOrder and the TS list in block-validation.ts (T-DATA-008), so content that breaks
+// several validators reports the same first error in both mirrors.
 var blockContentValidators = []blockContentValidator{
 	{Name: "ValidateControlledPlacement", Ops: []string{"place-controlled-pawn"}, Run: func(b *domain.Block, gd *domain.GameData, _ bool) error {
 		return ValidateControlledPlacement(b, gd)

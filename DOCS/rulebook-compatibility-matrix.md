@@ -244,3 +244,7 @@ Current protocol/checksum at that delivery: source-v20 / source-v20/block-bonus-
 | SR-PAWN-009 / Cleaner B | EN/ES control p1c6; EN pawn p1 folded unit3 | One classless pawn/card, card movement, one-skull card Delete, Add-on/Weapon/Armor, shielded 1–4 | Implemented native record; no official mode is accepted. |
 
 Current protocol/checksum: source-v21 / source-v21/cleaner-b-placement. Continue independent printed block p6 tile3 Cleaner A. Arms Industry stays partial under T-RULES-031/047.
+
+## Effect-op registry constructor precedence (T-DATA-008)
+
+Delivery note: constructor precedence is now the same in both mirrors, with no coverage change. Content that breaks several constructor checks reports the same first error in both mirrors: block validators follow `spec/engine/ops.json` `blockValidatorOrder`, elimination prevention is checked before phase effects, and provisional content is checked after the player count. No rule, component or mode status changes. The protocol stays source-v21.

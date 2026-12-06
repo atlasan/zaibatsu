@@ -1,5 +1,5 @@
 {
-  "$comment": "Effect-op catalog (ADR-0027). Both mirrors' op registries must equal it (TestOpRegistryMatchesCatalog, impl/ts/test/ops-catalog.test.ts). Engines never read this file. Canonical format: JSON.stringify(x, null, 2) plus newline; ops sorted by id; bindings sorted by surface, kind. See spec/engine/README.md.",
+  "$comment": "Effect-op catalog (ADR-0027). Both mirrors' op registries must equal it (TestOpRegistryMatchesCatalog, impl/ts/test/ops-catalog.test.ts). Engines never read this file. Canonical format: JSON.stringify(x, null, 2) plus newline; ops sorted by id; bindings sorted by surface, kind; blockValidatorOrder is the shared constructor order of the whole-block validators (T-DATA-008). See spec/engine/README.md.",
   "catalogVersion": 1,
   "surfaces": [
     {
@@ -2022,5 +2022,55 @@
       "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
     }
   ],
-  "predicates": []
+  "predicates": [],
+  "blockValidatorOrder": [
+    {
+      "go": "ValidateControlledPlacement",
+      "ts": "validateControlledPlacement"
+    },
+    {
+      "go": "ValidateMarkerHandDiscard",
+      "ts": "validateMarkerHandDiscard"
+    },
+    {
+      "go": "ValidateBlockDetach",
+      "ts": "validateBlockDetach"
+    },
+    {
+      "go": "ValidateHandSizeSpaces",
+      "ts": "validateHandSizeSpaces"
+    },
+    {
+      "go": "ValidateBlockAttack",
+      "ts": "validateBlockAttack"
+    },
+    {
+      "go": "ValidateControllerCore",
+      "ts": "validateControllerCore"
+    },
+    {
+      "go": "ValidateBlockBonus",
+      "ts": "validateBlockBonus"
+    },
+    {
+      "go": "ValidateGlobalBonusEffect",
+      "ts": "validateGlobalBonusEffect"
+    },
+    {
+      "go": "ValidateBlockSacrifices",
+      "ts": "validateBlockSacrifices"
+    },
+    {
+      "go": "ValidateSpaceEffects",
+      "ts": "validateSpaceEffects"
+    },
+    {
+      "go": "ValidateSpaceArrows",
+      "ts": "validateSpaceArrows"
+    },
+    {
+      "go": "ValidateBlockDefenseSpaces",
+      "ts": "validateBlockDefenseSpaces"
+    }
+  ]
 }

@@ -69,6 +69,11 @@ type catalogBinding struct {
 type opCatalog struct {
 	Ops      []catalogOp      `json:"ops"`
 	Bindings []catalogBinding `json:"bindings"`
+	// BlockValidatorOrder is the shared constructor order of the whole-block validators (T-DATA-008).
+	BlockValidatorOrder []struct {
+		Go string `json:"go"`
+		TS string `json:"ts"`
+	} `json:"blockValidatorOrder"`
 }
 
 // readOpCatalog reads spec/engine/ops.json (ADR-0027). Engines never read it; only tests and tools do.
@@ -233,7 +238,7 @@ func vectorBlock(t *testing.T, kind string, v catalogVector) *domain.Block {
 
 // vectorValidation runs the block through validateBlockContent and reports "ok" or the first error.
 // It also requires at most one validator to reject the block, so the expectation does not depend on
-// either mirror's validator order (T-DATA-008).
+// the validator order.
 func vectorValidation(block *domain.Block, gd *domain.GameData, strict bool) (string, []string) {
 	var failing []string
 	for _, v := range blockContentValidators {
@@ -356,5 +361,26 @@ func TestBlockContentValidatorsCoverCatalog(t *testing.T) {
 	}
 	if len(catalogValidator) == 0 {
 		t.Fatal("spec/engine/ops.json names no validators")
+	}
+}
+
+// TestBlockContentValidatorsFollowCatalogOrder checks that blockContentValidators runs in the shared
+// constructor order spec/engine/ops.json gives as blockValidatorOrder, so content that breaks several
+// validators reports the same first error in both mirrors (T-DATA-008).
+// Mirrors "block content validators follow the catalog order" in impl/ts/test/ops-catalog.test.ts.
+func TestBlockContentValidatorsFollowCatalogOrder(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	var want, got []string
+	for _, entry := range cat.BlockValidatorOrder {
+		want = append(want, entry.Go)
+	}
+	for _, v := range blockContentValidators {
+		got = append(got, v.Name)
+	}
+	if len(want) == 0 {
+		t.Fatal("spec/engine/ops.json has no blockValidatorOrder")
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("blockContentValidators order %v, spec/engine/ops.json blockValidatorOrder %v", got, want)
 	}
 }

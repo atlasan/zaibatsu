@@ -1,4 +1,4 @@
-// Whole-block constructor validators as an ordered list (ADR-0027, T-DATA-007).
+// Whole-block constructor validators as an ordered list (ADR-0027, T-DATA-007; order shared since T-DATA-008).
 // Mirrors impl/go/internal/engine/block_validation.go. Validators police every block whatever kinds it
 // uses, so cross-kind field checks and the place/collect pair rule hold for any content. An op only
 // names its owning validator.
@@ -27,20 +27,20 @@ export interface BlockContentValidator{
 
 const validator=(name:string,ops:readonly string[],run:BlockContentValidator["run"]):BlockContentValidator=>Object.freeze({name,ops:Object.freeze([...ops]),run});
 
-/** The TS constructor order newGame has always used. The Go list keeps its own current order; aligning them is T-DATA-008. */
+/** The shared constructor order, equal to spec/engine/ops.json `blockValidatorOrder` and the Go list (T-DATA-008). */
 export const BLOCK_CONTENT_VALIDATORS:readonly BlockContentValidator[]=Object.freeze([
-  validator("validateBlockDefenseSpaces",[],(block,_gd,strict)=>validateBlockDefenseSpaces(block,strict)),
-  validator("validateSpaceArrows",[],block=>validateSpaceArrows(block)),
-  validator("validateBlockAttack",["attack-pawn"],block=>validateBlockAttack(block)),
+  validator("validateControlledPlacement",["place-controlled-pawn"],(block,gd)=>validateControlledPlacement(block,gd)),
+  validator("validateMarkerHandDiscard",["discard-hands-above-markers"],block=>validateMarkerHandDiscard(block)),
   validator("validateBlockDetach",["discard-pawn-attachments"],block=>validateBlockDetach(block)),
   validator("validateHandSizeSpaces",[],block=>validateHandSizeSpaces(block)),
-  validator("validateMarkerHandDiscard",["discard-hands-above-markers"],block=>validateMarkerHandDiscard(block)),
+  validator("validateBlockAttack",["attack-pawn"],block=>validateBlockAttack(block)),
   validator("validateControllerCore",["controller-core"],block=>validateControllerCore(block)),
-  validator("validateControlledPlacement",["place-controlled-pawn"],(block,gd)=>validateControlledPlacement(block,gd)),
-  validator("validateSpaceEffects",[],(block,_gd,strict)=>validateSpaceEffects(block,strict)),
-  validator("validateBlockSacrifices",["sacrifice-per-player"],(block,_gd,strict)=>validateBlockSacrifices(block,strict)),
-  validator("validateGlobalBonusEffect",["gain-bonus-all-players"],(block,_gd,strict)=>validateGlobalBonusEffect(block,strict)),
   validator("validateBlockBonus",["collect-block-bonus","place-block-bonus"],(block,_gd,strict)=>validateBlockBonus(block,strict)),
+  validator("validateGlobalBonusEffect",["gain-bonus-all-players"],(block,_gd,strict)=>validateGlobalBonusEffect(block,strict)),
+  validator("validateBlockSacrifices",["sacrifice-per-player"],(block,_gd,strict)=>validateBlockSacrifices(block,strict)),
+  validator("validateSpaceEffects",[],(block,_gd,strict)=>validateSpaceEffects(block,strict)),
+  validator("validateSpaceArrows",[],block=>validateSpaceArrows(block)),
+  validator("validateBlockDefenseSpaces",[],(block,_gd,strict)=>validateBlockDefenseSpaces(block,strict)),
 ]);
 
 /** Runs every validator for the block in list order; throws the first error. `strict` is official construction. */

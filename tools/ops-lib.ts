@@ -10,7 +10,7 @@ import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts"
 
 export const OPS_CATALOG_PATH = "spec/engine/ops.json";
 export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
-/** The ordered whole-block constructor validator lists each mirror runs for every block (T-DATA-007). */
+/** The ordered whole-block constructor validator lists each mirror runs for every block (T-DATA-007); both follow the catalog blockValidatorOrder (T-DATA-008). */
 export const BLOCK_VALIDATION_PATHS = { go: "impl/go/internal/engine/block_validation.go", ts: "impl/ts/src/engine/block-validation.ts" } as const;
 
 /** Returns a repository file's text, or undefined when it does not exist. */
@@ -93,7 +93,7 @@ interface CatalogOp {
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
   vectors: CatalogVector[];
 }
-interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[] }
+interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[]; blockValidatorOrder: Array<{ go: string; ts: string }> }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -205,6 +205,19 @@ export function checkOpsCatalog(read: FileReader): string[] {
     for (const kind of bound) if (!schemaKinds.has(kind)) fail(`surface ${surface.id} binding ${kind} is not in its schema kinds`);
   }
 
+  // The shared constructor order of the whole-block validators (T-DATA-008): unique names, each listed
+  // in both mirrors' ordered lists, and each Go name paired with its idiomatic TS twin so the two order
+  // columns cannot drift apart. The mirrors' order tests require each list to equal its column.
+  for (const [index, entry] of catalog.blockValidatorOrder.entries()) {
+    const where = `blockValidatorOrder[${index}]`;
+    if (entry.go !== entry.ts.charAt(0).toUpperCase() + entry.ts.slice(1)) fail(`${where} pairs Go ${entry.go} with TS ${entry.ts}; the TS name must be the Go name with a lower-case first letter`);
+    for (const mirror of ["go", "ts"] as const) {
+      if (catalog.blockValidatorOrder.findIndex((other) => other[mirror] === entry[mirror]) !== index) fail(`${where} repeats validator ${entry[mirror]}`);
+      const path = BLOCK_VALIDATION_PATHS[mirror];
+      if (!(read(path) ?? "").includes(`"${entry[mirror]}"`)) fail(`${where} validator ${entry[mirror]} is not listed in ${path}`);
+    }
+  }
+
   const ruleIds = registeredRuleIds(read);
   for (const op of catalog.ops) {
     const where = `op ${op.id}`;
@@ -228,12 +241,10 @@ export function checkOpsCatalog(read: FileReader): string[] {
       }
     }
     for (const golden of op.goldens) if (read(golden) === undefined) fail(`${where} golden ${golden} does not exist`);
-    // The owning validator must be wired into both ordered lists; the mirrors' completeness tests check ownership.
-    if (op.validator) {
-      for (const mirror of ["go", "ts"] as const) {
-        const path = BLOCK_VALIDATION_PATHS[mirror];
-        if (!(read(path) ?? "").includes(`"${op.validator[mirror]}"`)) fail(`${where} validator ${op.validator[mirror]} is not listed in ${path}`);
-      }
+    // The owning validator must be in the shared order (the blockValidatorOrder loop above wires each entry into both lists);
+    // the mirrors' completeness tests check ownership.
+    if (op.validator && !catalog.blockValidatorOrder.some((entry) => entry.go === op.validator!.go && entry.ts === op.validator!.ts)) {
+      fail(`${where} validator ${op.validator.go}/${op.validator.ts} is not in blockValidatorOrder`);
     }
     for (const error of vectorErrors(read, op, catalog)) fail(error);
   }

@@ -100,3 +100,11 @@ test("block content validators cover the catalog",()=>{
   expect(problems).toEqual([]);
   expect(catalogValidator.size).toBeGreaterThan(0);
 });
+
+test("block content validators follow the catalog order",()=>{
+  // Mirrors TestBlockContentValidatorsFollowCatalogOrder: the list runs in spec/engine/ops.json blockValidatorOrder, so
+  // content that breaks several validators reports the same first error in both mirrors (T-DATA-008).
+  const want=readOpCatalog().blockValidatorOrder.map(entry=>entry.ts);
+  expect(want.length).toBeGreaterThan(0);
+  expect(BLOCK_CONTENT_VALIDATORS.map(v=>v.name)).toEqual(want);
+});

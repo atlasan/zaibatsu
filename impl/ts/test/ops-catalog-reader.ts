@@ -19,7 +19,8 @@ export interface CatalogVector{
   expect:{search?:boolean;validate?:string;validateStrict?:string;demand?:number};
 }
 export interface CatalogBinding{surface:string;kind:string;triggers:string[];disposition:"op"|"reserved"|"delegated"|"legacy";op?:string}
-export interface OpCatalog{ops:CatalogOp[];bindings:CatalogBinding[]}
+/** `blockValidatorOrder` is the shared constructor order of the whole-block validators (T-DATA-008). */
+export interface OpCatalog{ops:CatalogOp[];bindings:CatalogBinding[];blockValidatorOrder:{go:string;ts:string}[]}
 
 export function readOpCatalog():OpCatalog{
   return JSON.parse(readFileSync(join(repoRoot,"spec/engine/ops.json"),"utf8")) as OpCatalog;

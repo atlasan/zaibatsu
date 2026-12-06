@@ -19,7 +19,7 @@ export function vectorBlock(kind:string,vector:CatalogVector):Block{
 }
 
 /** The validation outcome ("ok" or the first error) and the names of every validator rejecting the block.
- *  Vectors may violate one validator only, so the outcome does not depend on validator order (T-DATA-008). */
+ *  Vectors may violate one validator only, so the outcome does not depend on the validator order. */
 export function vectorValidation(block:Block,gd:GameData,strict:boolean):{result:string;failing:string[]}{
   const failing=BLOCK_CONTENT_VALIDATORS.filter(v=>{try{v.run(block,gd,strict);return false;}catch{return true;}}).map(v=>v.name);
   try{validateBlockContent(block,gd,strict);return {result:"ok",failing};}catch(error){return {result:(error as Error).message,failing};}

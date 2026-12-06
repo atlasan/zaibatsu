@@ -258,14 +258,14 @@ export function newGame(cfg: Config): GameState {
   for (const card of cfg.data.cards) {
     if(cfg.data.regressionFixture!=="provisional-v1") {validateDeleteAttachment(card.attach);validateAttachmentRules(card);validateIcebreakerAttachment(card.attach);}
     if (cfg.data.regressionFixture !== "provisional-v1" && (card.attach?.class?.length || card.attach?.forbiddenClasses?.length) && !["pawn","enemy"].includes(card.attach!.as)) throw new Error("target-class restrictions require a pawn or enemy attachment");
-    for (const effect of card.attach?.phaseEffects ?? []) validatePhaseEffect(effect);
+    // Elimination prevention is checked before phase effects in both mirrors (T-DATA-008).
     if (card.attach?.eliminationPrevention && card.attach.eliminationPrevention.kind !== "discard-self") throw new Error("unsupported elimination prevention handler");
+    for (const effect of card.attach?.phaseEffects ?? []) validatePhaseEffect(effect);
   }
   if(!cfg.allowProvisional && cfg.data.regressionFixture!=="provisional-v1" && cfg.data.blocks.some(block=>!supportsSearchBlockEffect(block))) throw new Error("unsupported block placement effects in official content");
   if (mode.setup?.length) throw new Error(`unsupported mode setup step "${mode.setup[0]}"`);
   for (const condition of mode.win ?? []) if (condition !== "all-control-markers-placed") throw new Error(`unsupported win condition "${condition}"`);
   if (mode.lose?.length) throw new Error(`unsupported lose condition "${mode.lose[0]}"`);
-  if (!mode.provisional && !cfg.allowProvisional && [...cfg.data.blocks,...cfg.data.pawns,...cfg.data.cards,...cfg.data.controlCards??[],...cfg.data.threats??[],...cfg.data.missions??[]].some(record=>record.provisional)) throw new Error("official mode requires non-provisional content; use an explicit experimental profile or source-review fixture");
   if (n < mode.players.min || n > mode.players.max) {
     throw new Error(
       `mode "${mode.id}" supports ${mode.players.min}-${mode.players.max} players, got ${n}`,
@@ -273,6 +273,8 @@ export function newGame(cfg: Config): GameState {
   }
 
   if (mode.allowedPlayerCounts && !mode.allowedPlayerCounts.includes(n)) throw new Error(`mode "${mode.id}" supports player counts ${mode.allowedPlayerCounts.join(", ")}, got ${n}`);
+  // Provisional content is checked after the player count in both mirrors (T-DATA-008).
+  if (!mode.provisional && !cfg.allowProvisional && [...cfg.data.blocks,...cfg.data.pawns,...cfg.data.cards,...cfg.data.controlCards??[],...cfg.data.threats??[],...cfg.data.missions??[]].some(record=>record.provisional)) throw new Error("official mode requires non-provisional content; use an explicit experimental profile or source-review fixture");
   const rng = newRng(cfg.seed);
 
   if (!cfg.allowProvisional && !mode.provisional && cfg.data.cards.some(card=>!supportsAttachmentTiming(card))) throw new Error("unsupported attachment-time effects in official content");

@@ -218,6 +218,7 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			if cfg.Data.RegressionFixture != "provisional-v1" && (len(card.Attach.Class) > 0 || len(card.Attach.ForbiddenClasses) > 0) && card.Attach.As != "pawn" && card.Attach.As != "enemy" {
 				return nil, fmt.Errorf("target-class restrictions require a pawn or enemy attachment")
 			}
+			// Elimination prevention is checked before phase effects in both mirrors (T-DATA-008).
 			if card.Attach.EliminationPrevention != nil && card.Attach.EliminationPrevention.Kind != "discard-self" {
 				return nil, fmt.Errorf("unsupported elimination prevention handler")
 			}
@@ -261,6 +262,7 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			return nil, fmt.Errorf("mode %q does not support player count %d", mode.ID, n)
 		}
 	}
+	// Provisional content is checked after the player count in both mirrors (T-DATA-008).
 	if !mode.Provisional && !cfg.AllowProvisional {
 		provisional := false
 		for _, v := range cfg.Data.Blocks {
