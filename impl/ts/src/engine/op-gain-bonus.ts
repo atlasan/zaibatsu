@@ -10,7 +10,10 @@ function amountFromCardEffect(effect:CardEffect):number{
 
 export const op=defineOp({
   id:"gain-bonus",status:"implemented",class:"primitive",suspends:"never",params:["amount","text"],
+  actorScoped:true,
   bindings:[{surface:"card",kind:"gain-bonus",triggers:["on-play","begin-turn","end-turn","on-control","on-icebreak","continuous","on-attach"]}],
+  // T-DATA-013: the counters the award takes, summed by for-each before it mutates.
+  demand:(_s,e)=>amountFromCardEffect(e.card!),
   resolve:(ctx,e)=>{
     const s=ctx.state,playerId=ctx.actor;
     if(!playerById(s,playerId))return undefined;

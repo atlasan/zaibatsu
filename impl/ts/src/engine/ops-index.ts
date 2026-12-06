@@ -1,6 +1,7 @@
-// Builtin effect ops (ADR-0027). `bun tools/scaffold.ts op <id>` inserts sorted lines between the markers.
-// Rule: never read an imported value at module top level; builtinOps() is called lazily by ops-registry.ts.
-import type {OpDef} from "./ops-define.ts";
+// Builtin effect ops and `when` predicates (ADR-0027). `bun tools/scaffold.ts op <id>` inserts sorted lines
+// between the ops markers. Rule: never read an imported value at module top level; builtinOps() and
+// builtinPredicates() are called lazily by ops-registry.ts.
+import type {OpDef,PredicateDef} from "./ops-define.ts";
 // ops:imports:begin
 import {op as areaAttack} from "./op-area-attack.ts";
 import {op as attackPawn} from "./op-attack-pawn.ts";
@@ -9,6 +10,7 @@ import {op as controllerCore} from "./op-controller-core.ts";
 import {op as discardHandsAboveMarkers} from "./op-discard-hands-above-markers.ts";
 import {op as discardPawnAttachments} from "./op-discard-pawn-attachments.ts";
 import {op as discardPerControlledPawn} from "./op-discard-per-controlled-pawn.ts";
+import {op as forEach} from "./op-for-each.ts";
 import {op as gainBonus} from "./op-gain-bonus.ts";
 import {op as gainBonusAllPlayers} from "./op-gain-bonus-all-players.ts";
 import {op as placeBlockBonus} from "./op-place-block-bonus.ts";
@@ -19,6 +21,8 @@ import {op as returnControlMarker} from "./op-return-control-marker.ts";
 import {op as sacrificePerPlayer} from "./op-sacrifice-per-player.ts";
 import {op as sequence} from "./op-sequence.ts";
 // ops:imports:end
+// One predicate-<id>.ts per `when` predicate (T-DATA-013), sorted by id.
+import {predicate as actorControlsPawns} from "./predicate-actor-controls-pawns.ts";
 
 export function builtinOps():readonly OpDef[]{
   return [
@@ -30,6 +34,7 @@ export function builtinOps():readonly OpDef[]{
     discardHandsAboveMarkers,
     discardPawnAttachments,
     discardPerControlledPawn,
+    forEach,
     gainBonus,
     gainBonusAllPlayers,
     placeBlockBonus,
@@ -40,5 +45,11 @@ export function builtinOps():readonly OpDef[]{
     sacrificePerPlayer,
     sequence,
     // ops:list:end
+  ];
+}
+
+export function builtinPredicates():readonly PredicateDef[]{
+  return [
+    actorControlsPawns,
   ];
 }

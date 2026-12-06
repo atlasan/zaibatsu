@@ -270,7 +270,7 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
     [{ op: "steal-random-card" }, `${where} names op steal-random-card, which is planned; only implemented or blocked ops can be authored`],
     [{ op: "sequence", params: { steps: [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }] } }, `${where} steps[0] is a {use} behaviour reference inside an effect node; the loaders expand references only at block slots and card effects (T-DATA-012)`],
     [{ op: "area-attack", trigger: "inCybernet" }, `${where} block slot effect node op area-attack must not carry a trigger`],
-    [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack has a target selector, which the engines do not support yet`],
+    [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack takes no target selector`],
     [{ op: "area-attack", when: { test: "always" } }, `${where} op area-attack has a when condition always, but spec/engine/ops.json catalogues no such predicate`],
     [{ op: "area-attack", params: { amount: 0 } }, `${where} op area-attack params.amount is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`],
     [{ op: "area-attack", params: { amount: "2" } }, `${where} does not match op area-attack params: $.amount must be an integer`],
@@ -292,6 +292,41 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
   expect(cardErrors).toEqual([`${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 op place-pawn param trigger is not a card descriptor field`]);
 });
 
+
+test("ops catalog: for-each selectors, actor-scoped steps and when predicates are linted (T-DATA-013)", () => {
+  const blocksPath = "spec/data/speedrunners/blocks.json";
+  const withBlockNode = (node: unknown): Record<string, string> => {
+    const blocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
+    blocks.blocks.find((entry) => entry.id === "server-farm")!.effects = { inCybernet: node };
+    return { [blocksPath]: canonical(blocks) };
+  };
+  const listData = (catalog: Catalog) => { for (const id of ["for-each", "sequence", "area-attack", "place-pawn"]) (op(catalog, id).data as string[]).push("server-farm"); };
+  const where = `${OPS_CATALOG_PATH}: ${blocksPath} block server-farm inCybernet`;
+  const pawn = { op: "place-pawn", params: { target: "cracker" } };
+  const guarded = (params: unknown) => ({ op: "for-each", target: "each-player", params: { steps: [{ ...pawn, when: { test: "actor-controls-pawns", params } }] } });
+  expect(errorsAfter(listData, withBlockNode({ op: "for-each", target: "each-controlled-pawn", params: { steps: [pawn] } }))).toEqual([]);
+  expect(errorsAfter(listData, withBlockNode(guarded({ minimum: 2 })))).toEqual([]);
+  const cases: Array<[unknown, string]> = [
+    [{ op: "for-each", params: { steps: [pawn] } }, `${where} op for-each needs a target selector (each-controlled-pawn, each-player)`],
+    [{ op: "for-each", target: "cybernet", params: { steps: [pawn] } }, `${where} op for-each target cybernet is not one of its selectors (each-controlled-pawn, each-player)`],
+    [{ op: "sequence", target: "each-player", params: { steps: [pawn] } }, `${where} op sequence takes no target selector`],
+    [{ op: "for-each", target: "each-player", params: { steps: [{ op: "area-attack" }] } }, `${where} steps[0] composer for-each step op area-attack is not actor-scoped; its steps run once per selected actor`],
+    [{ op: "for-each", target: "each-player", params: { steps: [{ op: "sequence", params: { steps: [pawn] } }] } }, `${where} steps[0] composer for-each step op sequence is not actor-scoped; its steps run once per selected actor`],
+    [guarded({}), `${where} steps[0] op place-pawn when actor-controls-pawns params: $.minimum is required`],
+    [guarded({ minimum: 0 }), `${where} steps[0] op place-pawn when.params.minimum is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`],
+    [guarded({ minimum: 1, zone: "board" }), `${where} steps[0] op place-pawn when actor-controls-pawns params: $.zone is not allowed`],
+    [{ ...pawn, when: { test: "nope" } }, `${where} op place-pawn has a when condition nope, but spec/engine/ops.json catalogues no such predicate`],
+  ];
+  for (const [node, want] of cases) expect(errorsAfter(listData, withBlockNode(node))).toContain(want);
+  expect(errorsAfter((catalog) => { op(catalog, "area-attack").selectors = ["each-player"]; })).toContain(`${OPS_CATALOG_PATH}: op area-attack is a primitive and cannot declare selectors`);
+  expect(errorsAfter((catalog) => { op(catalog, "for-each").selectors = ["each-player", "each-controlled-pawn"]; })).toContain(`${OPS_CATALOG_PATH}: op for-each selectors must be sorted`);
+  type Predicates = Array<Record<string, unknown> & { id: string; tests: { go: unknown[]; ts: unknown[] } }>;
+  const predicates = (catalog: Catalog) => (catalog as unknown as { predicates: Predicates }).predicates;
+  expect(errorsAfter((catalog) => { predicates(catalog).push({ ...predicates(catalog)[0]!, id: "actor-controls-pawns" }); })).toContain(`${OPS_CATALOG_PATH}: predicates must be sorted by id with unique ids`);
+  expect(errorsAfter((catalog) => { predicates(catalog)[0]!.tests.ts = []; })).toContain(`${OPS_CATALOG_PATH}: predicate actor-controls-pawns has no ts test evidence`);
+  expect(errorsAfter((catalog) => { predicates(catalog).push({ ...predicates(catalog)[0]!, id: "zz-probe" }); })).toContain(`${OPS_CATALOG_PATH}: predicate zz-probe handler impl/go/internal/engine/predicate_zz_probe.go does not exist`);
+  expect(errorsAfter((catalog) => { predicates(catalog)[0]!.params = { type: "object", format: "x" }; })).toContain(`${OPS_CATALOG_PATH}: predicate actor-controls-pawns params uses unsupported schema keyword format`);
+});
 
 test("ops catalog: the behaviours library is consistent and its examples expand (T-DATA-012)", () => {
   expect(behaviourErrors(base)).toEqual([]);

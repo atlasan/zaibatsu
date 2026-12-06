@@ -40,7 +40,7 @@ export function runVector(kind:string,vector:CatalogVector,gd:GameData):VectorOu
   if(vector.expect.demand!==undefined){
     const s={players:Array.from({length:vector.players??0},(_,i)=>({id:`p${i+1}`}))} as unknown as GameState;
     const effect=block.effects?.inCybernet as TypedBlockEffect,op=boundOp("block",kind);
-    out.demand=op?.demand?op.demand(s,effect):0;
+    out.demand=op?.demand?op.demand(s,{block:effect}):0;
   }
   if(vector.expect.validate!==undefined)out.validate=vectorValidation(block,gd,false);
   if(vector.expect.validateStrict!==undefined)out.validateStrict=vectorValidation(block,gd,true);

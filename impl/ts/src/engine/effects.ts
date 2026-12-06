@@ -1,5 +1,5 @@
 import type {EngineEvent} from "./index.ts";
-import {DELEGATED_OP_KINDS,boundOp,registeredOp} from "./ops-registry.ts";
+import {DELEGATED_OP_KINDS,boundOp,checkCondition,conditionHolds,registeredOp} from "./ops-registry.ts";
 import type {OpContext,OpDef,OpEffect,OpSurface} from "./ops-define.ts";
 import {decodeEffectNode} from "../domain/effect-node.ts";
 import { setPawnControl } from "./control.ts";
@@ -36,17 +36,21 @@ export type EffectResolution =
   | { kind: "area-attack"; result: DeleteAreaResult }
   | { kind: "place-pawn"; pawn: PawnOnBoard }
   | { kind: "gain-bonus"; playerId: string; amount: number }
-  /** A `sequence` composer: its non-nil step resolutions in order (T-DATA-011). */
-  | { kind: "sequence"; steps: EffectResolution[] };
+  /**
+   * A composed resolution: a `sequence` (T-DATA-011) lists its defined step resolutions in order; a `for-each`
+   * (T-DATA-013) lists every iteration's, in iteration order.
+   */
+  | { kind: "sequence" | "for-each"; steps: EffectResolution[] };
 
 /**
- * Flattens a resolution into its primitive resolutions in order: a `sequence` contributes its steps'
- * leaves, undefined contributes nothing, and any other resolution is its own single leaf. Callers that
- * emit caller events for a resolution kind iterate the leaves (T-DATA-011). Mirror: effectLeaves in effects.go.
+ * Flattens a resolution into its primitive resolutions in order: a composed resolution (`sequence`,
+ * `for-each`) contributes its steps' leaves, undefined contributes nothing, and any other resolution is its
+ * own single leaf. Callers that emit caller events for a resolution kind iterate the leaves (T-DATA-011).
+ * Mirror: effectLeaves in effects.go.
  */
 export function effectLeaves(r:EffectResolution|undefined):EffectResolution[]{
   if(!r)return [];
-  return r.kind==="sequence"?r.steps.flatMap(effectLeaves):[r];
+  return r.kind==="sequence" || r.kind==="for-each"?r.steps.flatMap(effectLeaves):[r];
 }
 
 function firstOpenSpace(
@@ -131,15 +135,20 @@ function nodeParamValue(opId:string,name:string,type:NodeParamType,value:unknown
  * Adapts a vocabulary node for resolution on a surface (T-DATA-011). A primitive node becomes the legacy
  * descriptor of the op's binding on that surface, copying only the params present (each must be one of
  * op.params, so a node cannot carry a descriptor field its op does not take), so op resolvers stay untouched;
- * a composer receives the node itself. Phase 4 rejects `when` (no predicate is registered) and node `target`
- * selectors (each op's default target applies). An empty target or trigger counts as absent, as
- * Go's zero value does (the decoders reject "" in authored data). Mirror: nodeEffect in effects.go.
+ * a composer receives the node itself. A `when` must name a registered predicate with valid params
+ * (checkCondition); a node `target` must be one of the op's selectors, and an op with selectors requires one
+ * (T-DATA-013); ops without selectors (every primitive) take no target, so their default target applies. An
+ * empty target or trigger counts as absent, as Go's zero value does (the decoders reject "" in authored
+ * data). Mirror: nodeEffect in effects.go.
  */
 export function nodeEffect(surface:OpSurface,node:EffectNode):{op:OpDef;effect:OpEffect}{
   const op=registeredOp(node.op);
   if(!op)throw new Error(`unsupported effect op "${node.op}"`);
-  if(node.when!==undefined)throw new Error(`effect node op "${node.op}" has a when condition, but no predicate is registered`);
-  if(node.target)throw new Error(`effect node op "${node.op}" has a target selector, which is not supported yet`);
+  if(node.when!==undefined)checkCondition(node.op,node.when);
+  const selectors=op.selectors??[],list=selectors.join(", ");
+  if(node.target && !selectors.length)throw new Error(`effect node op "${node.op}" takes no target selector`);
+  if(!node.target && selectors.length)throw new Error(`effect node op "${node.op}" needs a target selector (${list})`);
+  if(node.target && !selectors.includes(node.target))throw new Error(`effect node op "${node.op}" target "${node.target}" is not one of its selectors (${list})`);
   if(op.class==="composer")return {op,effect:{node}};
   const kind=op.bindings.find(b=>b.surface===surface)?.kind;
   if(!kind)throw new Error(`op "${node.op}" is not bound on the ${surface} surface`);
@@ -158,9 +167,14 @@ export function nodeEffect(surface:OpSurface,node:EffectNode):{op:OpDef;effect:O
   return {op,effect:{block:{kind,...values} as BlockEffectDescriptor,node}};
 }
 
-/** Resolves one vocabulary node in ctx: a primitive through its bound op, a composer through its own resolver. Mirror: resolveEffectNode in effects.go. */
+/**
+ * Resolves one vocabulary node in ctx: a primitive through its bound op, a composer through its own resolver.
+ * A node whose `when` does not hold in ctx resolves to undefined without running its op (T-DATA-013).
+ * Mirror: resolveEffectNode in effects.go.
+ */
 export function resolveEffectNode(ctx:OpContext,node:EffectNode):EffectResolution|undefined{
   const {op,effect}=nodeEffect(ctx.surface,node);
+  if(!conditionHolds(ctx,node))return undefined;
   return op.resolve(ctx,effect);
 }
 

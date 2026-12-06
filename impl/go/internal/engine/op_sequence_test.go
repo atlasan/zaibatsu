@@ -241,8 +241,8 @@ func TestOpSequenceConstructionRejectsUnexecutableNodes(t *testing.T) {
 	cases := []struct{ effect, want string }{
 		{`{"op":"no-such-op"}`, `block ` + sequenceBlock + ` inCybernet: unsupported effect op "no-such-op"`},
 		{`{"op":"area-attack","trigger":"on-play"}`, `block slot effect node op "area-attack" must not carry a trigger`},
-		{`{"op":"area-attack","target":"cybernet"}`, `effect node op "area-attack" has a target selector, which is not supported yet`},
-		{`{"op":"area-attack","when":{"test":"always"}}`, `effect node op "area-attack" has a when condition, but no predicate is registered`},
+		{`{"op":"area-attack","target":"cybernet"}`, `effect node op "area-attack" takes no target selector`},
+		{`{"op":"area-attack","when":{"test":"always"}}`, `effect node op "area-attack" has a when condition "always", but no such predicate is registered`},
 		{`{"op":"area-attack","params":{"amount":0}}`, `effect node op "area-attack" param "amount" is 0, false or ""`},
 		{`{"op":"area-attack","params":{"amount":"2"}}`, `effect node op "area-attack" param "amount" must be an integer`},
 		{`{"op":"area-attack","params":{"skulls":2}}`, `effect node op "area-attack" takes no param "skulls"`},

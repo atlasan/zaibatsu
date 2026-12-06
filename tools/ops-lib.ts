@@ -101,13 +101,16 @@ interface CatalogVector {
 }
 interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[]; nodeParams?: string[]; suspends: string;
+  actorScoped: boolean; selectors?: string[];
   eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
   vectors: CatalogVector[]; port?: CatalogPort;
 }
 /** A planned port of a legacy dispatcher onto the registry (T-DATA-010); tools/task-lib.ts turns it into an implement-op item. */
 interface CatalogPort { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number }
-interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[]; predicates: Array<{ id: string }>; blockValidatorOrder: Array<{ go: string; ts: string }> }
+/** A `when` predicate (T-DATA-013): both mirrors register it from predicate_<snake>.go / predicate-<id>.ts. */
+interface CatalogPredicate { id: string; params: Json; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] } }
+interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[]; predicates: CatalogPredicate[]; blockValidatorOrder: Array<{ go: string; ts: string }> }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -270,9 +273,11 @@ interface NodeContext { read: FileReader; catalog: Catalog; ops: Map<string, Cat
  * Problems with one authored vocabulary node and its composer steps (T-DATA-011), as the engines'
  * validateEffectNode would see them plus the catalog facts only the spec gate knows: the op is implemented or
  * blocked, a primitive is bound on the surface (and, on a block slot, on the slot), its params match the
- * catalog params and are descriptor fields, no 0/false/"" param, no node `target` (Phase 4), no `when` while
- * no predicate is catalogued, no trigger on a block slot node or a composer step, composer steps that never
- * suspend, no primitive owned by a whole-block validator, and the op's data list names the record.
+ * catalog params and are descriptor fields, no 0/false/"" param, a node `target` exactly when the op declares
+ * selectors and then one of them (T-DATA-013), a `when` naming a catalogued predicate with params matching its
+ * schema (no 0/false/""), no trigger on a block slot node or a composer step, composer steps that never suspend
+ * and, under a composer with selectors (for-each), are actor-scoped, no primitive owned by a whole-block
+ * validator, and the op's data list names the record.
  */
 export function nodeErrors(context: NodeContext, node: unknown, parent?: CatalogOp): string[] {
   const { read, catalog, ops, surface, trigger, record, where } = context;
@@ -290,10 +295,20 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
   if (op.status === "planned") return [`${where} names op ${id}, which is planned; only implemented or blocked ops can be authored`];
   const errors: string[] = [];
   const params = isObject(node.params) ? node.params : {};
-  if (node.target !== undefined) errors.push(`${where} op ${id} has a target selector, which the engines do not support yet`);
+  const selectors = op.selectors ?? [];
+  if (node.target !== undefined && !selectors.length) errors.push(`${where} op ${id} takes no target selector`);
+  if (node.target === undefined && selectors.length) errors.push(`${where} op ${id} needs a target selector (${selectors.join(", ")})`);
+  if (node.target !== undefined && selectors.length && !selectors.includes(String(node.target))) errors.push(`${where} op ${id} target ${String(node.target)} is not one of its selectors (${selectors.join(", ")})`);
   const when = isObject(node.when) ? node.when : undefined;
-  if (when && !catalog.predicates.some((predicate) => predicate.id === when.test)) errors.push(`${where} op ${id} has a when condition ${String(when.test)}, but spec/engine/ops.json catalogues no such predicate`);
+  const predicate = when ? catalog.predicates.find((entry) => entry.id === when.test) : undefined;
+  if (when && !predicate) errors.push(`${where} op ${id} has a when condition ${String(when.test)}, but spec/engine/ops.json catalogues no such predicate`);
+  if (when && predicate) {
+    const whenParams = isObject(when.params) ? when.params : {};
+    for (const path of zeroValuePaths(whenParams, "when.params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
+    for (const error of schemaErrors(whenParams, predicate.params)) errors.push(`${where} op ${id} when ${predicate.id} params: ${error}`);
+  }
   if (parent && op.suspends !== "never") errors.push(`${where} composer ${parent.id} step op ${id} suspends (${op.suspends}); composer steps must never suspend`);
+  if (parent && parent.selectors?.length && !op.actorScoped) errors.push(`${where} composer ${parent.id} step op ${id} is not actor-scoped; its steps run once per selected actor`);
   if (parent && node.trigger !== undefined) errors.push(`${where} composer ${parent.id} step op ${id} must not carry a trigger`);
   if (!parent && surface === "block" && node.trigger !== undefined) errors.push(`${where} block slot effect node op ${id} must not carry a trigger`);
   for (const path of zeroValuePaths(params, "params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
@@ -505,6 +520,9 @@ export function checkOpsCatalog(read: FileReader): string[] {
       const properties = isObject(op.params.properties) ? op.params.properties : {};
       for (const name of op.nodeParams ?? []) if (!isObject(properties[name]) || properties[name].type !== "array") fail(`${where} node param ${name} must be an array property of its params`);
     } else if (op.nodeParams?.length) fail(`${where} is a primitive and cannot declare nodeParams`);
+    // Only a composer that iterates (for-each, T-DATA-013) takes a node target selector.
+    if (op.class !== "composer" && op.selectors?.length) fail(`${where} is a primitive and cannot declare selectors`);
+    if (op.selectors && op.selectors.join("\n") !== [...op.selectors].sort(compare).join("\n")) fail(`${where} selectors must be sorted`);
     for (const rule of op.rules) if (!ruleIds.has(rule)) fail(`${where} cites rule ${rule}, which no registered rule module declares`);
     for (const id of op.dependsOn ?? []) if (!ops.has(id)) fail(`${where} depends on unknown op ${id}`);
     if (op.handlers) {
@@ -538,6 +556,25 @@ export function checkOpsCatalog(read: FileReader): string[] {
       fail(`${where} validator ${op.validator.go}/${op.validator.ts} is not in blockValidatorOrder`);
     }
     for (const error of vectorErrors(read, op, catalog)) fail(error);
+  }
+
+  // `when` predicates (T-DATA-013): sorted unique ids, subset params schemas, the registering file in each mirror
+  // (Go predicate_<snake>.go, TS predicate-<id>.ts) and test evidence in both mirrors.
+  const predicateIds = catalog.predicates.map((predicate) => predicate.id);
+  if (predicateIds.join("\n") !== [...new Set(predicateIds)].sort(compare).join("\n")) fail("predicates must be sorted by id with unique ids");
+  for (const predicate of catalog.predicates) {
+    const where = `predicate ${predicate.id}`;
+    for (const error of subsetKeywordErrors(predicate.params, "params")) fail(`${where} ${error}`);
+    const snake = predicate.id.replaceAll("-", "_");
+    for (const path of [`impl/go/internal/engine/predicate_${snake}.go`, `impl/ts/src/engine/predicate-${predicate.id}.ts`]) if (read(path) === undefined) fail(`${where} handler ${path} does not exist`);
+    for (const [mirror, evidence] of [["go", predicate.tests.go], ["ts", predicate.tests.ts]] as const) {
+      if (!evidence.length) fail(`${where} has no ${mirror} test evidence`);
+      for (const { path, contains } of evidence) {
+        const body = read(path);
+        if (body === undefined) fail(`${where} ${mirror} test evidence ${path} does not exist`);
+        else if (!body.includes(contains)) fail(`${where} ${mirror} test evidence ${path} does not contain ${JSON.stringify(contains)}`);
+      }
+    }
   }
 
   // {use} references in spec/data are expanded as the loaders expand them, then checked like authored effects.

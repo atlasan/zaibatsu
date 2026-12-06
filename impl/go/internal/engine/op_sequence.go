@@ -24,8 +24,10 @@ func init() {
 			}
 			out := &EffectResolution{Kind: "sequence", Steps: []*EffectResolution{}}
 			for _, step := range steps {
-				if child := registeredOp(step.Op); child != nil && child.Suspends != OpSuspendsNever {
-					return nil, fmt.Errorf("composer %q step op %q suspends (%s); composer steps must never suspend", op.ID, child.ID, child.Suspends)
+				if child := registeredOp(step.Op); child != nil {
+					if err := composerStepError(op, child); err != nil {
+						return nil, err
+					}
 				}
 				resolution, err := resolveEffectNode(ctx, step)
 				if err != nil {

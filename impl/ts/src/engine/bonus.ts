@@ -65,7 +65,7 @@ export function bonusPlacementError(s:GameState,gd:GameData,placed:PlacedBlock):
  try {
   if(block){validateGlobalBonusEffect(block);validateBlockBonus(block);}
   // T-DATA-006: the placement's own award is its bound op's reserve demand (an effect node has no bound kind: 0, as in Go).
-  const effect=block?.effects?.inCybernet,descriptor=typeof effect==="object" && effect.kind!==undefined?effect:undefined,op=descriptor?boundOp("block",descriptor.kind):undefined,award=op?.demand&&descriptor?op.demand(s,descriptor):0;
+  const effect=block?.effects?.inCybernet,descriptor=typeof effect==="object" && effect.kind!==undefined?effect:undefined,op=descriptor?boundOp("block",descriptor.kind):undefined,award=op?.demand&&descriptor?op.demand(s,{block:descriptor}):0;
   requireBonusReserve(s,bonusCandidates(virtual,gd,placed).length+award);
  }catch(error){return (error as Error).message;}
 }

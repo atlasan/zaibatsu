@@ -39,6 +39,14 @@ Status unchanged (accepted). A block slot or card effect may be an **effect node
 4. **Fail closed on what cannot be policed.** Construction rejects nodes with `when` (no predicate yet) or a `target` selector, and primitive nodes whose op is owned by a whole-block constructor validator: those validators read the legacy slot descriptor, so they cannot see inside a node, and their ops re-read that descriptor when they resolve. Lifting this needs node-aware validators.
 5. **No content adopts nodes in Phase 4.** Feature goldens stay byte-identical; `golden/op-sequence.json` is the synthetic cross-mirror proof.
 
+## Addendum: for-each and when (T-DATA-013)
+
+Status unchanged (accepted). Point 4 of the vocabulary addendum is narrowed: a node `target` and a `when` are now accepted where the engines can execute them.
+
+1. **Selectors belong to the op.** An op declares the node `target` selectors it accepts (catalog `selectors`, `OpDef.Selectors`, parity-checked); a node naming it must give one of them, and every other op takes no target. Only the composer `for-each` declares selectors (`each-player`, `each-controlled-pawn`).
+2. **Iteration rebinds the actor only.** `for-each` resolves its steps once per selected actor in `s.Players` order, changing only the context actor, so its steps must be actor-scoped primitives (catalog `actorScoped`) that never suspend. It is atomic: actors, step guards and the summed step `Demand` are read before anything changes, and one `RequireBonusReserve` check rejects a shortfall before the first step resolves.
+3. **Predicates are registered like ops.** A `when` names a predicate registered from its own file per mirror (`predicate_<snake_id>.go` / `predicate-<id>.ts`) and catalogued under `predicates`; both registries must equal the catalog. Construction rejects an unknown predicate or invalid params; at resolution a node whose guard fails resolves to nothing. The first predicate, `actor-controls-pawns`, landed with `for-each`, its first consumer.
+
 ## Addendum: behaviours (T-DATA-012)
 
 Status unchanged (accepted). Named reusable effects live in `spec/data/shared/behaviours.json`; content references one as `{use, with, trigger?, text?}` in a block slot or a card effect.

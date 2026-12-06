@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "c117a1262e9160eca878e4ba7ee997c7629e3bfd37edd5eaac179005a8ceae82"
+      "sha256": "cd79dda66234cd6c206af549eb8a78cc077c94d1cb7c18040d0bb2d13cbf125f"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",

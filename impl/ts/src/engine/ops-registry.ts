@@ -2,9 +2,9 @@
 // engine executes is bound to one op from its own op-<id>.ts file, listed in ops-index.ts. The
 // registry must equal spec/engine/ops.json (impl/ts/test/ops-catalog.test.ts); the engine never
 // reads that catalog at runtime. Mirror: impl/go/internal/engine/ops_registry.go.
-import type {EffectNode,GameData} from "../domain/types.ts";
-import type {OpDef,OpSurface} from "./ops-define.ts";
-import {builtinOps} from "./ops-index.ts";
+import type {EffectCondition,EffectNode,GameData} from "../domain/types.ts";
+import type {OpContext,OpDef,OpSurface,PredicateDef} from "./ops-define.ts";
+import {builtinOps,builtinPredicates} from "./ops-index.ts";
 import {BLOCK_CONTENT_VALIDATORS} from "./block-validation.ts";
 import {composerSteps,nodeEffect} from "./effects.ts";
 
@@ -21,6 +21,7 @@ export function indexOps(list:readonly OpDef[]):OpIndex{
     if(!["never","pending-choice","batch"].includes(op.suspends)) throw new Error(`op "${op.id}" has unsupported suspension "${String(op.suspends)}"`);
     if(op.class==="composer" && (op.bindings.length || !op.nodeParams?.length)) throw new Error(`op "${op.id}" is a composer: it takes node params and no bindings`);
     if(op.class==="primitive" && op.nodeParams?.length) throw new Error(`op "${op.id}" is a primitive and cannot take node params`);
+    if(op.class==="primitive" && op.selectors?.length) throw new Error(`op "${op.id}" is a primitive and cannot take target selectors`);
     if(ops.has(op.id)) throw new Error(`duplicate op "${op.id}"`);
     for(const b of op.bindings) if(bindings.has(bindingKey(b.surface,b.kind))) throw new Error(`op "${op.id}" rebinds ${b.surface}/${b.kind}`);
     for(const b of op.bindings) bindings.set(bindingKey(b.surface,b.kind),op);
@@ -38,6 +39,54 @@ export const boundOp=(surface:OpSurface,kind:string):OpDef|undefined=>index().bi
 export const registeredOp=(id:string):OpDef|undefined=>index().ops.get(id);
 /** Every registered op sorted by id. */
 export const registeredOps=():OpDef[]=>[...index().ops.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+/** Pure: indexes predicates by id or throws (same messages as Go addPredicate). */
+export function indexPredicates(list:readonly PredicateDef[]):ReadonlyMap<string,PredicateDef>{
+  const out=new Map<string,PredicateDef>();
+  for(const p of list){
+    if(!p.id || !p.check || !p.test)throw new Error(`predicate "${p.id}" needs an id, a check and a test`);
+    if(out.has(p.id))throw new Error(`duplicate predicate "${p.id}"`);
+    out.set(p.id,p);
+  }
+  return out;
+}
+let builtinPredicateIndex:ReadonlyMap<string,PredicateDef>|undefined;
+/** Lazy, as index(): predicate modules are evaluated before the first lookup. */
+const predicateIndex=():ReadonlyMap<string,PredicateDef>=>builtinPredicateIndex??=indexPredicates(builtinPredicates());
+/** The registered predicate with id, or undefined (node conditions name predicates by id, T-DATA-013). */
+export const registeredPredicate=(id:string):PredicateDef|undefined=>predicateIndex().get(id);
+/** Every registered predicate sorted by id. */
+export const registeredPredicates=():PredicateDef[]=>[...predicateIndex().values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+
+/**
+ * Rejects a `when` condition on a node naming op that the engine cannot evaluate: an unregistered predicate,
+ * a param it does not take (sorted), or an invalid param value (its check). Mirror: checkCondition in ops_registry.go.
+ */
+export function checkCondition(op:string,cond:EffectCondition):PredicateDef{
+  const p=registeredPredicate(cond.test);
+  if(!p)throw new Error(`effect node op "${op}" has a when condition "${cond.test}", but no such predicate is registered`);
+  const params=cond.params??{};
+  for(const name of Object.keys(params).sort())if(!p.params.includes(name))throw new Error(`effect node op "${op}" when "${p.id}" takes no param "${name}"`);
+  try{p.check(params);}catch(error){throw new Error(`effect node op "${op}" when "${p.id}" ${(error as Error).message}`);}
+  return p;
+}
+
+/** Evaluates node's `when` in ctx; a node without one always holds. Mirror: conditionHolds in ops_registry.go. */
+export function conditionHolds(ctx:OpContext,node:EffectNode):boolean{
+  if(node.when===undefined)return true;
+  return checkCondition(node.op,node.when).test(ctx,node.when.params??{});
+}
+
+/**
+ * Rejects a composer step op the composer cannot run: one that can suspend (no continuation stack yet,
+ * T-DATA-024), or, under a composer that iterates a selector and rebinds the actor per iteration (for-each),
+ * one that is not actor-scoped (T-DATA-013). Mirror: composerStepError in ops_registry.go.
+ */
+export function composerStepError(parent:OpDef,step:OpDef):Error|undefined{
+  if(step.suspends!=="never")return new Error(`composer "${parent.id}" step op "${step.id}" suspends (${step.suspends}); composer steps must never suspend`);
+  if(parent.selectors?.length && !step.actorScoped)return new Error(`composer "${parent.id}" step op "${step.id}" is not actor-scoped; its steps run once per selected actor`);
+  return undefined;
+}
+
 /** Catalog bindings with disposition "delegated": resolved by another engine path (the value names it), never by the op registry. */
 export const DELEGATED_OP_KINDS:ReadonlyMap<string,string>=new Map([["card/gain-target-control","attach"]]);
 
@@ -86,8 +135,9 @@ function blockValidatorOwning(id:string):string|undefined{
  * Fails closed on a vocabulary node the engine cannot execute (T-DATA-011), on a surface in slot trigger
  * (a card node's own trigger; card triggers are not checked, as for legacy card effects). parent is the
  * composer whose step the node is, or undefined for a slot or card effect. It rejects: an unregistered op;
- * a `when` or `target` (Phase 4); a trigger on a block slot node or on a composer step; a composer step
- * that can suspend (no continuation stack yet, T-DATA-024); a primitive not bound on the surface, or
+ * a composer step the composer cannot run (composerStepError: it can suspend, or it is not actor-scoped under
+ * for-each); a trigger on a block slot node or on a composer step; a `when` the engine cannot evaluate or a
+ * `target` outside the op's selectors (nodeEffect, T-DATA-013); a primitive not bound on the surface, or
  * (block) not bound on the slot; a primitive owned by a whole-block constructor validator, which reads the
  * legacy slot descriptor and so cannot police a node (the ops it owns re-read that descriptor when they
  * resolve); and params the descriptor adapter (nodeEffect) rejects. Throws the same messages as Go
@@ -96,7 +146,8 @@ function blockValidatorOwning(id:string):string|undefined{
 export function validateEffectNode(surface:OpSurface,trigger:string,node:EffectNode,parent?:OpDef):void{
   const op=registeredOp(node.op);
   if(!op)throw new Error(`unsupported effect op "${node.op}"`);
-  if(parent && op.suspends!=="never")throw new Error(`composer "${parent.id}" step op "${op.id}" suspends (${op.suspends}); composer steps must never suspend`);
+  const stepError=parent?composerStepError(parent,op):undefined;
+  if(stepError)throw stepError;
   if(parent && node.trigger)throw new Error(`composer "${parent.id}" step op "${op.id}" must not carry a trigger`);
   if(!parent && surface==="block" && node.trigger)throw new Error(`block slot effect node op "${op.id}" must not carry a trigger`);
   nodeEffect(surface,node);

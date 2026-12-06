@@ -132,7 +132,7 @@ func BonusPlacementError(s *domain.GameState, gd *domain.GameData, placed *domai
 		// T-DATA-006: the placement's own award is its bound op's reserve demand.
 		if e := block.Effects.InCybernet; e != nil {
 			if op := boundOp(OpSurfaceBlock, e.Kind); op != nil && op.Demand != nil {
-				award = op.Demand(s, e)
+				award = op.Demand(s, OpEffect{Block: e})
 			}
 		}
 	}

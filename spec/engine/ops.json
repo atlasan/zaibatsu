@@ -1295,10 +1295,92 @@
       }
     },
     {
+      "id": "for-each",
+      "class": "composer",
+      "status": "implemented",
+      "summary": "Resolve the `steps` effect nodes once per actor the node `target` selects (each-player: every player in s.Players order; each-controlled-pawn: every player in s.Players order, once per pawn they control), rebinding only the actor. Steps must be actor-scoped and never suspend. Atomic: the actors, every step `when` and the summed step demand are read before anything changes, and a reserve shortfall rejects the whole effect; the resolution lists each non-nil step resolution in iteration order.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "steps"
+        ],
+        "properties": {
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "nodeParams": [
+        "steps"
+      ],
+      "selectors": [
+        "each-controlled-pawn",
+        "each-player"
+      ],
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "for-each",
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [],
+      "provenance": "effect vocabulary composer (ADR-0027 addendum, T-DATA-013); no spec/data record authors effect nodes in Phase 4",
+      "data": [],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_for_each.go",
+        "ts": "impl/ts/src/engine/op-for-each.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_for_each_test.go",
+            "contains": "TestOpForEachSharedGolden"
+          },
+          {
+            "path": "impl/go/internal/engine/op_for_each_test.go",
+            "contains": "TestOpForEachReserveShortfallRejectsAtomically"
+          },
+          {
+            "path": "impl/go/internal/engine/op_for_each_test.go",
+            "contains": "TestOpForEachConstructionRejectsUnexecutableNodes"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-for-each.test.ts",
+            "contains": "op for-each: shared golden evidence"
+          },
+          {
+            "path": "impl/ts/test/op-for-each.test.ts",
+            "contains": "op for-each: a reserve shortfall rejects atomically"
+          },
+          {
+            "path": "impl/ts/test/op-for-each.test.ts",
+            "contains": "op for-each: construction rejects unexecutable nodes"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-for-each.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "gain-bonus",
       "class": "primitive",
       "status": "implemented",
-      "summary": "The playing player takes `amount` counters (1 when absent or not positive) from the physical reserve, rejecting on reserve shortfall; does nothing for an unknown player.",
+      "summary": "The playing player takes `amount` counters (1 when absent or not positive) from the physical reserve, rejecting on reserve shortfall; does nothing for an unknown player. Its demand (`amount`) is what for-each sums before it mutates.",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -1319,7 +1401,7 @@
       "eligibility": {
         "search": null
       },
-      "demand": false,
+      "demand": true,
       "actorScoped": true,
       "suspends": "never",
       "resolution": "gain-bonus",
@@ -3590,7 +3672,39 @@
       }
     }
   ],
-  "predicates": [],
+  "predicates": [
+    {
+      "id": "actor-controls-pawns",
+      "summary": "The context actor (inside for-each, the iteration's player) controls at least `minimum` pawns, on the board or by a control card in their control zone (ControlledPawnCount, the count the sacrifice-per-player threshold reads). An empty actor controls none.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minimum"
+        ],
+        "properties": {
+          "minimum": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_for_each_test.go",
+            "contains": "TestPredicateActorControlsPawns"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-for-each.test.ts",
+            "contains": "predicate actor-controls-pawns: counts the actor's controlled pawns"
+          }
+        ]
+      }
+    }
+  ],
   "blockValidatorOrder": [
     {
       "go": "ValidateControlledPlacement",

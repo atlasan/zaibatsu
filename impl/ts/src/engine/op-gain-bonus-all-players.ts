@@ -9,7 +9,7 @@ export const op=defineOp({
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist (TS presence semantics kept; T-DATA-016).
   eligible:({effect})=>Number.isInteger(effect.amount) && effect.amount!>=1 && effect.target===undefined,
   // T-DATA-006: every player takes amount counters (moved from bonusPlacementError).
-  demand:(s,effect)=>s.players.length*effect.amount!,
+  demand:(s,e)=>s.players.length*e.block!.amount!,
   resolve:(ctx,e)=>{
     const s=ctx.state,effect=e.block!;
     if(!Number.isInteger(effect.amount) || effect.amount!<1 || effect.target!==undefined)throw new Error("unsupported all-player bonus award descriptor");

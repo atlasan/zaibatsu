@@ -5,6 +5,7 @@ import {placePawnEffect} from "./effects.ts"; // read only inside the resolver (
 
 export const op=defineOp({
   id:"place-pawn",status:"implemented",class:"primitive",suspends:"never",params:["target","text"],
+  actorScoped:true,
   bindings:[
     {surface:"block",kind:"place-pawn",triggers:["inCybernet","underControl"]},
     {surface:"card",kind:"place-pawn",triggers:["on-play","begin-turn","end-turn","on-control","on-icebreak","continuous","on-attach"]},

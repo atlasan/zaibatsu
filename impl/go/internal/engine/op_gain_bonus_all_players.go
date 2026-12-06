@@ -18,7 +18,7 @@ func init() {
 		// (Go absent==zero semantics kept; T-DATA-016).
 		Eligible: func(q OpEligibility) bool { return q.Effect.Amount >= 1 && q.Effect.Target == "" },
 		// T-DATA-006: every player takes amount counters (moved from BonusPlacementError).
-		Demand: func(s *domain.GameState, e *domain.BlockEffect) int { return len(s.Players) * e.Amount },
+		Demand: func(s *domain.GameState, e OpEffect) int { return len(s.Players) * e.Block.Amount },
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			s, effect := ctx.State, e.Block
 			if effect.Amount < 1 || effect.Target != "" {

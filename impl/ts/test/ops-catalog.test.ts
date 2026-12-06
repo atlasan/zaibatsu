@@ -1,7 +1,7 @@
 // Op registry parity with spec/engine/ops.json (ADR-0027). Mirrors impl/go/internal/engine/ops_catalog_test.go.
 // Imports ops-registry.ts first (before any engine module) to exercise the lazy, TDZ-safe registration.
-import {DELEGATED_OP_KINDS,boundOp,indexOps,registeredOps} from "../src/engine/ops-registry.ts";
-import {defineOp,type OpDef,type OpSurface} from "../src/engine/ops-define.ts";
+import {DELEGATED_OP_KINDS,boundOp,indexOps,indexPredicates,registeredOps,registeredPredicates} from "../src/engine/ops-registry.ts";
+import {defineOp,definePredicate,type OpDef,type OpSurface,type PredicateDef} from "../src/engine/ops-define.ts";
 import {NODE_PARAM_FIELDS} from "../src/engine/effects.ts";
 import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
@@ -63,6 +63,7 @@ test("op registry matches spec/engine/ops.json in both directions",async()=>{
     if(op.status!==c.status || !!op.eligible!==(c.eligibility.search!==null) || !!op.demand!==c.demand)problems.push(`op ${c.id}: TS status/eligible/demand diverge from spec/engine/ops.json`);
     if(op.params.join()!==catalogNodeParams(c).join())problems.push(`op ${c.id}: TS params ${op.params.join()} diverge from the spec/engine/ops.json params properties ${catalogNodeParams(c).join()} (minus trigger, sorted)`);
     if(op.class!==c.class || op.suspends!==c.suspends || (op.nodeParams??[]).join()!==(c.nodeParams??[]).join())problems.push(`op ${c.id}: TS class/suspends/nodeParams ${op.class}/${op.suspends}/${(op.nodeParams??[]).join()} diverge from spec/engine/ops.json ${c.class}/${c.suspends}/${(c.nodeParams??[]).join()}`);
+    if(!!op.actorScoped!==c.actorScoped || (op.selectors??[]).join()!==(c.selectors??[]).join())problems.push(`op ${c.id}: TS actorScoped/selectors ${!!op.actorScoped}/${(op.selectors??[]).join()} diverge from spec/engine/ops.json ${c.actorScoped}/${(c.selectors??[]).join()}`);
     const file=`impl/ts/src/engine/op-${c.id}.ts`;
     if(c.handlers?.ts!==file || ((await import(join(repoRoot,file))) as {op?:OpDef}).op!==op)problems.push(`op ${c.id} must be exported as \`op\` from ${file}`);
     for(const ev of c.tests.ts)if(!readFileSync(join(repoRoot,ev.path),"utf8").includes(ev.contains))problems.push(`op ${c.id}: test evidence ${ev.path} does not contain "${ev.contains}"`);
@@ -93,6 +94,7 @@ test("op index rejects incomplete, duplicate and rebinding ops",()=>{
   expect(()=>indexOps([{...a,suspends:"later" as "never"}])).toThrow(/unsupported suspension/);
   expect(()=>indexOps([{...a,class:"composer",nodeParams:["steps"]}])).toThrow(/is a composer/);
   expect(()=>indexOps([{...a,nodeParams:["steps"]}])).toThrow(/is a primitive/);
+  expect(()=>indexOps([{...a,selectors:["each-player"]}])).toThrow(/is a primitive and cannot take target selectors/);
   expect(indexOps([a]).ops.get("a")).toBe(a);
   // Mirrors the composer case of TestOpIndexRejectsIncompleteDuplicateAndRebinding: no binding is indexed.
   const composer=indexOps([a,{...a,id:"seq",class:"composer",nodeParams:["steps"],bindings:[]}]);
@@ -100,11 +102,44 @@ test("op index rejects incomplete, duplicate and rebinding ops",()=>{
   expect(composer.bindings.size).toBe(1);
 });
 
+test("predicate registry matches spec/engine/ops.json in both directions",async()=>{
+  // Mirrors TestPredicateRegistryMatchesCatalog: ids, params property names, exporting file (predicate-<id>.ts),
+  // stray predicate-*.ts files and test evidence (T-DATA-013).
+  const catalog=readOpCatalog(),problems:string[]=[],registered=new Map(registeredPredicates().map(p=>[p.id,p]));
+  for(const c of catalog.predicates){
+    const p=registered.get(c.id);
+    if(!p){problems.push(`catalog predicate ${c.id} has no TS registration`);continue;}
+    registered.delete(c.id);
+    const want=Object.keys(c.params.properties??{}).sort();
+    if(p.params.join()!==want.join())problems.push(`predicate ${c.id}: TS params ${p.params.join()} diverge from the spec/engine/ops.json params properties ${want.join()}`);
+    const file=`impl/ts/src/engine/predicate-${c.id}.ts`;
+    if(((await import(join(repoRoot,file))) as {predicate?:PredicateDef}).predicate!==p)problems.push(`predicate ${c.id} must be exported as \`predicate\` from ${file}`);
+    if(!c.tests.ts.length)problems.push(`predicate ${c.id} has no TS test evidence`);
+    for(const ev of c.tests.ts)if(!readFileSync(join(repoRoot,ev.path),"utf8").includes(ev.contains))problems.push(`predicate ${c.id}: test evidence ${ev.path} does not contain "${ev.contains}"`);
+  }
+  for(const id of registered.keys())problems.push(`TS registers predicate ${id} that spec/engine/ops.json does not list`);
+  const files=readdirSync(join(repoRoot,"impl/ts/src/engine")).filter(name=>/^predicate-[a-z0-9-]+\.ts$/.test(name)).sort();
+  const expected=registeredPredicates().map(p=>`predicate-${p.id}.ts`).sort();
+  if(!expected.length || files.join()!==expected.join())problems.push(`predicate files ${files.join(",")} != registered predicates ${expected.join(",")}`);
+  expect(problems).toEqual([]);
+});
+
+test("predicate index rejects incomplete and duplicate predicates",()=>{
+  // Mirrors TestPredicateIndexRejectsIncompleteAndDuplicate.
+  const ok=definePredicate({id:"p",params:[],check:()=>{},test:()=>true});
+  expect(indexPredicates([ok]).get("p")).toBe(ok);
+  expect(()=>indexPredicates([ok,ok])).toThrow(`duplicate predicate "p"`);
+  expect(()=>indexPredicates([{...ok,id:"q",test:undefined as unknown as PredicateDef["test"]}])).toThrow(`predicate "q" needs an id, a check and a test`);
+  expect(()=>indexPredicates([{...ok,id:""}])).toThrow(`predicate "" needs an id, a check and a test`);
+});
+
 test("op definitions are frozen",()=>{
   for(const op of registeredOps()){
     expect(Object.isFrozen(op)).toBe(true);
     for(const binding of op.bindings)expect(Object.isFrozen(binding) && Object.isFrozen(binding.triggers)).toBe(true);
+    if(op.selectors)expect(Object.isFrozen(op.selectors)).toBe(true);
   }
+  for(const p of registeredPredicates())expect(Object.isFrozen(p) && Object.isFrozen(p.params)).toBe(true);
 });
 
 test("op catalog vectors hold in TS",()=>{

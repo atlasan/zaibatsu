@@ -8,8 +8,11 @@ func init() {
 	registerOp(OpDef{
 		ID: "gain-bonus", Status: OpImplemented,
 		Class: OpPrimitive, Suspends: OpSuspendsNever,
-		Params:   []string{"amount", "text"},
-		Bindings: []OpBinding{{Surface: OpSurfaceCard, Kind: "gain-bonus", Triggers: []string{"on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous", "on-attach"}}},
+		Params:      []string{"amount", "text"},
+		ActorScoped: true,
+		Bindings:    []OpBinding{{Surface: OpSurfaceCard, Kind: "gain-bonus", Triggers: []string{"on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous", "on-attach"}}},
+		// T-DATA-013: the counters the award takes, summed by for-each before it mutates.
+		Demand: func(_ *domain.GameState, e OpEffect) int { return amountFromCardEffect(*e.Card) },
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			s, playerID := ctx.State, ctx.Actor
 			player := s.PlayerByID(playerID)

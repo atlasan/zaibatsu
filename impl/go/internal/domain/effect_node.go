@@ -22,8 +22,8 @@ type EffectNode struct {
 	Text    string                     `json:"text,omitempty"`
 }
 
-// EffectCondition is a node's `when` guard: a registered predicate id and its params. No predicate
-// is registered yet (T-DATA-013), so the engine rejects every condition at construction.
+// EffectCondition is a node's `when` guard: a registered predicate id and its params (T-DATA-013);
+// the node resolves only when it holds, and construction rejects an unregistered predicate or bad params.
 type EffectCondition struct {
 	Test   string                     `json:"test"`
 	Params map[string]json.RawMessage `json:"params,omitempty"`

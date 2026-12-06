@@ -145,6 +145,11 @@ describe("op", () => {
     expect(nodeParamNames({ params: { properties: { text: {}, trigger: {}, amount: {} } } })).toEqual(["amount", "text"]);
     expect(goOpStub("x", "X.", [], "never", ["amount", "text"])).toContain('\t\tParams:   []string{"amount", "text"},');
     expect(tsOpStub("x", "X.", [], "never", ["amount", "text"])).toContain('params:["amount","text"],');
+    // T-DATA-013: a catalog actorScoped op registers ActorScoped / actorScoped (both registries are parity-checked).
+    expect(goOpStub("x", "X.", [], "never", [], true)).toContain("\t\tParams:      []string{},\n\t\tActorScoped: true,\n\t\tBindings: []OpBinding{");
+    expect(goOpStub("x", "X.", [], "never", [])).not.toContain("ActorScoped");
+    expect(tsOpStub("x", "X.", [], "never", [], true)).toContain("params:[],actorScoped:true,");
+    expect(tsOpStub("x", "X.", [], "never", [])).not.toContain("actorScoped");
     expect(goTest).toContain('func TestOpProbeOpCatalogVectors(t *testing.T) { runOpVectors(t, "probe-op") }');
     expect(goTest).toContain('readGolden(t, "op-probe-op.json")');
     expect(tsOp).toContain('bindings:[{surface:"block",kind:"probe-kind",triggers:["inCybernet","underControl"]}]');

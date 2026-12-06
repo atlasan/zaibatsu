@@ -9,6 +9,8 @@ export interface CatalogOp{
   id:string;status:"implemented"|"blocked"|"planned";demand:boolean;eligibility:{search:string|null};
   /** How the op composes as a vocabulary node (T-DATA-011). */
   class:"primitive"|"composer";suspends:"never"|"pending-choice"|"batch";nodeParams?:string[];
+  /** How the op runs under a for-each (T-DATA-013). */
+  actorScoped:boolean;selectors?:string[];
   /** The op's params schema; its property names (minus trigger) must equal OpDef.params. */
   params:{properties?:Record<string,Record<string,unknown>>};
   /** The op's owning whole-block constructor validator (null: none). */
@@ -26,7 +28,9 @@ export interface CatalogBinding{surface:string;kind:string;triggers:string[];dis
 /** `blockValidatorOrder` is the shared constructor order of the whole-block validators (T-DATA-008). */
 /** A surface's `dispatch` is "registry" once its hook routes through the op registry (T-DATA-010). */
 export interface CatalogSurface{id:string;dispatch:"registry"|"legacy"}
-export interface OpCatalog{surfaces:CatalogSurface[];ops:CatalogOp[];bindings:CatalogBinding[];blockValidatorOrder:{go:string;ts:string}[]}
+/** One `when` predicate (T-DATA-013). */
+export interface CatalogPredicate{id:string;params:{properties?:Record<string,unknown>};tests:{go:CatalogEvidence[];ts:CatalogEvidence[]}}
+export interface OpCatalog{surfaces:CatalogSurface[];ops:CatalogOp[];bindings:CatalogBinding[];predicates:CatalogPredicate[];blockValidatorOrder:{go:string;ts:string}[]}
 
 export function readOpCatalog():OpCatalog{
   return JSON.parse(readFileSync(join(repoRoot,"spec/engine/ops.json"),"utf8")) as OpCatalog;

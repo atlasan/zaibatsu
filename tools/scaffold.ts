@@ -222,8 +222,14 @@ export function nodeParamNames(entry: Json): string[] {
 const lowerCamel = (slug: string): string => { const value = pascal(slug); return value.charAt(0).toLowerCase() + value.slice(1); };
 
 /** The Go file registering op `id`; it registers the catalog bindings and a stub resolver that always fails. */
-export function goOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"], suspends = "never", params: string[] = []): string {
+export function goOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"], suspends = "never", params: string[] = [], actorScoped = false): string {
   const lines = bindings.map((binding) => `\t\t\t{Surface: ${GO_SURFACES[binding.surface] ?? `OpSurface(${JSON.stringify(binding.surface)})`}, Kind: ${JSON.stringify(binding.kind)}, Triggers: []string{${binding.triggers.map((trigger) => JSON.stringify(trigger)).join(", ")}}},`);
+  // gofmt aligns the single-line fields to the longest key in the run, ActorScoped when present (T-DATA-013).
+  const fields: Array<[string, string]> = [["ID", JSON.stringify(id)], ["Status", "OpImplemented"], ["Class", "OpPrimitive"],
+    ["Suspends", GO_SUSPENSIONS[suspends] ?? `OpSuspension(${JSON.stringify(suspends)})`], ["Params", `[]string{${params.map((name) => JSON.stringify(name)).join(", ")}}`],
+    ...(actorScoped ? [["ActorScoped", "true"] as [string, string]] : [])];
+  const width = Math.max(...fields.map(([key]) => key.length)) + 2;
+  const head = fields.map(([key, value]) => `\t\t${`${key}:`.padEnd(width)}${value},`).join("\n");
   return `package engine
 
 import "fmt"
@@ -233,11 +239,7 @@ import "fmt"
 // ${SCAFFOLD_PLACEHOLDER}: implement Resolve (and Eligible/Demand when the catalog sets eligibility.search/demand).
 func init() {
 \tregisterOp(OpDef{
-\t\tID:       ${JSON.stringify(id)},
-\t\tStatus:   OpImplemented,
-\t\tClass:    OpPrimitive,
-\t\tSuspends: ${GO_SUSPENSIONS[suspends] ?? `OpSuspension(${JSON.stringify(suspends)})`},
-\t\tParams:   []string{${params.map((name) => JSON.stringify(name)).join(", ")}},
+${head}
 \t\tBindings: []OpBinding{
 ${lines.join("\n")}
 \t\t},
@@ -278,11 +280,11 @@ func TestOp${name}SharedGolden(t *testing.T) {
 `;
 }
 
-export function tsOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"], suspends = "never", params: string[] = []): string {
+export function tsOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"], suspends = "never", params: string[] = [], actorScoped = false): string {
   return `import {defineOp} from "./ops-define.ts";
 // op ${id}: ${summary} Mirror: impl/go/internal/engine/op_${id.replaceAll("-", "_")}.go
 // ${SCAFFOLD_PLACEHOLDER}: implement resolve (and eligible/demand when the catalog sets them).
-export const op=defineOp({id:${JSON.stringify(id)},status:"implemented",class:"primitive",suspends:${JSON.stringify(suspends)},params:${JSON.stringify(params)},
+export const op=defineOp({id:${JSON.stringify(id)},status:"implemented",class:"primitive",suspends:${JSON.stringify(suspends)},params:${JSON.stringify(params)},${actorScoped ? "actorScoped:true," : ""}
   bindings:[${bindings.map((binding) => `{surface:${JSON.stringify(binding.surface)},kind:${JSON.stringify(binding.kind)},triggers:[${binding.triggers.map((trigger) => JSON.stringify(trigger)).join(",")}]}`).join(",")}],
   resolve:()=>{throw new Error(${JSON.stringify(`op ${id} is not implemented`)});}});
 `;
@@ -349,9 +351,9 @@ export function scaffoldOp(id: string, options: ScaffoldOptions): ScaffoldResult
   index = insertBetween(index, OPS_INDEX_MARKERS.imports, `import {op as ${name}} from "./op-${id}.ts";`);
   index = insertBetween(index, OPS_INDEX_MARKERS.list, `    ${name},`);
 
-  writeNew(root, files.goOp, goOpStub(id, entry.summary, bindings, entry.suspends, nodeParamNames(entry)), force);
+  writeNew(root, files.goOp, goOpStub(id, entry.summary, bindings, entry.suspends, nodeParamNames(entry), entry.actorScoped === true), force);
   writeNew(root, files.goTest, goOpTestStub(id), force);
-  writeNew(root, files.tsOp, tsOpStub(id, entry.summary, bindings, entry.suspends, nodeParamNames(entry)), force);
+  writeNew(root, files.tsOp, tsOpStub(id, entry.summary, bindings, entry.suspends, nodeParamNames(entry), entry.actorScoped === true), force);
   writeNew(root, files.tsTest, tsOpTestStub(id), force);
   writeFileSync(indexPath, index);
   entry.status = "implemented";

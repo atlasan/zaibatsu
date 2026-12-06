@@ -5,7 +5,7 @@
 // Catalog: spec/engine/ops.json (sequence). Mirror: impl/go/internal/engine/op_sequence.go.
 import {defineOp} from "./ops-define.ts";
 import {composerSteps,resolveEffectNode,type EffectResolution} from "./effects.ts";
-import {registeredOp} from "./ops-registry.ts";
+import {composerStepError,registeredOp} from "./ops-registry.ts";
 
 export const op=defineOp({
   id:"sequence",status:"implemented",class:"composer",suspends:"never",params:["steps"],
@@ -15,8 +15,8 @@ export const op=defineOp({
     if(!e.node)throw new Error(`composer "sequence" resolves only an effect node`);
     const self=registeredOp("sequence")!,steps:EffectResolution[]=[];
     for(const step of composerSteps(self,e.node)){
-      const child=registeredOp(step.op);
-      if(child && child.suspends!=="never")throw new Error(`composer "${self.id}" step op "${child.id}" suspends (${child.suspends}); composer steps must never suspend`);
+      const child=registeredOp(step.op),stepError=child?composerStepError(self,child):undefined;
+      if(stepError)throw stepError;
       const resolution=resolveEffectNode(ctx,step);
       if(resolution)steps.push(resolution);
     }

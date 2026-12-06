@@ -93,12 +93,24 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   by `nodeErrors`: every node, composer steps included, matches the
   `vocab-op` shape of `effect.schema.json`; the op is implemented or blocked; a primitive is bound on
   the surface and slot, its params are descriptor fields that match its
-  `params` and are never `0`, `false` or `""`, and it has no `validator`; no
-  node `target`; `when` only with a catalogued predicate; no trigger on a block
-  slot node or a composer step; composer steps never suspend; and every named
+  `params` and are never `0`, `false` or `""`, and it has no `validator`; a
+  node `target` only from its op's `selectors`; `when` only with a catalogued
+  predicate and matching params; no trigger on a block slot node or a composer
+  step; composer steps never suspend; and every named
   op's `data` lists the record. `vocabularyErrors` requires the `vocab-*`
   `$defs` in `block.schema.json` and `action-card.schema.json` to equal the
   canonical copy and their effect `oneOf` to reference `vocab-node`.
+- **`actorScoped`** marks an op that reads the actor only from its context, so
+  `for-each` may run it once per selected actor; **`selectors`** (composers
+  only, sorted) lists the node `target` selectors an op accepts. A node naming
+  an op with selectors must give one of them; any other node omits `target`.
+  Steps of a composer with selectors must be actor-scoped (T-DATA-013).
+- **`predicates`** lists the `when` predicates: id, summary, `params` schema
+  and test evidence in both mirrors. Each is registered from
+  `impl/go/internal/engine/predicate_<snake_id>.go` and
+  `impl/ts/src/engine/predicate-<id>.ts` (listed in `ops-index.ts`
+  `builtinPredicates()`); both registries must equal this list. A node `when`
+  must name one with params matching its schema (T-DATA-013).
 
 - **Surface dispatch**: `registry` (effects dispatch through the op
   registry; both mirrors' test registry-surface sets must equal these

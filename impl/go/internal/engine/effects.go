@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
@@ -24,15 +25,19 @@ type EffectResolution struct {
 	Pawn      *domain.PawnOnBoard `json:"pawn,omitempty"`
 	PlayerID  string              `json:"playerId,omitempty"`
 	Amount    int                 `json:"amount,omitempty"`
-	// Steps are a `sequence` resolution's non-nil step resolutions in order (T-DATA-011).
+	// Steps are a composed resolution's non-nil step resolutions in order: a `sequence` (T-DATA-011)
+	// or a `for-each`, whose steps are every iteration's in iteration order (T-DATA-013).
 	Steps []*EffectResolution `json:"steps,omitempty"`
 }
 
-// MarshalJSON keeps a `sequence` resolution's steps key even when no step resolved (TS always has
+// composedResolutionKinds are the resolution kinds of composer ops, which carry Steps.
+var composedResolutionKinds = map[string]bool{"sequence": true, "for-each": true}
+
+// MarshalJSON keeps a composed resolution's steps key even when no step resolved (TS always has
 // `steps`), and every other resolution unchanged.
 func (r EffectResolution) MarshalJSON() ([]byte, error) {
 	type raw EffectResolution
-	if r.Kind != "sequence" {
+	if !composedResolutionKinds[r.Kind] {
 		return json.Marshal(raw(r))
 	}
 	steps := r.Steps
@@ -45,15 +50,15 @@ func (r EffectResolution) MarshalJSON() ([]byte, error) {
 	}{raw(r), steps})
 }
 
-// effectLeaves flattens a resolution into its primitive resolutions in order: a `sequence`
-// contributes its steps' leaves, nil contributes nothing, and any other resolution is its own
-// single leaf. Callers that emit caller events for a resolution kind iterate the leaves so a
-// composed effect reports what each step did (T-DATA-011). Mirror: effectLeaves in effects.ts.
+// effectLeaves flattens a resolution into its primitive resolutions in order: a composed resolution
+// (`sequence`, `for-each`) contributes its steps' leaves, nil contributes nothing, and any other
+// resolution is its own single leaf. Callers that emit caller events for a resolution kind iterate the
+// leaves so a composed effect reports what each step did (T-DATA-011). Mirror: effectLeaves in effects.ts.
 func effectLeaves(r *EffectResolution) []*EffectResolution {
 	if r == nil {
 		return nil
 	}
-	if r.Kind != "sequence" {
+	if !composedResolutionKinds[r.Kind] {
 		return []*EffectResolution{r}
 	}
 	out := []*EffectResolution{}
@@ -190,18 +195,28 @@ func opBindingKind(op *OpDef, surface OpSurface) string {
 // nodeEffect adapts a vocabulary node for resolution on surface (T-DATA-011). A primitive node
 // becomes the legacy descriptor of the op's binding on that surface, copying only the params
 // present (each must be one of op.Params, so a node cannot carry a descriptor field its op does not
-// take), so op resolvers stay untouched; a composer receives the node itself. Phase 4 rejects
-// `when` (no predicate is registered) and node `target` selectors (each op's default target applies).
-// Mirror: nodeEffect in effects.ts.
+// take), so op resolvers stay untouched; a composer receives the node itself. A `when` must name a
+// registered predicate with valid params (checkCondition); a node `target` must be one of the op's
+// selectors, and an op with selectors requires one (T-DATA-013); ops without selectors (every
+// primitive) take no target, so their default target applies. Mirror: nodeEffect in effects.ts.
 func nodeEffect(surface OpSurface, node *domain.EffectNode) (*OpDef, OpEffect, error) {
 	op := registeredOp(node.Op)
-	switch {
-	case op == nil:
+	if op == nil {
 		return nil, OpEffect{}, fmt.Errorf("unsupported effect op %q", node.Op)
-	case node.When != nil:
-		return nil, OpEffect{}, fmt.Errorf("effect node op %q has a when condition, but no predicate is registered", node.Op)
-	case node.Target != "":
-		return nil, OpEffect{}, fmt.Errorf("effect node op %q has a target selector, which is not supported yet", node.Op)
+	}
+	if node.When != nil {
+		if _, err := checkCondition(node.Op, node.When); err != nil {
+			return nil, OpEffect{}, err
+		}
+	}
+	selectors := strings.Join(op.Selectors, ", ")
+	switch {
+	case node.Target != "" && len(op.Selectors) == 0:
+		return nil, OpEffect{}, fmt.Errorf("effect node op %q takes no target selector", node.Op)
+	case node.Target == "" && len(op.Selectors) > 0:
+		return nil, OpEffect{}, fmt.Errorf("effect node op %q needs a target selector (%s)", node.Op, selectors)
+	case node.Target != "" && !slices.Contains(op.Selectors, node.Target):
+		return nil, OpEffect{}, fmt.Errorf("effect node op %q target %q is not one of its selectors (%s)", node.Op, node.Target, selectors)
 	case op.Class == OpComposer:
 		return op, OpEffect{Node: node}, nil
 	}
@@ -239,10 +254,14 @@ func nodeEffect(surface OpSurface, node *domain.EffectNode) (*OpDef, OpEffect, e
 }
 
 // resolveEffectNode resolves one vocabulary node in ctx: a primitive through its bound op on the
-// descriptor nodeEffect builds, a composer through its own resolver. Mirror: resolveEffectNode in effects.ts.
+// descriptor nodeEffect builds, a composer through its own resolver. A node whose `when` does not hold
+// in ctx resolves to nil without running its op (T-DATA-013). Mirror: resolveEffectNode in effects.ts.
 func resolveEffectNode(ctx *OpContext, node *domain.EffectNode) (*EffectResolution, error) {
 	op, effect, err := nodeEffect(ctx.Surface, node)
 	if err != nil {
+		return nil, err
+	}
+	if ok, err := conditionHolds(ctx, node); err != nil || !ok {
 		return nil, err
 	}
 	return op.Resolve(ctx, effect)

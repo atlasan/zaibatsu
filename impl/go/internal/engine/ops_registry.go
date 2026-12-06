@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"runtime"
@@ -112,11 +113,19 @@ type OpDef struct {
 	Params []string
 	// NodeParams are a composer's params holding child nodes (catalog nodeParams), e.g. ["steps"].
 	NodeParams []string
-	Bindings   []OpBinding
-	Eligible   func(q OpEligibility) bool                           // nil: never eligible (T-DATA-006)
-	Demand     func(s *domain.GameState, e *domain.BlockEffect) int // reserve counters the placement awards (T-DATA-006)
-	Resolve    func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
-	file       string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
+	// ActorScoped mirrors the catalog actorScoped: the op reads the actor from OpContext.Actor only, so a
+	// composer that iterates a selector (for-each) may rebind the actor per iteration (T-DATA-013).
+	ActorScoped bool
+	// Selectors are the node target selectors the op accepts, sorted (catalog selectors). An op with
+	// selectors requires a node target from them; any other op takes no target (T-DATA-013). Composers only.
+	Selectors []string
+	Bindings  []OpBinding
+	Eligible  func(q OpEligibility) bool // nil: never eligible (T-DATA-006)
+	// Demand is the reserve counters the effect awards: the block placement preview reads it for a bound
+	// block kind (T-DATA-006) and for-each sums it over its iterations before mutating (T-DATA-013).
+	Demand  func(s *domain.GameState, e OpEffect) int
+	Resolve func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
+	file    string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
 }
 
 type opBindingKey struct {
@@ -152,6 +161,8 @@ func (x *opIndex) add(def OpDef) error {
 		return fmt.Errorf("op %q is a composer: it takes node params and no bindings", def.ID)
 	case def.Class == OpPrimitive && len(def.NodeParams) > 0:
 		return fmt.Errorf("op %q is a primitive and cannot take node params", def.ID)
+	case def.Class == OpPrimitive && len(def.Selectors) > 0:
+		return fmt.Errorf("op %q is a primitive and cannot take target selectors", def.ID)
 	case x.ops[def.ID] != nil:
 		return fmt.Errorf("duplicate op %q", def.ID)
 	}
@@ -200,6 +211,111 @@ func registeredOps() []*OpDef {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
+}
+
+// PredicateDef is one registered `when` predicate (T-DATA-013): a node condition {test, params} names
+// it by id. Registered from its own predicate_<snake_id>.go file; the registry must equal the catalog
+// `predicates` (TestPredicateRegistryMatchesCatalog). Mirror: PredicateDef in impl/ts/src/engine/ops-define.ts.
+type PredicateDef struct {
+	ID string
+	// Params are the catalog predicate params property names, sorted: the only params a condition may set.
+	Params []string
+	// Check rejects invalid param values (names outside Params are rejected before it runs), returning
+	// the message tail after `effect node op "<op>" when "<id>" `.
+	Check func(params map[string]json.RawMessage) error
+	// Test evaluates the predicate in ctx on params Check accepted. It must not mutate state.
+	Test func(ctx *OpContext, params map[string]json.RawMessage) bool
+	file string // basename of the registering file, checked by TestPredicateRegistryMatchesCatalog
+}
+
+// builtinPredicates is filled only by init() in predicate_*.go and is read-only afterwards.
+var builtinPredicates = map[string]*PredicateDef{}
+
+// addPredicate is pure over index so tests can exercise it on a fresh map.
+func addPredicate(index map[string]*PredicateDef, def PredicateDef) error {
+	switch {
+	case def.ID == "" || def.Check == nil || def.Test == nil:
+		return fmt.Errorf("predicate %q needs an id, a check and a test", def.ID)
+	case index[def.ID] != nil:
+		return fmt.Errorf("duplicate predicate %q", def.ID)
+	}
+	d := def
+	index[d.ID] = &d
+	return nil
+}
+
+// registerPredicate is called only from init() in predicate_<snake_id>.go; a bad registration panics.
+func registerPredicate(def PredicateDef) {
+	if _, file, _, ok := runtime.Caller(1); ok {
+		def.file = filepath.Base(file)
+	}
+	if err := addPredicate(builtinPredicates, def); err != nil {
+		panic("registerPredicate: " + err.Error())
+	}
+}
+
+// registeredPredicate returns the registered predicate with id, or nil.
+func registeredPredicate(id string) *PredicateDef {
+	return builtinPredicates[id]
+}
+
+// registeredPredicates lists every registered predicate sorted by id.
+func registeredPredicates() []*PredicateDef {
+	out := make([]*PredicateDef, 0, len(builtinPredicates))
+	for _, p := range builtinPredicates {
+		out = append(out, p)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out
+}
+
+// checkCondition rejects a `when` condition on a node naming op that the engine cannot evaluate: an
+// unregistered predicate, a param it does not take (sorted), or an invalid param value (its Check).
+// Mirror: checkCondition in impl/ts/src/engine/ops-registry.ts.
+func checkCondition(op string, cond *domain.EffectCondition) (*PredicateDef, error) {
+	p := registeredPredicate(cond.Test)
+	if p == nil {
+		return nil, fmt.Errorf("effect node op %q has a when condition %q, but no such predicate is registered", op, cond.Test)
+	}
+	names := make([]string, 0, len(cond.Params))
+	for name := range cond.Params {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if !slices.Contains(p.Params, name) {
+			return nil, fmt.Errorf("effect node op %q when %q takes no param %q", op, p.ID, name)
+		}
+	}
+	if err := p.Check(cond.Params); err != nil {
+		return nil, fmt.Errorf("effect node op %q when %q %s", op, p.ID, err.Error())
+	}
+	return p, nil
+}
+
+// conditionHolds evaluates node's `when` in ctx; a node without one always holds.
+func conditionHolds(ctx *OpContext, node *domain.EffectNode) (bool, error) {
+	if node.When == nil {
+		return true, nil
+	}
+	p, err := checkCondition(node.Op, node.When)
+	if err != nil {
+		return false, err
+	}
+	return p.Test(ctx, node.When.Params), nil
+}
+
+// composerStepError rejects a composer step op the composer cannot run: one that can suspend (no
+// continuation stack yet, T-DATA-024), or, under a composer that iterates a selector and rebinds the
+// actor per iteration (for-each), one that is not actor-scoped (T-DATA-013).
+func composerStepError(parent, step *OpDef) error {
+	switch {
+	case step.Suspends != OpSuspendsNever:
+		return fmt.Errorf("composer %q step op %q suspends (%s); composer steps must never suspend", parent.ID, step.ID, step.Suspends)
+	case len(parent.Selectors) > 0 && !step.ActorScoped:
+		return fmt.Errorf("composer %q step op %q is not actor-scoped; its steps run once per selected actor", parent.ID, step.ID)
+	}
+	return nil
 }
 
 // opBindingAllows reports whether op's (surface, kind) binding lists trigger.
@@ -272,19 +388,24 @@ func blockValidatorOwning(id string) string {
 // validateEffectNode fails closed on a vocabulary node the engine cannot execute (T-DATA-011), on
 // surface in slot trigger (a card node's own trigger; card triggers are not checked, as for legacy
 // card effects). parent is the composer whose step node is, or nil for a slot or card effect. It
-// rejects: an unregistered op; a `when` or `target` (Phase 4); a trigger on a block slot node or on
-// a composer step; a composer step that can suspend (no continuation stack yet, T-DATA-024); a
-// primitive not bound on the surface, or (block) not bound on the slot; a primitive owned by a
+// rejects: an unregistered op; a composer step the composer cannot run (composerStepError: it can
+// suspend, or it is not actor-scoped under for-each); a trigger on a block slot node or on a composer
+// step; a `when` the engine cannot evaluate or a `target` outside the op's selectors (nodeEffect,
+// T-DATA-013); a primitive not bound on the surface, or (block) not bound on the slot; a primitive owned by a
 // whole-block constructor validator, which reads the legacy slot descriptor and so cannot police a
 // node (the ops it owns re-read that descriptor when they resolve); and params the descriptor
 // adapter (nodeEffect) rejects. Mirror: validateEffectNode in impl/ts/src/engine/ops-registry.ts.
 func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNode, parent *OpDef) error {
 	op := registeredOp(node.Op)
-	switch {
-	case op == nil:
+	if op == nil {
 		return fmt.Errorf("unsupported effect op %q", node.Op)
-	case parent != nil && op.Suspends != OpSuspendsNever:
-		return fmt.Errorf("composer %q step op %q suspends (%s); composer steps must never suspend", parent.ID, op.ID, op.Suspends)
+	}
+	if parent != nil {
+		if err := composerStepError(parent, op); err != nil {
+			return err
+		}
+	}
+	switch {
 	case parent != nil && node.Trigger != "":
 		return fmt.Errorf("composer %q step op %q must not carry a trigger", parent.ID, op.ID)
 	case parent == nil && surface == OpSurfaceBlock && node.Trigger != "":

@@ -81,9 +81,12 @@ export interface Space {
   direction?: number;
 }
 
-/** A node's `target` selector (spec/schema/effect.schema.json `vocab-selector`); rejected by the engine until a composer reads it. */
+/**
+ * A node's `target` selector (spec/schema/effect.schema.json `vocab-selector`). Only an op that declares
+ * selectors takes one (for-each: each-player, each-controlled-pawn; T-DATA-013); the engine rejects it elsewhere.
+ */
 export type EffectSelector="source-controller"|"source-block"|"each-player"|"each-controlled-pawn"|"adjacent-blocks"|"cybernet";
-/** A node's `when` guard: a registered predicate id and its params. No predicate is registered yet (T-DATA-013). */
+/** A node's `when` guard: a registered predicate id and its params (T-DATA-013); the node resolves only when it holds. */
 export interface EffectCondition{test:string;params?:Record<string,unknown>;}
 /**
  * An effect vocabulary node (spec/schema/effect.schema.json, ADR-0027, T-DATA-011): a content effect written

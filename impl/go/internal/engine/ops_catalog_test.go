@@ -26,6 +26,9 @@ type catalogOp struct {
 	Class      string   `json:"class"`
 	Suspends   string   `json:"suspends"`
 	NodeParams []string `json:"nodeParams"`
+	// ActorScoped and Selectors describe how the op runs under a for-each (T-DATA-013).
+	ActorScoped bool     `json:"actorScoped"`
+	Selectors   []string `json:"selectors"`
 	// Params is the op's params schema; its property names (minus trigger) must equal OpDef.Params.
 	Params struct {
 		Properties map[string]json.RawMessage `json:"properties"`
@@ -74,14 +77,26 @@ type catalogBinding struct {
 	Op          string   `json:"op"`
 }
 
+// catalogPredicate is one `when` predicate (T-DATA-013).
+type catalogPredicate struct {
+	ID     string `json:"id"`
+	Params struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	} `json:"params"`
+	Tests struct {
+		Go []catalogEvidence `json:"go"`
+	} `json:"tests"`
+}
+
 type opCatalog struct {
 	// Surfaces carry each surface's dispatch: "registry" once its hook routes through the op registry.
 	Surfaces []struct {
 		ID       string `json:"id"`
 		Dispatch string `json:"dispatch"`
 	} `json:"surfaces"`
-	Ops      []catalogOp      `json:"ops"`
-	Bindings []catalogBinding `json:"bindings"`
+	Ops        []catalogOp        `json:"ops"`
+	Bindings   []catalogBinding   `json:"bindings"`
+	Predicates []catalogPredicate `json:"predicates"`
 	// BlockValidatorOrder is the shared constructor order of the whole-block validators (T-DATA-008).
 	BlockValidatorOrder []struct {
 		Go string `json:"go"`
@@ -145,6 +160,9 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 		}
 		if string(op.Class) != c.Class || string(op.Suspends) != c.Suspends || !slices.Equal(op.NodeParams, c.NodeParams) {
 			t.Errorf("op %s: Go class/suspends/nodeParams %s/%s/%v diverge from spec/engine/ops.json %s/%s/%v", c.ID, op.Class, op.Suspends, op.NodeParams, c.Class, c.Suspends, c.NodeParams)
+		}
+		if op.ActorScoped != c.ActorScoped || !slices.Equal(op.Selectors, c.Selectors) {
+			t.Errorf("op %s: Go actorScoped/selectors %v/%v diverge from spec/engine/ops.json %v/%v", c.ID, op.ActorScoped, op.Selectors, c.ActorScoped, c.Selectors)
 		}
 		if want := catalogNodeParams(c); !slices.Equal(op.Params, want) {
 			t.Errorf("op %s: Go Params %v diverge from the spec/engine/ops.json params properties %v (minus trigger, sorted)", c.ID, op.Params, want)
@@ -210,6 +228,86 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 	}
 	if !slices.Equal(gotDelegated, wantDelegated) {
 		t.Errorf("Go delegated kinds %v != catalog %v", gotDelegated, wantDelegated)
+	}
+}
+
+// TestPredicateRegistryMatchesCatalog checks the Go predicate registry against the spec/engine/ops.json
+// predicates in both directions: ids, params property names, registering file
+// (predicate_<snake_id>.go), stray predicate_*.go files and test evidence (T-DATA-013).
+// Mirrors "predicate registry matches spec/engine/ops.json in both directions" in impl/ts/test/ops-catalog.test.ts.
+func TestPredicateRegistryMatchesCatalog(t *testing.T) {
+	cat, root := readOpCatalog(t)
+	registered := map[string]*PredicateDef{}
+	for _, p := range registeredPredicates() {
+		registered[p.ID] = p
+	}
+	for _, c := range cat.Predicates {
+		p, ok := registered[c.ID]
+		if !ok {
+			t.Errorf("catalog predicate %s has no Go registration", c.ID)
+			continue
+		}
+		delete(registered, c.ID)
+		want := []string{}
+		for name := range c.Params.Properties {
+			want = append(want, name)
+		}
+		slices.Sort(want)
+		if !slices.Equal(p.Params, want) {
+			t.Errorf("predicate %s: Go Params %v diverge from the spec/engine/ops.json params properties %v", c.ID, p.Params, want)
+		}
+		if file := "predicate_" + strings.ReplaceAll(c.ID, "-", "_") + ".go"; p.file != file {
+			t.Errorf("predicate %s must be registered from %s (got %s)", c.ID, file, p.file)
+		}
+		if len(c.Tests.Go) == 0 {
+			t.Errorf("predicate %s has no Go test evidence", c.ID)
+		}
+		for _, ev := range c.Tests.Go {
+			if b, err := os.ReadFile(filepath.Join(root, ev.Path)); err != nil || !strings.Contains(string(b), ev.Contains) {
+				t.Errorf("predicate %s: test evidence %s does not contain %q", c.ID, ev.Path, ev.Contains)
+			}
+		}
+	}
+	for id := range registered {
+		t.Errorf("Go registers predicate %s that spec/engine/ops.json does not list", id)
+	}
+	entries, err := os.ReadDir(filepath.Join(root, "impl", "go", "internal", "engine"))
+	if err != nil {
+		t.Fatalf("list engine dir: %v", err)
+	}
+	predicateFile := regexp.MustCompile(`^predicate_[a-z0-9_]+\.go$`)
+	var files, expected []string
+	for _, e := range entries {
+		if name := e.Name(); predicateFile.MatchString(name) && !strings.HasSuffix(name, "_test.go") {
+			files = append(files, name)
+		}
+	}
+	for _, p := range registeredPredicates() {
+		expected = append(expected, p.file)
+	}
+	slices.Sort(files)
+	slices.Sort(expected)
+	if len(expected) == 0 || !slices.Equal(files, expected) {
+		t.Errorf("predicate files %v != registered predicates %v", files, expected)
+	}
+}
+
+func TestPredicateIndexRejectsIncompleteAndDuplicate(t *testing.T) {
+	index := map[string]*PredicateDef{}
+	ok := PredicateDef{ID: "p", Check: func(map[string]json.RawMessage) error { return nil }, Test: func(*OpContext, map[string]json.RawMessage) bool { return true }}
+	if err := addPredicate(index, ok); err != nil {
+		t.Fatal(err)
+	}
+	noTest, noID := ok, ok
+	noTest.ID, noTest.Test = "q", nil
+	noID.ID = ""
+	for _, bad := range []PredicateDef{ok, noTest, noID} {
+		if addPredicate(index, bad) == nil {
+			t.Errorf("predicate %q accepted", bad.ID)
+		}
+	}
+	if len(index) != 1 {
+		t.Errorf("rejected predicates changed the index: %d", len(index))
 	}
 }
 
@@ -354,7 +452,7 @@ func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	if err := x.add(ok); err != nil {
 		t.Fatal(err)
 	}
-	dup, rebind, empty, planned, classless, suspension, boundComposer, primitiveSteps := ok, ok, ok, ok, ok, ok, ok, ok
+	dup, rebind, empty, planned, classless, suspension, boundComposer, primitiveSteps, primitiveSelectors := ok, ok, ok, ok, ok, ok, ok, ok, ok
 	rebind.ID = "b"
 	empty.ID, empty.Resolve = "c", nil
 	planned.ID, planned.Status, planned.Bindings = "d", "planned", []OpBinding{{Surface: OpSurfaceBlock, Kind: "other"}}
@@ -362,7 +460,8 @@ func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	suspension.ID, suspension.Suspends, suspension.Bindings = "f", "later", []OpBinding{{Surface: OpSurfaceBlock, Kind: "f"}}
 	boundComposer.ID, boundComposer.Class, boundComposer.NodeParams, boundComposer.Bindings = "g", OpComposer, []string{"steps"}, []OpBinding{{Surface: OpSurfaceBlock, Kind: "g"}}
 	primitiveSteps.ID, primitiveSteps.NodeParams, primitiveSteps.Bindings = "h", []string{"steps"}, []OpBinding{{Surface: OpSurfaceBlock, Kind: "h"}}
-	for _, bad := range []OpDef{dup, rebind, empty, planned, classless, suspension, boundComposer, primitiveSteps} {
+	primitiveSelectors.ID, primitiveSelectors.Selectors, primitiveSelectors.Bindings = "i", []string{"each-player"}, []OpBinding{{Surface: OpSurfaceBlock, Kind: "i"}}
+	for _, bad := range []OpDef{dup, rebind, empty, planned, classless, suspension, boundComposer, primitiveSteps, primitiveSelectors} {
 		if x.add(bad) == nil {
 			t.Errorf("op %s accepted", bad.ID)
 		}
@@ -457,7 +556,7 @@ func runCatalogOpVectors(t *testing.T, cat opCatalog, gd *domain.GameData, c cat
 			}
 			got := 0
 			if op := boundOp(OpSurfaceBlock, kind); op != nil && op.Demand != nil {
-				got = op.Demand(s, block.Effects.InCybernet)
+				got = op.Demand(s, OpEffect{Block: block.Effects.InCybernet})
 			}
 			if got != *v.Expect.Demand {
 				t.Errorf("op %s vector %s: demand %d, catalog expects %d", c.ID, v.Name, got, *v.Expect.Demand)
