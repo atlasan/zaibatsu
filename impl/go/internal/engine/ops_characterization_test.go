@@ -12,7 +12,8 @@ import (
 
 // Characterization of block and card effect dispatch (T-DATA-004, ADR-0027). The table is
 // shared literally with impl/ts/test/ops-characterization.test.ts and was recorded on the
-// pre-registry switch dispatchers; the registry move must leave every row unchanged.
+// pre-registry switch dispatchers; the registry move left every row unchanged. T-DATA-009 then
+// deliberately flipped the reserved-kind rows from inert to "unsupported <surface> effect" errors.
 //
 // Fixture: canonical speedrunners data (experimental profile, two players, seed 42), a fresh
 // game per row, and the origin block marked as controlled by p1. Block rows author the effect
@@ -64,9 +65,9 @@ var opCharacterizationRows = []opCharacterizationRow{
 	{"block", "", "inCybernet", true, "", "", "", false},
 	{"block", "", "underControl", true, "", "", "", false},
 	{"block", "", "", true, "", "", "", false},
-	{"block", "all-players", "inCybernet", true, "", "", "", false},
-	{"block", "all-players", "underControl", true, "", "", "", false},
-	{"block", "all-players", "", true, "", "", "", false},
+	{"block", "all-players", "inCybernet", true, "", "", "unsupported block effect \"all-players\"", false},
+	{"block", "all-players", "underControl", true, "", "", "unsupported block effect \"all-players\"", false},
+	{"block", "all-players", "", true, "", "", "unsupported block effect \"all-players\"", false},
 	{"block", "area-attack", "inCybernet", true, "", "area-attack", "", true},
 	{"block", "area-attack", "underControl", true, "", "area-attack", "", true},
 	{"block", "area-attack", "", true, "", "area-attack", "", true},
@@ -79,9 +80,9 @@ var opCharacterizationRows = []opCharacterizationRow{
 	{"block", "controller-core", "inCybernet", true, "", "controller-core", "", false},
 	{"block", "controller-core", "underControl", true, "", "controller-core", "", false},
 	{"block", "controller-core", "", true, "", "controller-core", "", false},
-	{"block", "custom", "inCybernet", true, "", "", "", false},
-	{"block", "custom", "underControl", true, "", "", "", false},
-	{"block", "custom", "", true, "", "", "", false},
+	{"block", "custom", "inCybernet", true, "", "", "unsupported block effect \"custom\"", false},
+	{"block", "custom", "underControl", true, "", "", "unsupported block effect \"custom\"", false},
+	{"block", "custom", "", true, "", "", "unsupported block effect \"custom\"", false},
 	{"block", "discard-hands-above-markers", "inCybernet", true, "", "marker-hand-discard", "marker hand discard requires under-control timing and a positive exclusive threshold without other costs/targets", false},
 	{"block", "discard-hands-above-markers", "underControl", true, "", "marker-hand-discard", "", false},
 	{"block", "discard-hands-above-markers", "", true, "", "marker-hand-discard", "marker hand discard requires the source descriptor", false},
@@ -94,12 +95,12 @@ var opCharacterizationRows = []opCharacterizationRow{
 	{"block", "gain-bonus-all-players", "inCybernet", true, "", "gain-bonus-all-players", "", true},
 	{"block", "gain-bonus-all-players", "underControl", true, "", "gain-bonus-all-players", "", true},
 	{"block", "gain-bonus-all-players", "", true, "", "gain-bonus-all-players", "", true},
-	{"block", "gain-control-card", "inCybernet", true, "", "", "", false},
-	{"block", "gain-control-card", "underControl", true, "", "", "", false},
-	{"block", "gain-control-card", "", true, "", "", "", false},
-	{"block", "modify-ice", "inCybernet", true, "", "", "", false},
-	{"block", "modify-ice", "underControl", true, "", "", "", false},
-	{"block", "modify-ice", "", true, "", "", "", false},
+	{"block", "gain-control-card", "inCybernet", true, "", "", "unsupported block effect \"gain-control-card\"", false},
+	{"block", "gain-control-card", "underControl", true, "", "", "unsupported block effect \"gain-control-card\"", false},
+	{"block", "gain-control-card", "", true, "", "", "unsupported block effect \"gain-control-card\"", false},
+	{"block", "modify-ice", "inCybernet", true, "", "", "unsupported block effect \"modify-ice\"", false},
+	{"block", "modify-ice", "underControl", true, "", "", "unsupported block effect \"modify-ice\"", false},
+	{"block", "modify-ice", "", true, "", "", "unsupported block effect \"modify-ice\"", false},
 	{"block", "place-block-bonus", "inCybernet", true, "", "block-bonus", "block bonus requires placement of one counter and collection on control", false},
 	{"block", "place-block-bonus", "underControl", true, "", "block-bonus", "block bonus requires placement of one counter and collection on control", false},
 	{"block", "place-block-bonus", "", true, "", "block-bonus", "no block counter placement effect", false},
@@ -119,26 +120,26 @@ var opCharacterizationRows = []opCharacterizationRow{
 	{"block", "sacrifice-per-player", "inCybernet", true, "", "pending-sacrifice", "", false},
 	{"block", "sacrifice-per-player", "underControl", true, "", "", "unsupported per-player sacrifice descriptor", false},
 	{"block", "sacrifice-per-player", "", true, "", "pending-sacrifice", "", false},
-	{"card", "all-players", "on-icebreak", false, "p1", "", "", false},
-	{"card", "all-players", "on-icebreak", true, "p1", "", "", false},
-	{"card", "area-attack", "on-icebreak", false, "p1", "", "", false},
-	{"card", "area-attack", "on-icebreak", true, "p1", "", "", false},
-	{"card", "custom", "on-icebreak", false, "p1", "", "", false},
-	{"card", "custom", "on-icebreak", true, "p1", "", "", false},
-	{"card", "draw-cards", "on-icebreak", false, "p1", "", "", false},
-	{"card", "draw-cards", "on-icebreak", true, "p1", "", "", false},
+	{"card", "all-players", "on-icebreak", false, "p1", "", "unsupported card effect \"all-players\"", false},
+	{"card", "all-players", "on-icebreak", true, "p1", "", "unsupported card effect \"all-players\"", false},
+	{"card", "area-attack", "on-icebreak", false, "p1", "", "unsupported card effect \"area-attack\"", false},
+	{"card", "area-attack", "on-icebreak", true, "p1", "", "unsupported card effect \"area-attack\"", false},
+	{"card", "custom", "on-icebreak", false, "p1", "", "unsupported card effect \"custom\"", false},
+	{"card", "custom", "on-icebreak", true, "p1", "", "unsupported card effect \"custom\"", false},
+	{"card", "draw-cards", "on-icebreak", false, "p1", "", "unsupported card effect \"draw-cards\"", false},
+	{"card", "draw-cards", "on-icebreak", true, "p1", "", "unsupported card effect \"draw-cards\"", false},
 	{"card", "gain-bonus", "on-icebreak", false, "p1", "gain-bonus", "", true},
 	{"card", "gain-bonus", "on-icebreak", true, "p1", "gain-bonus", "", true},
-	{"card", "gain-control-card", "on-icebreak", false, "p1", "", "", false},
-	{"card", "gain-control-card", "on-icebreak", true, "p1", "", "", false},
+	{"card", "gain-control-card", "on-icebreak", false, "p1", "", "unsupported card effect \"gain-control-card\"", false},
+	{"card", "gain-control-card", "on-icebreak", true, "p1", "", "unsupported card effect \"gain-control-card\"", false},
 	{"card", "gain-target-control", "on-icebreak", false, "p1", "", "", false},
 	{"card", "gain-target-control", "on-icebreak", true, "p1", "", "", false},
-	{"card", "modify-ice", "on-icebreak", false, "p1", "", "", false},
-	{"card", "modify-ice", "on-icebreak", true, "p1", "", "", false},
+	{"card", "modify-ice", "on-icebreak", false, "p1", "", "unsupported card effect \"modify-ice\"", false},
+	{"card", "modify-ice", "on-icebreak", true, "p1", "", "unsupported card effect \"modify-ice\"", false},
 	{"card", "place-pawn", "on-icebreak", false, "p1", "", "", false},
 	{"card", "place-pawn", "on-icebreak", true, "p1", "place-pawn", "", true},
-	{"card", "sacrifice-pawn", "on-icebreak", false, "p1", "", "", false},
-	{"card", "sacrifice-pawn", "on-icebreak", true, "p1", "", "", false},
+	{"card", "sacrifice-pawn", "on-icebreak", false, "p1", "", "unsupported card effect \"sacrifice-pawn\"", false},
+	{"card", "sacrifice-pawn", "on-icebreak", true, "p1", "", "unsupported card effect \"sacrifice-pawn\"", false},
 	{"card", "gain-bonus", "on-icebreak", true, "", "", "", false},
 	{"card", "place-pawn", "on-icebreak", true, "", "", "", false},
 }
@@ -240,10 +241,11 @@ func TestOpDispatchCharacterization(t *testing.T) {
 	}
 }
 
-// TestReservedOpKindsStayInert pins the legacy default branch for every reserved catalog binding:
-// no resolution, no error and no state change. T-DATA-009 turns these into construction and
-// dispatch errors (TestReservedOpKindsFailClosed).
-func TestReservedOpKindsStayInert(t *testing.T) {
+// TestReservedOpKindsFailClosed pins T-DATA-009 for every reserved catalog binding: dispatch
+// returns "unsupported <surface> effect" without resolving or changing state, and NewGame rejects
+// content that declares the kind in any of the binding's triggers, even with AllowProvisional.
+// Twin: "reserved effect kinds fail closed" in impl/ts/test/ops-characterization.test.ts.
+func TestReservedOpKindsFailClosed(t *testing.T) {
 	cat, _ := readOpCatalog(t)
 	count := 0
 	for _, b := range cat.Bindings {
@@ -252,16 +254,118 @@ func TestReservedOpKindsStayInert(t *testing.T) {
 		}
 		for _, trigger := range b.Triggers {
 			count++
+			name := fmt.Sprintf("reserved %s/%s@%s", b.Surface, b.Kind, trigger)
 			row := opCharacterizationRow{surface: b.Surface, kind: b.Kind, trigger: trigger, coord: true, player: "p1"}
 			if b.Surface == "card" {
 				row.trigger = "on-icebreak"
 			}
-			if res, errText, mutates := runOpCharacterization(t, row); res != "" || errText != "" || mutates {
-				t.Errorf("reserved %s/%s@%s: resolution %q, error %q, snapshot changed %v", b.Surface, b.Kind, trigger, res, errText, mutates)
+			want := fmt.Sprintf("unsupported %s effect %q", b.Surface, b.Kind)
+			if res, errText, mutates := runOpCharacterization(t, row); res != "" || errText != want || mutates {
+				t.Errorf("%s dispatch: resolution %q, error %q, snapshot changed %v; want error %q", name, res, errText, mutates, want)
+			}
+			gd, core := failClosedData(t)
+			if b.Surface == "block" {
+				effect := opCharacterizationEffects[b.Kind]
+				effect.Kind = b.Kind
+				setBlockSlot(&gd.Blocks[core], trigger, &effect)
+				want = fmt.Sprintf("unsupported block effect %q on %s", b.Kind, trigger)
+			} else {
+				gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Kind: b.Kind, Trigger: trigger}}})
+			}
+			if _, err := NewGame(Config{Data: gd, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || err.Error() != want {
+				t.Errorf("%s construction: error %v, want %q", name, err, want)
 			}
 		}
 	}
 	if count == 0 {
 		t.Fatal("spec/engine/ops.json lists no reserved bindings")
+	}
+}
+
+// TestValidateDeclaredOps covers the remaining fail-closed cases (T-DATA-009): canonical content
+// passes, string-form ids, unknown kinds and bound kinds outside their binding triggers are
+// rejected, the delegated card kind is accepted, and the regression fixture skips the check.
+// Twin: "validateDeclaredOps fails closed" in impl/ts/test/ops-characterization.test.ts.
+func TestValidateDeclaredOps(t *testing.T) {
+	gd, core := failClosedData(t)
+	coreID := gd.Blocks[core].ID
+	if err := validateDeclaredOps(gd); err != nil {
+		t.Fatalf("canonical content: %v", err)
+	}
+	cases := []struct {
+		name string
+		edit func(gd *domain.GameData)
+		want string
+	}{
+		{"string-form id", func(gd *domain.GameData) {
+			setBlockSlot(&gd.Blocks[core], "underControl", &domain.BlockEffect{ID: "sp-hacktivism"})
+		}, fmt.Sprintf("legacy block effect id %q on %s is supported only by the provisional-v1 fixture", "sp-hacktivism", coreID)},
+		{"unknown block kind", func(gd *domain.GameData) {
+			setBlockSlot(&gd.Blocks[core], "inCybernet", &domain.BlockEffect{Kind: "no-such-kind"})
+		}, `unsupported block effect "no-such-kind" on inCybernet`},
+		{"bound kind outside its triggers", func(gd *domain.GameData) {
+			setBlockSlot(&gd.Blocks[core], "underControl", &domain.BlockEffect{Kind: "gain-bonus-all-players", Amount: 1})
+		}, `unsupported block effect "gain-bonus-all-players" on underControl`},
+		{"bound kind inside its triggers", func(gd *domain.GameData) {
+			setBlockSlot(&gd.Blocks[core], "inCybernet", &domain.BlockEffect{Kind: "gain-bonus-all-players", Amount: 1})
+		}, ""},
+		{"delegated card kind", func(gd *domain.GameData) {
+			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Kind: "gain-target-control", Trigger: "on-attach"}}})
+		}, ""},
+		{"unknown card kind", func(gd *domain.GameData) {
+			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Kind: "no-such-kind"}}})
+		}, `unsupported card effect "no-such-kind"`},
+		{"null block slot", func(gd *domain.GameData) {
+			setBlockSlot(&gd.Blocks[core], "inCybernet", nil)
+		}, ""},
+		{"kind-less card effect", func(gd *domain.GameData) {
+			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Trigger: "on-play"}}})
+		}, `unsupported card effect ""`},
+	}
+	for _, tc := range cases {
+		gd, _ := failClosedData(t)
+		tc.edit(gd)
+		err := validateDeclaredOps(gd)
+		if tc.want == "" && err != nil || tc.want != "" && (err == nil || err.Error() != tc.want) {
+			t.Errorf("%s: error %v, want %q", tc.name, err, tc.want)
+		}
+	}
+	fixture, core := failClosedData(t)
+	fixture.RegressionFixture = "provisional-v1"
+	setBlockSlot(&fixture.Blocks[core], "underControl", &domain.BlockEffect{Kind: "custom"})
+	if _, err := NewGame(Config{Data: fixture, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err != nil {
+		t.Fatalf("regression fixture must skip validateDeclaredOps: %v", err)
+	}
+}
+
+// failClosedData is canonical speedrunners data with fresh block and card slices, plus the index
+// of the Central Core block (which authors no effects).
+func failClosedData(t *testing.T) (*domain.GameData, int) {
+	t.Helper()
+	gd, err := data.LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cloned := *gd
+	cloned.Blocks = append([]domain.Block{}, gd.Blocks...)
+	cloned.Cards = append([]domain.ActionCard{}, gd.Cards...)
+	for i := range cloned.Blocks {
+		if cloned.Blocks[i].IsCentralCore {
+			if cloned.Blocks[i].Effects.InCybernet != nil || cloned.Blocks[i].Effects.UnderControl != nil {
+				t.Fatal("fail-closed fixture expects a Central Core without effects")
+			}
+			return &cloned, i
+		}
+	}
+	t.Fatal("fail-closed fixture needs a Central Core")
+	return nil, 0
+}
+
+func setBlockSlot(b *domain.Block, trigger string, effect *domain.BlockEffect) {
+	b.Effects = domain.BlockEffects{}
+	if trigger == string(BlockEffectInCybernet) {
+		b.Effects.InCybernet = effect
+	} else {
+		b.Effects.UnderControl = effect
 	}
 }

@@ -249,7 +249,8 @@ export function checkOpsCatalog(read: FileReader): string[] {
     for (const error of vectorErrors(read, op, catalog)) fail(error);
   }
 
-  // Every typed block effect in spec/data is bound on its slot and matches its op's params.
+  // Every block effect in spec/data is typed (the engines reject string-form ids outside the
+  // provisional-v1 fixture, T-DATA-009), bound on its slot and matches its op's params.
   const bindings = new Map(catalog.bindings.map((binding) => [bindingKey(binding), binding]));
   for (const expansion of ["speedrunners", "shadowraiders"]) {
     const path = `spec/data/${expansion}/blocks.json`;
@@ -258,8 +259,9 @@ export function checkOpsCatalog(read: FileReader): string[] {
     for (const block of ((JSON.parse(blocksText) as { blocks?: Json[] }).blocks ?? [])) {
       const effects = isObject(block.effects) ? block.effects : {};
       for (const [trigger, effect] of Object.entries(effects)) {
-        if (!isObject(effect)) continue;
         const where = `${path} block ${String(block.id)} ${trigger}`;
+        if (typeof effect === "string") { fail(`${where} is a legacy string-form effect id, rejected outside the provisional-v1 fixture`); continue; }
+        if (!isObject(effect)) continue;
         const binding = bindings.get(`block/${String(effect.kind)}`);
         if (!binding) { fail(`${where} effect kind ${String(effect.kind)} has no block binding`); continue; }
         if (!binding.triggers.includes(trigger)) fail(`${where} effect kind ${binding.kind} is not bound on ${trigger}`);

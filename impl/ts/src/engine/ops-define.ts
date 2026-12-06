@@ -11,7 +11,7 @@ export type OpSurface="block"|"card";
 /** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
 export type OpStatus="implemented"|"blocked";
 export type TypedBlockEffect=Exclude<BlockEffect,string>;
-/** One data discriminator (surface, kind) bound to an op; triggers are enforced only by T-DATA-009. */
+/** One data discriminator (surface, kind) bound to an op; validateDeclaredOps enforces triggers for block slots (T-DATA-009). */
 export interface OpBinding{readonly surface:OpSurface;readonly kind:string;readonly triggers:readonly string[];}
 /** The authored effect, exactly one side set. Loaded data: never mutate. */
 export type OpEffect={readonly block:TypedBlockEffect;readonly card?:undefined}|{readonly card:CardEffect;readonly block?:undefined};

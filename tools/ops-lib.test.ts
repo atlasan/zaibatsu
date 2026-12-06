@@ -50,6 +50,10 @@ test("ops catalog: spec/data effects must sit on a bound slot and match their op
   const strict = errorsAfter((catalog) => { op(catalog, "attack-pawn").params = { type: "object", additionalProperties: false, properties: { amount: { type: "integer" } } }; });
   expect(strict).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block yakuza underControl does not match op attack-pawn params: $.scope is not allowed`);
   expect(errorsAfter((catalog) => { op(catalog, "attack-pawn").data = []; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block yakuza underControl uses op attack-pawn, whose data list omits yakuza`);
+  const blocksPath = "spec/data/speedrunners/blocks.json";
+  const legacyBlocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
+  legacyBlocks.blocks.find((entry) => entry.id === "yakuza")!.effects = { underControl: "sp-hacktivism" };
+  expect(errorsAfter(() => {}, { [blocksPath]: canonical(legacyBlocks) })).toContain(`${OPS_CATALOG_PATH}: ${blocksPath} block yakuza underControl is a legacy string-form effect id, rejected outside the provisional-v1 fixture`);
   expect(errorsAfter((catalog) => { op(catalog, "area-attack").params = { type: "object", not: {} }; })).toContain(`${OPS_CATALOG_PATH}: op area-attack params uses unsupported schema keyword not`);
 });
 

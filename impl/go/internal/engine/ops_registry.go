@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
@@ -31,7 +32,7 @@ const (
 )
 
 // OpBinding maps one data discriminator (surface, kind) to an op. Triggers are the slots
-// content may use it in; they are enforced only by validateDeclaredOps (T-DATA-009).
+// content may use it in; validateDeclaredOps enforces them for block slots (T-DATA-009).
 type OpBinding struct {
 	Surface  OpSurface
 	Kind     string
@@ -156,4 +157,49 @@ func registeredOps() []*OpDef {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
+}
+
+// opBindingAllows reports whether op's (surface, kind) binding lists trigger.
+func opBindingAllows(op *OpDef, surface OpSurface, kind, trigger string) bool {
+	for _, b := range op.Bindings {
+		if b.Surface == surface && b.Kind == kind {
+			return slices.Contains(b.Triggers, trigger)
+		}
+	}
+	return false
+}
+
+// validateDeclaredOps fails closed on content the engine cannot execute (T-DATA-009): a block slot
+// whose kind has no bound op (reserved or unknown) or whose binding does not list that slot, a
+// legacy string-form block effect id (supported only by the provisional-v1 fixture), and a card
+// effect kind that is neither bound nor delegated. Card triggers are not checked here: attachment
+// timing stays governed by SupportsAttachmentTiming. NewGame calls it outside the regression
+// fixture, in every mode. Mirror: validateDeclaredOps in impl/ts/src/engine/ops-registry.ts.
+func validateDeclaredOps(gd *domain.GameData) error {
+	for i := range gd.Blocks {
+		b := &gd.Blocks[i]
+		for _, slot := range []struct {
+			trigger string
+			e       *domain.BlockEffect
+		}{{string(BlockEffectInCybernet), b.Effects.InCybernet}, {string(BlockEffectUnderControl), b.Effects.UnderControl}} {
+			if slot.e == nil {
+				continue
+			}
+			if slot.e.Kind == "" {
+				return fmt.Errorf("legacy block effect id %q on %s is supported only by the provisional-v1 fixture", slot.e.ID, b.ID)
+			}
+			op := boundOp(OpSurfaceBlock, slot.e.Kind)
+			if op == nil || !opBindingAllows(op, OpSurfaceBlock, slot.e.Kind, slot.trigger) {
+				return fmt.Errorf("unsupported block effect %q on %s", slot.e.Kind, slot.trigger)
+			}
+		}
+	}
+	for _, card := range gd.Cards {
+		for _, e := range card.Effects {
+			if boundOp(OpSurfaceCard, e.Kind) == nil && delegatedOpKinds[opBindingKey{OpSurfaceCard, e.Kind}] == "" {
+				return fmt.Errorf("unsupported card effect %q", e.Kind)
+			}
+		}
+	}
+	return nil
 }

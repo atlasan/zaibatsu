@@ -1,4 +1,5 @@
 import {validateBlockContent} from "./block-validation.ts";
+import {validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
@@ -283,6 +284,8 @@ export function newGame(cfg: Config): GameState {
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (pawn.controlMarkerEffect.kind!=="place-on-control-card" || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");
   if(!cfg.data.regressionFixture && !cfg.allowProvisional && !mode.provisional && mode.bonusCounterSupply===undefined)throw new Error("official mode requires a configured physical bonus-counter supply");
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns){validateAbilityTurn(pawn);validatePawnPhaseEffects(pawn,cfg.data,!cfg.allowProvisional && !mode.provisional);}
+  // Fail closed on reserved, unbound and string-form effect kinds in every mode (T-DATA-009).
+  if(!cfg.data.regressionFixture) validateDeclaredOps(cfg.data);
   const starters = starterPawnIds(cfg.data);
   if (starters.length < n) {
     throw new Error(

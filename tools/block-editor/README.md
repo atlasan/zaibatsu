@@ -72,6 +72,14 @@ bun run test:play
   and entrance controls when available; the canonical layout is the fallback.
   Each block uses seven standardized point-up placement hexes in a source-aligned 2-3-2 arrangement (`h2 h3 / h7 h1 h4 / h6 h5`). A gameplay space selects one or more zones; finite capacity defaults to selected-zone count, while special/pawn spaces default to unlimited. Source circles, capsules, pills, and large locations are display metadata, not new gameplay types. A `circle` defaults to one zone; a `capsule` spans two contiguous zones like a pill; `large / special` is unlimited and grows across one or more connected hexes.
 - Validates draft structure and cross-references before saving or export.
+- Still offers the reserved block effect kinds (`all-players`, `custom`,
+  `gain-control-card`, `modify-ice`) and legacy string effect ids, because the
+  schema keeps them authorable. The engines fail closed on them (T-DATA-009):
+  `/play/` and Test Lab reject a session whose data uses one, with
+  `unsupported block effect "<kind>" on <slot>`, `legacy block effect id ...`
+  or, for card effects other than `place-pawn`, `gain-bonus` and Virus
+  `gain-target-control`, `unsupported card effect "<kind>"`. Use them only for
+  source-review drafts, never for runnable content.
 - Saves editable sessions under ignored `.sessions/` and exports ignored
   `exports/*.patch.json` + `*.report.json` files.
 - Includes the target data file's SHA-256 in every patch, so a stale draft

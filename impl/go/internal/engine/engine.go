@@ -332,6 +332,12 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			}
 		}
 	}
+	// Fail closed on reserved, unbound and string-form effect kinds in every mode (T-DATA-009).
+	if cfg.Data.RegressionFixture == "" {
+		if err := validateDeclaredOps(cfg.Data); err != nil {
+			return nil, err
+		}
+	}
 	starters := starterPawnIDs(cfg.Data)
 	if len(starters) < n {
 		return nil, fmt.Errorf("not enough starter pawns (%d) for %d players", len(starters), n)

@@ -2,11 +2,13 @@ import {expect,test} from "bun:test";
 import {loadDefault} from "../src/data/index.ts";
 import type {BlockEffect,CardEffect,GameData} from "../src/domain/types.ts";
 import {applyBlockEffect,applyBlockEffectForTrigger,applyCardEffectsForTrigger,newGame,snapshot,type BlockEffectTrigger,type EffectResolution} from "../src/engine/index.ts";
+import {validateDeclaredOps} from "../src/engine/ops-registry.ts";
 import {readOpCatalog} from "./ops-catalog-reader.ts";
 
 // Characterization of block and card effect dispatch (T-DATA-004, ADR-0027). The table is
 // shared literally with impl/go/internal/engine/ops_characterization_test.go and was recorded on
-// the pre-registry switch dispatchers; the registry move must leave every row unchanged.
+// the pre-registry switch dispatchers; the registry move left every row unchanged. T-DATA-009 then
+// deliberately flipped the reserved-kind rows from inert to "unsupported <surface> effect" errors.
 //
 // Fixture: canonical speedrunners data (experimental profile, two players, seed 42), a fresh
 // game per row, and the origin block marked as controlled by p1. Block rows author the effect
@@ -47,9 +49,9 @@ const ROWS:readonly Row[]=[
   ["block","","inCybernet",true,"","","",false],
   ["block","","underControl",true,"","","",false],
   ["block","","",true,"","","",false],
-  ["block","all-players","inCybernet",true,"","","",false],
-  ["block","all-players","underControl",true,"","","",false],
-  ["block","all-players","",true,"","","",false],
+  ["block","all-players","inCybernet",true,"","","unsupported block effect \"all-players\"",false],
+  ["block","all-players","underControl",true,"","","unsupported block effect \"all-players\"",false],
+  ["block","all-players","",true,"","","unsupported block effect \"all-players\"",false],
   ["block","area-attack","inCybernet",true,"","area-attack","",true],
   ["block","area-attack","underControl",true,"","area-attack","",true],
   ["block","area-attack","",true,"","area-attack","",true],
@@ -62,9 +64,9 @@ const ROWS:readonly Row[]=[
   ["block","controller-core","inCybernet",true,"","controller-core","",false],
   ["block","controller-core","underControl",true,"","controller-core","",false],
   ["block","controller-core","",true,"","controller-core","",false],
-  ["block","custom","inCybernet",true,"","","",false],
-  ["block","custom","underControl",true,"","","",false],
-  ["block","custom","",true,"","","",false],
+  ["block","custom","inCybernet",true,"","","unsupported block effect \"custom\"",false],
+  ["block","custom","underControl",true,"","","unsupported block effect \"custom\"",false],
+  ["block","custom","",true,"","","unsupported block effect \"custom\"",false],
   ["block","discard-hands-above-markers","inCybernet",true,"","marker-hand-discard","marker hand discard requires under-control timing and a positive exclusive threshold without other costs/targets",false],
   ["block","discard-hands-above-markers","underControl",true,"","marker-hand-discard","",false],
   ["block","discard-hands-above-markers","",true,"","marker-hand-discard","marker hand discard requires the source descriptor",false],
@@ -77,12 +79,12 @@ const ROWS:readonly Row[]=[
   ["block","gain-bonus-all-players","inCybernet",true,"","gain-bonus-all-players","",true],
   ["block","gain-bonus-all-players","underControl",true,"","gain-bonus-all-players","",true],
   ["block","gain-bonus-all-players","",true,"","gain-bonus-all-players","",true],
-  ["block","gain-control-card","inCybernet",true,"","","",false],
-  ["block","gain-control-card","underControl",true,"","","",false],
-  ["block","gain-control-card","",true,"","","",false],
-  ["block","modify-ice","inCybernet",true,"","","",false],
-  ["block","modify-ice","underControl",true,"","","",false],
-  ["block","modify-ice","",true,"","","",false],
+  ["block","gain-control-card","inCybernet",true,"","","unsupported block effect \"gain-control-card\"",false],
+  ["block","gain-control-card","underControl",true,"","","unsupported block effect \"gain-control-card\"",false],
+  ["block","gain-control-card","",true,"","","unsupported block effect \"gain-control-card\"",false],
+  ["block","modify-ice","inCybernet",true,"","","unsupported block effect \"modify-ice\"",false],
+  ["block","modify-ice","underControl",true,"","","unsupported block effect \"modify-ice\"",false],
+  ["block","modify-ice","",true,"","","unsupported block effect \"modify-ice\"",false],
   ["block","place-block-bonus","inCybernet",true,"","block-bonus","block bonus requires placement of one counter and collection on control",false],
   ["block","place-block-bonus","underControl",true,"","block-bonus","block bonus requires placement of one counter and collection on control",false],
   ["block","place-block-bonus","",true,"","block-bonus","no block counter placement effect",false],
@@ -102,26 +104,26 @@ const ROWS:readonly Row[]=[
   ["block","sacrifice-per-player","inCybernet",true,"","pending-sacrifice","",false],
   ["block","sacrifice-per-player","underControl",true,"","","unsupported per-player sacrifice descriptor",false],
   ["block","sacrifice-per-player","",true,"","pending-sacrifice","",false],
-  ["card","all-players","on-icebreak",false,"p1","","",false],
-  ["card","all-players","on-icebreak",true,"p1","","",false],
-  ["card","area-attack","on-icebreak",false,"p1","","",false],
-  ["card","area-attack","on-icebreak",true,"p1","","",false],
-  ["card","custom","on-icebreak",false,"p1","","",false],
-  ["card","custom","on-icebreak",true,"p1","","",false],
-  ["card","draw-cards","on-icebreak",false,"p1","","",false],
-  ["card","draw-cards","on-icebreak",true,"p1","","",false],
+  ["card","all-players","on-icebreak",false,"p1","","unsupported card effect \"all-players\"",false],
+  ["card","all-players","on-icebreak",true,"p1","","unsupported card effect \"all-players\"",false],
+  ["card","area-attack","on-icebreak",false,"p1","","unsupported card effect \"area-attack\"",false],
+  ["card","area-attack","on-icebreak",true,"p1","","unsupported card effect \"area-attack\"",false],
+  ["card","custom","on-icebreak",false,"p1","","unsupported card effect \"custom\"",false],
+  ["card","custom","on-icebreak",true,"p1","","unsupported card effect \"custom\"",false],
+  ["card","draw-cards","on-icebreak",false,"p1","","unsupported card effect \"draw-cards\"",false],
+  ["card","draw-cards","on-icebreak",true,"p1","","unsupported card effect \"draw-cards\"",false],
   ["card","gain-bonus","on-icebreak",false,"p1","gain-bonus","",true],
   ["card","gain-bonus","on-icebreak",true,"p1","gain-bonus","",true],
-  ["card","gain-control-card","on-icebreak",false,"p1","","",false],
-  ["card","gain-control-card","on-icebreak",true,"p1","","",false],
+  ["card","gain-control-card","on-icebreak",false,"p1","","unsupported card effect \"gain-control-card\"",false],
+  ["card","gain-control-card","on-icebreak",true,"p1","","unsupported card effect \"gain-control-card\"",false],
   ["card","gain-target-control","on-icebreak",false,"p1","","",false],
   ["card","gain-target-control","on-icebreak",true,"p1","","",false],
-  ["card","modify-ice","on-icebreak",false,"p1","","",false],
-  ["card","modify-ice","on-icebreak",true,"p1","","",false],
+  ["card","modify-ice","on-icebreak",false,"p1","","unsupported card effect \"modify-ice\"",false],
+  ["card","modify-ice","on-icebreak",true,"p1","","unsupported card effect \"modify-ice\"",false],
   ["card","place-pawn","on-icebreak",false,"p1","","",false],
   ["card","place-pawn","on-icebreak",true,"p1","place-pawn","",true],
-  ["card","sacrifice-pawn","on-icebreak",false,"p1","","",false],
-  ["card","sacrifice-pawn","on-icebreak",true,"p1","","",false],
+  ["card","sacrifice-pawn","on-icebreak",false,"p1","","unsupported card effect \"sacrifice-pawn\"",false],
+  ["card","sacrifice-pawn","on-icebreak",true,"p1","","unsupported card effect \"sacrifice-pawn\"",false],
   ["card","gain-bonus","on-icebreak",true,"","","",false],
   ["card","place-pawn","on-icebreak",true,"","","",false],
 ];
@@ -169,11 +171,54 @@ test("effect dispatch characterization matches the shared table",()=>{
   expect(problems).toEqual([]);
 });
 
-test("reserved effect kinds stay inert",()=>{
+/** Canonical data with fresh block and card arrays, plus the index of the Central Core (which authors no effects). */
+function failClosedData():{gd:GameData;core:number}{
+  canonical??=loadDefault("speedrunners");
+  const gd={...canonical,blocks:[...canonical.blocks],cards:[...canonical.cards]} as GameData,core=gd.blocks.findIndex(block=>block.isCentralCore);
+  if(core<0)throw new Error("fail-closed fixture needs a Central Core");
+  if(gd.blocks[core]!.effects?.inCybernet!==undefined || gd.blocks[core]!.effects?.underControl!==undefined)throw new Error("fail-closed fixture expects a Central Core without effects");
+  return {gd,core};
+}
+const setBlockSlot=(gd:GameData,at:number,trigger:string,effect:BlockEffect)=>{gd.blocks[at]={...gd.blocks[at]!,effects:trigger==="inCybernet"?{inCybernet:effect}:{underControl:effect}};};
+const constructionError=(gd:GameData):string=>{try{newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42});return "";}catch(caught){return (caught as Error).message;}};
+const declaredOpsError=(gd:GameData):string=>{try{validateDeclaredOps(gd);return "";}catch(caught){return (caught as Error).message;}};
+
+// T-DATA-009 for every reserved catalog binding: dispatch throws "unsupported <surface> effect" without
+// changing state, and newGame rejects content declaring the kind in any binding trigger, even with
+// allowProvisional. Twin: TestReservedOpKindsFailClosed in impl/go/internal/engine/ops_characterization_test.go.
+test("reserved effect kinds fail closed",()=>{
   const reserved=readOpCatalog().bindings.filter(binding=>binding.disposition==="reserved");
   expect(reserved.length).toBeGreaterThan(0);
   for(const binding of reserved)for(const trigger of binding.triggers){
-    const row:Row=[binding.surface as "block"|"card",binding.kind,binding.surface==="block"?trigger:"on-icebreak",true,"p1","","",false];
-    expect({binding:`${binding.surface}/${binding.kind}@${trigger}`,...run(row)}).toEqual({binding:`${binding.surface}/${binding.kind}@${trigger}`,resolution:"",error:"",mutates:false});
+    const name=`${binding.surface}/${binding.kind}@${trigger}`,row:Row=[binding.surface as "block"|"card",binding.kind,binding.surface==="block"?trigger:"on-icebreak",true,"p1","","",false];
+    expect({name,...run(row)}).toEqual({name,resolution:"",error:`unsupported ${binding.surface} effect "${binding.kind}"`,mutates:false});
+    const {gd,core}=failClosedData();
+    let want=`unsupported card effect "${binding.kind}"`;
+    if(binding.surface==="block"){setBlockSlot(gd,core,trigger,{...EFFECTS[binding.kind],kind:binding.kind} as BlockEffect);want=`unsupported block effect "${binding.kind}" on ${trigger}`;}
+    else gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{kind:binding.kind,trigger} as CardEffect]});
+    expect({name,error:constructionError(gd)}).toEqual({name,error:want});
   }
+});
+
+// The remaining fail-closed cases (T-DATA-009). Twin: TestValidateDeclaredOps.
+test("validateDeclaredOps fails closed",()=>{
+  const base=failClosedData(),coreId=base.gd.blocks[base.core]!.id;
+  expect(declaredOpsError(base.gd)).toBe("");
+  const cases:readonly [name:string,edit:(gd:GameData,core:number)=>void,want:string][]=[
+    ["string-form id",(gd,core)=>setBlockSlot(gd,core,"underControl","sp-hacktivism"),`legacy block effect id "sp-hacktivism" on ${coreId} is supported only by the provisional-v1 fixture`],
+    ["unknown block kind",(gd,core)=>setBlockSlot(gd,core,"inCybernet",{kind:"no-such-kind"} as unknown as BlockEffect),`unsupported block effect "no-such-kind" on inCybernet`],
+    ["bound kind outside its triggers",(gd,core)=>setBlockSlot(gd,core,"underControl",{kind:"gain-bonus-all-players",amount:1} as BlockEffect),`unsupported block effect "gain-bonus-all-players" on underControl`],
+    ["bound kind inside its triggers",(gd,core)=>setBlockSlot(gd,core,"inCybernet",{kind:"gain-bonus-all-players",amount:1} as BlockEffect),""],
+    ["delegated card kind",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{kind:"gain-target-control",trigger:"on-attach"} as CardEffect]});},""],
+    ["unknown card kind",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{kind:"no-such-kind"} as unknown as CardEffect]});},`unsupported card effect "no-such-kind"`],
+    ["null block slot",(gd,core)=>setBlockSlot(gd,core,"inCybernet",null as unknown as BlockEffect),""],
+    ["kind-less card effect",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{trigger:"on-play"} as unknown as CardEffect]});},`unsupported card effect ""`],
+  ];
+  for(const [name,edit,want] of cases){
+    const {gd,core}=failClosedData();edit(gd,core);
+    expect({name,error:declaredOpsError(gd)}).toEqual({name,error:want});
+  }
+  const fixture=failClosedData();
+  setBlockSlot(fixture.gd,fixture.core,"underControl",{kind:"custom"} as BlockEffect);
+  expect(constructionError({...fixture.gd,regressionFixture:"provisional-v1"})).toBe("");
 });

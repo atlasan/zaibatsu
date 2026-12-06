@@ -56,14 +56,15 @@ func placePawnEffect(s *domain.GameState, gd *domain.GameData, playerID string, 
 }
 
 // applyTypedBlockEffect dispatches a typed block effect through the op registry (ADR-0027).
-// Kinds with no bound op (reserved schema kinds) stay inert until T-DATA-009.
+// A kind with no bound op (reserved or unknown) fails closed (T-DATA-009); NewGame already
+// rejects it in content, so this guards direct callers.
 func applyTypedBlockEffect(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, effect *domain.BlockEffect, sinks ...*[]EngineEvent) (*EffectResolution, error) {
 	if effect == nil {
 		return nil, nil
 	}
 	op := boundOp(OpSurfaceBlock, effect.Kind)
 	if op == nil {
-		return nil, nil // legacy default branch: reserved kinds stay inert until T-DATA-009
+		return nil, fmt.Errorf("unsupported block effect %q", effect.Kind)
 	}
 	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceBlock, Trigger: string(trigger), Coord: &coord, Events: phaseEventSink(sinks)}
 	if placed := s.Cybernet.At(coord); placed != nil {
@@ -167,12 +168,15 @@ func cardEffectsForTrigger(gd *domain.GameData, cardID, trigger string) []domain
 }
 
 // applyCardEffect dispatches one authored card effect through the op registry (ADR-0027).
-// Reserved kinds and the delegated gain-target-control (resolved by attach.go) have no bound op and
-// stay inert here until T-DATA-009.
+// A delegated kind (gain-target-control, resolved by attach.go) is skipped; any other kind with no
+// bound op (reserved or unknown) fails closed (T-DATA-009).
 func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord, effect domain.CardEffect) (*EffectResolution, error) {
 	op := boundOp(OpSurfaceCard, effect.Kind)
 	if op == nil {
-		return nil, nil // legacy default branch: reserved and delegated kinds stay inert until T-DATA-009
+		if delegatedOpKinds[opBindingKey{OpSurfaceCard, effect.Kind}] != "" {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("unsupported card effect %q", effect.Kind)
 	}
 	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCard, Trigger: trigger, SourceID: cardID, Actor: playerID, Coord: coord, Events: phaseEventSink(nil)}
 	return op.Resolve(ctx, OpEffect{Card: &effect})

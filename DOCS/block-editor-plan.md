@@ -140,6 +140,14 @@ engines until exported data has passed the existing source/provenance review.
 The typed card form now preserves `attach.attackModifier` as an integer Delete
 skull modifier; both engines add it automatically with source space modifiers.
 
+Reserved effect kinds stay authorable in both forms, because the schema enums
+keep them, but the engines now fail closed on them (T-DATA-009). The `/play/`
+sandbox and Test Lab construct games through the engine, so a session whose
+data uses a reserved block or card kind, an unknown kind, a bound block kind on
+a slot its catalog binding does not list, or a legacy string block effect id is
+rejected at `newGame`. The frozen provisional-v1 fixture is the only exception.
+Treat these kinds as review-only intent until an op implements them.
+
 ## Source-foundation integration
 
 The action-card editor retains typed arrow exceptions and step modifiers. The shared coverage endpoint includes the generated rule/component checklist. Canonical promotion remains governed by source, mirrored test and provisional-status gates; editor capability alone is not runtime completeness. See the operator README for the current source-foundation scenario and fields.

@@ -1,5 +1,5 @@
 import type {EngineEvent} from "./index.ts";
-import {boundOp} from "./ops-registry.ts";
+import {DELEGATED_OP_KINDS,boundOp} from "./ops-registry.ts";
 import { setPawnControl } from "./control.ts";
 import { gainPawnControl } from "./control-markers.ts";
 import type { Coord } from "../domain/hex.ts";
@@ -69,7 +69,11 @@ export function placePawnEffect(
   return { kind: "place-pawn", pawn };
 }
 
-/** Dispatches a typed block effect through the op registry (ADR-0027); kinds with no bound op stay inert until T-DATA-009. */
+/**
+ * Dispatches a typed block effect through the op registry (ADR-0027). A kind with no bound op
+ * (reserved or unknown) fails closed (T-DATA-009); newGame already rejects it in content, so this
+ * guards direct callers. A kind-less effect stays inert, as Go's Kind == "" does.
+ */
 function applyTypedBlockEffect(
   s: GameState,
   gd: GameData,
@@ -78,9 +82,9 @@ function applyTypedBlockEffect(
   effect: Exclude<BlockEffect, string> | undefined,
   events:EngineEvent[],
 ): EffectResolution | undefined {
-  if (!effect) return undefined;
+  if (!effect || !effect.kind) return undefined;
   const op = boundOp("block", effect.kind);
-  if (!op) return undefined; // legacy default branch: reserved kinds stay inert until T-DATA-009
+  if (!op) throw new Error(`unsupported block effect "${effect.kind}"`);
   const placed = s.cybernet.at(coord);
   return op.resolve({state:s,data:gd,surface:"block",trigger,sourceId:placed?.blockId ?? "",actor:placed?.ownerId ?? "",coord,events},{block:effect});
 }
@@ -136,8 +140,9 @@ function cardEffectsForTrigger(
 }
 
 /**
- * Dispatches one authored card effect through the op registry (ADR-0027). Reserved kinds and the
- * delegated gain-target-control (resolved by attach.ts) have no bound op and stay inert until T-DATA-009.
+ * Dispatches one authored card effect through the op registry (ADR-0027). A delegated kind
+ * (gain-target-control, resolved by attach.ts) is skipped; any other kind with no bound op
+ * (reserved or unknown) fails closed (T-DATA-009).
  */
 function applyCardEffect(
   s: GameState,
@@ -149,7 +154,11 @@ function applyCardEffect(
   effect: CardEffect,
 ): EffectResolution | undefined {
   const op = boundOp("card", effect.kind);
-  return op?.resolve({state:s,data:gd,surface:"card",trigger,sourceId:cardId,actor:playerId,coord,events:[]},{card:effect});
+  if (!op) {
+    if (DELEGATED_OP_KINDS.has(`card/${effect.kind}`)) return undefined;
+    throw new Error(`unsupported card effect "${effect.kind??""}"`);
+  }
+  return op.resolve({state:s,data:gd,surface:"card",trigger,sourceId:cardId,actor:playerId,coord,events:[]},{card:effect});
 }
 
 export function applyCardEffectsForTrigger(

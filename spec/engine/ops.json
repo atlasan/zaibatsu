@@ -1710,7 +1710,7 @@
         "underControl"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "block",
@@ -1757,7 +1757,7 @@
         "underControl"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "block",
@@ -1804,7 +1804,7 @@
         "underControl"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "block",
@@ -1814,7 +1814,7 @@
         "underControl"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "block",
@@ -1886,7 +1886,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "card",
@@ -1901,7 +1901,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "card",
@@ -1916,7 +1916,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "card",
@@ -1931,7 +1931,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "card",
@@ -1961,7 +1961,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "card",
@@ -1989,7 +1989,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     },
     {
       "surface": "card",
@@ -2019,7 +2019,7 @@
         "on-attach"
       ],
       "disposition": "reserved",
-      "note": "schema enum only: inert at dispatch until T-DATA-009 rejects it"
+      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
     }
   ],
   "predicates": [],

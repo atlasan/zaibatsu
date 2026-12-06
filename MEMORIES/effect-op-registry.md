@@ -2,7 +2,7 @@
 title: Effect ops live one per file and match the shared catalog
 type: decision
 ---
-Typed effects dispatch through an op registry in each mirror (ADR-0027). Each op has one file per mirror: Go `impl/go/internal/engine/op_<snake_id>.go` registers from `init()` via `registerOp`, and TS `impl/ts/src/engine/op-<id>.ts` exports `op = defineOp(...)` listed in `ops-index.ts`. A binding table maps `(surface, kind)` to an op. Reserved kinds stay inert until T-DATA-009. `spec/engine/ops.json` is the catalog, and both registries must equal it (`TestOpRegistryMatchesCatalog`, `impl/ts/test/ops-catalog.test.ts`). `tools/ops-lib.ts` checks it from validate-spec.
+Typed effects dispatch through an op registry in each mirror (ADR-0027). Each op has one file per mirror: Go `impl/go/internal/engine/op_<snake_id>.go` registers from `init()` via `registerOp`, and TS `impl/ts/src/engine/op-<id>.ts` exports `op = defineOp(...)` listed in `ops-index.ts`. A binding table maps `(surface, kind)` to an op. Reserved, unknown and string-form kinds fail closed outside the provisional-v1 fixture (`validateDeclaredOps`, T-DATA-009); delegated card kinds are accepted. `spec/engine/ops.json` is the catalog, and both registries must equal it (`TestOpRegistryMatchesCatalog`, `impl/ts/test/ops-catalog.test.ts`). `tools/ops-lib.ts` checks it from validate-spec.
 
 **Why:** One shared switch per mirror gave no proof that both languages handled the same kinds. A per-op file lets parallel agents add or port effects without conflicts, and the catalog makes every schema kind's disposition explicit.
 

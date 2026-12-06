@@ -248,3 +248,7 @@ Current protocol/checksum: source-v21 / source-v21/cleaner-b-placement. Continue
 ## Effect-op registry constructor precedence (T-DATA-008)
 
 Delivery note: constructor precedence is now the same in both mirrors, with no coverage change. Content that breaks several constructor checks reports the same first error in both mirrors: block validators follow `spec/engine/ops.json` `blockValidatorOrder`, elimination prevention is checked before phase effects, and provisional content is checked after the player count. No rule, component or mode status changes. The protocol stays source-v21.
+
+## Effect-op registry fail closed (T-DATA-009)
+
+Accepted-gap change: reserved effect kinds are now rejected instead of silently skipped. Outside the frozen `provisional-v1` fixture, both mirrors reject at construction, in every profile, a block effect that is a legacy string-form id, has no bound op (`all-players`, `custom`, `gain-control-card`, `modify-ice` or an unknown kind) or sits on a slot its binding does not list. They also reject a card effect kind that is neither bound nor delegated (`all-players`, `area-attack`, `custom`, `draw-cards`, `gain-control-card`, `modify-ice`, `sacrifice-pawn`). Dispatch errors on the same kinds. Rule text that would need these kinds therefore stays unimplemented and visibly unsupported, never partially executed. No canonical record uses them, so no rule, component or mode status changes. Virus (`gain-target-control`, delegated to the attachment path) stays accepted. The protocol stays source-v21.

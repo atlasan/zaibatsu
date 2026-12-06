@@ -45,7 +45,8 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   never registered).
 - **Binding**: `(surface, kind)` mapped to a disposition:
   - `op`: dispatched to the named op;
-  - `reserved`: schema enum only, inert until T-DATA-009 rejects it;
+  - `reserved`: schema enum only; the engines reject it at construction and
+    dispatch (T-DATA-009);
   - `delegated`: resolved by another engine path;
   - `legacy`: still on its old dispatcher.
 - **Binding triggers** equal exactly what the kind's constructor validator
