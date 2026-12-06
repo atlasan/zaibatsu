@@ -5,6 +5,7 @@ import type {OpDef,PredicateDef} from "./ops-define.ts";
 // ops:imports:begin
 import {op as areaAttack} from "./op-area-attack.ts";
 import {op as attackPawn} from "./op-attack-pawn.ts";
+import {op as choice} from "./op-choice.ts";
 import {op as collectBlockBonus} from "./op-collect-block-bonus.ts";
 import {op as controllerCore} from "./op-controller-core.ts";
 import {op as discardHandsAboveMarkers} from "./op-discard-hands-above-markers.ts";
@@ -13,6 +14,7 @@ import {op as discardPerControlledPawn} from "./op-discard-per-controlled-pawn.t
 import {op as forEach} from "./op-for-each.ts";
 import {op as gainBonus} from "./op-gain-bonus.ts";
 import {op as gainBonusAllPlayers} from "./op-gain-bonus-all-players.ts";
+import {op as optional} from "./op-optional.ts";
 import {op as placeBlockBonus} from "./op-place-block-bonus.ts";
 import {op as placeControlledPawn} from "./op-place-controlled-pawn.ts";
 import {op as placeNeutralPawn} from "./op-place-neutral-pawn.ts";
@@ -29,6 +31,7 @@ export function builtinOps():readonly OpDef[]{
     // ops:list:begin
     areaAttack,
     attackPawn,
+    choice,
     collectBlockBonus,
     controllerCore,
     discardHandsAboveMarkers,
@@ -37,6 +40,7 @@ export function builtinOps():readonly OpDef[]{
     forEach,
     gainBonus,
     gainBonusAllPlayers,
+    optional,
     placeBlockBonus,
     placeControlledPawn,
     placeNeutralPawn,

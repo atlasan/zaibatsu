@@ -18,6 +18,8 @@ const (
 	BlockEffectUnderControl BlockEffectTrigger = "underControl"
 )
 
+// EffectResolution is what one resolved effect did. Kind "pending-effect-choice" (T-DATA-014) means an
+// effect choice (`choice`, `optional`) opened a PendingChoice and nothing else happened yet.
 type EffectResolution struct {
 	PlayerIDs []string            `json:"playerIds,omitempty"`
 	Kind      string              `json:"kind"`
@@ -113,6 +115,9 @@ func applyTypedBlockEffect(s *domain.GameState, gd *domain.GameData, coord domai
 	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceBlock, Trigger: string(trigger), Coord: &coord, Events: phaseEventSink(sinks)}
 	if placed := s.Cybernet.At(coord); placed != nil {
 		ctx.SourceID, ctx.Actor = placed.BlockID, placed.OwnerID
+		if trigger != "" {
+			ctx.Address = blockSlotAddress(placed.BlockID, string(trigger))
+		}
 	}
 	if effect.Node != nil {
 		return resolveEffectNode(ctx, effect.Node)
@@ -378,19 +383,16 @@ func ApplyBlockEffectForTrigger(s *domain.GameState, gd *domain.GameData, coord 
 	}
 }
 
-func cardEffectsForTrigger(gd *domain.GameData, cardID, trigger string) []domain.CardEffect {
+// cardEffectsForTrigger lists the indices of the card's effects for trigger (absent: "on-play"), in order.
+func cardEffectsForTrigger(gd *domain.GameData, cardID, trigger string) []int {
 	card := cardByID(gd, cardID)
 	if card == nil {
 		return nil
 	}
-	out := []domain.CardEffect{}
-	for _, effect := range card.Effects {
-		effectTrigger := effect.Trigger
-		if effectTrigger == "" {
-			effectTrigger = "on-play"
-		}
-		if effectTrigger == trigger {
-			out = append(out, effect)
+	out := []int{}
+	for i, effect := range card.Effects {
+		if cardEffectTrigger(effect) == trigger {
+			out = append(out, i)
 		}
 	}
 	return out
@@ -399,9 +401,9 @@ func cardEffectsForTrigger(gd *domain.GameData, cardID, trigger string) []domain
 // applyCardEffect dispatches one authored card effect through the op registry (ADR-0027).
 // A delegated kind (gain-target-control, resolved by attach.go) is skipped; any other kind with no
 // bound op (reserved or unknown) fails closed (T-DATA-009).
-// A vocabulary node resolves through resolveEffectNode (T-DATA-011).
-func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord, effect domain.CardEffect) (*EffectResolution, error) {
-	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCard, Trigger: trigger, SourceID: cardID, Actor: playerID, Coord: coord, Events: phaseEventSink(nil)}
+// A vocabulary node resolves through resolveEffectNode (T-DATA-011), addressed by the effect's index (T-DATA-014).
+func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord, index int, effect domain.CardEffect) (*EffectResolution, error) {
+	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCard, Trigger: trigger, SourceID: cardID, Actor: playerID, Coord: coord, Address: cardEffectAddress(cardID, trigger, index), Events: phaseEventSink(nil)}
 	if effect.Node != nil {
 		return resolveEffectNode(ctx, effect.Node)
 	}
@@ -416,12 +418,17 @@ func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID,
 }
 
 func ApplyCardEffectsForTrigger(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord) ([]*EffectResolution, error) {
-	effects := cardEffectsForTrigger(gd, cardID, trigger)
-	out := make([]*EffectResolution, 0, len(effects))
-	for _, effect := range effects {
-		resolution, err := applyCardEffect(s, gd, playerID, cardID, trigger, coord, effect)
+	indices := cardEffectsForTrigger(gd, cardID, trigger)
+	out := make([]*EffectResolution, 0, len(indices))
+	for k, index := range indices {
+		effect := cardByID(gd, cardID).Effects[index]
+		resolution, err := applyCardEffect(s, gd, playerID, cardID, trigger, coord, index, effect)
 		if err != nil {
 			return nil, err
+		}
+		// An open effect choice must be the trigger's last effect (construction enforces it, T-DATA-014).
+		if resolution != nil && resolution.Kind == "pending-effect-choice" && k < len(indices)-1 {
+			return nil, fmt.Errorf("card %s: %w", cardID, suspendingCardEffectError(registeredOp(effect.Node.Op), trigger))
 		}
 		if resolution != nil {
 			out = append(out, resolution)

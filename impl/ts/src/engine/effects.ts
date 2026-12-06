@@ -1,6 +1,7 @@
 import type {EngineEvent} from "./index.ts";
 import {DELEGATED_OP_KINDS,boundOp,checkCondition,conditionHolds,registeredOp} from "./ops-registry.ts";
 import type {OpContext,OpDef,OpEffect,OpSurface} from "./ops-define.ts";
+import {blockSlotAddress,cardEffectAddress,suspendingCardEffectError} from "./effect-choice.ts";
 import {decodeEffectNode} from "../domain/effect-node.ts";
 import { setPawnControl } from "./control.ts";
 import { gainPawnControl } from "./control-markers.ts";
@@ -40,7 +41,9 @@ export type EffectResolution =
    * A composed resolution: a `sequence` (T-DATA-011) lists its defined step resolutions in order; a `for-each`
    * (T-DATA-013) lists every iteration's, in iteration order.
    */
-  | { kind: "sequence" | "for-each"; steps: EffectResolution[] };
+  | { kind: "sequence" | "for-each"; steps: EffectResolution[] }
+  /** An effect choice (`choice`, `optional`) opened a PendingChoice and nothing else happened yet (T-DATA-014). */
+  | { kind: "pending-effect-choice" };
 
 /**
  * Flattens a resolution into its primitive resolutions in order: a composed resolution (`sequence`,
@@ -106,7 +109,7 @@ function applyTypedBlockEffect(
 ): EffectResolution | undefined {
   if (!effect || (!effect.kind && effect.op === undefined)) return undefined;
   const placed = s.cybernet.at(coord);
-  const ctx:OpContext={state:s,data:gd,surface:"block",trigger,sourceId:placed?.blockId ?? "",actor:placed?.ownerId ?? "",coord,events};
+  const ctx:OpContext={state:s,data:gd,surface:"block",trigger,sourceId:placed?.blockId ?? "",actor:placed?.ownerId ?? "",coord,events,...(placed && trigger?{address:blockSlotAddress(placed.blockId,trigger)}:{})};
   if (effect.op !== undefined) return resolveEffectNode(ctx, effect);
   const op = boundOp("block", effect.kind);
   if (!op) throw new Error(`unsupported block effect "${effect.kind}"`);
@@ -238,20 +241,21 @@ export function applyBlockEffectForTrigger(
   return applyTypedBlockEffect(s, gd, coord, trigger, effect, events);
 }
 
+/** The indices of the card's effects for trigger (absent: "on-play"), in order. */
 function cardEffectsForTrigger(
   gd: GameData,
   cardId: string,
   trigger: CardEffectTrigger,
-): CardEffectEntry[] {
+): number[] {
   const card = gd.cards.find((entry) => entry.id === cardId);
-  return (card?.effects ?? []).filter((effect) => (effect.trigger || "on-play") === trigger);
+  return (card?.effects ?? []).flatMap((effect, index) => (effect.trigger || "on-play") === trigger ? [index] : []);
 }
 
 /**
  * Dispatches one authored card effect through the op registry (ADR-0027). A delegated kind
  * (gain-target-control, resolved by attach.ts) is skipped; any other kind with no bound op
  * (reserved or unknown) fails closed (T-DATA-009). A vocabulary node resolves through
- * resolveEffectNode (T-DATA-011).
+ * resolveEffectNode (T-DATA-011), addressed by the effect's index (T-DATA-014).
  */
 function applyCardEffect(
   s: GameState,
@@ -260,9 +264,10 @@ function applyCardEffect(
   cardId: string,
   trigger: CardEffectTrigger,
   coord: Coord | undefined,
+  index: number,
   effect: CardEffectEntry,
 ): EffectResolution | undefined {
-  const ctx:OpContext={state:s,data:gd,surface:"card",trigger,sourceId:cardId,actor:playerId,coord,events:[]};
+  const ctx:OpContext={state:s,data:gd,surface:"card",trigger,sourceId:cardId,actor:playerId,coord,address:cardEffectAddress(cardId,trigger,index),events:[]};
   if (effect.op !== undefined) return resolveEffectNode(ctx, effect);
   const op = boundOp("card", effect.kind);
   if (!op) {
@@ -280,7 +285,13 @@ export function applyCardEffectsForTrigger(
   trigger: CardEffectTrigger,
   coord?: Coord,
 ): EffectResolution[] {
-  return cardEffectsForTrigger(gd, cardId, trigger)
-    .map((effect) => applyCardEffect(s, gd, playerId, cardId, trigger, coord, effect))
-    .filter((effect): effect is EffectResolution => !!effect);
+  const indices = cardEffectsForTrigger(gd, cardId, trigger), out: EffectResolution[] = [];
+  for (const [k, index] of indices.entries()) {
+    const effect = gd.cards.find((entry) => entry.id === cardId)!.effects![index]!;
+    const resolution = applyCardEffect(s, gd, playerId, cardId, trigger, coord, index, effect);
+    // An open effect choice must be the trigger's last effect (construction enforces it, T-DATA-014).
+    if (resolution?.kind === "pending-effect-choice" && k < indices.length - 1) throw new Error(`card ${cardId}: ${suspendingCardEffectError(registeredOp(effect.op!)!, trigger).message}`);
+    if (resolution) out.push(resolution);
+  }
+  return out;
 }

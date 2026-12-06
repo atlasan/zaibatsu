@@ -498,7 +498,7 @@ export interface PendingChoice {
   spaceId?:string;
   id: string;
   playerId: string;
-  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path";
+  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice";
   movement?: {roll:number[];budget:number;origin:{coord:import("./hex.ts").Coord;spaceId:string};movementIndex:number;movementKey:string;stealth:boolean};
   blockId?: string;
   reference?: import("./hex.ts").Coord;

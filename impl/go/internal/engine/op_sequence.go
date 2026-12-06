@@ -3,7 +3,7 @@ package engine
 import "fmt"
 
 // Effect op sequence (ADR-0027, T-DATA-011): a composer that resolves its `steps` child nodes in order
-// on the same surface and context, stopping at the first error (the action's state rollback undoes
+// on the same surface and context (each step addressed by its own node address, T-DATA-014), stopping at the first error (the action's state rollback undoes
 // earlier steps). Its resolution lists the non-nil step resolutions; effectLeaves flattens them for
 // callers that emit caller events. Steps must never suspend (validateEffectNode; no continuation stack
 // yet, T-DATA-024). Catalog: spec/engine/ops.json (sequence). Mirror: impl/ts/src/engine/op-sequence.ts.
@@ -23,13 +23,15 @@ func init() {
 				return nil, err
 			}
 			out := &EffectResolution{Kind: "sequence", Steps: []*EffectResolution{}}
-			for _, step := range steps {
+			for i, step := range steps {
 				if child := registeredOp(step.Op); child != nil {
 					if err := composerStepError(op, child); err != nil {
 						return nil, err
 					}
 				}
-				resolution, err := resolveEffectNode(ctx, step)
+				stepCtx := *ctx
+				stepCtx.Address = childNodeAddress(ctx.Address, "steps", i)
+				resolution, err := resolveEffectNode(&stepCtx, step)
 				if err != nil {
 					return nil, err
 				}

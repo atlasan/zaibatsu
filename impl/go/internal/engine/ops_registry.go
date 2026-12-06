@@ -89,6 +89,11 @@ type OpContext struct {
 	Actor    string         // block: owner of the placed block ("" if none); card: the playing player
 	Coord    *domain.Coord  // block: always set; card: caller-supplied, may be nil
 	Events   *[]EngineEvent // never nil: phaseEventSink(sinks), computed once per dispatch
+	// Address is the node address of the effect node being resolved,
+	// "<surface>:<recordId>:<trigger>#<json-pointer>" (effect_choice.go): set for a block slot or card
+	// effect and passed down to composer children with their own pointer; "" for a direct ApplyBlockEffect
+	// and for a legacy descriptor. An effect choice records it to re-resolve its node (T-DATA-014).
+	Address string
 }
 
 // RNG is the only randomness an op may use. Migrated ops keep reading State.RNG verbatim.
@@ -331,7 +336,9 @@ func opBindingAllows(op *OpDef, surface OpSurface, kind, trigger string) bool {
 // validateDeclaredOps fails closed on content the engine cannot execute (T-DATA-009): a block slot
 // whose kind has no bound op (reserved or unknown) or whose binding does not list that slot, a
 // legacy string-form block effect id (supported only by the provisional-v1 fixture), and a card
-// effect kind that is neither bound nor delegated. Card triggers are not checked here: attachment
+// effect kind that is neither bound nor delegated, a card effect node that can suspend (an effect
+// choice, T-DATA-014) followed by another effect for its trigger, and a block underControl effect choice
+// alongside any card on-icebreak effect (effectChoiceIcebreakError). Card triggers are not checked here: attachment
 // timing stays governed by SupportsAttachmentTiming. NewGame calls it outside the regression
 // fixture, in every mode. Mirror: validateDeclaredOps in impl/ts/src/engine/ops-registry.ts.
 func validateDeclaredOps(gd *domain.GameData) error {
@@ -360,10 +367,13 @@ func validateDeclaredOps(gd *domain.GameData) error {
 		}
 	}
 	for _, card := range gd.Cards {
-		for _, e := range card.Effects {
+		for i, e := range card.Effects {
 			if e.Node != nil {
 				if err := validateEffectNode(OpSurfaceCard, e.Trigger, e.Node, nil); err != nil {
 					return fmt.Errorf("card %s: %w", card.ID, err)
+				}
+				if op := registeredOp(e.Node.Op); op.Suspends != OpSuspendsNever && laterCardEffectForTrigger(card, i) {
+					return fmt.Errorf("card %s: %w", card.ID, suspendingCardEffectError(op, cardEffectTrigger(e)))
 				}
 				continue
 			}
@@ -372,7 +382,25 @@ func validateDeclaredOps(gd *domain.GameData) error {
 			}
 		}
 	}
-	return nil
+	return effectChoiceIcebreakError(gd)
+}
+
+// cardEffectTrigger is a card effect's trigger, "on-play" when absent.
+func cardEffectTrigger(e domain.CardEffect) string {
+	if e.Trigger == "" {
+		return "on-play"
+	}
+	return e.Trigger
+}
+
+// laterCardEffectForTrigger reports whether card has an effect after index i with the same trigger.
+func laterCardEffectForTrigger(card domain.ActionCard, i int) bool {
+	for _, later := range card.Effects[i+1:] {
+		if cardEffectTrigger(later) == cardEffectTrigger(card.Effects[i]) {
+			return true
+		}
+	}
+	return false
 }
 
 // blockValidatorOwning names the whole-block constructor validator that owns op id, or "".
@@ -390,7 +418,8 @@ func blockValidatorOwning(id string) string {
 // card effects). parent is the composer whose step node is, or nil for a slot or card effect. It
 // rejects: an unregistered op; a composer step the composer cannot run (composerStepError: it can
 // suspend, or it is not actor-scoped under for-each); a trigger on a block slot node or on a composer
-// step; a `when` the engine cannot evaluate or a `target` outside the op's selectors (nodeEffect,
+// step; an effect choice (`choice`, `optional`) on a block slot other than underControl
+// (effectChoiceSlotError, T-DATA-014); a `when` the engine cannot evaluate or a `target` outside the op's selectors (nodeEffect,
 // T-DATA-013); a primitive not bound on the surface, or (block) not bound on the slot; a primitive owned by a
 // whole-block constructor validator, which reads the legacy slot descriptor and so cannot police a
 // node (the ops it owns re-read that descriptor when they resolve); and params the descriptor
@@ -410,6 +439,9 @@ func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNo
 		return fmt.Errorf("composer %q step op %q must not carry a trigger", parent.ID, op.ID)
 	case parent == nil && surface == OpSurfaceBlock && node.Trigger != "":
 		return fmt.Errorf("block slot effect node op %q must not carry a trigger", op.ID)
+	}
+	if err := effectChoiceSlotError(op, surface, trigger); err != nil {
+		return err
 	}
 	if _, _, err := nodeEffect(surface, node); err != nil {
 		return err

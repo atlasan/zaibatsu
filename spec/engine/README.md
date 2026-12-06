@@ -84,7 +84,10 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
 - **`class`**: `primitive` (reached through bindings or as an effect node leaf)
   or `composer` (no binding; reached only as an effect node, with `nodeParams`
   naming its array params of child nodes, e.g. `sequence` `steps`). **`suspends`**
-  is `never`, `pending-choice` or `batch`; composer steps must be `never`.
+  is `never`, `pending-choice` or `batch`; composer steps must be `never`. A
+  composer suspends only as an effect choice (`choice`, `optional`): `suspends:
+  "pending-choice"`, `choice: "effect-choice"`, `resolution:
+  "pending-effect-choice"` (T-DATA-014).
   Class, suspension and node params, and the `params` property names other
   than `trigger` (the only params an effect node naming the op may set), are
   compared with both registries (T-DATA-011).
@@ -96,7 +99,8 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   `params` and are never `0`, `false` or `""`, and it has no `validator`; a
   node `target` only from its op's `selectors`; `when` only with a catalogued
   predicate and matching params; no trigger on a block slot node or a composer
-  step; composer steps never suspend; and every named
+  step; composer steps never suspend; an effect choice only in a block's
+  `underControl` slot or last among its card trigger's effects; and every named
   op's `data` lists the record. `vocabularyErrors` requires the `vocab-*`
   `$defs` in `block.schema.json` and `action-card.schema.json` to equal the
   canonical copy and their effect `oneOf` to reference `vocab-node`.

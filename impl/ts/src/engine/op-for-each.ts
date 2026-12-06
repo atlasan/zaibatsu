@@ -1,6 +1,6 @@
 // Effect op for-each (ADR-0027, T-DATA-013): a composer that resolves its `steps` child nodes once per actor its
-// node `target` selects, rebinding only OpContext.actor (surface, trigger, source, coordinate and event sink are
-// unchanged):
+// node `target` selects, rebinding only OpContext.actor and, per step, OpContext.address (surface, trigger, source,
+// coordinate and event sink are unchanged):
 //   - each-player: every player once, in s.players order;
 //   - each-controlled-pawn: every player in s.players order, once per pawn they control (on the board or by a
 //     control card in their control zone; controlledPawnCount).
@@ -14,6 +14,7 @@ import {composerSteps,nodeEffect,type EffectResolution} from "./effects.ts";
 import {composerStepError,conditionHolds,registeredOp} from "./ops-registry.ts";
 import {requireBonusReserve} from "./bonus-pool.ts";
 import {controlledPawnCount} from "./block-discards.ts";
+import {childNodeAddress} from "./effect-choice.ts";
 import type {GameState} from "../domain/types.ts";
 
 /** The actor of each iteration a for-each selector picks, in order. Mirror: forEachActors in op_for_each.go. */
@@ -30,23 +31,23 @@ export const op=defineOp({
   resolve:(ctx,e)=>{
     if(!e.node)throw new Error(`composer "for-each" resolves only an effect node`);
     const self=registeredOp("for-each")!,steps=composerSteps(self,e.node),actors=forEachActors(ctx.state,e.node.target);
-    const planned:Array<{actor:string;op:OpDef;effect:OpEffect}>=[];
+    const planned:Array<{actor:string;address:string;op:OpDef;effect:OpEffect}>=[];
     let demand=0;
     for(const actor of actors){
       const iteration:OpContext={...ctx,actor};
-      for(const step of steps){
+      for(const [i,step] of steps.entries()){
         const {op:child,effect}=nodeEffect(ctx.surface,step);
         const stepError=composerStepError(self,child);
         if(stepError)throw stepError;
         if(!conditionHolds(iteration,step))continue;
         if(child.demand)demand+=child.demand(ctx.state,effect);
-        planned.push({actor,op:child,effect});
+        planned.push({actor,address:childNodeAddress(ctx.address,"steps",i),op:child,effect});
       }
     }
     requireBonusReserve(ctx.state,demand);
     const out:EffectResolution[]=[];
     for(const p of planned){
-      const resolution=p.op.resolve({...ctx,actor:p.actor},p.effect);
+      const resolution=p.op.resolve({...ctx,actor:p.actor,address:p.address},p.effect);
       if(resolution)out.push(resolution);
     }
     return {kind:"for-each",steps:out};

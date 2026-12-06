@@ -39,6 +39,13 @@ export interface OpContext{
   /** block: always set; card: caller-supplied, may be absent */
   readonly coord?:Coord;
   readonly events:EngineEvent[];
+  /**
+   * the node address of the effect node being resolved, "<surface>:<recordId>:<trigger>#<json-pointer>"
+   * (effect-choice.ts): set for a block slot or card effect and passed down to composer children with their own
+   * pointer; absent for a direct applyBlockEffect and for a legacy descriptor. An effect choice records it to
+   * re-resolve its node (T-DATA-014)
+   */
+  readonly address?:string;
 }
 /** Whether an op's effect may appear in official content for a use ("search"); T-DATA-006. */
 export interface OpEligibility{readonly use:"search";readonly block:Block;readonly effect:TypedBlockEffect;}

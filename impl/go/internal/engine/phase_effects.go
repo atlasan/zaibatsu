@@ -377,6 +377,11 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 		if err == nil {
 			err = ResumePhaseEffects(s, gd, &effects)
 		}
+	} else if choice.Kind == effectChoiceKind {
+		err = ResolveEffectChoice(s, gd, a, &effects)
+		if err == nil {
+			err = ResumePhaseEffects(s, gd, &effects)
+		}
 	} else if choice.Kind == "steal-card" {
 		err = ResolvePawnTheft(s, gd, a, &effects)
 		if err == nil {

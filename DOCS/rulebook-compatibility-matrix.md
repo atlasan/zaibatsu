@@ -256,3 +256,7 @@ Accepted-gap change: reserved effect kinds are now rejected instead of silently 
 ## Effect-op registry `for-each` and `when` (T-DATA-013)
 
 Capability note: effect nodes can now iterate over players or controlled pawns (`for-each`) and be guarded by a registered predicate (`when`, first predicate `actor-controls-pawns`), in both mirrors. No canonical record uses either yet, so no rule, component or mode status changes; adopting them for a printed effect is per-record Phase-5 work gated on its feature golden. The protocol stays source-v21.
+
+## Effect-op registry `choice` and `optional` (T-DATA-014)
+
+Capability note: effect nodes can now ask a player to choose one of several effects (`choice`) or to resolve one or decline (`optional`), in both mirrors, through a pending decision of kind `effect-choice` addressed by node path and answered with `option:<index>` or `skip`. No canonical record uses either yet, so no rule, component or mode status changes; adopting them for a printed "may" or "choose one" effect is per-record Phase-5 work gated on its feature golden. The protocol stays source-v21.

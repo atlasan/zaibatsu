@@ -1,6 +1,7 @@
 import {permittedAbilityTurn} from "./ability-turns.ts";
 import {blockDetachResponses} from "./block-detach.ts";
 import {blockAttackResponses} from "./block-attacks.ts";
+import {effectChoiceResponses} from "./effect-choice.ts";
 import {pawnTheftResponses} from "./pawn-phase-effects.ts";
 import {rebootDestinations} from "./reboot-destinations.ts";
 import {blockSacrificeOptions} from "./block-sacrifices.ts";
@@ -41,6 +42,7 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
   if(s.pendingBlockDiscards) {const id=viewerId??s.pendingChoice?.playerId,d=s.pendingBlockDiscards.decisions.find(d=>d.playerId===id && !d.submitted);return d?[{action:{type:"resolve-choice",playerId:d.playerId,choiceId:d.id,optionId:"discard"}}]:[];}
   if(s.pendingChoice?.kind==="block-detach")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:blockDetachResponses(s,gd)}];
   if(s.pendingChoice?.kind==="block-attack")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:blockAttackResponses(s,gd)}];
+  if(s.pendingChoice?.kind==="effect-choice")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:effectChoiceResponses(s,gd)}];
   if(s.pendingChoice?.kind==="steal-card")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:pawnTheftResponses(s,gd)}];
   if(s.pendingChoice?.kind==="space-discard") return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:spaceEffectResponses(s,gd)}];
   if(s.pendingChoice?.kind==="move-path") {const preview=movementChoicePreview(s,gd);return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id,optionId:"move"},...(preview.nextTargets.length?{targets:preview.nextTargets}:{}),...(preview.budget?{maxSteps:preview.budget}:{}),...(preview.canFinish?{responses:[{type:"resolve-choice",playerId:s.pendingChoice.playerId,choiceId:s.pendingChoice.id,optionId:"move"}]}:{})}];}

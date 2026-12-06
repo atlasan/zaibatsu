@@ -389,6 +389,92 @@
       ]
     },
     {
+      "id": "choice",
+      "class": "composer",
+      "status": "implemented",
+      "summary": "Ask the context actor (a block's controller in its underControl slot, or the playing player of a card) to pick one of the `options` effect nodes: open a PendingChoice of kind effect-choice whose effectId is the node address `<surface>:<recordId>:<trigger>#<json-pointer>`, re-resolved from GameData when answered. Responses are `option:<index>` for every option whose `when` holds and that resolves without error in a dry run on a cloned state; the choice cannot be declined, and with no option offered the node resolves to nothing. The chosen option resolves in the same context on the state the opening left. Options must never suspend.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "nodeParams": [
+        "options"
+      ],
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": "pending-effect-choice",
+      "choice": "effect-choice",
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [],
+      "provenance": "effect vocabulary composer (ADR-0027 addendum, T-DATA-014); no spec/data record authors effect nodes in Phase 4",
+      "data": [],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_choice.go",
+        "ts": "impl/ts/src/engine/op-choice.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_choice_test.go",
+            "contains": "TestOpChoiceSharedGolden"
+          },
+          {
+            "path": "impl/go/internal/engine/op_choice_test.go",
+            "contains": "TestOpChoiceRespondsAndResolvesByNodeAddress"
+          },
+          {
+            "path": "impl/go/internal/engine/op_choice_test.go",
+            "contains": "TestOpChoiceConstructionRejectsUnexecutableNodes"
+          },
+          {
+            "path": "impl/go/internal/engine/op_choice_test.go",
+            "contains": "TestEffectNodeAddressResolvesFromGameData"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-choice.test.ts",
+            "contains": "op choice: shared golden evidence"
+          },
+          {
+            "path": "impl/ts/test/op-choice.test.ts",
+            "contains": "op choice: responds and resolves by node address"
+          },
+          {
+            "path": "impl/ts/test/op-choice.test.ts",
+            "contains": "op choice: construction rejects unexecutable nodes"
+          },
+          {
+            "path": "impl/ts/test/op-choice.test.ts",
+            "contains": "effect node address: resolves from game data"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-choice.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "collect-block-bonus",
       "class": "primitive",
       "status": "implemented",
@@ -1660,6 +1746,76 @@
         },
         "order": 14
       }
+    },
+    {
+      "id": "optional",
+      "class": "composer",
+      "status": "implemented",
+      "summary": "Let the context actor (a block's controller in its underControl slot, or the playing player of a card) resolve one of the `options` effect nodes or decline: open a PendingChoice of kind effect-choice addressed by the node, as `choice` does. Responses are `skip` and `option:<index>` for every option whose `when` holds and that resolves without error in a dry run on a cloned state; with no option offered the node resolves to nothing. Options must never suspend.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "nodeParams": [
+        "options"
+      ],
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": "pending-effect-choice",
+      "choice": "effect-choice",
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [],
+      "provenance": "effect vocabulary composer (ADR-0027 addendum, T-DATA-014); no spec/data record authors effect nodes in Phase 4",
+      "data": [],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_optional.go",
+        "ts": "impl/ts/src/engine/op-optional.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_optional_test.go",
+            "contains": "TestOpOptionalSkipOrResolve"
+          },
+          {
+            "path": "impl/go/internal/engine/op_choice_test.go",
+            "contains": "TestOpChoiceSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-optional.test.ts",
+            "contains": "op optional: skip or resolve one option"
+          },
+          {
+            "path": "impl/ts/test/op-choice.test.ts",
+            "contains": "op choice: shared golden evidence"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-choice.json"
+      ],
+      "vectors": []
     },
     {
       "id": "place-block-bonus",

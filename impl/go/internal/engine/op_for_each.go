@@ -7,8 +7,8 @@ import (
 )
 
 // Effect op for-each (ADR-0027, T-DATA-013): a composer that resolves its `steps` child nodes once per
-// actor its node `target` selects, rebinding only OpContext.Actor (surface, trigger, source, coordinate
-// and event sink are unchanged):
+// actor its node `target` selects, rebinding only OpContext.Actor and, per step, OpContext.Address
+// (surface, trigger, source, coordinate and event sink are unchanged):
 //   - each-player: every player once, in s.Players order;
 //   - each-controlled-pawn: every player in s.Players order, once per pawn they control (on the board
 //     or by a control card in their control zone; ControlledPawnCount).
@@ -31,9 +31,10 @@ func init() {
 
 // forEachStep is one step resolution planned for one actor.
 type forEachStep struct {
-	actor  string
-	op     *OpDef
-	effect OpEffect
+	actor   string
+	address string
+	op      *OpDef
+	effect  OpEffect
 }
 
 func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
@@ -54,7 +55,7 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 	for _, actor := range actors {
 		iteration := *ctx
 		iteration.Actor = actor
-		for _, step := range steps {
+		for i, step := range steps {
 			child, effect, err := nodeEffect(ctx.Surface, step)
 			if err != nil {
 				return nil, err
@@ -70,7 +71,7 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			if child.Demand != nil {
 				demand += child.Demand(ctx.State, effect)
 			}
-			planned = append(planned, forEachStep{actor: actor, op: child, effect: effect})
+			planned = append(planned, forEachStep{actor: actor, address: childNodeAddress(ctx.Address, "steps", i), op: child, effect: effect})
 		}
 	}
 	if err := RequireBonusReserve(ctx.State, demand); err != nil {
@@ -79,7 +80,7 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 	out := &EffectResolution{Kind: "for-each", Steps: []*EffectResolution{}}
 	for _, p := range planned {
 		iteration := *ctx
-		iteration.Actor = p.actor
+		iteration.Actor, iteration.Address = p.actor, p.address
 		resolution, err := p.op.Resolve(&iteration, p.effect)
 		if err != nil {
 			return nil, err

@@ -5,7 +5,9 @@ export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
 export {cybernetControlMarkerCount} from "./block-hand-discards.ts";
 import {resolveBlockAttack} from "./block-attacks.ts";
+import {resolveEffectChoice} from "./effect-choice.ts";
 export {blockAttackResponses} from "./block-attacks.ts";
+export {effectChoiceResponses} from "./effect-choice.ts";
 import {validateAbilityTurn,permittedAbilityTurn,permittedAttackAssignment} from "./ability-turns.ts";
 import {validatePawnPhaseEffects,resolvePawnTheft} from "./pawn-phase-effects.ts";
 export {pawnTheftResponses} from "./pawn-phase-effects.ts";
@@ -131,7 +133,7 @@ export interface Action {
   type: ActionType;
   slotRef?: string;
   choiceId?: string;
-  optionId?: "attack" | "steal" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}`;
+  optionId?: "attack" | "steal" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}` | `option:${number}`;
   spaceId?: string;
   playerId?: string;
   joint?: boolean;
@@ -679,6 +681,7 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       const effects: EngineEvent[]=[];
       if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
+      else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="steal-card") {resolvePawnTheft(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="space-discard") {resolveSpaceEffect(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-sacrifice") resolveBlockSacrifice(s,gd,a,effects);

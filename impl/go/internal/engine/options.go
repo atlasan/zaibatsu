@@ -77,6 +77,9 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "block-attack" {
 		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: BlockAttackResponses(s, gd)}}
 	}
+	if s.PendingChoice != nil && s.PendingChoice.Kind == effectChoiceKind {
+		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: EffectChoiceResponses(s, gd)}}
+	}
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "steal-card" {
 		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: PawnTheftResponses(s, gd)}}
 	}

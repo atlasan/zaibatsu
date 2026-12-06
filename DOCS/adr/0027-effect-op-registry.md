@@ -47,6 +47,14 @@ Status unchanged (accepted). Point 4 of the vocabulary addendum is narrowed: a n
 2. **Iteration rebinds the actor only.** `for-each` resolves its steps once per selected actor in `s.Players` order, changing only the context actor, so its steps must be actor-scoped primitives (catalog `actorScoped`) that never suspend. It is atomic: actors, step guards and the summed step `Demand` are read before anything changes, and one `RequireBonusReserve` check rejects a shortfall before the first step resolves.
 3. **Predicates are registered like ops.** A `when` names a predicate registered from its own file per mirror (`predicate_<snake_id>.go` / `predicate-<id>.ts`) and catalogued under `predicates`; both registries must equal the catalog. Construction rejects an unknown predicate or invalid params; at resolution a node whose guard fails resolves to nothing. The first predicate, `actor-controls-pawns`, landed with `for-each`, its first consumer.
 
+## Addendum: choice and optional (T-DATA-014)
+
+Status unchanged (accepted). Effect nodes may now suspend for a player's decision.
+
+1. **A composer suspends only through an effect choice.** `choice` (pick one option) and `optional` (pick one option or `skip`) open a PendingChoice of kind `effect-choice` for the context actor; options are offered when their `when` holds and a dry run on a cloned state resolves them without error, so a `choice` (no `skip`) never strands its chooser. Options never suspend, so no composer nests a suspending node until a continuation stack exists (T-DATA-024).
+2. **Addressed by node path, re-resolved from data.** The pending choice's `effectId` is the composer node's address `"<surface>:<recordId>:<trigger>#<json-pointer>"` (pointer relative to the authored record). The response re-reads the node from `GameData`, so the state gains no field and existing snapshots are unchanged; the context carries the address (`OpContext.Address`), and composers pass each child its own.
+3. **Placement rules keep the chooser defined and the order honest.** On a block an effect choice belongs only in the `underControl` slot (its controller chooses); on a card it must be its trigger's last effect, because later effects would otherwise resolve before the answer; and a block whose `underControl` node suspends cannot coexist with a card `on-icebreak` effect, which a successful Icebreak resolves after it. Both engines and `tools/ops-lib.ts` enforce these rules.
+
 ## Addendum: behaviours (T-DATA-012)
 
 Status unchanged (accepted). Named reusable effects live in `spec/data/shared/behaviours.json`; content references one as `{use, with, trigger?, text?}` in a block slot or a card effect.

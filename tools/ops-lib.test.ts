@@ -328,6 +328,38 @@ test("ops catalog: for-each selectors, actor-scoped steps and when predicates ar
   expect(errorsAfter((catalog) => { predicates(catalog)[0]!.params = { type: "object", format: "x" }; })).toContain(`${OPS_CATALOG_PATH}: predicate actor-controls-pawns params uses unsupported schema keyword format`);
 });
 
+test("ops catalog: effect choices sit in underControl or last on their card trigger (T-DATA-014)", () => {
+  const blocksPath = "spec/data/speedrunners/blocks.json", cardsPath = "spec/data/speedrunners/action-cards.json";
+  const withBlockNode = (node: unknown, trigger: string): Record<string, string> => {
+    const blocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
+    blocks.blocks.find((entry) => entry.id === "server-farm")!.effects = { [trigger]: node };
+    return { [blocksPath]: canonical(blocks) };
+  };
+  const withCardEffects = (effects: unknown[]): Record<string, string> => {
+    const cards = JSON.parse(base(cardsPath)!) as { cards: Array<{ id: string; effects?: unknown[] }> };
+    cards.cards.find((entry) => entry.id === "move-1")!.effects = effects;
+    return { [cardsPath]: canonical(cards) };
+  };
+  const listData = (catalog: Catalog) => { for (const id of ["choice", "optional", "sequence", "place-pawn", "area-attack", "gain-bonus"]) (op(catalog, id).data as string[]).push("server-farm", "move-1"); };
+  const pawn = { op: "place-pawn", params: { target: "cracker" } };
+  const choice = { op: "choice", params: { options: [pawn, { op: "area-attack" }] } };
+  const optional = { op: "optional", trigger: "on-play", params: { options: [{ op: "gain-bonus", params: { amount: 2 } }] } };
+  expect(errorsAfter(listData, withBlockNode(choice, "underControl"))).toEqual([]);
+  expect(errorsAfter(listData, withCardEffects([{ kind: "gain-bonus", amount: 1 }, optional, { kind: "gain-bonus", amount: 1, trigger: "end-turn" }]))).toEqual([]);
+  const block = `${OPS_CATALOG_PATH}: ${blocksPath} block server-farm`;
+  expect(errorsAfter(listData, withBlockNode(choice, "inCybernet"))).toContain(`${block} inCybernet composer choice asks the source block's controller, so it belongs in the underControl slot`);
+  expect(errorsAfter(listData, withBlockNode({ op: "sequence", params: { steps: [choice] } }, "underControl"))).toContain(`${block} underControl steps[0] composer sequence step op choice suspends (pending-choice); composer steps must never suspend`);
+  expect(errorsAfter(listData, withBlockNode({ op: "optional", params: { options: [choice] } }, "underControl"))).toContain(`${block} underControl options[0] composer optional step op choice suspends (pending-choice); composer steps must never suspend`);
+  expect(errorsAfter(listData, withBlockNode({ op: "choice", params: { options: [] } }, "underControl"))).toContain(`${block} underControl does not match op choice params: $.options must have at least 1 item(s)`);
+  expect(errorsAfter(listData, withCardEffects([optional, { kind: "gain-bonus", amount: 1 }]))).toEqual([`${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 op optional suspends (pending-choice), so it must be the last effect for trigger on-play (no continuation stack yet, T-DATA-024)`]);
+  // A block underControl effect choice cannot coexist with a card on-icebreak effect, which a successful Icebreak resolves after it.
+  const icebreak = withCardEffects([{ op: "gain-bonus", trigger: "on-icebreak" }]);
+  expect(errorsAfter(listData, icebreak)).toEqual([]);
+  expect(errorsAfter(listData, { ...withBlockNode(choice, "underControl"), ...icebreak })).toEqual([`${block} underControl op choice suspends (pending-choice), so no card may have an on-icebreak effect (card move-1 resolves one after it; no continuation stack yet, T-DATA-024)`]);
+  expect(errorsAfter((catalog) => { op(catalog, "choice").choice = null; })).toContain(`${OPS_CATALOG_PATH}: op choice is a suspending composer, so its choice must be effect-choice and its resolution pending-effect-choice`);
+  expect(errorsAfter((catalog) => { op(catalog, "optional").suspends = "batch"; })).toContain(`${OPS_CATALOG_PATH}: op optional is a composer and can suspend only through an effect choice (pending-choice)`);
+});
+
 test("ops catalog: the behaviours library is consistent and its examples expand (T-DATA-012)", () => {
   expect(behaviourErrors(base)).toEqual([]);
   const libraryText = base(BEHAVIOURS_PATH)!;

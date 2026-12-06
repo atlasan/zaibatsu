@@ -117,7 +117,7 @@
         "demand": { "type": "boolean" },
         "actorScoped": { "type": "boolean" },
         "suspends": { "enum": ["never", "pending-choice", "batch"] },
-        "resolution": { "oneOf": [{ "type": "null" }, { "enum": ["block-bonus", "marker-hand-discard", "pending-block-detach", "pending-block-attack", "controller-core", "gain-bonus-all-players", "pending-sacrifice", "pending-discard", "area-attack", "place-pawn", "gain-bonus", "sequence", "for-each"] }] },
+        "resolution": { "oneOf": [{ "type": "null" }, { "enum": ["block-bonus", "marker-hand-discard", "pending-block-detach", "pending-block-attack", "controller-core", "gain-bonus-all-players", "pending-sacrifice", "pending-discard", "area-attack", "place-pawn", "gain-bonus", "sequence", "for-each", "pending-effect-choice"] }] },
         "choice": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] },
         "events": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "callerEvents": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },

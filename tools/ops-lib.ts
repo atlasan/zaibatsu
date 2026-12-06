@@ -101,7 +101,7 @@ interface CatalogVector {
 }
 interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[]; nodeParams?: string[]; suspends: string;
-  actorScoped: boolean; selectors?: string[];
+  actorScoped: boolean; selectors?: string[]; resolution: string | null; choice: string | null;
   eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
   vectors: CatalogVector[]; port?: CatalogPort;
@@ -276,8 +276,9 @@ interface NodeContext { read: FileReader; catalog: Catalog; ops: Map<string, Cat
  * catalog params and are descriptor fields, no 0/false/"" param, a node `target` exactly when the op declares
  * selectors and then one of them (T-DATA-013), a `when` naming a catalogued predicate with params matching its
  * schema (no 0/false/""), no trigger on a block slot node or a composer step, composer steps that never suspend
- * and, under a composer with selectors (for-each), are actor-scoped, no primitive owned by a whole-block
- * validator, and the op's data list names the record.
+ * and, under a composer with selectors (for-each), are actor-scoped, an effect choice (`choice`, `optional`) on a
+ * block only in the underControl slot (T-DATA-014), no primitive owned by a whole-block validator, and the op's
+ * data list names the record.
  */
 export function nodeErrors(context: NodeContext, node: unknown, parent?: CatalogOp): string[] {
   const { read, catalog, ops, surface, trigger, record, where } = context;
@@ -311,6 +312,8 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
   if (parent && parent.selectors?.length && !op.actorScoped) errors.push(`${where} composer ${parent.id} step op ${id} is not actor-scoped; its steps run once per selected actor`);
   if (parent && node.trigger !== undefined) errors.push(`${where} composer ${parent.id} step op ${id} must not carry a trigger`);
   if (!parent && surface === "block" && node.trigger !== undefined) errors.push(`${where} block slot effect node op ${id} must not carry a trigger`);
+  // An effect choice (T-DATA-014) asks the source block's controller, whom only the underControl slot guarantees.
+  if (op.class === "composer" && op.suspends === "pending-choice" && surface === "block" && trigger !== "underControl") errors.push(`${where} composer ${id} asks the source block's controller, so it belongs in the underControl slot`);
   for (const path of zeroValuePaths(params, "params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
   for (const error of schemaErrors(params, op.params)) errors.push(`${where} does not match op ${id} params: ${error}`);
   if (!op.data.includes(record)) errors.push(`${where} uses op ${id}, whose data list omits ${record}`);
@@ -520,6 +523,10 @@ export function checkOpsCatalog(read: FileReader): string[] {
       const properties = isObject(op.params.properties) ? op.params.properties : {};
       for (const name of op.nodeParams ?? []) if (!isObject(properties[name]) || properties[name].type !== "array") fail(`${where} node param ${name} must be an array property of its params`);
     } else if (op.nodeParams?.length) fail(`${where} is a primitive and cannot declare nodeParams`);
+    // A composer suspends only by opening an effect choice (T-DATA-014): a PendingChoice of kind effect-choice
+    // whose resolution is pending-effect-choice. Its children never suspend (no continuation stack yet, T-DATA-024).
+    if (op.class === "composer" && op.suspends === "batch") fail(`${where} is a composer and can suspend only through an effect choice (pending-choice)`);
+    if (op.class === "composer" && op.suspends === "pending-choice" && (op.choice !== "effect-choice" || op.resolution !== "pending-effect-choice")) fail(`${where} is a suspending composer, so its choice must be effect-choice and its resolution pending-effect-choice`);
     // Only a composer that iterates (for-each, T-DATA-013) takes a node target selector.
     if (op.class !== "composer" && op.selectors?.length) fail(`${where} is a primitive and cannot declare selectors`);
     if (op.selectors && op.selectors.join("\n") !== [...op.selectors].sort(compare).join("\n")) fail(`${where} selectors must be sorted`);
@@ -583,6 +590,10 @@ export function checkOpsCatalog(read: FileReader): string[] {
   // Every block effect in spec/data is typed (the engines reject string-form ids outside the
   // provisional-v1 fixture, T-DATA-009), bound on its slot and matches its op's params.
   const bindings = new Map(catalog.bindings.map((binding) => [bindingKey(binding), binding]));
+  // Block underControl nodes that suspend and card effects on on-icebreak: both engines reject the pair (T-DATA-014),
+  // checked once every block and card file is read.
+  const suspendingUnderControl: Array<{ where: string; op: CatalogOp }> = [];
+  const onIcebreak: string[] = [];
   for (const expansion of ["speedrunners", "shadowraiders"]) {
     const path = `spec/data/${expansion}/blocks.json`;
     const blocksText = read(path);
@@ -597,6 +608,8 @@ export function checkOpsCatalog(read: FileReader): string[] {
         const effect = site.effect;
         if (!isObject(effect)) continue;
         if ("op" in effect) {
+          const op = ops.get(String(effect.op));
+          if (op && op.suspends !== "never" && trigger === "underControl") suspendingUnderControl.push({ where, op });
           for (const error of nodeErrors({ read, catalog, ops, surface: "block", trigger, record: String(block.id), where }, effect)) fail(error);
           continue;
         }
@@ -620,14 +633,22 @@ export function checkOpsCatalog(read: FileReader): string[] {
     const cardsText = cardSurface ? read(path) : undefined;
     if (cardsText === undefined) continue;
     for (const card of ((JSON.parse(cardsText) as { cards?: Json[] }).cards ?? [])) {
+      // Each effect's trigger, and the suspending node ops: a suspending node (an effect choice, T-DATA-014) must be
+      // its trigger's last effect, as both engines enforce (no continuation stack yet, T-DATA-024).
+      const triggers: Array<string | undefined> = [];
+      const suspending: Array<{ index: number; where: string; op: CatalogOp; trigger: string | undefined }> = [];
       for (const [index, authored] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
         const where = `${path} card ${String(card.id)} effect ${index}`;
         const site = useSite(behaviours, authored, "card", where);
         for (const error of site.errors) fail(error);
         const effect = site.effect;
         if (!isObject(effect)) continue;
+        triggers[index] = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
+        if (triggers[index] === "on-icebreak") onIcebreak.push(String(card.id));
         if ("op" in effect) {
           const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
+          const op = ops.get(String(effect.op));
+          if (op && op.suspends !== "never") suspending.push({ index, where, op, trigger });
           for (const error of nodeErrors({ read, catalog, ops, surface: "card", trigger, record: String(card.id), where }, effect)) fail(error);
           continue;
         }
@@ -642,7 +663,15 @@ export function checkOpsCatalog(read: FileReader): string[] {
         for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
         if (!op.data.includes(String(card.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(card.id)}`);
       }
+      for (const { index, where, op, trigger } of suspending) {
+        if (triggers.slice(index + 1).includes(trigger)) fail(`${where} op ${op.id} suspends (${op.suspends}), so it must be the last effect for trigger ${String(trigger)} (no continuation stack yet, T-DATA-024)`);
+      }
     }
+  }
+  // A successful Icebreak resolves the block's underControl effect before the card's on-icebreak effects, so a
+  // suspending underControl node cannot coexist with any on-icebreak card effect (no continuation stack yet, T-DATA-024).
+  for (const { where, op } of suspendingUnderControl) {
+    if (onIcebreak.length) fail(`${where} op ${op.id} suspends (${op.suspends}), so no card may have an on-icebreak effect (card ${onIcebreak[0]} resolves one after it; no continuation stack yet, T-DATA-024)`);
   }
 
   // Every spec/data effect on a catalogued Phase-5 surface is bound (on its authored trigger, when it has one)
