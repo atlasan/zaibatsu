@@ -476,7 +476,8 @@ export function checkOpsCatalog(read: FileReader): string[] {
       else if (op.status !== "planned") fail(`${where} is ${binding.disposition} and names op ${op.id}, which is ${op.status}; a ${binding.disposition} binding may only name the planned op it will dispatch to`);
     }
     if (binding.disposition === "delegated" && !binding.owner) fail(`${where} is delegated and must name its owner files`);
-    if (binding.disposition === "legacy" && !binding.owner && !surface.legacyOwner) fail(`${where} is legacy and must name its owner files (or its surface a legacyOwner)`);
+    if (binding.disposition === "legacy" && surface.dispatch === "registry") fail(`${where} is legacy, but surface ${surface.id} dispatches through the registry (its hook has landed); bind it to its op`);
+    else if (binding.disposition === "legacy" && !binding.owner && !surface.legacyOwner) fail(`${where} is legacy and must name its owner files (or its surface a legacyOwner)`);
     for (const path of binding.owner ? [binding.owner.go, binding.owner.ts] : []) if (read(path) === undefined) fail(`${where} owner ${path} does not exist`);
   }
 
@@ -484,6 +485,8 @@ export function checkOpsCatalog(read: FileReader): string[] {
   for (const surface of catalog.surfaces) {
     if (surface.defaultTrigger !== undefined && !surface.triggers.includes(surface.defaultTrigger)) fail(`surface ${surface.id} default trigger ${surface.defaultTrigger} is not one of its triggers`);
     if (surface.dispatch === "legacy" && !surface.legacyOwner) fail(`surface ${surface.id} has dispatch legacy and must name its legacyOwner dispatcher files`);
+    // A surface hook (T-DATA-017 to T-DATA-023) retires the legacy dispatcher with the last port.
+    if (surface.dispatch === "registry" && surface.legacyOwner) fail(`surface ${surface.id} dispatches through the registry and must not name a legacyOwner`);
     for (const path of surface.legacyOwner ? [surface.legacyOwner.go, surface.legacyOwner.ts] : []) if (read(path) === undefined) fail(`surface ${surface.id} legacyOwner ${path} does not exist`);
     const schemaKinds = new Set<string>();
     for (const ref of surface.schemaKinds) {

@@ -50,6 +50,8 @@ type catalogOp struct {
 		Go []catalogEvidence `json:"go"`
 	} `json:"tests"`
 	Vectors []catalogVector `json:"vectors"`
+	// Choice is the PendingChoice kind the op opens (nil: none); an op answering it declares OpDef.Choices.
+	Choice *string `json:"choice"`
 }
 
 // catalogVector is one shared op vector; both mirrors execute the same expectations (T-DATA-006).
@@ -126,7 +128,7 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 // registrySurfaces are the surfaces whose effects dispatch through the op registry. They must equal the
 // catalog surfaces with dispatch "registry" (TestOpRegistrySurfacesMatchCatalogDispatch): a Phase-5
 // surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-var registrySurfaces = map[string]bool{"block": true, "card": true}
+var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
 	return surface + "/" + kind + "->" + op + "@" + strings.Join(triggers, ",")
@@ -358,7 +360,7 @@ func schemaPropertyType(raw json.RawMessage) string {
 // TestNodeParamFieldsMatchCatalogAndDescriptors ties the hand-written node param table (nodeParamFields)
 // to the legacy descriptor schemas (block.schema.json effect descriptor minus kind; action-card.schema.json
 // genericCardEffect minus kind and trigger) and to every registered primitive's catalog params on each
-// surface it is bound on, names and JSON types. Mirrors the TS test of the same name in ops-catalog.test.ts.
+// vocabulary-node surface (block, card) it is bound on, names and JSON types. Mirrors the TS test of the same name in ops-catalog.test.ts.
 func TestNodeParamFieldsMatchCatalogAndDescriptors(t *testing.T) {
 	cat, root := readOpCatalog(t)
 	descriptor := func(file string, path ...string) map[string]json.RawMessage {
@@ -415,12 +417,43 @@ func TestNodeParamFieldsMatchCatalogAndDescriptors(t *testing.T) {
 			continue
 		}
 		for _, b := range op.Bindings {
+			if _, nodes := nodeParamFields[b.Surface]; !nodes {
+				continue // not a vocabulary-node surface (attach-phase, T-DATA-017): nodeEffect rejects the op there
+			}
 			for _, name := range op.Params {
 				want := nodeParamType(schemaPropertyType(byID[op.ID].Params.Properties[name]))
 				if got, ok := nodeParamFields[b.Surface][name]; !ok || got != want {
 					t.Errorf("op %s param %s on %s: node param type %q, want the catalog type %q", op.ID, name, b.Surface, got, want)
 				}
 			}
+		}
+	}
+}
+
+// TestOpChoicesMatchCatalog requires every op on a registry surface whose hook routes choices (attach-phase,
+// T-DATA-017) to answer exactly the catalog `choice` it opens through OpDef.Choices, and no other op to declare
+// Choices: block and card ops whose choices keep their own resolvers (block-attack, effect-choice, ...)
+// declare none. Mirrors "op choices match the catalog choice" in impl/ts/test/ops-catalog.test.ts.
+func TestOpChoicesMatchCatalog(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	byID := map[string]catalogOp{}
+	for _, c := range cat.Ops {
+		byID[c.ID] = c
+	}
+	for _, op := range registeredOps() {
+		var got []string
+		for kind := range op.Choices {
+			got = append(got, kind)
+			if registered, answer := choiceOp(kind); registered != op || answer.Resolve == nil {
+				t.Errorf("op %s choice %s is not indexed to the op", op.ID, kind)
+			}
+		}
+		var want []string
+		if c := byID[op.ID].Choice; c != nil && opBindingKind(op, OpSurfaceAttachPhase) != "" {
+			want = []string{*c}
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("op %s Choices %v, want %v (the catalog choice of an attach-phase op)", op.ID, got, want)
 		}
 	}
 }
@@ -472,6 +505,26 @@ func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	composer := OpDef{ID: "seq", Status: OpImplemented, Class: OpComposer, Suspends: OpSuspendsNever, NodeParams: []string{"steps"}, Resolve: ok.Resolve}
 	if err := x.add(composer); err != nil || len(x.bindings) != 1 {
 		t.Errorf("a composer with node params and no bindings must register without a binding: %v", err)
+	}
+	// T-DATA-017: a choice kind is answered by one op, and an op's choice needs a resolver.
+	answer := OpChoice{Resolve: func(*OpContext, OpEffect, *domain.PendingChoice, Action) (OpChoiceOutcome, error) {
+		return OpChoiceOutcome{}, nil
+	}}
+	chooser, rechooser, unanswered := ok, ok, ok
+	chooser.ID, chooser.Bindings, chooser.Choices = "j", []OpBinding{{Surface: OpSurfaceAttachPhase, Kind: "j"}}, map[string]OpChoice{"pick": answer}
+	rechooser.ID, rechooser.Bindings, rechooser.Choices = "k", []OpBinding{{Surface: OpSurfaceAttachPhase, Kind: "k"}}, map[string]OpChoice{"pick": answer}
+	unanswered.ID, unanswered.Bindings, unanswered.Choices = "l", []OpBinding{{Surface: OpSurfaceAttachPhase, Kind: "l"}}, map[string]OpChoice{"other": {}}
+	if err := x.add(chooser); err != nil || x.choices["pick"] == nil || x.choices["pick"].ID != "j" {
+		t.Fatalf("an op with a choice must index it: %v", err)
+	}
+	if err := x.add(rechooser); err == nil || !strings.Contains(err.Error(), `reopens choice "pick"`) {
+		t.Errorf("a second op answering choice pick: %v", err)
+	}
+	if err := x.add(unanswered); err == nil || !strings.Contains(err.Error(), `choice "other" needs a kind and a resolver`) {
+		t.Errorf("a choice without a resolver: %v", err)
+	}
+	if len(x.choices) != 1 || x.ops["k"] != nil || x.ops["l"] != nil || x.bindings[opBindingKey{OpSurfaceAttachPhase, "k"}] != nil {
+		t.Errorf("rejected choice ops changed the index: %d choices", len(x.choices))
 	}
 }
 

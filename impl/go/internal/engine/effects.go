@@ -138,9 +138,9 @@ const (
 	nodeParamBoolean nodeParamType = "boolean"
 )
 
-// nodeParamFields are the legacy descriptor fields a primitive node's params may set on each surface
-// (the descriptor's fields other than kind; a card node's trigger is the node trigger). Mirror:
-// NODE_PARAM_FIELDS in effects.ts.
+// nodeParamFields are the legacy descriptor fields a primitive node's params may set on each
+// vocabulary-node surface (the descriptor's fields other than kind; a card node's trigger is the node
+// trigger). attach-phase has none: no node is authored there (T-DATA-017). Mirror: NODE_PARAM_FIELDS in effects.ts.
 var nodeParamFields = map[OpSurface]map[string]nodeParamType{
 	OpSurfaceBlock: {"amount": nodeParamInteger, "markerThreshold": nodeParamInteger, "minimumControlledPawns": nodeParamInteger, "optional": nodeParamBoolean, "scope": nodeParamString, "target": nodeParamString, "text": nodeParamString},
 	OpSurfaceCard:  {"amount": nodeParamInteger, "target": nodeParamString, "text": nodeParamString},

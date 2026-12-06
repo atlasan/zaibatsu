@@ -18,7 +18,7 @@ import { applyActionWithEvents, cloneGameState, type Action } from "./index.ts";
 import { effectiveAbility } from "./combat.ts";
 import { effectiveMovementOptions, canActivateMovementOption, stepTargets, movementStepModifier, type SpaceRef } from "./movement.ts";
 import { validSearchPlacements } from "./abilities.ts";
-import { phaseChoiceTargets } from "./phase-effects.ts";
+import { choiceOp } from "./ops-registry.ts";
 import { availableAttachmentSlots } from "./attachment-slots.ts";
 import { targetIceNullified } from "./attach.ts";
 
@@ -46,7 +46,8 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
   if(s.pendingChoice?.kind==="steal-card")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:pawnTheftResponses(s,gd)}];
   if(s.pendingChoice?.kind==="space-discard") return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:spaceEffectResponses(s,gd)}];
   if(s.pendingChoice?.kind==="move-path") {const preview=movementChoicePreview(s,gd);return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id,optionId:"move"},...(preview.nextTargets.length?{targets:preview.nextTargets}:{}),...(preview.budget?{maxSteps:preview.budget}:{}),...(preview.canFinish?{responses:[{type:"resolve-choice",playerId:s.pendingChoice.playerId,choiceId:s.pendingChoice.id,optionId:"move"}]}:{})}];}
-  if (s.pendingChoice) return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},...(s.pendingChoice.kind === "relocate-pawn" ? {targets:phaseChoiceTargets(s,gd)} : {}),...(s.pendingChoice.kind === "place-block"?{responses:searchPlacementResponses(s,gd)}:{}),...(s.pendingChoice.kind === "prevent-elimination" ? {responses:preventionResponses(s,gd)} : {})}];
+  // a registry op's choice publishes its targets (relocate-pawn, T-DATA-017)
+  if (s.pendingChoice) {const targets=choiceOp(s.pendingChoice.kind)?.choice.targets;return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},...(targets ? {targets:targets(s,gd)} : {}),...(s.pendingChoice.kind === "place-block"?{responses:searchPlacementResponses(s,gd)}:{}),...(s.pendingChoice.kind === "prevent-elimination" ? {responses:preventionResponses(s,gd)} : {})}];}
   if (s.pendingAttack) return [{ action: { type: "assign-delete",...(s.pendingAttack.playerId!==s.players[s.currentPlayer]?.id?{playerId:s.pendingAttack.playerId}:{}) } }];
   if (s.pendingThreats?.stage === "retaliation") return [{ action: { type: "assign-threat-attack" } }];
   if (s.phase === "recycle") return [{ action: { type: "recycle" } }];

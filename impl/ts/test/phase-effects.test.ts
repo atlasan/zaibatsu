@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findSpecDir, loadDefault } from "../src/data/index.ts";
-import { advancePhase, applyActionWithEvents, availableActions, cloneGameState, newGame, snapshot } from "../src/engine/index.ts";
+import { advancePhase, applyActionWithEvents, availableActions, cloneGameState, newGame, resolvePhaseChoice, resumePhaseEffects, snapshot, validatePhaseEffect } from "../src/engine/index.ts";
+import { choiceOp } from "../src/engine/ops-registry.ts";
+import type { PhaseEffect } from "../src/domain/types.ts";
 
 function toxin() {
   const gd=loadDefault("speedrunners"),s=newGame({allowProvisional:true,data:gd,playerNames:["A","B"],seed:42});
@@ -71,4 +73,35 @@ test("phase effects: pending Toxin choice has shared snapshot and ordered event 
   expect(snapshot(s)).toBe(readFileSync(join(findSpecDir(),"../../golden/phase-choice.snap"),"utf8").trim());
   const resolved=applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"discard",cardIds:["dj"]});
   expect([started.events,resolved.events]).toEqual(JSON.parse(readFileSync(join(findSpecDir(),"../../golden/phase-choice.events.json"),"utf8")));
+});
+
+test("phase effects: attach-phase effects and choices dispatch through the op registry", () => {
+  // Mirrors TestPhaseEffectsDispatchThroughAttachPhaseOps (T-DATA-017): validatePhaseEffect reads the bound op (its
+  // params decide amount and threat mode), an unbound kind is rejected when drained or validated, and an open choice
+  // no op answers is unsupported.
+  const cases: Array<[PhaseEffect, string]> = [
+    [{trigger:"begin-turn",kind:"steal-random-card"},`unsupported phase effect "steal-random-card"`],
+    [{trigger:"end-action",kind:"discard-hand",amount:1},"this phase effect cannot carry a card amount"],
+    [{trigger:"end-action",kind:"discard-cards"},"phase effect requires a positive card amount"],
+    [{trigger:"begin-turn",kind:"discard-or-sacrifice",threatMode:"placement"},"unsupported relocation threat policy"],
+    [{trigger:"begin-turn",kind:"discard-and-relocate",threatMode:"teleport" as "placement"},"unsupported relocation threat policy"],
+    [{trigger:"begin-turn",kind:"discard-and-relocate",threatMode:"placement"},""],
+    [{trigger:"end-action",kind:"sacrifice-and-draw",amount:2},""],
+  ];
+  for (const [effect,want] of cases) {
+    if (want) expect(()=>validatePhaseEffect(effect)).toThrow(want);
+    else expect(()=>validatePhaseEffect(effect)).not.toThrow();
+  }
+  const {gd,s,pawnId}=toxin();
+  expect(advancePhase(s,gd).accepted).toBe(true);
+  expect(choiceOp(s.pendingChoice!.kind)?.op.id).toBe("discard-or-sacrifice");
+  expect(()=>resolvePhaseChoice(s,gd,"stale","discard",["dj"])).toThrow("unknown or stale phase choice");
+  s.pendingChoice!.kind="unanswered" as "discard-or-sacrifice";
+  const before=snapshot(s);
+  expect(()=>resolvePhaseChoice(s,gd,s.pendingChoice!.id,"discard",["dj"])).toThrow("unsupported pending phase choice");
+  expect(snapshot(s)).toBe(before);
+  delete s.pendingChoice;
+  s.pendingEffects![0]!.kind="unbound" as "discard-self";
+  expect(()=>resumePhaseEffects(s,gd)).toThrow(`unsupported phase effect "unbound"`);
+  expect(s.pendingEffects?.length).toBe(1);expect(s.pendingEffects![0]!.pawnId).toBe(pawnId);
 });

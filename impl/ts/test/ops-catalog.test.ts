@@ -1,7 +1,7 @@
 // Op registry parity with spec/engine/ops.json (ADR-0027). Mirrors impl/go/internal/engine/ops_catalog_test.go.
 // Imports ops-registry.ts first (before any engine module) to exercise the lazy, TDZ-safe registration.
-import {DELEGATED_OP_KINDS,boundOp,indexOps,indexPredicates,registeredOps,registeredPredicates} from "../src/engine/ops-registry.ts";
-import {defineOp,definePredicate,type OpDef,type OpSurface,type PredicateDef} from "../src/engine/ops-define.ts";
+import {DELEGATED_OP_KINDS,boundOp,choiceOp,indexOps,indexPredicates,registeredOps,registeredPredicates} from "../src/engine/ops-registry.ts";
+import {defineOp,definePredicate,type OpDef,type PredicateDef} from "../src/engine/ops-define.ts";
 import {NODE_PARAM_FIELDS} from "../src/engine/effects.ts";
 import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
@@ -13,7 +13,7 @@ import {loadDefault} from "../src/data/index.ts";
 
 // The surfaces whose effects dispatch through the op registry. They must equal the catalog surfaces with dispatch
 // "registry": a Phase-5 surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-const REGISTRY_SURFACES=new Set(["block","card"]);
+const REGISTRY_SURFACES=new Set(["block","card","attach-phase"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
 /** An op's catalog params property names other than trigger, sorted (OpDef.params). */
@@ -30,15 +30,16 @@ function schemaPropertyType(prop:Record<string,unknown>|undefined):string{
 
 test("node param fields match the catalog and the descriptor schemas",()=>{
   // Mirrors TestNodeParamFieldsMatchCatalogAndDescriptors: ties NODE_PARAM_FIELDS to the legacy descriptor schemas
-  // and to every registered primitive's catalog params on each surface it is bound on, names and JSON types.
+  // and to every registered primitive's catalog params on each vocabulary-node surface (block, card) it is bound on,
+  // names and JSON types.
   const schema=(file:string)=>JSON.parse(readFileSync(join(repoRoot,"spec/schema",file),"utf8"));
-  const descriptors:Record<OpSurface,Record<string,Record<string,unknown>>>={
+  const descriptors:Record<"block"|"card",Record<string,Record<string,unknown>>>={
     block:schema("block.schema.json").$defs.effect.oneOf[1].properties,
     card:schema("action-card.schema.json").$defs.genericCardEffect.properties,
   };
   for(const surface of ["block","card"] as const){
     const want=Object.fromEntries(Object.entries(descriptors[surface]).filter(([name])=>name!=="kind" && name!=="trigger").map(([name,prop])=>[name,schemaPropertyType(prop)]).sort());
-    const got=Object.fromEntries(Object.entries(NODE_PARAM_FIELDS[surface]).sort());
+    const got=Object.fromEntries(Object.entries(NODE_PARAM_FIELDS[surface]??{}).sort());
     expect([surface,got]).toEqual([surface,want]);
   }
   const byId=new Map(readOpCatalog().ops.map(c=>[c.id,c]));
@@ -46,7 +47,9 @@ test("node param fields match the catalog and the descriptor schemas",()=>{
   for(const op of registeredOps()){
     if(op.class!=="primitive")continue;
     for(const binding of op.bindings)for(const name of op.params){
-      const want=schemaPropertyType(byId.get(op.id)?.params.properties?.[name]),got=NODE_PARAM_FIELDS[binding.surface][name];
+      const fields=NODE_PARAM_FIELDS[binding.surface];
+      if(!fields)continue; // not a vocabulary-node surface (attach-phase, T-DATA-017): nodeEffect rejects the op there
+      const want=schemaPropertyType(byId.get(op.id)?.params.properties?.[name]),got=fields[name];
       if(got!==want)problems.push(`op ${op.id} param ${name} on ${binding.surface}: node param type "${got??""}", want the catalog type "${want}"`);
     }
   }
@@ -100,6 +103,26 @@ test("op index rejects incomplete, duplicate and rebinding ops",()=>{
   const composer=indexOps([a,{...a,id:"seq",class:"composer",nodeParams:["steps"],bindings:[]}]);
   expect(composer.ops.has("seq")).toBe(true);
   expect(composer.bindings.size).toBe(1);
+  // T-DATA-017: a choice kind is answered by one op, and an op's choice needs a resolver.
+  const answer={resolve:()=>({})};
+  const chooser=defineOp({...a,id:"j",bindings:[{surface:"attach-phase",kind:"j",triggers:[]}],choices:{pick:answer}});
+  expect(indexOps([a,chooser]).choices.get("pick")).toBe(chooser);
+  expect(()=>indexOps([chooser,{...chooser,id:"k",bindings:[{surface:"attach-phase",kind:"k",triggers:[]}]}])).toThrow(`op "k" reopens choice "pick"`);
+  expect(()=>indexOps([{...chooser,choices:{other:{} as typeof answer}}])).toThrow(`op "j" choice "other" needs a kind and a resolver`);
+});
+
+test("op choices match the catalog choice",()=>{
+  // Mirrors TestOpChoicesMatchCatalog: an attach-phase op answers exactly the catalog `choice` it opens through
+  // OpDef.choices (T-DATA-017); no other op declares choices.
+  const byId=new Map(readOpCatalog().ops.map(c=>[c.id,c])),problems:string[]=[];
+  for(const op of registeredOps()){
+    const got=Object.keys(op.choices??{}).sort();
+    for(const kind of got)if(choiceOp(kind)?.op!==op)problems.push(`op ${op.id} choice ${kind} is not indexed to the op`);
+    const choice=byId.get(op.id)?.choice;
+    const want=choice && op.bindings.some(b=>b.surface==="attach-phase")?[choice]:[];
+    if(got.join()!==want.join())problems.push(`op ${op.id} choices ${got.join()}, want ${want.join()} (the catalog choice of an attach-phase op)`);
+  }
+  expect(problems).toEqual([]);
 });
 
 test("predicate registry matches spec/engine/ops.json in both directions",async()=>{

@@ -2,21 +2,36 @@ import {pawnPhaseEffects,pawnPhaseSourceAvailable} from "./pawn-phase-effects.ts
 import {offerSpaceEffect,spaceStopError} from "./space-effects.ts";
 import {clearControlledUseMarkers} from "./use-markers.ts";
 import { discardPawnAttachment } from "./attachment-slots.ts";
-import {cloneGameState,type EngineEvent} from "./index.ts";
-import { currentPlayer, type GameData, type GameState, type PendingEffect, type PhaseEffect } from "../domain/types.ts";
+import {cloneGameState,type Action,type EngineEvent} from "./index.ts";
+import { currentPlayer, type GameData, type GameState, type PendingChoice, type PendingEffect, type PhaseEffect } from "../domain/types.ts";
 import { eliminatePawn } from "./combat.ts";
-import { draw } from "./deck.ts";
 import { canEndOn, movementEntryError, type SpaceRef } from "./movement.ts";
 import type { Coord } from "../domain/hex.ts";
-import { awakenThreats, resetThreats } from "./threats.ts";
+import { resetThreats } from "./threats.ts";
+import { boundOp, choiceOp } from "./ops-registry.ts";
+import type { OpContext, OpEffect } from "./ops-define.ts";
 
-function discardSource(s: GameState, gd:GameData, effect: PendingEffect, events: EngineEvent[]): void {
+/**
+ * The OpContext of a pending attach-phase effect: the attached card is the source and the effect's player (the
+ * pawn's controller) the actor; there is no coordinate (T-DATA-017).
+ */
+function phaseOpContext(s: GameState, gd: GameData, effect: PendingEffect, events: EngineEvent[]): OpContext {
+  return {state:s,data:gd,surface:"attach-phase",trigger:effect.trigger,sourceId:effect.cardId,actor:effect.playerId,events};
+}
+
+/** Opens the PendingChoice of kind answering the pending attach-phase effect; it stays pending until resolvePhaseChoice retires it. */
+export function openPhaseChoice(ctx: OpContext, e: OpEffect, kind: PendingChoice["kind"]): void {
+  const effect=e.phase!;
+  ctx.state.pendingChoice={id:effect.id,playerId:ctx.actor,kind,effectId:effect.id,pawnId:effect.pawnId,cardId:effect.cardId,...(effect.amount ? {amount:effect.amount} : {})};
+}
+
+export function discardSource(s: GameState, gd:GameData, effect: PendingEffect, events: EngineEvent[]): void {
   const pawn=s.cybernet.pawnById(effect.pawnId);
   const at=pawn?.attachments?.findIndex(att=>att.cardId===effect.cardId)??-1;
   if(pawn && at>=0) discardPawnAttachment(s,gd,pawn,at,events);
 }
 
-function sacrifice(s: GameState, gd: GameData, pawnId: string, events: EngineEvent[]): void {
+export function sacrifice(s: GameState, gd: GameData, pawnId: string, events: EngineEvent[]): void {
   eliminatePawn(s,pawnId,gd,"sacrifice",events);
 }
 
@@ -39,21 +54,11 @@ function drain(s: GameState, gd: GameData, events: EngineEvent[]): void {
     if (effect.source==="pawn" ? !pawnPhaseSourceAvailable(s,gd,effect) : !pawn || pawn.ownerId!==effect.playerId || !pawn.attachments?.some(att=>att.cardId===effect.cardId)) {s.pendingEffects.shift();continue;}
     const owner=s.players.find(p=>p.id===effect.playerId)!;
     if(effect.source==="pawn") {s.pendingChoice={id:effect.id,playerId:owner.id,kind:"steal-card",effectId:effect.id,pawnId:effect.pawnId,cardId:"",amount:effect.amount};return;}
-    const choiceKind = effect.kind === "discard-and-relocate" ? "relocate-pawn" : effect.kind;
-    if (choiceKind === "discard-or-sacrifice" || choiceKind === "relocate-pawn" || choiceKind === "discard-cards") {
-      s.pendingChoice={id:effect.id,playerId:owner.id,kind:choiceKind,effectId:effect.id,pawnId:effect.pawnId,cardId:effect.cardId,...(effect.amount ? {amount:effect.amount} : {})};
-      return;
-    }
-    if (effect.kind==="discard-self") discardSource(s,gd,effect,events);
-    else if (effect.kind==="discard-hand") {for(const cardId of owner.hand) events.push({type:"card-discarded",cardId});s.discard.push(...owner.hand);owner.hand=[];}
-    else if (effect.kind === "sacrifice-and-draw") {
-      sacrifice(s, gd, effect.pawnId, events);
-      for (let index = 0; index < effect.amount!; index++) {
-        const cardId = draw(s);
-        if (cardId === undefined) break;
-        owner.hand.push(cardId);events.push({type:"draw",playerId:owner.id,cardId});
-      }
-    } else throw new Error(`unsupported phase effect "${effect.kind}"`);
+    // Surface hook (T-DATA-017): every attach-phase kind resolves through its bound op.
+    const op=boundOp("attach-phase",effect.kind);
+    if (!op) throw new Error(`unsupported phase effect "${effect.kind}"`);
+    op.resolve(phaseOpContext(s,gd,effect,events),{phase:effect});
+    if (op.suspends!=="never") return; // the op opened its choice; resolvePhaseChoice retires the effect once it is answered
     s.pendingEffects.shift();
   }
   finish(s);
@@ -64,14 +69,19 @@ export function resumePhaseEffects(s: GameState, gd: GameData, events: EngineEve
   if (s.pendingPhase && !s.pendingChoice && !s.pendingAttack && !s.pendingThreats) drain(s, gd, events);
 }
 
-/** Reject unsupported or malformed data before constructing/starting a match. */
+/**
+ * Reject unsupported or malformed data before constructing/starting a match: a kind with no op bound on the
+ * attach-phase surface, an amount on an op that takes none (or a missing one on an op that takes it), and a threat
+ * mode on an op that takes none (T-DATA-017; the op params equal the catalog params).
+ */
 export function validatePhaseEffect(effect: PhaseEffect): void {
   if (!["begin-turn","end-action"].includes(effect.trigger)) throw new Error(`unsupported phase trigger "${effect.trigger}"`);
-  if (!["discard-self","discard-hand","discard-or-sacrifice","sacrifice-and-draw","discard-and-relocate","discard-cards"].includes(effect.kind)) throw new Error(`unsupported phase effect "${effect.kind}"`);
-  const counted=["sacrifice-and-draw","discard-cards"].includes(effect.kind);
+  const op=boundOp("attach-phase",effect.kind);
+  if (!op) throw new Error(`unsupported phase effect "${effect.kind}"`);
+  const counted=op.params.includes("amount");
   if (counted && (!Number.isInteger(effect.amount) || effect.amount! < 1)) throw new Error("phase effect requires a positive card amount");
   if (!counted && effect.amount !== undefined) throw new Error("this phase effect cannot carry a card amount");
-  if (effect.threatMode !== undefined && (effect.kind !== "discard-and-relocate" || !["normal-movement","placement"].includes(effect.threatMode))) throw new Error("unsupported relocation threat policy");
+  if (effect.threatMode !== undefined && (!op.params.includes("threatMode") || !["normal-movement","placement"].includes(effect.threatMode))) throw new Error("unsupported relocation threat policy");
 }
 
 /** Only independent/single triggered effects are accepted until source ordering is resolved. */
@@ -91,7 +101,7 @@ export function startPhaseEffects(s: GameState, gd: GameData, phase: "beginning"
   drain(s, gd, events);
 }
 
-function threatening(s: GameState, coord: Coord): boolean {
+export function threatening(s: GameState, coord: Coord): boolean {
   return (s.threats ?? []).some(threat => threat.coord.q === coord.q && threat.coord.r === coord.r && threat.status !== "eliminated");
 }
 
@@ -115,7 +125,7 @@ export function phaseChoiceTargets(s: GameState, gd: GameData): SpaceRef[] {
   return targets;
 }
 
-function discardChosen(s: GameState, playerId: string, cardIds: string[], amount: number, events: EngineEvent[]): void {
+export function discardChosen(s: GameState, playerId: string, cardIds: string[], amount: number, events: EngineEvent[]): void {
   const owner = s.players.find(player => player.id === playerId)!;
   const remaining = [...owner.hand];
   if (cardIds.length !== amount) throw new Error(`choose exactly ${amount} physical hand card(s) to discard`);
@@ -128,41 +138,17 @@ function discardChosen(s: GameState, playerId: string, cardIds: string[], amount
   s.discard.push(...cardIds);for(const cardId of cardIds) events.push({type:"card-discarded",cardId});
 }
 
+/**
+ * Answers the open attach-phase choice through the op that opened it (its OpChoice, T-DATA-017), then retires the
+ * pending effect, offers a normal-movement stop its space effect and resumes.
+ */
 export function resolvePhaseChoice(s: GameState, gd: GameData, choiceId: string|undefined, optionId: string|undefined, cardIds: string[] = [], coord?: Coord, spaceId?: string, events: EngineEvent[] = []): void {
   const choice=s.pendingChoice;
   const effect=s.pendingEffects?.[0];
-  let normalStop=false;
   if (!choice || choice.id!==choiceId || effect?.id!==choice.effectId) throw new Error("unknown or stale phase choice");
-  if (choice.kind === "discard-or-sacrifice") {
-    if (coord || spaceId) throw new Error("discard or sacrifice cannot also relocate a pawn");
-    if (optionId === "discard") discardChosen(s,choice.playerId,cardIds,1,events);
-    else if (optionId === "sacrifice") {
-      if (cardIds.length) throw new Error("sacrifice cannot also discard hand cards");
-      sacrifice(s,gd,choice.pawnId,events);
-    } else throw new Error("choose discard or sacrifice");
-  } else if (choice.kind === "discard-cards") {
-    if (optionId !== "discard" || coord || spaceId) throw new Error("choose the required hand cards to discard");
-    discardChosen(s,choice.playerId,cardIds,choice.amount!,events);
-  } else if (choice.kind === "relocate-pawn") {
-    if (optionId !== "relocate" || !coord || !spaceId || cardIds.length) throw new Error("choose one destination space for the relocation");
-    if (!Number.isInteger(coord.q) || !Number.isInteger(coord.r)) throw new Error("relocation requires whole board coordinates");
-    if (!effect.threatMode && threatening(s,coord)) throw new Error("relocation versus threats interpretation is unresolved");
-    const capacity=canEndOn(gd,s.cybernet,coord,spaceId,choice.pawnId);
-    if (capacity) throw new Error(capacity);
-    const pawn=s.cybernet.pawnById(choice.pawnId);
-    if (!pawn || pawn.ownerId!==choice.playerId) throw new Error("the relocating pawn is unavailable");
-    if(effect.threatMode!=="placement") {
-      const preview=cloneGameState(s);discardSource(preview,gd,effect,[]);
-      const restriction=movementEntryError(gd,preview.cybernet,choice.pawnId,pawn.coord,coord);
-      if(restriction) throw new Error(effect.threatMode?restriction:"relocation versus movement restrictions interpretation is unresolved");
-    }
-    const stopError=spaceStopError(s,gd,pawn.pawnId,{coord,spaceId});if(effect.threatMode!=="placement" && stopError) throw new Error(stopError);
-    if(!effect.threatMode && gd.blocks.find(b=>b.id===s.cybernet.at(coord)?.blockId)?.spaces?.find(sp=>sp.id===spaceId)?.effect) throw new Error("relocation versus effect-space stopping is unresolved");
-    normalStop=effect.threatMode==="normal-movement" && (pawn.coord.q!==coord.q || pawn.coord.r!==coord.r || pawn.spaceId!==spaceId);
-    discardSource(s,gd,effect,events);
-    pawn.coord={...coord};pawn.spaceId=spaceId;
-    events.push({type:"pawn-relocated",pawnId:pawn.pawnId,coord:{...coord},spaceId});
-    if (effect.threatMode === "normal-movement") awakenThreats(s,gd,pawn.pawnId);
-  } else throw new Error("unsupported pending phase choice");
-  delete s.pendingChoice;s.pendingEffects!.shift();if(normalStop) offerSpaceEffect(s,gd,choice.pawnId);drain(s,gd,events);
+  const answer=choiceOp(choice.kind)?.choice;
+  if (!answer) throw new Error("unsupported pending phase choice");
+  const response: Action={type:"resolve-choice",choiceId,optionId:optionId as Action["optionId"],cardIds,coord,spaceId};
+  const outcome=answer.resolve(phaseOpContext(s,gd,effect!,events),{phase:effect!},choice,response);
+  delete s.pendingChoice;s.pendingEffects!.shift();if(outcome.stoppedPawn) offerSpaceEffect(s,gd,outcome.stoppedPawn);drain(s,gd,events);
 }

@@ -260,3 +260,7 @@ Capability note: effect nodes can now iterate over players or controlled pawns (
 ## Effect-op registry `choice` and `optional` (T-DATA-014)
 
 Capability note: effect nodes can now ask a player to choose one of several effects (`choice`) or to resolve one or decline (`optional`), in both mirrors, through a pending decision of kind `effect-choice` addressed by node path and answered with `option:<index>` or `skip`. No canonical record uses either yet, so no rule, component or mode status changes; adopting them for a printed "may" or "choose one" effect is per-record Phase-5 work gated on its feature golden. The protocol stays source-v21.
+
+## Effect-op registry attach-phase surface hook (T-DATA-017)
+
+Delivery note: attached-card phase effects (Selective Disclosure, Rootkit, Electric Sheep, Toxin, Insider Trading, Jetpack) now resolve through the effect-op registry in both mirrors, with no coverage change. Each of the six `attach.phaseEffects` kinds is an op in `spec/engine/ops.json`, and the three that wait for a decision answer it themselves. Behaviour, messages, goldens and the frozen fixture are byte-identical. No rule, component or mode status changes. The protocol stays source-v21.

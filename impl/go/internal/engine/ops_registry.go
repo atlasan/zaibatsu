@@ -22,6 +22,9 @@ type OpSurface string
 const (
 	OpSurfaceBlock OpSurface = "block"
 	OpSurfaceCard  OpSurface = "card"
+	// OpSurfaceAttachPhase is an attached card's beginning/end phase effect (card attach.phaseEffects):
+	// drainPhaseEffects resolves each pending effect through its bound op (surface hook, T-DATA-017).
+	OpSurfaceAttachPhase OpSurface = "attach-phase"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -59,13 +62,16 @@ type OpBinding struct {
 	Triggers []string
 }
 
-// OpEffect is the authored effect. Exactly one of Block and Card is set for a primitive; Node is
+// OpEffect is the authored effect. Exactly one of Block, Card and Phase is set for a primitive; Node is
 // set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
-// descriptor nodeEffect built from it), and alone for a composer. Pointers are loaded data: never mutate.
+// descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
+// effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017). Pointers are loaded
+// data or a copy of the pending effect: never mutate.
 type OpEffect struct {
 	Block *domain.BlockEffect
 	Card  *domain.CardEffect
 	Node  *domain.EffectNode
+	Phase *domain.PendingEffect
 }
 
 // Target is the authored target of whichever effect is set.
@@ -106,6 +112,22 @@ type OpEligibility struct {
 	Effect *domain.BlockEffect
 }
 
+// OpChoice answers one PendingChoice kind that an op's Resolve opens (surface hooks, T-DATA-017). The
+// surface owns the shell around it: ResolvePhaseChoice checks the choice is current, runs Resolve on the
+// effect that opened it, retires that effect and resumes the phase. Mirror: OpChoice in ops-define.ts.
+type OpChoice struct {
+	// Targets lists the destination spaces offered with the open choice (AvailableActions); nil: none.
+	Targets func(s *domain.GameState, gd *domain.GameData) []SpaceRef
+	// Resolve applies the chooser's response a to the open choice; an error rejects the response atomically.
+	Resolve func(ctx *OpContext, e OpEffect, choice *domain.PendingChoice, a Action) (OpChoiceOutcome, error)
+}
+
+// OpChoiceOutcome is what the surface shell does after an OpChoice resolves.
+type OpChoiceOutcome struct {
+	// StoppedPawn is a pawn that ended a normal move: its space effect is offered once the effect retires.
+	StoppedPawn string
+}
+
 // OpDef is one registered effect op.
 type OpDef struct {
 	ID       string
@@ -130,6 +152,9 @@ type OpDef struct {
 	// block kind (T-DATA-006) and for-each sums it over its iterations before mutating (T-DATA-013).
 	Demand  func(s *domain.GameState, e OpEffect) int
 	Resolve func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
+	// Choices answer the PendingChoice kinds Resolve opens, keyed by kind (catalog `choice`). Only ops on a
+	// surface whose hook routes choices through the registry declare them (attach-phase, T-DATA-017).
+	Choices map[string]OpChoice
 	file    string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
 }
 
@@ -141,10 +166,11 @@ type opBindingKey struct {
 type opIndex struct {
 	ops      map[string]*OpDef
 	bindings map[opBindingKey]*OpDef
+	choices  map[string]*OpDef // PendingChoice kind -> the op whose Choices answer it
 }
 
 func newOpIndex() *opIndex {
-	return &opIndex{ops: map[string]*OpDef{}, bindings: map[opBindingKey]*OpDef{}}
+	return &opIndex{ops: map[string]*OpDef{}, bindings: map[opBindingKey]*OpDef{}, choices: map[string]*OpDef{}}
 }
 
 // builtinOps is filled only by init() in op_*.go and is read-only afterwards (no lock needed).
@@ -177,8 +203,24 @@ func (x *opIndex) add(def OpDef) error {
 			return fmt.Errorf("op %q rebinds %s/%s", d.ID, b.Surface, b.Kind)
 		}
 	}
+	kinds := make([]string, 0, len(d.Choices))
+	for kind := range d.Choices {
+		kinds = append(kinds, kind)
+	}
+	sort.Strings(kinds)
+	for _, kind := range kinds {
+		switch {
+		case kind == "" || d.Choices[kind].Resolve == nil:
+			return fmt.Errorf("op %q choice %q needs a kind and a resolver", d.ID, kind)
+		case x.choices[kind] != nil:
+			return fmt.Errorf("op %q reopens choice %q", d.ID, kind)
+		}
+	}
 	for _, b := range d.Bindings {
 		x.bindings[opBindingKey{b.Surface, b.Kind}] = &d
+	}
+	for _, kind := range kinds {
+		x.choices[kind] = &d
 	}
 	x.ops[d.ID] = &d
 	return nil
@@ -201,6 +243,16 @@ var delegatedOpKinds = map[opBindingKey]string{{OpSurfaceCard, "gain-target-cont
 // boundOp returns the op bound to (surface, kind), or nil for reserved, delegated and unknown kinds.
 func boundOp(surface OpSurface, kind string) *OpDef {
 	return builtinOps.bindings[opBindingKey{surface, kind}]
+}
+
+// choiceOp returns the op whose Choices answer PendingChoice kind and that choice, or nil and the zero
+// OpChoice for a kind no op answers (still resolved by its legacy path in applyPendingChoice).
+func choiceOp(kind string) (*OpDef, OpChoice) {
+	op := builtinOps.choices[kind]
+	if op == nil {
+		return nil, OpChoice{}
+	}
+	return op, op.Choices[kind]
 }
 
 // registeredOp returns the registered op with id, or nil (vocabulary nodes name ops by id).

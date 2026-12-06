@@ -53,7 +53,7 @@
     },
     {
       "id": "attach-phase",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "begin-turn",
         "end-action"
@@ -64,11 +64,7 @@
         "spec/schema/action-card.schema.json#/properties/attach/properties/phaseEffects/items/oneOf/2/properties/kind/enum"
       ],
       "actor": "controller of the pawn carrying the attachment",
-      "coord": "none; the pending effect names the pawn and card",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/phase_effects.go",
-        "ts": "impl/ts/src/engine/phase-effects.ts"
-      }
+      "coord": "none; the pending effect names the pawn and card"
     },
     {
       "id": "pawn-phase",
@@ -670,7 +666,7 @@
     {
       "id": "discard-and-relocate",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Discard the attachment and relocate its pawn to a chosen available space under the authored threat mode (Jetpack).",
       "params": {
         "type": "object",
@@ -714,7 +710,10 @@
       "data": [
         "jetpack"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_and_relocate.go",
+        "ts": "impl/ts/src/engine/op-discard-and-relocate.ts"
+      },
       "tests": {
         "go": [
           {
@@ -734,9 +733,6 @@
         "golden/phase-relocation.snap"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "attach-phase",
         "kinds": [
@@ -757,7 +753,7 @@
     {
       "id": "discard-cards",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "The controller chooses and discards exactly `amount` physical hand cards (Insider Trading).",
       "params": {
         "type": "object",
@@ -799,7 +795,10 @@
       "data": [
         "insider-trading"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_cards.go",
+        "ts": "impl/ts/src/engine/op-discard-cards.ts"
+      },
       "tests": {
         "go": [
           {
@@ -816,9 +815,6 @@
       },
       "goldens": [],
       "vectors": [],
-      "gaps": [
-        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "attach-phase",
         "kinds": [
@@ -839,7 +835,7 @@
     {
       "id": "discard-hand",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Discard the controller's whole hand (Rootkit, end of the action phase).",
       "params": {
         "type": "object",
@@ -876,7 +872,10 @@
       "data": [
         "rootkit"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_hand.go",
+        "ts": "impl/ts/src/engine/op-discard-hand.ts"
+      },
       "tests": {
         "go": [
           {
@@ -893,9 +892,6 @@
       },
       "goldens": [],
       "vectors": [],
-      "gaps": [
-        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "attach-phase",
         "kinds": [
@@ -1016,7 +1012,7 @@
     {
       "id": "discard-or-sacrifice",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "The controller discards one physical hand card or sacrifices the pawn (Toxin); an empty hand must sacrifice.",
       "params": {
         "type": "object",
@@ -1053,7 +1049,10 @@
       "data": [
         "toxin"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_or_sacrifice.go",
+        "ts": "impl/ts/src/engine/op-discard-or-sacrifice.ts"
+      },
       "tests": {
         "go": [
           {
@@ -1081,9 +1080,6 @@
         "golden/phase-choice.snap"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "attach-phase",
         "kinds": [
@@ -1306,7 +1302,7 @@
     {
       "id": "discard-phase-source",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Discard the attachment that carries this phase effect from its pawn, refunding paid counters (Selective Disclosure).",
       "params": {
         "type": "object",
@@ -1343,7 +1339,10 @@
       "data": [
         "selective-disclosure"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_phase_source.go",
+        "ts": "impl/ts/src/engine/op-discard-phase-source.ts"
+      },
       "tests": {
         "go": [
           {
@@ -1360,9 +1359,6 @@
       },
       "goldens": [],
       "vectors": [],
-      "gaps": [
-        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "attach-phase",
         "kinds": [
@@ -2551,7 +2547,7 @@
     {
       "id": "sacrifice-and-draw",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Sacrifice the pawn, then its controller draws `amount` action cards, recycling the discard when the deck runs out (Electric Sheep).",
       "params": {
         "type": "object",
@@ -2586,14 +2582,17 @@
         "draw"
       ],
       "callerEvents": [],
-      "rng": false,
+      "rng": true,
       "rules": [
         "SR-TURN-007"
       ],
       "data": [
         "electric-sheep"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_sacrifice_and_draw.go",
+        "ts": "impl/ts/src/engine/op-sacrifice-and-draw.ts"
+      },
       "tests": {
         "go": [
           {
@@ -2612,9 +2611,6 @@
         "golden/phase-sacrifice.events.json"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "attach-phase",
         "kinds": [
@@ -3358,7 +3354,7 @@
         "begin-turn",
         "end-action"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "discard-and-relocate"
     },
     {
@@ -3368,7 +3364,7 @@
         "begin-turn",
         "end-action"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "discard-cards"
     },
     {
@@ -3378,7 +3374,7 @@
         "begin-turn",
         "end-action"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "discard-hand"
     },
     {
@@ -3388,7 +3384,7 @@
         "begin-turn",
         "end-action"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "discard-or-sacrifice"
     },
     {
@@ -3398,7 +3394,7 @@
         "begin-turn",
         "end-action"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "discard-phase-source"
     },
     {
@@ -3408,7 +3404,7 @@
         "begin-turn",
         "end-action"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "sacrifice-and-draw"
     },
     {

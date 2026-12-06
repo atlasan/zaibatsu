@@ -2,6 +2,7 @@ package engine
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/zaibatsu/zaibatsu-go/internal/data"
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
@@ -125,5 +126,52 @@ func TestPhaseChoiceGoldenAndEvents(t *testing.T) {
 	}
 	if !reflect.DeepEqual([][]EngineEvent{started.Events, resolved.Events}, expected) {
 		t.Fatal("ordered event parity")
+	}
+}
+
+// TestPhaseEffectsDispatchThroughAttachPhaseOps pins the attach-phase surface hook (T-DATA-017): the pending
+// effect and its choice resolve through the op registry, with no legacy fallback left. ValidatePhaseEffect
+// reads the bound op (its params decide amount and threat mode), an unbound kind is rejected when drained or
+// validated, and an open choice no op answers is unsupported. Mirrors "phase effects: attach-phase effects and
+// choices dispatch through the op registry" in impl/ts/test/phase-effects.test.ts.
+func TestPhaseEffectsDispatchThroughAttachPhaseOps(t *testing.T) {
+	for _, c := range []struct {
+		effect domain.PhaseEffect
+		want   string
+	}{
+		{domain.PhaseEffect{Trigger: "begin-turn", Kind: "steal-random-card"}, `unsupported phase effect "steal-random-card"`},
+		{domain.PhaseEffect{Trigger: "end-action", Kind: "discard-hand", Amount: 1}, "this phase effect cannot carry a card amount"},
+		{domain.PhaseEffect{Trigger: "end-action", Kind: "discard-cards"}, "phase effect requires a positive card amount"},
+		{domain.PhaseEffect{Trigger: "begin-turn", Kind: "discard-or-sacrifice", ThreatMode: "placement"}, "unsupported relocation threat policy"},
+		{domain.PhaseEffect{Trigger: "begin-turn", Kind: "discard-and-relocate", ThreatMode: "teleport"}, "unsupported relocation threat policy"},
+		{domain.PhaseEffect{Trigger: "begin-turn", Kind: "discard-and-relocate", ThreatMode: "placement"}, ""},
+		{domain.PhaseEffect{Trigger: "end-action", Kind: "sacrifice-and-draw", Amount: 2}, ""},
+	} {
+		err := ValidatePhaseEffect(c.effect)
+		if got := fmt.Sprint(err); (c.want == "" && err != nil) || (c.want != "" && got != c.want) {
+			t.Errorf("ValidatePhaseEffect(%+v) = %v, want %q", c.effect, err, c.want)
+		}
+	}
+
+	gd, s, pawnID := toxinGame(t)
+	if !AdvancePhase(s, gd).Accepted || s.PendingChoice == nil {
+		t.Fatal("Toxin did not open its choice")
+	}
+	if op, answer := choiceOp(s.PendingChoice.Kind); op == nil || op.ID != "discard-or-sacrifice" || answer.Resolve == nil {
+		t.Fatalf("choice %s is not answered by the discard-or-sacrifice op", s.PendingChoice.Kind)
+	}
+	if err := ResolvePhaseChoice(s, gd, "stale", "discard", []string{"dj"}, nil, ""); err == nil || err.Error() != "unknown or stale phase choice" {
+		t.Fatalf("stale choice: %v", err)
+	}
+	s.PendingChoice.Kind = "unanswered"
+	before := Snapshot(s)
+	if err := ResolvePhaseChoice(s, gd, s.PendingChoice.ID, "discard", []string{"dj"}, nil, ""); err == nil || err.Error() != "unsupported pending phase choice" || Snapshot(s) != before {
+		t.Fatalf("a choice no op answers: %v", err)
+	}
+
+	s.PendingChoice = nil
+	s.PendingEffects[0].Kind = "unbound"
+	if err := ResumePhaseEffects(s, gd); err == nil || err.Error() != `unsupported phase effect "unbound"` || len(s.PendingEffects) != 1 || s.PendingEffects[0].PawnID != pawnID {
+		t.Fatalf("an attach-phase kind with no bound op: %v", err)
 	}
 }

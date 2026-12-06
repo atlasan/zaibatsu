@@ -167,6 +167,19 @@ test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are li
   expect(errorsAfter((catalog) => { op(catalog, "steal-random-card").handlers = { go: "impl/go/internal/engine/op_steal_random_card.go", ts: "impl/ts/src/engine/op-steal-random-card.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op steal-random-card is planned and must not name handler files (bun tools/scaffold.ts op steal-random-card sets them)`);
 });
 
+test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-DATA-017)", () => {
+  expect(errorsAfter((catalog) => { surfaceOf(catalog, "attach-phase").legacyOwner = { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" }; })).toEqual([
+    `${OPS_CATALOG_PATH}: surface attach-phase dispatches through the registry and must not name a legacyOwner`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "attach-phase", "discard-hand").disposition = "legacy"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding attach-phase/discard-hand is legacy, but surface attach-phase dispatches through the registry (its hook has landed); bind it to its op`,
+  ]));
+  // Flipping the surface back to legacy while its bindings dispatch to ops is the surface-hook error.
+  expect(errorsAfter((catalog) => { surfaceOf(catalog, "attach-phase").dispatch = "legacy"; surfaceOf(catalog, "attach-phase").legacyOwner = { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" }; })).toContain(
+    `${OPS_CATALOG_PATH}: binding attach-phase/discard-hand dispatches to an op, but surface attach-phase has no registry hook yet (dispatch legacy, surface-hook:attach-phase)`,
+  );
+});
+
 test("ops catalog: planned ports must cover their bindings and name existing legacy files (T-DATA-010)", () => {
   type Port = { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number };
   const port = (catalog: Catalog, id: string) => op(catalog, id).port as Port;

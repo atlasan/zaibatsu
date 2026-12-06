@@ -8,9 +8,14 @@ import {op as attackPawn} from "./op-attack-pawn.ts";
 import {op as choice} from "./op-choice.ts";
 import {op as collectBlockBonus} from "./op-collect-block-bonus.ts";
 import {op as controllerCore} from "./op-controller-core.ts";
+import {op as discardAndRelocate} from "./op-discard-and-relocate.ts";
+import {op as discardCards} from "./op-discard-cards.ts";
+import {op as discardHand} from "./op-discard-hand.ts";
 import {op as discardHandsAboveMarkers} from "./op-discard-hands-above-markers.ts";
+import {op as discardOrSacrifice} from "./op-discard-or-sacrifice.ts";
 import {op as discardPawnAttachments} from "./op-discard-pawn-attachments.ts";
 import {op as discardPerControlledPawn} from "./op-discard-per-controlled-pawn.ts";
+import {op as discardPhaseSource} from "./op-discard-phase-source.ts";
 import {op as forEach} from "./op-for-each.ts";
 import {op as gainBonus} from "./op-gain-bonus.ts";
 import {op as gainBonusAllPlayers} from "./op-gain-bonus-all-players.ts";
@@ -20,6 +25,7 @@ import {op as placeControlledPawn} from "./op-place-controlled-pawn.ts";
 import {op as placeNeutralPawn} from "./op-place-neutral-pawn.ts";
 import {op as placePawn} from "./op-place-pawn.ts";
 import {op as returnControlMarker} from "./op-return-control-marker.ts";
+import {op as sacrificeAndDraw} from "./op-sacrifice-and-draw.ts";
 import {op as sacrificePerPlayer} from "./op-sacrifice-per-player.ts";
 import {op as sequence} from "./op-sequence.ts";
 // ops:imports:end
@@ -34,9 +40,14 @@ export function builtinOps():readonly OpDef[]{
     choice,
     collectBlockBonus,
     controllerCore,
+    discardAndRelocate,
+    discardCards,
+    discardHand,
     discardHandsAboveMarkers,
+    discardOrSacrifice,
     discardPawnAttachments,
     discardPerControlledPawn,
+    discardPhaseSource,
     forEach,
     gainBonus,
     gainBonusAllPlayers,
@@ -46,6 +57,7 @@ export function builtinOps():readonly OpDef[]{
     placeNeutralPawn,
     placePawn,
     returnControlMarker,
+    sacrificeAndDraw,
     sacrificePerPlayer,
     sequence,
     // ops:list:end

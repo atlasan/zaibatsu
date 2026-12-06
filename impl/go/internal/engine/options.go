@@ -109,8 +109,8 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		if s.PendingChoice.Kind == "prevent-elimination" {
 			option.Responses = PreventionResponses(s, gd)
 		}
-		if s.PendingChoice.Kind == "relocate-pawn" {
-			option.Targets = PhaseChoiceTargets(s, gd)
+		if _, answer := choiceOp(s.PendingChoice.Kind); answer.Targets != nil {
+			option.Targets = answer.Targets(s, gd) // a registry op's choice (relocate-pawn, T-DATA-017)
 		}
 		return []AvailableAction{option}
 	}

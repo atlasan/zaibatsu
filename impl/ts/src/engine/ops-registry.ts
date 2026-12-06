@@ -3,18 +3,19 @@
 // registry must equal spec/engine/ops.json (impl/ts/test/ops-catalog.test.ts); the engine never
 // reads that catalog at runtime. Mirror: impl/go/internal/engine/ops_registry.go.
 import type {EffectCondition,EffectNode,GameData} from "../domain/types.ts";
-import type {OpContext,OpDef,OpSurface,PredicateDef} from "./ops-define.ts";
+import type {OpChoice,OpContext,OpDef,OpSurface,PredicateDef} from "./ops-define.ts";
 import {builtinOps,builtinPredicates} from "./ops-index.ts";
 import {BLOCK_CONTENT_VALIDATORS} from "./block-validation.ts";
 import {composerSteps,nodeEffect} from "./effects.ts";
 import {effectChoiceIcebreakError,effectChoiceSlotError,suspendingCardEffectError} from "./effect-choice.ts";
 
-export interface OpIndex{readonly ops:ReadonlyMap<string,OpDef>;readonly bindings:ReadonlyMap<string,OpDef>;}
+/** choices: PendingChoice kind to the op whose choices answer it (T-DATA-017). */
+export interface OpIndex{readonly ops:ReadonlyMap<string,OpDef>;readonly bindings:ReadonlyMap<string,OpDef>;readonly choices:ReadonlyMap<string,OpDef>;}
 const bindingKey=(surface:OpSurface,kind:string):string=>`${surface}/${kind}`;
 
 /** Pure: builds an index or throws (same messages as Go opIndex.add). */
 export function indexOps(list:readonly OpDef[]):OpIndex{
-  const ops=new Map<string,OpDef>(),bindings=new Map<string,OpDef>();
+  const ops=new Map<string,OpDef>(),bindings=new Map<string,OpDef>(),choices=new Map<string,OpDef>();
   for(const op of list){
     if(!op.id || !op.resolve || (op.class!=="composer" && !op.bindings.length)) throw new Error(`op "${op.id}" needs an id, a resolver and at least one binding`);
     if(op.status!=="implemented" && op.status!=="blocked") throw new Error(`op "${op.id}" has unsupported status "${String(op.status)}"`);
@@ -25,10 +26,16 @@ export function indexOps(list:readonly OpDef[]):OpIndex{
     if(op.class==="primitive" && op.selectors?.length) throw new Error(`op "${op.id}" is a primitive and cannot take target selectors`);
     if(ops.has(op.id)) throw new Error(`duplicate op "${op.id}"`);
     for(const b of op.bindings) if(bindings.has(bindingKey(b.surface,b.kind))) throw new Error(`op "${op.id}" rebinds ${b.surface}/${b.kind}`);
+    const kinds=Object.keys(op.choices??{}).sort();
+    for(const kind of kinds){
+      if(!kind || !op.choices?.[kind]?.resolve) throw new Error(`op "${op.id}" choice "${kind}" needs a kind and a resolver`);
+      if(choices.has(kind)) throw new Error(`op "${op.id}" reopens choice "${kind}"`);
+    }
     for(const b of op.bindings) bindings.set(bindingKey(b.surface,b.kind),op);
+    for(const kind of kinds) choices.set(kind,op);
     ops.set(op.id,op);
   }
-  return {ops,bindings};
+  return {ops,bindings,choices};
 }
 
 let builtin:OpIndex|undefined;
@@ -36,6 +43,14 @@ let builtin:OpIndex|undefined;
 const index=():OpIndex=>builtin??=indexOps(builtinOps());
 /** The op bound to (surface, kind), or undefined for reserved, delegated and unknown kinds. */
 export const boundOp=(surface:OpSurface,kind:string):OpDef|undefined=>index().bindings.get(bindingKey(surface,kind));
+/**
+ * The op whose choices answer PendingChoice kind and that choice, or undefined for a kind no op answers (still
+ * resolved by its legacy path in applyActionWithEvents). Mirror: choiceOp in ops_registry.go.
+ */
+export function choiceOp(kind:string):{op:OpDef;choice:OpChoice}|undefined{
+  const op=index().choices.get(kind),choice=op?.choices?.[kind];
+  return op && choice ? {op,choice} : undefined;
+}
 /** The registered op with id, or undefined (vocabulary nodes name ops by id). */
 export const registeredOp=(id:string):OpDef|undefined=>index().ops.get(id);
 /** Every registered op sorted by id. */

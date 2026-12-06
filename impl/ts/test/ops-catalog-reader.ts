@@ -17,6 +17,8 @@ export interface CatalogOp{
   validator:{go:string;ts:string}|null;
   handlers:{go:string;ts:string}|null;tests:{go:CatalogEvidence[];ts:CatalogEvidence[]};
   vectors:CatalogVector[];
+  /** The PendingChoice kind the op opens (null: none); an attach-phase op answers it through OpDef.choices. */
+  choice:string|null;
 }
 /** One shared op vector; both mirrors execute the same expectations (T-DATA-006). `validate`/`validateStrict`
  *  are "ok" or a substring of the first constructor error (T-DATA-007). */

@@ -118,10 +118,11 @@ function applyTypedBlockEffect(
 
 export type NodeParamType="integer"|"string"|"boolean";
 /**
- * The legacy descriptor fields a primitive node's params may set on each surface (the descriptor's fields
- * other than kind; a card node's trigger is the node trigger). Mirror: nodeParamFields in effects.go.
+ * The legacy descriptor fields a primitive node's params may set on each vocabulary-node surface (the descriptor's
+ * fields other than kind; a card node's trigger is the node trigger). attach-phase has none: no node is authored
+ * there (T-DATA-017). Mirror: nodeParamFields in effects.go.
  */
-export const NODE_PARAM_FIELDS:Readonly<Record<OpSurface,Readonly<Record<string,NodeParamType>>>>={
+export const NODE_PARAM_FIELDS:Readonly<Partial<Record<OpSurface,Readonly<Record<string,NodeParamType>>>>>={
   block:{amount:"integer",markerThreshold:"integer",minimumControlledPawns:"integer",optional:"boolean",scope:"string",target:"string",text:"string"},
   card:{amount:"integer",target:"string",text:"string"},
 };
@@ -159,7 +160,7 @@ export function nodeEffect(surface:OpSurface,node:EffectNode):{op:OpDef;effect:O
   const params=node.params??{};
   for(const name of Object.keys(params).sort()){
     if(!op.params.includes(name))throw new Error(`effect node op "${node.op}" takes no param "${name}"`);
-    const type=NODE_PARAM_FIELDS[surface][name];
+    const type=NODE_PARAM_FIELDS[surface]?.[name];
     if(!type)throw new Error(`effect node op "${node.op}" has no ${surface} param "${name}"`);
     values[name]=nodeParamValue(node.op,name,type,params[name]);
   }

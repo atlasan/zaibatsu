@@ -309,6 +309,12 @@ Workflow:
    row, `DOCS/domain-model.md` and `tasks/BACKLOG.md`, then run
    `bun tools/work-queue.ts` and `bun tools/check-task.ts implement-op:<id>`.
 
+Exception: ports that land in the same slice as their surface hook may be
+moved by hand instead of scaffolded. They keep their existing feature tests and
+goldens as evidence and add no per-op scaffold test or golden; the slice's wave
+section in `DOCS/parity.md` records it (the six `attach-phase` ports,
+T-DATA-017).
+
 An unfinished op cannot land. The stub resolver fails at dispatch, so a port's
 feature tests and goldens fail. The golden test fails until the golden exists.
 `tools/ops-lib.ts` (validate-spec) rejects a registered op whose handler or

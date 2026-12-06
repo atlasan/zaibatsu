@@ -2,6 +2,8 @@ package engine
 
 import (
 	"fmt"
+	"slices"
+
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
@@ -16,6 +18,19 @@ func discardPhaseSource(s *domain.GameState, gd *domain.GameData, e domain.Pendi
 			return
 		}
 	}
+}
+
+// phaseOpContext is the OpContext of a pending attach-phase effect: the attached card is the source and the
+// effect's player (the pawn's controller) the actor; there is no coordinate (T-DATA-017).
+func phaseOpContext(s *domain.GameState, gd *domain.GameData, effect domain.PendingEffect, events *[]EngineEvent) *OpContext {
+	return &OpContext{State: s, Data: gd, Surface: OpSurfaceAttachPhase, Trigger: effect.Trigger, SourceID: effect.CardID, Actor: effect.PlayerID, Events: events}
+}
+
+// openPhaseChoice opens the PendingChoice of kind that answers the pending attach-phase effect e; the effect
+// stays pending until ResolvePhaseChoice retires it.
+func openPhaseChoice(ctx *OpContext, e OpEffect, kind string) {
+	effect := e.Phase
+	ctx.State.PendingChoice = &domain.PendingChoice{ID: effect.ID, PlayerID: ctx.Actor, Kind: kind, Amount: effect.Amount, EffectID: effect.ID, PawnID: effect.PawnID, CardID: effect.CardID}
 }
 
 func phaseEventSink(sinks []*[]EngineEvent) *[]EngineEvent {
@@ -75,36 +90,16 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 			s.PendingChoice = &domain.PendingChoice{ID: effect.ID, PlayerID: owner.ID, Kind: "steal-card", EffectID: effect.ID, PawnID: effect.PawnID, Amount: effect.Amount}
 			return nil
 		}
-		choiceKind := effect.Kind
-		if choiceKind == "discard-and-relocate" {
-			choiceKind = "relocate-pawn"
-		}
-		if choiceKind == "discard-or-sacrifice" || choiceKind == "relocate-pawn" || choiceKind == "discard-cards" {
-			s.PendingChoice = &domain.PendingChoice{ID: effect.ID, PlayerID: owner.ID, Kind: choiceKind, Amount: effect.Amount, EffectID: effect.ID, PawnID: effect.PawnID, CardID: effect.CardID}
-			return nil
-		}
-		if effect.Kind == "discard-self" {
-			discardPhaseSource(s, gd, effect, events)
-		} else if effect.Kind == "discard-hand" {
-			for _, id := range owner.Hand {
-				*events = append(*events, EngineEvent{Type: "card-discarded", CardID: id})
-			}
-			s.Discard = append(s.Discard, owner.Hand...)
-			owner.Hand = []string{}
-		} else if effect.Kind == "sacrifice-and-draw" {
-			if err := sacrificePhasePawn(s, gd, effect.PawnID, events); err != nil {
-				return err
-			}
-			for i := 0; i < effect.Amount; i++ {
-				cardID, ok := draw(s)
-				if !ok {
-					break
-				}
-				owner.Hand = append(owner.Hand, cardID)
-				*events = append(*events, EngineEvent{Type: EventDraw, PlayerID: owner.ID, CardID: cardID})
-			}
-		} else {
+		// Surface hook (T-DATA-017): every attach-phase kind resolves through its bound op.
+		op := boundOp(OpSurfaceAttachPhase, effect.Kind)
+		if op == nil {
 			return fmt.Errorf("unsupported phase effect %q", effect.Kind)
+		}
+		if _, err := op.Resolve(phaseOpContext(s, gd, effect, events), OpEffect{Phase: &effect}); err != nil {
+			return err
+		}
+		if op.Suspends != OpSuspendsNever {
+			return nil // the op opened its choice; ResolvePhaseChoice retires the effect once it is answered
 		}
 		s.PendingEffects = s.PendingEffects[1:]
 	}
@@ -121,24 +116,25 @@ func ResumePhaseEffects(s *domain.GameState, gd *domain.GameData, sinks ...*[]En
 	return nil
 }
 
-// ValidatePhaseEffect rejects unsupported definitions before execution.
+// ValidatePhaseEffect rejects unsupported definitions before execution: a kind with no op bound on the
+// attach-phase surface, an amount on an op that takes none (or a missing one on an op that takes it), and a
+// threat mode on an op that takes none (T-DATA-017; the op Params equal the catalog params).
 func ValidatePhaseEffect(effect domain.PhaseEffect) error {
 	if effect.Trigger != "begin-turn" && effect.Trigger != "end-action" {
 		return fmt.Errorf("unsupported phase trigger %q", effect.Trigger)
 	}
-	switch effect.Kind {
-	case "discard-self", "discard-hand", "discard-or-sacrifice", "sacrifice-and-draw", "discard-and-relocate", "discard-cards":
-	default:
+	op := boundOp(OpSurfaceAttachPhase, effect.Kind)
+	if op == nil {
 		return fmt.Errorf("unsupported phase effect %q", effect.Kind)
 	}
-	counted := effect.Kind == "sacrifice-and-draw" || effect.Kind == "discard-cards"
+	counted := slices.Contains(op.Params, "amount")
 	if counted && effect.Amount < 1 {
 		return fmt.Errorf("phase effect requires a positive card amount")
 	}
 	if !counted && effect.Amount != 0 {
 		return fmt.Errorf("this phase effect cannot carry a card amount")
 	}
-	if effect.ThreatMode != "" && (effect.Kind != "discard-and-relocate" || effect.ThreatMode != "normal-movement" && effect.ThreatMode != "placement") {
+	if effect.ThreatMode != "" && (!slices.Contains(op.Params, "threatMode") || effect.ThreatMode != "normal-movement" && effect.ThreatMode != "placement") {
 		return fmt.Errorf("unsupported relocation threat policy")
 	}
 	return nil
@@ -254,94 +250,28 @@ func discardChosen(s *domain.GameState, playerID string, cardIDs []string, amoun
 	return nil
 }
 
+// ResolvePhaseChoice answers the open attach-phase choice through the op that opened it (its OpChoice,
+// T-DATA-017), then retires the pending effect, offers a normal-movement stop its space effect and resumes.
 func ResolvePhaseChoice(s *domain.GameState, gd *domain.GameData, choiceID, optionID string, cardIDs []string, coord *domain.Coord, spaceID string, sinks ...*[]EngineEvent) error {
 	events := phaseEventSink(sinks)
-	normalStop := false
 	choice := s.PendingChoice
 	if choice == nil || choice.ID != choiceID || len(s.PendingEffects) == 0 || s.PendingEffects[0].ID != choice.EffectID {
 		return fmt.Errorf("unknown or stale phase choice")
 	}
 	effect := s.PendingEffects[0]
-	switch choice.Kind {
-	case "discard-or-sacrifice":
-		if coord != nil || spaceID != "" {
-			return fmt.Errorf("discard or sacrifice cannot also relocate a pawn")
-		}
-		if optionID == "discard" {
-			if err := discardChosen(s, choice.PlayerID, cardIDs, 1, events); err != nil {
-				return err
-			}
-		} else if optionID == "sacrifice" {
-			if len(cardIDs) > 0 {
-				return fmt.Errorf("sacrifice cannot also discard hand cards")
-			}
-			if err := sacrificePhasePawn(s, gd, choice.PawnID, events); err != nil {
-				return err
-			}
-		} else {
-			return fmt.Errorf("choose discard or sacrifice")
-		}
-	case "discard-cards":
-		if optionID != "discard" || coord != nil || spaceID != "" {
-			return fmt.Errorf("choose the required hand cards to discard")
-		}
-		if err := discardChosen(s, choice.PlayerID, cardIDs, choice.Amount, events); err != nil {
-			return err
-		}
-	case "relocate-pawn":
-		if optionID != "relocate" || coord == nil || spaceID == "" || len(cardIDs) > 0 {
-			return fmt.Errorf("choose one destination space for the relocation")
-		}
-		if effect.ThreatMode == "" && threatening(s, *coord) {
-			return fmt.Errorf("relocation versus threats interpretation is unresolved")
-		}
-		if err := CanEndOn(gd, s.Cybernet, *coord, spaceID, choice.PawnID); err != nil {
-			return err
-		}
-		pawn := s.Cybernet.PawnByID(choice.PawnID)
-		if pawn == nil || pawn.OwnerID != choice.PlayerID {
-			return fmt.Errorf("the relocating pawn is unavailable")
-		}
-		if effect.ThreatMode != "placement" {
-			preview := CloneState(s)
-			discardPhaseSource(preview, gd, effect, &[]EngineEvent{})
-			if err := MovementEntryError(gd, preview.Cybernet, choice.PawnID, pawn.Coord, *coord); err != nil {
-				if effect.ThreatMode == "" {
-					return fmt.Errorf("relocation versus movement restrictions interpretation is unresolved")
-				}
-				return err
-			}
-		}
-		if effect.ThreatMode != "placement" {
-			if err := SpaceStopError(s, gd, pawn.PawnID, SpaceRef{Coord: *coord, SpaceID: spaceID}); err != nil {
-				return err
-			}
-		}
-		if effect.ThreatMode == "" {
-			if placed := s.Cybernet.At(*coord); placed != nil {
-				if b, ok := gd.BlockByID(placed.BlockID); ok {
-					if sp := b.Space(spaceID); sp != nil && sp.Effect != nil {
-						return fmt.Errorf("relocation versus effect-space stopping is unresolved")
-					}
-				}
-			}
-		}
-		normalStop = effect.ThreatMode == "normal-movement" && (pawn.Coord != *coord || pawn.SpaceID != spaceID)
-		discardPhaseSource(s, gd, effect, events)
-		pawn.Coord = *coord
-		pawn.SpaceID = spaceID
-		copyCoord := *coord
-		*events = append(*events, EngineEvent{Type: "pawn-relocated", PawnID: pawn.PawnID, Coord: &copyCoord, SpaceID: spaceID})
-		if effect.ThreatMode == "normal-movement" {
-			AwakenThreats(s, gd, pawn.PawnID, false)
-		}
-	default:
+	_, answer := choiceOp(choice.Kind)
+	if answer.Resolve == nil {
 		return fmt.Errorf("unsupported pending phase choice")
+	}
+	response := Action{Type: ActResolveChoice, ChoiceID: choiceID, OptionID: optionID, CardIDs: cardIDs, Coord: coord, SpaceID: spaceID}
+	outcome, err := answer.Resolve(phaseOpContext(s, gd, effect, events), OpEffect{Phase: &effect}, choice, response)
+	if err != nil {
+		return err
 	}
 	s.PendingChoice = nil
 	s.PendingEffects = s.PendingEffects[1:]
-	if normalStop {
-		if err := OfferSpaceEffect(s, gd, choice.PawnID); err != nil {
+	if outcome.StoppedPawn != "" {
+		if err := OfferSpaceEffect(s, gd, outcome.StoppedPawn); err != nil {
 			return err
 		}
 	}
