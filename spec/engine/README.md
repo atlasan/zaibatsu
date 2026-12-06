@@ -81,7 +81,26 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   equal it, so content that breaks several validators reports the same first
   error in both mirrors (T-DATA-008).
 
+- **Surface dispatch**: `registry` (effects dispatch through the op
+  registry; both mirrors' test registry-surface sets must equal these
+  surfaces) or `legacy` (still on the old dispatcher named by `legacyOwner`).
+  Nothing on a legacy surface may dispatch to an op; a surface hook flips the
+  surface to `registry` (`surface-hook:<surface>` in the work queue).
+- **Planned ops and ports**: a `reserved` or `legacy` binding may name the
+  `planned` op it will dispatch to. A planned op names no handlers. A `port`
+  (surface, kinds, legacy files, order) marks a planned op that moves an
+  existing legacy kind; it must cover exactly the bindings that name the op.
+  `spec/data` effects on the Phase-5 surfaces are checked against their
+  binding and planned op like block and card effects. A registered op must not
+  contain `TODO(scaffold)` in its handler or test evidence, and an implemented
+  op needs a golden or test evidence in both mirrors.
+
 ## Workflow
+
+For a planned op, `tools/task-lib.ts` emits an `implement-op` work-queue item
+and `bun tools/scaffold.ts op <id>` writes the stub handlers, tests and
+`ops-index.ts` lines and flips the catalog entry to `implemented`; see
+[`DOCS/work-queue.md`](../../DOCS/work-queue.md#implement-op). Otherwise:
 
 1. Edit `ops.json` and keep it canonical (`JSON.stringify(x, null, 2)` plus a
    newline): ops sorted by id, bindings by surface then kind.

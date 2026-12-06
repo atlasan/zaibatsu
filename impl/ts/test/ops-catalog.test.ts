@@ -6,11 +6,12 @@ import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
 import {join} from "node:path";
 import {readOpCatalog,repoRoot} from "./ops-catalog-reader.ts";
-import {runVector,vectorKind,vectorValidationMatches} from "./ops-vectors.ts";
+import {opVectorProblems,runOpVectors} from "./ops-vectors.ts";
 import {BLOCK_CONTENT_VALIDATORS} from "../src/engine/block-validation.ts";
 import {loadDefault} from "../src/data/index.ts";
 
-// Grows as surfaces move onto the registry (Phase-5 surfaces later).
+// The surfaces whose effects dispatch through the op registry. They must equal the catalog surfaces with dispatch
+// "registry": a Phase-5 surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
 const REGISTRY_SURFACES=new Set(["block","card"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
@@ -59,25 +60,28 @@ test("op definitions are frozen",()=>{
 });
 
 test("op catalog vectors hold in TS",()=>{
-  // Mirrors TestOpCatalogVectors: search through supportsSearchBlockEffect, demand through the bound op (absent hook: 0),
-  // validate/validateStrict through validateBlockContent against the canonical data.
+  // Mirrors TestOpCatalogVectors: every catalog op's vectors through opVectorProblems against the canonical data.
   const catalog=readOpCatalog(),gd=loadDefault("speedrunners"),problems:string[]=[];let ran=0;
-  for(const c of catalog.ops)for(const vector of c.vectors){
-    const kind=vectorKind(catalog,c.id,vector);
-    if(!kind || vector.surface!=="block"){problems.push(`op ${c.id} vector ${vector.name}: no ${vector.surface} binding dispatches to the op`);continue;}
-    const got=runVector(kind,vector,gd);
-    if(vector.expect.search!==undefined){ran++;if(got.search!==vector.expect.search)problems.push(`op ${c.id} vector ${vector.name}: search eligibility ${got.search}, catalog expects ${vector.expect.search}`);}
-    if(vector.expect.demand!==undefined){ran++;if(got.demand!==vector.expect.demand)problems.push(`op ${c.id} vector ${vector.name}: demand ${got.demand}, catalog expects ${vector.expect.demand}`);}
-    for(const label of ["validate","validateStrict"] as const){
-      const want=vector.expect[label],outcome=got[label];
-      if(want===undefined || !outcome)continue;
-      ran++;
-      if(outcome.failing.length>1)problems.push(`op ${c.id} vector ${vector.name}: ${label} is rejected by ${outcome.failing.length} validators [${outcome.failing.join(" ")}]; vectors must violate one validator only`);
-      if(!vectorValidationMatches(outcome.result,want))problems.push(`op ${c.id} vector ${vector.name}: ${label} gives ${JSON.stringify(outcome.result)}, catalog expects ${JSON.stringify(want)}`);
-    }
-  }
+  for(const c of catalog.ops){const result=opVectorProblems(catalog,c,gd);problems.push(...result.problems);ran+=result.ran;}
   expect(problems).toEqual([]);
   expect(ran).toBeGreaterThan(0);
+});
+
+test("runOpVectors runs one op's vectors",()=>{
+  // Mirrors TestRunOpVectorsRunsOneOp; scaffolded op tests call runOpVectors.
+  const catalog=readOpCatalog(),c=catalog.ops.find(op=>op.id==="gain-bonus-all-players")!;
+  const declared=c.vectors.flatMap(v=>[v.expect.search,v.expect.demand,v.expect.validate,v.expect.validateStrict]).filter(value=>value!==undefined).length;
+  expect(declared).toBeGreaterThan(0);
+  expect(opVectorProblems(catalog,c,loadDefault("speedrunners")).ran).toBe(declared);
+  expect(runOpVectors("gain-bonus-all-players")).toEqual([]);
+  expect(runOpVectors("no-such-op")).toEqual(["spec/engine/ops.json has no op no-such-op"]);
+});
+
+test("registry surfaces match the catalog dispatch",()=>{
+  // Mirrors TestOpRegistrySurfacesMatchCatalogDispatch: the other catalog surfaces are legacy, still on their old dispatchers.
+  const want=readOpCatalog().surfaces.filter(s=>s.dispatch==="registry").map(s=>s.id).sort();
+  expect(want.length).toBeGreaterThan(0);
+  expect([...REGISTRY_SURFACES].sort()).toEqual(want);
 });
 
 test("block content validators cover the catalog",()=>{

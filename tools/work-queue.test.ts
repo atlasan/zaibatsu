@@ -3,8 +3,8 @@ import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { repoRoot } from "./ingest-lib.ts";
 import { schemaErrors, type Schema } from "./schema-lib.ts";
-import { BLOCKS, MODULE, addVision, makeFixture, read, write } from "./task-fixture.ts";
-import { PRODUCERS, QUEUE_PATH, buildQueue, citedTaskIds, gateMarkers, loadItems, missingGuides, nextItem, serializeQueue, splitSources, type QueueItem } from "./task-lib.ts";
+import { BLOCKS, MODULE, addOps, addVision, makeFixture, read, write } from "./task-fixture.ts";
+import { OPS_PATH, PRODUCERS, QUEUE_PATH, buildQueue, citedTaskIds, gateMarkers, loadItems, missingGuides, nextItem, serializeQueue, splitSources, type QueueItem } from "./task-lib.ts";
 import { checkQueue, main } from "./work-queue.ts";
 
 let root: string;
@@ -167,8 +167,47 @@ describe("producers", () => {
     expect(quiet.out.at(-1)).toBe("1 item(s)");
   });
 
+  test("implement-op: planned ops become items, implemented ops do not, and blockers come from dependsOn, legacy surfaces and gates", () => {
+    expect([...items().keys()].some((id) => id.startsWith("implement-op:"))).toBe(false);
+    addOps(root);
+    const queue = buildQueue(root);
+    expect(queue.inputs.map((input) => input.path)).toContain(OPS_PATH);
+    const all = new Map(queue.items.map((item) => [item.id, item]));
+    expect([...all.keys()].filter((id) => id.startsWith("implement-op:")).sort()).toEqual(["implement-op:alpha-op", "implement-op:beta-op", "implement-op:gamma-port", "implement-op:probe-op"]);
+    expect(all.get("implement-op:probe-op")).toMatchObject({
+      type: "implement-op", game: "shared", priority: 35, status: "open", blockedBy: [], lane: "op:probe-op", refs: { op: "probe-op" },
+      title: "Implement effect op probe-op: Probe the scaffold.", guide: "DOCS/work-queue.md#implement-op",
+      touches: [OPS_PATH, "impl/go/internal/engine/op_probe_op.go", "impl/go/internal/engine/op_probe_op_test.go", "impl/ts/src/engine/op-probe-op.ts", "impl/ts/test/op-probe-op.test.ts", "impl/ts/src/engine/ops-index.ts", "golden/op-probe-op.json", "DOCS/parity.md", "DOCS/domain-model.md", "tasks/BACKLOG.md", QUEUE_PATH],
+    });
+    const acceptance = all.get("implement-op:probe-op")!.acceptance;
+    expect(acceptance).toContain("bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-probe-op.test.ts");
+    expect(acceptance).toContain("(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpProbeOp')");
+    expect(acceptance.some((command) => command.startsWith("git diff"))).toBe(false);
+    expect(acceptance.at(-1)).toBe("bun tools/work-queue.ts --check");
+    // dependsOn blocks only on ops that are still planned.
+    expect(all.get("implement-op:alpha-op")).toMatchObject({ status: "blocked", blockedBy: ["implement-op:beta-op"], tasks: ["T-DATA-901"], game: "speedrunners" });
+    expect(all.get("implement-op:beta-op")).toMatchObject({ blockedBy: ["gate:ALPHA-CODE"], refs: { op: "beta-op", rule: "SR-TEST-001", module: MODULE, anchor: "sr-test-001-alpha-rule" }, sources: [{ artifactId: "sp-en-rulebook", locator: "p.1, alpha." }] });
+    const port = all.get("implement-op:gamma-port")!;
+    expect(port).toMatchObject({ priority: 73, status: "blocked", blockedBy: ["surface-hook:attach-phase"], lane: "ops:attach-phase", title: "Port attach-phase discard-self onto effect op gamma-port", tasks: ["T-DATA-917"] });
+    expect(port.touches).toEqual(expect.arrayContaining(["impl/go/internal/engine/phase_effects.go", "impl/ts/src/engine/phase-effects.ts"]));
+    expect(port.acceptance).toContain("git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-gamma-port.json'");
+    // Flipping the surface to the registry clears the surface-hook blocker.
+    const catalog = read(root, OPS_PATH);
+    catalog.surfaces[0].dispatch = "registry";
+    write(root, OPS_PATH, catalog);
+    expect(items().get("implement-op:gamma-port")).toMatchObject({ status: "open", blockedBy: [] });
+    expect(schemaErrors(buildQueue(root), read<Schema>(root, "spec/schema/work-queue.schema.json"))).toEqual([]);
+    // The tracked ops.json is a hashed input: editing it makes the queue stale.
+    run([]);
+    catalog.ops.find((op: { id: string }) => op.id === "probe-op").status = "implemented";
+    write(root, OPS_PATH, catalog);
+    expect(checkQueue(root)).toEqual([`${QUEUE_PATH} is stale (changed ${OPS_PATH}); run bun tools/work-queue.ts`]);
+    expect(items().has("implement-op:probe-op")).toBe(false);
+  });
+
   test("every registered type has a guide section in the real DOCS/work-queue.md", () => {
     expect(missingGuides(repoRoot)).toEqual([]);
+    expect(PRODUCERS.map((producer) => producer.type)).toContain("implement-op");
     expect(new Set(PRODUCERS.map((producer) => producer.type)).size).toBe(PRODUCERS.length);
   });
 

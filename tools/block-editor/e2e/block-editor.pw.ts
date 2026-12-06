@@ -97,6 +97,21 @@ test("phase effect editor retains card amounts and threat-policy fields after fo
   expect(errors).toEqual([]);
 });
 
+test("phase effect editor keeps the authored phaseEffects order across catalog-ordered checkboxes",async({page})=>{
+  const errors:string[]=[];page.on("pageerror",error=>errors.push(error.message));
+  let documents:any[]=[];page.on("request",request=>{if(request.url().endsWith("/api/action-card-deck/validate") && request.method()==="POST") documents=request.postDataJSON().documents;});
+  await page.goto("/action-cards/");await page.getByRole("button",{name:"Create card"}).click();
+  await page.locator('[data-phase-kind="sacrifice-and-draw"][data-phase-trigger="begin-turn"]').check();
+  await page.getByRole("button",{name:"Validate",exact:true}).click();
+  await page.locator('[data-phase-kind="discard-cards"][data-phase-trigger="begin-turn"]').check();
+  await page.getByRole("button",{name:"Validate",exact:true}).click();
+  await page.getByRole("button",{name:"Check deck",exact:true}).click();
+  await expect.poll(()=>documents.length).toBeGreaterThan(0);
+  const effects=documents.flatMap((document:any)=>document.actionCard?.attach?.phaseEffects ?? []);
+  expect(effects.map((effect:any)=>effect.kind)).toEqual(["sacrifice-and-draw","discard-cards"]);
+  expect(errors).toEqual([]);
+});
+
 test("printed Delete editor retains a strength-only card and a free activation badge",async({page})=>{
   await page.goto("/action-cards/");await page.getByRole("button",{name:"Create card",exact:true}).click();
   await page.getByRole("combobox",{name:"Attach as",exact:true}).selectOption("pawn");await page.getByRole("combobox",{name:"Attach slot",exact:true}).selectOption("module");

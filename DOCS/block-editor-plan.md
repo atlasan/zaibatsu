@@ -148,6 +148,15 @@ a slot its catalog binding does not list, or a legacy string block effect id is
 rejected at `newGame`. The frozen provisional-v1 fixture is the only exception.
 Treat these kinds as review-only intent until an op implements them.
 
+Both forms take their effect-kind lists from the effect-op catalog
+(T-DATA-010). `tools/block-editor/model.ts` derives them from the
+`spec/engine/ops.json` bindings of the block, card, attach-phase,
+space-modifier and space-effect surfaces, and validates drafts against them.
+The browser UIs load the same lists from `GET /api/effect-kinds`. Adding a
+binding to the catalog (for example by `bun tools/scaffold.ts op <id>` or a
+schema enum change that `tools/ops-lib.ts` requires a binding for) therefore
+updates the editor without a UI edit.
+
 ## Source-foundation integration
 
 The action-card editor retains typed arrow exceptions and step modifiers. The shared coverage endpoint includes the generated rule/component checklist. Canonical promotion remains governed by source, mirrored test and provisional-status gates; editor capability alone is not runtime completeness. See the operator README for the current source-foundation scenario and fields.

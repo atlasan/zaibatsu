@@ -7,13 +7,16 @@
 //       `bun tools/promote.ts apply <patch> --dry-run` lists until filled in
 //   bun tools/scaffold.ts golden <slug> [--rule <RULE-ID>]
 //       skipped Go and TypeScript per-scenario golden test stubs
+//   bun tools/scaffold.ts op <op-id> [--force]
+//       a planned spec/engine/ops.json op: stub handler and test per mirror,
+//       ops-index.ts lines, and the catalog entry flipped to implemented
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { loadRecipes, repoRoot, targetsForPath, type IngestTarget } from "./ingest-lib.ts";
 import { PATCH_FORMATS, SCAFFOLD_PLACEHOLDER, type EditorPatch } from "./promote.ts";
 import { isObject, type Json, type Schema } from "./schema-lib.ts";
-import { ProducerContext, loadItems, suggestIds, type CoverageEntry, type QueueItem } from "./task-lib.ts";
+import { OPS_PATH, ProducerContext, loadItems, pascal, suggestIds, type CoverageEntry, type QueueItem } from "./task-lib.ts";
 
 export class ScaffoldError extends Error {
   constructor(message: string, readonly code = 1) { super(message); }
@@ -103,7 +106,7 @@ export function scaffoldRecord(id: string, options: ScaffoldOptions): ScaffoldRe
   };
 }
 
-const camel = (slug: string): string => slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+const camel = pascal;
 
 export function goGoldenStub(slug: string, rule?: string): string {
   const name = `Test${camel(slug)}SharedGoldenEvidence`;
@@ -194,11 +197,192 @@ export function scaffoldGolden(slug: string, options: ScaffoldOptions): Scaffold
   };
 }
 
+interface Evidence { path: string; contains?: string }
+function mergeEvidence(prior: Evidence[] | undefined, added: Evidence): Evidence[] {
+  const list = prior ?? [];
+  return list.some((item) => item.path === added.path && item.contains === added.contains) ? list : [...list, added];
+}
+
+/** The spec/engine/ops.json fields the op scaffold reads and rewrites; every other field is preserved. */
+interface ScaffoldCatalog {
+  surfaces: Array<{ id: string; dispatch: string }>;
+  ops: Array<Json & { id: string; status: string; summary: string; port?: { surface: string } }>;
+  bindings: Array<Json & { surface: string; kind: string; triggers: string[]; disposition: string; op?: string }>;
+}
+export const OPS_INDEX_PATH = "impl/ts/src/engine/ops-index.ts";
+const OPS_INDEX_MARKERS = { imports: ["// ops:imports:begin", "// ops:imports:end"], list: ["// ops:list:begin", "// ops:list:end"] } as const;
+const GO_SURFACES: Record<string, string> = { block: "OpSurfaceBlock", card: "OpSurfaceCard" };
+const lowerCamel = (slug: string): string => { const value = pascal(slug); return value.charAt(0).toLowerCase() + value.slice(1); };
+
+/** The Go file registering op `id`; it registers the catalog bindings and a stub resolver that always fails. */
+export function goOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"]): string {
+  const lines = bindings.map((binding) => `\t\t\t{Surface: ${GO_SURFACES[binding.surface] ?? `OpSurface(${JSON.stringify(binding.surface)})`}, Kind: ${JSON.stringify(binding.kind)}, Triggers: []string{${binding.triggers.map((trigger) => JSON.stringify(trigger)).join(", ")}}},`);
+  return `package engine
+
+import "fmt"
+
+// op ${id}: ${summary}
+// Catalog: spec/engine/ops.json (${id}). Mirror: impl/ts/src/engine/op-${id}.ts.
+// ${SCAFFOLD_PLACEHOLDER}: implement Resolve (and Eligible/Demand when the catalog sets eligibility.search/demand).
+func init() {
+\tregisterOp(OpDef{
+\t\tID:     ${JSON.stringify(id)},
+\t\tStatus: OpImplemented,
+\t\tBindings: []OpBinding{
+${lines.join("\n")}
+\t\t},
+\t\tResolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
+\t\t\treturn nil, fmt.Errorf("op %s is not implemented", ${JSON.stringify(id)})
+\t\t},
+\t})
+}
+`;
+}
+
+/** The Go test for op `id`: its catalog vectors and its shared golden evidence. */
+export function goOpTestStub(id: string): string {
+  const name = pascal(id);
+  return `package engine
+
+import (
+\t"encoding/json"
+\t"reflect"
+\t"testing"
+)
+
+// TestOp${name}CatalogVectors runs this op's spec/engine/ops.json vectors (mirrors impl/ts/test/op-${id}.test.ts).
+func TestOp${name}CatalogVectors(t *testing.T) { runOpVectors(t, ${JSON.stringify(id)}) }
+
+// TestOp${name}SharedGolden compares the evidence with golden/op-${id}.json, written by
+// UPDATE_GOLDEN=1 bun test impl/ts/test/op-${id}.test.ts.
+// ${SCAFFOLD_PLACEHOLDER}: build the scenario (see cleaner_b_test.go) and record the same evidence as the TS mirror.
+func TestOp${name}SharedGolden(t *testing.T) {
+\tvalue := map[string]any{} // ${SCAFFOLD_PLACEHOLDER}: initial/finished snapshots, resolution, events
+\traw, _ := json.Marshal(value)
+\tvar got, want any
+\t_ = json.Unmarshal(raw, &got)
+\tif err := json.Unmarshal([]byte(readGolden(t, "op-${id}.json")), &want); err != nil || !reflect.DeepEqual(got, want) {
+\t\tt.Fatal("op ${id} shared evidence mismatch")
+\t}
+}
+`;
+}
+
+export function tsOpStub(id: string, summary: string, bindings: ScaffoldCatalog["bindings"]): string {
+  return `import {defineOp} from "./ops-define.ts";
+// op ${id}: ${summary} Mirror: impl/go/internal/engine/op_${id.replaceAll("-", "_")}.go
+// ${SCAFFOLD_PLACEHOLDER}: implement resolve (and eligible/demand when the catalog sets them).
+export const op=defineOp({id:${JSON.stringify(id)},status:"implemented",
+  bindings:[${bindings.map((binding) => `{surface:${JSON.stringify(binding.surface)},kind:${JSON.stringify(binding.kind)},triggers:[${binding.triggers.map((trigger) => JSON.stringify(trigger)).join(",")}]}`).join(",")}],
+  resolve:()=>{throw new Error(${JSON.stringify(`op ${id} is not implemented`)});}});
+`;
+}
+
+export function tsOpTestStub(id: string): string {
+  return `import {expect,test} from "bun:test";
+import {readFileSync,writeFileSync} from "node:fs";
+import {runOpVectors} from "./ops-vectors.ts";
+// Mirrors impl/go/internal/engine/op_${id.replaceAll("-", "_")}_test.go.
+test("op ${id}: catalog vectors",()=>{expect(runOpVectors(${JSON.stringify(id)})).toEqual([]);});
+function evidence():unknown{return {};} // ${SCAFFOLD_PLACEHOLDER}: build the scenario (see cleaner-b.test.ts)
+test("op ${id}: shared golden evidence",()=>{
+  const url=new URL("../../../golden/op-${id}.json",import.meta.url),value=evidence();
+  if(process.env.UPDATE_GOLDEN==="1")writeFileSync(url,JSON.stringify(value));
+  expect(value).toEqual(JSON.parse(readFileSync(url,"utf8")));
+});
+`;
+}
+
+/** Insert `line` into the sorted block between two marker lines (no duplicate); throws when a marker is missing. */
+function insertBetween(text: string, [begin, end]: readonly [string, string], line: string): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex((entry) => entry.trim() === begin), stop = lines.findIndex((entry) => entry.trim() === end);
+  if (start < 0 || stop < start) throw new ScaffoldError(`${OPS_INDEX_PATH} lacks the ${begin} / ${end} marker lines; restore them before scaffolding`);
+  const block = lines.slice(start + 1, stop);
+  if (!block.includes(line)) block.push(line);
+  const key = (entry: string): string => /\bop as (\w+)/.exec(entry)?.[1] ?? entry.trim().replace(/,$/, "");
+  block.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  return [...lines.slice(0, start + 1), ...block, ...lines.slice(stop)].join("\n");
+}
+
+/**
+ * Scaffold a planned spec/engine/ops.json op: one stub handler and one test per mirror, the ops-index.ts
+ * lines, and the catalog entry flipped to implemented with its bindings dispatching to it. The stubs carry
+ * TODO(scaffold), which tools/ops-lib.ts rejects for registered ops, so an unfinished op cannot land.
+ */
+export function scaffoldOp(id: string, options: ScaffoldOptions): ScaffoldResult {
+  const { root, force } = options;
+  const missing = `add a planned entry for ${id} to ${OPS_PATH} first (see DOCS/work-queue.md#implement-op)`;
+  if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) throw new ScaffoldError(`op id ${id} must be kebab-case ([a-z0-9-], starting with a letter)`, 2);
+  const last = id.split("-").at(-1)!;
+  if (GO_BUILD_SUFFIXES.has(last)) throw new ScaffoldError(`op id ${id} ends in the Go build constraint "${last}", so op_${id.replaceAll("-", "_")}.go would only compile for that target; end the id in another word`, 2);
+  const catalogPath = join(root, OPS_PATH);
+  if (!existsSync(catalogPath)) throw new ScaffoldError(missing, 2);
+  const catalog = readJson<ScaffoldCatalog>(catalogPath);
+  const entry = catalog.ops.find((op) => op.id === id);
+  if (!entry || entry.status !== "planned") throw new ScaffoldError(`${entry ? `op ${id} is ${entry.status}, not planned; ` : ""}${missing}`, 2);
+  const bindings = catalog.bindings.filter((binding) => binding.op === id);
+  if (!bindings.length) throw new ScaffoldError(`op ${id} has no binding naming it in ${OPS_PATH}; add the (surface, kind) bindings it will dispatch first`, 2);
+  for (const surface of [...new Set([...(entry.port ? [entry.port.surface] : []), ...bindings.map((binding) => binding.surface)])]) {
+    if (catalog.surfaces.find((candidate) => candidate.id === surface)?.dispatch !== "registry") throw new ScaffoldError(`surface ${surface} has no registry hook yet (surface-hook:${surface})`);
+  }
+  const snake = id.replaceAll("-", "_");
+  const files = {
+    goOp: `impl/go/internal/engine/op_${snake}.go`, goTest: `impl/go/internal/engine/op_${snake}_test.go`,
+    tsOp: `impl/ts/src/engine/op-${id}.ts`, tsTest: `impl/ts/test/op-${id}.test.ts`,
+  };
+  for (const path of Object.values(files)) if (existsSync(join(root, path)) && !force) throw new ScaffoldError(`${path} already exists; refusing to overwrite (pass --force to replace it)`);
+  const indexPath = join(root, OPS_INDEX_PATH);
+  if (!existsSync(indexPath)) throw new ScaffoldError(`${OPS_INDEX_PATH} does not exist`);
+  const name = lowerCamel(id);
+  let index = readFileSync(indexPath, "utf8");
+  index = insertBetween(index, OPS_INDEX_MARKERS.imports, `import {op as ${name}} from "./op-${id}.ts";`);
+  index = insertBetween(index, OPS_INDEX_MARKERS.list, `    ${name},`);
+
+  writeNew(root, files.goOp, goOpStub(id, entry.summary, bindings), force);
+  writeNew(root, files.goTest, goOpTestStub(id), force);
+  writeNew(root, files.tsOp, tsOpStub(id, entry.summary, bindings), force);
+  writeNew(root, files.tsTest, tsOpTestStub(id), force);
+  writeFileSync(indexPath, index);
+  entry.status = "implemented";
+  entry.handlers = { go: files.goOp, ts: files.tsOp };
+  // Merge, never replace: a port op's existing test evidence and feature goldens are its byte-identity
+  // proof (plan §0.3), so the scaffolded test and golden are appended to them, deduplicated.
+  const prior = entry.tests as { go?: Evidence[]; ts?: Evidence[] } | undefined;
+  entry.tests = {
+    go: mergeEvidence(prior?.go, { path: files.goTest, contains: `TestOp${pascal(id)}CatalogVectors` }),
+    ts: mergeEvidence(prior?.ts, { path: files.tsTest, contains: `op ${id}: catalog vectors` }),
+  };
+  const goldens = Array.isArray(entry.goldens) ? (entry.goldens as string[]) : [];
+  entry.goldens = goldens.includes(`golden/op-${id}.json`) ? goldens : [...goldens, `golden/op-${id}.json`];
+  for (const binding of bindings) binding.disposition = "op";
+  writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`);
+
+  const port = entry.port as { legacy?: { go: string[]; ts: string[] } } | undefined;
+  return {
+    written: [...Object.values(files), OPS_INDEX_PATH, OPS_PATH],
+    notes: [
+      ...(existsSync(join(root, "golden", `op-${id}.json`)) ? [] : [`golden/op-${id}.json not yet written`]),
+      `${OPS_PATH}: ${id} is now implemented and dispatches ${bindings.map((binding) => `${binding.surface}/${binding.kind}`).join(", ")}; validate-spec fails until every ${SCAFFOLD_PLACEHOLDER} is gone`,
+    ],
+    next: [
+      port?.legacy ? `Port: move the legacy hunks in ${[...port.legacy.go, ...port.legacy.ts].join(", ")} verbatim into both resolvers.` : "New op: implement both resolvers from the rule module cited by the catalog entry.",
+      `Add params and single-violation vectors to the ${id} entry in ${OPS_PATH}; never use 0, false or "".`,
+      "New kind only: add it to the schema enum and the TS BlockEffect/CardEffect unions (and the block editor's BlockEffectKind/CardEffectKind types); the editor's kind lists are read from the catalog.",
+      `UPDATE_GOLDEN=1 bun test ${files.tsTest}   (writes golden/op-${id}.json), then mirror the evidence in ${files.goTest}.`,
+      `Delete every ${SCAFFOLD_PLACEHOLDER} and the moved legacy hunks.`,
+      `bun tools/check-task.ts implement-op:${id}`,
+      "Update the parity row, DOCS/domain-model.md and tasks/BACKLOG.md; bun tools/work-queue.ts",
+    ],
+  };
+}
+
 export interface Scaffold { name: string; usage: string; run: (args: string[], options: ScaffoldOptions) => ScaffoldResult }
-/** Scaffold registry. Later phases append entries (e.g. "op <id>" for spec/engine/ops.json). */
+/** Scaffold registry. New scaffolds are appended. */
 export const SCAFFOLDS: Scaffold[] = [
   { name: "record", usage: "record <import-record queue id> [--force]", run: ([id], options) => { if (!id) throw new ScaffoldError("record needs a queue id", 2); return scaffoldRecord(id, options); } },
   { name: "golden", usage: "golden <slug> [--rule <RULE-ID>]", run: ([slug], options) => { if (!slug) throw new ScaffoldError("golden needs a slug", 2); return scaffoldGolden(slug, options); } },
+  { name: "op", usage: "op <op-id> [--force]", run: ([id], options) => { if (!id) throw new ScaffoldError("op needs an op id", 2); return scaffoldOp(id, options); } },
 ];
 
 export function main(argv: string[], root = repoRoot, out: (line: string) => void = console.log, err: (line: string) => void = console.error): number {

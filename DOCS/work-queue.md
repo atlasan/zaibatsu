@@ -17,7 +17,9 @@ The generator reads:
   lines;
 - `spec/ingest/*.recipe.json` for promotion targets;
 - `spec/data/<game>/*.json` and `spec/provenance/<game>.json` for provisional
-  records and their sources.
+  records and their sources;
+- `spec/engine/ops.json` for planned effect ops (see
+  [implement-op](#implement-op)).
 
 Each file read is listed with its SHA-256 under `inputs`. Items are sorted by
 `priority` (lower is sooner), then `id`. The file has no timestamps, so the same
@@ -37,6 +39,7 @@ bun tools/work-queue.ts next [--type t] [--game g] [--busy lane,...] [--live] [-
 bun tools/check-task.ts <id> [--dry-run] [--live]
 bun tools/scaffold.ts record <import-record id> [--force]
 bun tools/scaffold.ts golden <slug> [--rule <RULE-ID>]
+bun tools/scaffold.ts op <op-id> [--force]
 ```
 
 `check-task` runs the item's distinct `acceptance` commands with `bash` from
@@ -56,15 +59,15 @@ an item that your change completed, after the regenerated queue dropped it.
 | `id` | `<type>:<subject>`, stable across regenerations |
 | `type` | one of the sections below; `guide` links to that section |
 | `priority`, `status` | lower priority is sooner; `blocked` when `blockedBy` is not empty |
-| `refs` | `coverage`, `rule`, `record`, `asset`, `artifact`, `module`, `anchor`, `code` |
+| `refs` | `coverage`, `rule`, `record`, `asset`, `artifact`, `module`, `anchor`, `code`, `op` |
 | `sources` | `{artifactId, locator}` evidence to read first: the claim's `sources` in `spec/knowledge/implementation.json`, else the Source text split into one entry per backticked artifact id; a verify-record item without provenance falls back to its coverage entries. An empty list means no ledger names a source yet, so identify the printed component first |
 | `tasks` | backlog ids (`T-…`) cited by the item's gaps or marker |
-| `blockedBy` | queue ids (usually `gate:…`), `recipe-target:<game>/<kind>` or `target-file:<path>` strings |
+| `blockedBy` | queue ids (usually `gate:…` or `implement-op:…`), `recipe-target:<game>/<kind>`, `target-file:<path>` or `surface-hook:<surface>` strings |
 | `touches` | repository paths the item may edit |
-| `lane` | the shared file or surface that serialises this work (`engine`, a data file, `spec/knowledge/implementation.json`, a rule module), or the item id |
+| `lane` | the shared file or surface that serialises this work (`engine`, a data file, `spec/knowledge/implementation.json`, a rule module, `ops:<surface>`, `op:<id>`), or the item id |
 | `acceptance` | shell commands that must pass from the repository root |
 
-A `blockedBy` entry is a queue id or one of two structural strings:
+A `blockedBy` entry is a queue id or one of three structural strings:
 
 - `recipe-target:<game>/<kind>`: the game's recipe declares no promotion
   target for that kind.
@@ -74,8 +77,11 @@ A `blockedBy` entry is a queue id or one of two structural strings:
   imported into a new file would pass every check while being dead data. Once
   the file exists, `validate-spec` holds it to the declared schema and fails
   until the path is in the validation manifest.
+- `surface-hook:<surface>`: `spec/engine/ops.json` still marks the effect
+  surface `dispatch: "legacy"`, so its effects run on the old dispatcher and
+  no op can be registered for it yet (see [implement-op](#implement-op)).
 
-Both are resolved by structural work: declare the target in the recipe, create
+The first two are resolved by structural work: declare the target in the recipe, create
 the file, wire it into `tools/validate-spec.ts` and both loaders
 (`impl/go/internal/data`, `impl/ts/src/data`), and update
 `DOCS/domain-model.md` and `DOCS/parity.md` as `AGENTS.md` requires. That work
@@ -250,6 +256,65 @@ behaviour or reference only, and record that claim in
 records. Its lane is `spec/knowledge/implementation.json`, so reviews run one
 at a time.
 
+### implement-op
+
+One item for each `planned` op in `spec/engine/ops.json`
+(ADR-0027, [the catalog workflow](../spec/engine/README.md)). The id is
+`implement-op:<op-id>` and `refs.op` names the op. `refs.rule`,
+`refs.module`, `refs.anchor` and `sources` come from the op's first `rules`
+entry, which also sets the game (`SR-` or `SH-`, else `shared`). `tasks` are
+the backlog ids its `gaps` cite.
+
+There are two kinds of item:
+
+- **Port** (the op has a `port`): an existing kind still runs on a legacy
+  dispatcher, named in `port.legacy`. Priority is `70 + port.order` and the
+  lane is `ops:<surface>`, so ports that edit one legacy dispatcher run one
+  at a time. Move the legacy hunk verbatim into both resolvers. Every existing
+  golden must stay byte-identical: the acceptance includes
+  `git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-<id>.json'`.
+- **New op** (no `port`): priority 35, lane `op:<id>`. Implement both
+  resolvers from the cited rule module.
+
+The item is blocked by:
+
+- `implement-op:<id>` for each `dependsOn` op that is still planned;
+- `surface-hook:<surface>` while a surface it lands on (`port.surface`, or
+  the surfaces of the bindings that name it) has `dispatch: "legacy"`. The
+  surface-hook slice (T-DATA-017 to T-DATA-023) routes that surface through
+  the registry with a legacy fallback, flips its `dispatch` to `registry` and
+  adds it to both mirrors' registry-surface sets, which unblocks every port on
+  that surface;
+- the gates its `gaps` cite, as for implement-rule.
+
+Workflow:
+
+1. `bun tools/scaffold.ts op <id>` refuses an op that is not `planned`, has no
+   binding naming it, or lands on a legacy surface. Otherwise it writes
+   `op_<snake>.go` and `op_<snake>_test.go` (Go), and `op-<id>.ts` and
+   `test/op-<id>.test.ts` (TS). Each resolver is a stub that always fails, and
+   each test runs the op's catalog vectors (`runOpVectors`) and compares
+   `golden/op-<id>.json`. The scaffold inserts the sorted import and list lines
+   into `ops-index.ts` between its marker lines. In the catalog it sets the
+   op to `implemented` with its handlers, appends the scaffolded tests to its
+   test evidence and `golden/op-<id>.json` to its goldens (a port op keeps its
+   existing evidence and feature goldens, which prove the move), and flips
+   every binding that names the op to `disposition: "op"`. Every stub carries
+   `TODO(scaffold)`.
+2. Implement or port the resolvers. Add `params` and single-violation
+   `vectors` to the catalog entry, never using `0`, `false` or `""`.
+3. `UPDATE_GOLDEN=1 bun test impl/ts/test/op-<id>.test.ts` writes the golden.
+   Mirror the same evidence in Go.
+4. Delete every `TODO(scaffold)` and any moved legacy hunk. Update the parity
+   row, `DOCS/domain-model.md` and `tasks/BACKLOG.md`, then run
+   `bun tools/work-queue.ts` and `bun tools/check-task.ts implement-op:<id>`.
+
+An unfinished op cannot land. The stub resolver fails at dispatch, so a port's
+feature tests and goldens fail. The golden test fails until the golden exists.
+`tools/ops-lib.ts` (validate-spec) rejects a registered op whose handler or
+test evidence still contains `TODO(scaffold)`, and an implemented op with no
+golden and no test evidence in one of the mirrors.
+
 ### review-candidate
 
 Live. A hexvision candidate tile that no canonical record references yet. These
@@ -270,7 +335,7 @@ provisional record's drift has priority 45.
 Producers are registered in `PRODUCERS` in `tools/task-lib.ts`. Each has a
 `type`, a `live` flag and a pure `produce(ctx)` function. `ProducerContext`
 reads files through `InputReader`, which records each file as an input. A new
-producer, such as a planned `implement-op` from `spec/engine/ops.json`, adds
-its type to the schema enum and adds a section here with the same anchor.
-Scaffolds are registered in `SCAFFOLDS` in `tools/scaffold.ts`, for example a
-future `op <id>`.
+producer is appended to `PRODUCERS` (existing entries are never reordered),
+adds its type to the schema enum and adds a section here with the same anchor,
+as `implement-op` did. Scaffolds are appended to `SCAFFOLDS` in
+`tools/scaffold.ts` (`record`, `golden`, `op`).

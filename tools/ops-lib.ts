@@ -81,7 +81,7 @@ function registeredRuleIds(read: FileReader): Set<string> {
 }
 
 interface CatalogEvidence { path: string; contains: string }
-interface CatalogSurface { id: string; triggers: string[]; defaultTrigger?: string; schemaKinds: string[] }
+interface CatalogSurface { id: string; dispatch: "registry" | "legacy"; triggers: string[]; defaultTrigger?: string; schemaKinds: string[]; legacyOwner?: { go: string; ts: string } }
 interface CatalogBinding { surface: string; kind: string; triggers: string[]; disposition: string; op?: string; owner?: { go: string; ts: string } }
 interface CatalogVector {
   name: string; surface: string; trigger: string; effect: Json; spaces?: unknown[]; players?: number;
@@ -91,8 +91,10 @@ interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[];
   eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
-  vectors: CatalogVector[];
+  vectors: CatalogVector[]; port?: CatalogPort;
 }
+/** A planned port of a legacy dispatcher onto the registry (T-DATA-010); tools/task-lib.ts turns it into an implement-op item. */
+interface CatalogPort { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number }
 interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[]; blockValidatorOrder: Array<{ go: string; ts: string }> }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -147,6 +149,70 @@ function vectorErrors(read: FileReader, op: CatalogOp, catalog: Catalog): string
 }
 const bindingKey = (binding: { surface: string; kind: string }): string => `${binding.surface}/${binding.kind}`;
 
+/** The marker every scaffold placeholder carries (tools/scaffold.ts); registered ops must not contain it. */
+export const SCAFFOLD_TODO = "TODO(scaffold)";
+
+/** Problems with an op's planned port (T-DATA-010): its surface, kinds and legacy files must exist, and a
+ *  planned op's port must cover exactly the bindings that name it. */
+function portErrors(read: FileReader, op: CatalogOp, catalog: Catalog, surfaces: Map<string, CatalogSurface>): string[] {
+  const named = catalog.bindings.filter((binding) => binding.op === op.id && binding.disposition !== "op");
+  const port = op.port;
+  if (!port) return [];
+  const errors: string[] = [];
+  if (!surfaces.has(port.surface)) errors.push(`port names unknown surface ${port.surface}`);
+  for (const kind of port.kinds) {
+    if (!catalog.bindings.some((binding) => binding.surface === port.surface && binding.kind === kind && binding.op === op.id)) errors.push(`port kind ${port.surface}/${kind} has no binding naming the op`);
+  }
+  if (op.status === "planned") for (const binding of named) if (binding.surface !== port.surface || !port.kinds.includes(binding.kind)) errors.push(`binding ${bindingKey(binding)} names the op but is not in its port`);
+  for (const path of [...port.legacy.go, ...port.legacy.ts]) if (read(path) === undefined) errors.push(`port legacy file ${path} does not exist`);
+  if (catalog.ops.some((other) => other !== op && other.port?.order === port.order)) errors.push(`port order ${port.order} is not unique`);
+  return errors;
+}
+
+/** One effect authored on a legacy (Phase-5) surface in spec/data, with its kind removed. */
+interface SurfaceInstance { surface: string; kind: string; trigger?: string; record: string; where: string; params: Json }
+
+/** The effects spec/data authors on the Phase-5 surfaces (T-DATA-010), so their bindings and planned ops can be checked like block and card effects. */
+function surfaceInstances(read: FileReader): SurfaceInstance[] {
+  const instances: SurfaceInstance[] = [];
+  const add = (surface: string, effect: unknown, record: unknown, where: string): void => {
+    if (!isObject(effect)) return;
+    const { kind, ...params } = effect;
+    instances.push({ surface, kind: String(kind), trigger: typeof effect.trigger === "string" ? effect.trigger : undefined, record: String(record), where, params });
+  };
+  const collection = (path: string, key: string): Json[] => {
+    const text = read(path);
+    const value = text === undefined ? undefined : (JSON.parse(text) as Json)[key];
+    return Array.isArray(value) ? value.filter(isObject) : [];
+  };
+  for (const expansion of ["speedrunners", "shadowraiders"]) {
+    const cards = `spec/data/${expansion}/action-cards.json`, pawns = `spec/data/${expansion}/pawns.json`, blocks = `spec/data/${expansion}/blocks.json`;
+    for (const card of collection(cards, "cards")) {
+      const attach = isObject(card.attach) ? card.attach : {};
+      (Array.isArray(attach.phaseEffects) ? attach.phaseEffects : []).forEach((effect, index) => add("attach-phase", effect, card.id, `${cards} card ${String(card.id)} attach.phaseEffects ${index}`));
+      add("elimination-prevention", attach.eliminationPrevention, card.id, `${cards} card ${String(card.id)} attach.eliminationPrevention`);
+      (Array.isArray(card.effects) ? card.effects : []).forEach((effect, index) => { if (isObject(effect) && effect.kind === "gain-target-control") add("card-attach", effect, card.id, `${cards} card ${String(card.id)} effect ${index}`); });
+    }
+    for (const pawn of collection(pawns, "pawns")) {
+      (Array.isArray(pawn.phaseEffects) ? pawn.phaseEffects : []).forEach((effect, index) => add("pawn-phase", effect, pawn.id, `${pawns} pawn ${String(pawn.id)} phaseEffects ${index}`));
+      add("control-marker", pawn.controlMarkerEffect, pawn.id, `${pawns} pawn ${String(pawn.id)} controlMarkerEffect`);
+    }
+    for (const block of collection(blocks, "blocks")) {
+      for (const space of Array.isArray(block.spaces) ? block.spaces.filter(isObject) : []) {
+        add("space-effect", space.effect, block.id, `${blocks} block ${String(block.id)} space ${String(space.id)} effect`);
+        add("space-modifier", space.modifier, block.id, `${blocks} block ${String(block.id)} space ${String(space.id)} modifier`);
+      }
+    }
+  }
+  return instances;
+}
+
+/** Kinds bound on a surface, in catalog order (bindings are sorted by kind). The block editor and its
+ *  operator UI derive their effect-kind lists from this instead of hand-written copies (T-DATA-010). */
+export function surfaceKinds(catalog: { bindings: Array<{ surface: string; kind: string }> }, surface: string): string[] {
+  return catalog.bindings.filter((binding) => binding.surface === surface).map((binding) => binding.kind);
+}
+
 /** Every problem with the catalog as seen through `read`; empty when it is consistent. */
 export function checkOpsCatalog(read: FileReader): string[] {
   const text = read(OPS_CATALOG_PATH);
@@ -183,16 +249,25 @@ export function checkOpsCatalog(read: FileReader): string[] {
       if (!op) fail(`${where} must name a catalogued op (got ${String(binding.op)})`);
       else if (op.status !== "implemented" && op.status !== "blocked") fail(`${where} binds op ${op.id}, which is ${op.status}; only implemented or blocked ops can be bound`);
       else boundOps.add(op.id);
+      if (surface.dispatch === "legacy") fail(`${where} dispatches to an op, but surface ${surface.id} has no registry hook yet (dispatch legacy, surface-hook:${surface.id})`);
     } else if (binding.op !== undefined) {
-      fail(`${where} is ${binding.disposition} and must not name an op`);
+      // A reserved or legacy binding may name the planned op it will dispatch to once that op is implemented
+      // (bun tools/scaffold.ts op <id> flips it to "op"); a delegated kind belongs to another engine path.
+      const op = ops.get(binding.op);
+      if (binding.disposition === "delegated") fail(`${where} is delegated and must not name an op`);
+      else if (!op) fail(`${where} names unknown op ${binding.op}`);
+      else if (op.status !== "planned") fail(`${where} is ${binding.disposition} and names op ${op.id}, which is ${op.status}; a ${binding.disposition} binding may only name the planned op it will dispatch to`);
     }
     if (binding.disposition === "delegated" && !binding.owner) fail(`${where} is delegated and must name its owner files`);
+    if (binding.disposition === "legacy" && !binding.owner && !surface.legacyOwner) fail(`${where} is legacy and must name its owner files (or its surface a legacyOwner)`);
     for (const path of binding.owner ? [binding.owner.go, binding.owner.ts] : []) if (read(path) === undefined) fail(`${where} owner ${path} does not exist`);
   }
 
   // Each surface's binding kinds equal the schema enums content may author on it, in both directions.
   for (const surface of catalog.surfaces) {
     if (surface.defaultTrigger !== undefined && !surface.triggers.includes(surface.defaultTrigger)) fail(`surface ${surface.id} default trigger ${surface.defaultTrigger} is not one of its triggers`);
+    if (surface.dispatch === "legacy" && !surface.legacyOwner) fail(`surface ${surface.id} has dispatch legacy and must name its legacyOwner dispatcher files`);
+    for (const path of surface.legacyOwner ? [surface.legacyOwner.go, surface.legacyOwner.ts] : []) if (read(path) === undefined) fail(`surface ${surface.id} legacyOwner ${path} does not exist`);
     const schemaKinds = new Set<string>();
     for (const ref of surface.schemaKinds) {
       const value = pointerValue(read, ref);
@@ -233,6 +308,7 @@ export function checkOpsCatalog(read: FileReader): string[] {
     } else if (op.status !== "planned") {
       fail(`${where} is ${op.status} and must name its handler files`);
     }
+    if (op.status === "planned" && op.handlers) fail(`${where} is planned and must not name handler files (bun tools/scaffold.ts op ${op.id} sets them)`);
     for (const [mirror, evidence] of [["go", op.tests.go], ["ts", op.tests.ts]] as const) {
       for (const { path, contains } of evidence) {
         const body = read(path);
@@ -241,6 +317,14 @@ export function checkOpsCatalog(read: FileReader): string[] {
       }
     }
     for (const golden of op.goldens) if (read(golden) === undefined) fail(`${where} golden ${golden} does not exist`);
+    // An unfinished scaffold cannot land: registered ops carry no TODO(scaffold) in their handlers or test
+    // evidence, and an implemented op has a golden or test evidence in both mirrors (T-DATA-010).
+    if (op.status !== "planned") {
+      const files = [...(op.handlers ? [op.handlers.go, op.handlers.ts] : []), ...op.tests.go.map((entry) => entry.path), ...op.tests.ts.map((entry) => entry.path)];
+      for (const path of [...new Set(files)]) if ((read(path) ?? "").includes(SCAFFOLD_TODO)) fail(`${where} is ${op.status}, but ${path} still contains ${SCAFFOLD_TODO}`);
+    }
+    if (op.status === "implemented" && !op.goldens.length && (!op.tests.go.length || !op.tests.ts.length)) fail(`${where} is implemented without a golden or test evidence in both mirrors`);
+    for (const error of portErrors(read, op, catalog, surfaces)) fail(`${where} ${error}`);
     // The owning validator must be in the shared order (the blockValidatorOrder loop above wires each entry into both lists);
     // the mirrors' completeness tests check ownership.
     if (op.validator && !catalog.blockValidatorOrder.some((entry) => entry.go === op.validator!.go && entry.ts === op.validator!.ts)) {
@@ -297,6 +381,19 @@ export function checkOpsCatalog(read: FileReader): string[] {
         if (!op.data.includes(String(card.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(card.id)}`);
       }
     }
+  }
+
+  // Every spec/data effect on a catalogued Phase-5 surface is bound (on its authored trigger, when it has one)
+  // and, when its binding names an op (planned for a legacy port), matches that op's params and data list.
+  for (const instance of surfaceInstances(read)) {
+    if (!surfaces.has(instance.surface)) continue;
+    const binding = bindings.get(`${instance.surface}/${instance.kind}`);
+    if (!binding) { fail(`${instance.where} kind ${instance.kind} has no ${instance.surface} binding`); continue; }
+    if (instance.trigger !== undefined && !binding.triggers.includes(instance.trigger)) fail(`${instance.where} kind ${binding.kind} is not bound on ${instance.trigger}`);
+    const op = binding.op === undefined ? undefined : ops.get(binding.op);
+    if (!op) continue;
+    for (const error of schemaErrors(instance.params, op.params)) fail(`${instance.where} does not match op ${op.id} params: ${error}`);
+    if (!op.data.includes(instance.record)) fail(`${instance.where} uses op ${op.id}, whose data list omits ${instance.record}`);
   }
   return errors;
 }

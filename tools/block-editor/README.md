@@ -80,6 +80,18 @@ bun run test:play
   or, for card effects other than `place-pawn`, `gain-bonus` and Virus
   `gain-target-control`, `unsupported card effect "<kind>"`. Use them only for
   source-review drafts, never for runnable content.
+- Reads its effect-kind lists from the `spec/engine/ops.json` bindings instead
+  of hand-written copies (T-DATA-010): the block effect and space-modifier
+  selects, and the action-card effect kinds and turn-effect checkboxes.
+  `model.ts` derives `EFFECT_KINDS` per surface (block, card, attach-phase,
+  space-modifier, space-effect) and validates drafts against it. The server
+  serves the same lists at `GET /api/effect-kinds`, so a new catalog binding
+  appears in both forms without editing the UI. The lists follow catalog order
+  (bindings are sorted by kind). That order is display order only: reading the
+  turn-effect checkboxes back keeps the draft's authored `attach.phaseEffects`
+  order and appends newly checked effects, so a round trip never reorders them.
+  The `BlockEffectKind`/`CardEffectKind` type
+  unions are still hand-written.
 - Saves editable sessions under ignored `.sessions/` and exports ignored
   `exports/*.patch.json` + `*.report.json` files.
 - Includes the target data file's SHA-256 in every patch, so a stale draft

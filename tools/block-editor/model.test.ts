@@ -243,3 +243,15 @@ test("Arms Industry authoring retains the paired physical-counter effects and re
 test("Cleaner B save and export keep the controlled pawn, hand arrow and printed modifiers",()=>{
  const source:AssetRecord={assetId:"sp-en-blocks-a4-p06-c02",artifactId:"sp-en-blocks-a4",page:6,kind:"block"},d=draftForAsset(source,layout);d.block=structuredClone(blockDefinitions.blocks.find(b=>b.id==="cleaner-b")) as any;expect(validateDocument(d,[source],layout)).toEqual([]);const b=JSON.parse(JSON.stringify(buildPatch(d,"source"))).operations[0].value;expect(b.nonPlayableZoneIds).toEqual(["h1"]);expect(b.spaceArrows).toEqual([{from:"hand",to:"circuit"}]);expect(b.spaces.find((s:any)=>s.id==="hand").modifier).toEqual({kind:"hand-size",amount:-1});expect(b.spaces.find((s:any)=>s.id==="defense").modifier).toEqual({kind:"defense",dice:[{value:1,shielded:false},{value:2,shielded:false}]});expect(b.effects).toEqual({underControl:{kind:"place-controlled-pawn",target:"cleaner-b"}});d.block.spaceArrows=[{from:"circuit",to:"hand"},{from:"hand",to:"circuit"}];expect(validateDocument(d,[source],layout).join(" ")).toContain("one direction");
 });
+
+test("editor effect-kind lists are read from the spec/engine/ops.json bindings and match the schema enums",async()=>{
+ const {EFFECT_KINDS,effectKindCatalog}=await import("./model");
+ const blockSchema=await import("../../spec/schema/block.schema.json"),cardSchema=await import("../../spec/schema/action-card.schema.json");
+ const sorted=(values:readonly string[])=>[...values].sort();
+ expect(EFFECT_KINDS.block).toEqual(sorted((blockSchema.$defs.effect.oneOf[1] as any).properties.kind.enum));
+ expect(EFFECT_KINDS.card).toEqual(sorted([...cardSchema.$defs.genericCardEffect.properties.kind.enum,cardSchema.$defs.cardEffect.oneOf[0]!.properties.kind.const]));
+ expect(EFFECT_KINDS.attachPhase).toEqual(sorted(cardSchema.properties.attach.properties.phaseEffects.items.oneOf.flatMap((branch:any)=>branch.properties.kind.enum)));
+ expect(EFFECT_KINDS.spaceModifier).toEqual(sorted(blockSchema.$defs.space.properties.modifier.properties.kind.enum));
+ expect(EFFECT_KINDS.spaceEffect).toEqual(["discard-attachment"]);
+ expect(effectKindCatalog()).toBe(EFFECT_KINDS);
+});

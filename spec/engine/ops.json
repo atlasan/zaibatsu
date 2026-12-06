@@ -34,6 +34,121 @@
       ],
       "actor": "playing player",
       "coord": "caller-supplied, may be absent"
+    },
+    {
+      "id": "card-attach",
+      "dispatch": "legacy",
+      "triggers": [
+        "on-attach"
+      ],
+      "schemaKinds": [
+        "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/const"
+      ],
+      "actor": "player attaching the card",
+      "coord": "none; the target pawn is the attachment target",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/attach.go",
+        "ts": "impl/ts/src/engine/attach.ts"
+      }
+    },
+    {
+      "id": "attach-phase",
+      "dispatch": "legacy",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "schemaKinds": [
+        "spec/schema/action-card.schema.json#/properties/attach/properties/phaseEffects/items/oneOf/0/properties/kind/enum",
+        "spec/schema/action-card.schema.json#/properties/attach/properties/phaseEffects/items/oneOf/1/properties/kind/enum",
+        "spec/schema/action-card.schema.json#/properties/attach/properties/phaseEffects/items/oneOf/2/properties/kind/enum"
+      ],
+      "actor": "controller of the pawn carrying the attachment",
+      "coord": "none; the pending effect names the pawn and card",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/phase_effects.go",
+        "ts": "impl/ts/src/engine/phase-effects.ts"
+      }
+    },
+    {
+      "id": "pawn-phase",
+      "dispatch": "legacy",
+      "triggers": [
+        "begin-turn"
+      ],
+      "schemaKinds": [
+        "spec/schema/pawn.schema.json#/properties/phaseEffects/items/properties/kind/const"
+      ],
+      "actor": "controller of the source pawn",
+      "coord": "none; the pending effect names the pawn",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/pawn_phase_effects.go",
+        "ts": "impl/ts/src/engine/pawn-phase-effects.ts"
+      }
+    },
+    {
+      "id": "space-effect",
+      "dispatch": "legacy",
+      "triggers": [
+        "on-stop"
+      ],
+      "schemaKinds": [
+        "spec/schema/block.schema.json#/$defs/space/properties/effect/properties/kind/enum"
+      ],
+      "actor": "controller of the stopping pawn",
+      "coord": "coordinate of the block holding the space",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/space_effects.go",
+        "ts": "impl/ts/src/engine/space-effects.ts"
+      }
+    },
+    {
+      "id": "space-modifier",
+      "dispatch": "legacy",
+      "triggers": [
+        "continuous"
+      ],
+      "schemaKinds": [
+        "spec/schema/block.schema.json#/$defs/space/properties/modifier/properties/kind/enum"
+      ],
+      "actor": "controller of the pawn occupying the space",
+      "coord": "coordinate of the block holding the space",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/defense.go",
+        "ts": "impl/ts/src/engine/defense.ts"
+      }
+    },
+    {
+      "id": "elimination-prevention",
+      "dispatch": "legacy",
+      "triggers": [
+        "on-elimination"
+      ],
+      "schemaKinds": [
+        "spec/schema/action-card.schema.json#/properties/attach/properties/eliminationPrevention/properties/kind/const"
+      ],
+      "actor": "controller of the pawn about to be eliminated",
+      "coord": "none; the pending choice names the pawn and card",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/prevention.go",
+        "ts": "impl/ts/src/engine/prevention.ts"
+      }
+    },
+    {
+      "id": "control-marker",
+      "dispatch": "legacy",
+      "triggers": [
+        "on-control"
+      ],
+      "schemaKinds": [
+        "spec/schema/pawn.schema.json#/properties/controlMarkerEffect/properties/kind/enum"
+      ],
+      "actor": "player gaining control of the pawn",
+      "coord": "none; the marker goes on the pawn's control card",
+      "legacyOwner": {
+        "go": "impl/go/internal/engine/control_markers.go",
+        "ts": "impl/ts/src/engine/control-markers.ts"
+      }
     }
   ],
   "ops": [
@@ -467,6 +582,252 @@
       ]
     },
     {
+      "id": "discard-and-relocate",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Discard the attachment and relocate its pawn to a chosen available space under the authored threat mode (Jetpack).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "enum": [
+              "begin-turn",
+              "end-action"
+            ]
+          },
+          "threatMode": {
+            "enum": [
+              "normal-movement",
+              "placement"
+            ]
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "relocate-pawn",
+      "events": [
+        "card-discarded",
+        "pawn-relocated"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-007"
+      ],
+      "data": [
+        "jetpack"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/phase_card_effects_test.go",
+            "contains": "TestPhaseJetpackDestinationsRefundAndGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/phase-card-effects.test.ts",
+            "contains": "phase cards: Jetpack offers free destinations"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/phase-relocation.events.json",
+        "golden/phase-relocation.snap"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "attach-phase",
+        "kinds": [
+          "discard-and-relocate"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 5
+      }
+    },
+    {
+      "id": "discard-cards",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "The controller chooses and discards exactly `amount` physical hand cards (Insider Trading).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "amount"
+        ],
+        "properties": {
+          "trigger": {
+            "enum": [
+              "begin-turn",
+              "end-action"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "discard-cards",
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-007"
+      ],
+      "data": [
+        "insider-trading"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/phase_card_effects_test.go",
+            "contains": "TestPhaseInsiderTradingPhysicalDiscardsAndBenefit"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/phase-card-effects.test.ts",
+            "contains": "phase cards: Insider Trading selects exactly two physical copies"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "attach-phase",
+        "kinds": [
+          "discard-cards"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 4
+      }
+    },
+    {
+      "id": "discard-hand",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Discard the controller's whole hand (Rootkit, end of the action phase).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "enum": [
+              "begin-turn",
+              "end-action"
+            ]
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-006"
+      ],
+      "data": [
+        "rootkit"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/phase_effects_test.go",
+            "contains": "TestPhaseRootkitDiscardTiming"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/phase-effects.test.ts",
+            "contains": "phase effects: Rootkit discards at action end while played cards await recycling"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "attach-phase",
+        "kinds": [
+          "discard-hand"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 1
+      }
+    },
+    {
       "id": "discard-hands-above-markers",
       "class": "primitive",
       "status": "implemented",
@@ -565,6 +926,94 @@
           }
         }
       ]
+    },
+    {
+      "id": "discard-or-sacrifice",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "The controller discards one physical hand card or sacrifices the pawn (Toxin); an empty hand must sacrifice.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "enum": [
+              "begin-turn",
+              "end-action"
+            ]
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "discard-or-sacrifice",
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-006"
+      ],
+      "data": [
+        "toxin"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/phase_effects_test.go",
+            "contains": "TestPhaseToxinChoiceAuthorityAndDiscard"
+          },
+          {
+            "path": "impl/go/internal/engine/phase_effects_test.go",
+            "contains": "TestPhaseChoiceGoldenAndEvents"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/phase-effects.test.ts",
+            "contains": "phase effects: Toxin pauses before marker reset and accepts one physical discard"
+          },
+          {
+            "path": "impl/ts/test/phase-effects.test.ts",
+            "contains": "phase effects: pending Toxin choice has shared snapshot and ordered event evidence"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/phase-choice.events.json",
+        "golden/phase-choice.snap"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "attach-phase",
+        "kinds": [
+          "discard-or-sacrifice"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 2
+      }
     },
     {
       "id": "discard-pawn-attachments",
@@ -767,6 +1216,83 @@
         }
       ],
       "provisional": true
+    },
+    {
+      "id": "discard-phase-source",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Discard the attachment that carries this phase effect from its pawn, refunding paid counters (Selective Disclosure).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "enum": [
+              "begin-turn",
+              "end-action"
+            ]
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-006"
+      ],
+      "data": [
+        "selective-disclosure"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/phase_effects_test.go",
+            "contains": "TestPhaseSelectiveDisclosureCleanup"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/phase-effects.test.ts",
+            "contains": "phase effects: Selective Disclosure discards itself and refunds before resetting markers"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "attach-phase",
+        "kinds": [
+          "discard-self"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 0
+      }
     },
     {
       "id": "gain-bonus",
@@ -974,6 +1500,84 @@
         }
       ],
       "provisional": true
+    },
+    {
+      "id": "gain-target-control",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Attaching the card discards every attachment of the target pawn, including itself, and transfers the pawn's control to the attaching player (Virus).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "on-attach"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-014"
+      ],
+      "data": [
+        "virus"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/malware_control_movement_test.go",
+            "contains": "TestMalwareVirusControlCleanupSharedEvidence"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/malware-control-movement.test.ts",
+            "contains": "Malware control: Virus transfers its eligible target"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/malware-control-movement.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-023: port from the legacy card-attach dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "card-attach",
+        "kinds": [
+          "gain-target-control"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/attach.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/attach.ts"
+          ]
+        },
+        "order": 14
+      }
     },
     {
       "id": "place-block-bonus",
@@ -1385,6 +1989,84 @@
       ]
     },
     {
+      "id": "place-on-control-card",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Gaining control of the pawn places one control marker on its physical control card, counting toward victory (Idoru).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "const": 1
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "control-marker-placed",
+        "control-marker-returned"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-PAWN-004"
+      ],
+      "data": [
+        "idoru"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/control_markers_test.go",
+            "contains": "TestIdoruAttributesAndSharedControlMarkerEvidence"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/control-markers.test.ts",
+            "contains": "Idoru: card markers count immediately"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/idoru-control-markers.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-022: port from the legacy control-marker dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "control-marker",
+        "kinds": [
+          "place-on-control-card"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/control_markers.go",
+            "impl/go/internal/engine/engine.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/control-markers.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 13
+      }
+    },
+    {
       "id": "place-pawn",
       "class": "primitive",
       "status": "implemented",
@@ -1475,6 +2157,85 @@
       "provisional": true
     },
     {
+      "id": "prevent-by-discarding-self",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "The defending controller may discard this attachment to prevent its pawn's elimination (Dummy).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "prevent-elimination",
+      "events": [
+        "elimination-prevented"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-007"
+      ],
+      "data": [
+        "dummy"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/prevention_test.go",
+            "contains": "TestPreventionDefenderChoiceOutsideActiveTurn"
+          },
+          {
+            "path": "impl/go/internal/engine/prevention_test.go",
+            "contains": "TestPreventionUnsupportedHandlerRejected"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/prevention.test.ts",
+            "contains": "prevention: defender-owned Dummy decision prevents cleanup outside the active turn"
+          },
+          {
+            "path": "impl/ts/test/prevention.test.ts",
+            "contains": "prevention: unsupported replacement definitions fail before match construction"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/prevention.events.json",
+        "golden/prevention.snap"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-021: port from the legacy elimination-prevention dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "elimination-prevention",
+        "kinds": [
+          "discard-self"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/prevention.go",
+            "impl/go/internal/engine/engine.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/prevention.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 12
+      }
+    },
+    {
       "id": "return-control-marker",
       "class": "primitive",
       "status": "blocked",
@@ -1548,6 +2309,90 @@
         }
       ],
       "provisional": true
+    },
+    {
+      "id": "sacrifice-and-draw",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Sacrifice the pawn, then its controller draws `amount` action cards, recycling the discard when the deck runs out (Electric Sheep).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "amount"
+        ],
+        "properties": {
+          "trigger": {
+            "enum": [
+              "begin-turn",
+              "end-action"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "draw"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-007"
+      ],
+      "data": [
+        "electric-sheep"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/phase_card_effects_test.go",
+            "contains": "TestPhaseElectricSheepSacrificeDrawConservation"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/phase-card-effects.test.ts",
+            "contains": "phase cards: Electric Sheep sacrifices before drawing"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/phase-sacrifice.events.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-017: port from the legacy attach-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "attach-phase",
+        "kinds": [
+          "sacrifice-and-draw"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/phase-effects.ts",
+            "impl/ts/src/engine/index.ts"
+          ]
+        },
+        "order": 3
+      }
     },
     {
       "id": "sacrifice-per-player",
@@ -1699,9 +2544,565 @@
         }
       ],
       "provisional": true
+    },
+    {
+      "id": "space-attack-bonus",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "An attack amount on a space adds skulls to attacks by a pawn occupying it (attack query).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-003"
+      ],
+      "data": [],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/threats_test.go",
+            "contains": "TestJointAttackModifiers"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/threats.test.ts",
+            "contains": "joint attack pays one card and adds sourced space and attachment skulls"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "space-modifier",
+        "kinds": [
+          "attack"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/combat.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/combat.ts"
+          ]
+        },
+        "order": 10
+      }
+    },
+    {
+      "id": "space-defense",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "Printed defense dice on a space set the shielding of the named faces for a pawn occupying it (defense profile query).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer"
+          },
+          "dice": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "shielded"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "shielded": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-DEFENSE-001"
+      ],
+      "data": [
+        "antro",
+        "black-clinic",
+        "chiba-city",
+        "clandestine-broadcast",
+        "cleaner-b",
+        "copyleft",
+        "corporate-scandal",
+        "electromagnetic-pulse",
+        "engineering-war",
+        "firewall-node",
+        "hacktivism",
+        "idoru",
+        "yakuza"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/defense_spaces_test.go",
+            "contains": "TestDefenseSpacesPrintedExamplesArmorAndPureProfiles"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/defense-spaces.test.ts",
+            "contains": "Defense spaces: bilingual page21 face-by-face examples"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/defense-spaces.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "space-modifier",
+        "kinds": [
+          "defense"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/defense.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/defense.ts"
+          ]
+        },
+        "order": 8
+      }
+    },
+    {
+      "id": "space-discard-attachment",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "A pawn stopping on the space may discard one of its attachments of the authored card type (Antro).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cardType",
+          "scope",
+          "optional"
+        ],
+        "properties": {
+          "cardType": {
+            "enum": [
+              "add-on",
+              "gadget"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "cybernet"
+            ]
+          },
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "space-discard",
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-SPACE-001"
+      ],
+      "data": [
+        "antro"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/antro_test.go",
+            "contains": "TestAntroGeometryChoicesAndSharedEvidence"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/antro.test.ts",
+            "contains": "Antro: printed geometry, physical choices and dependent cleanup share evidence"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/antro.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-019: port from the legacy space-effect dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "space-effect",
+        "kinds": [
+          "discard-attachment"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/space_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/space-effects.ts"
+          ]
+        },
+        "order": 7
+      }
+    },
+    {
+      "id": "space-hand-size",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "A signed hand-size amount applies to the controller of a pawn stopped on the space at recycling (hand-size query).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-TURN-008"
+      ],
+      "data": [
+        "arms-industry",
+        "black-clinic",
+        "cleaner-b",
+        "military-development"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/black_clinic_test.go",
+            "contains": "TestBlackClinicCombinedHandModifiersControllerChangesPurityAndFrozenCompatibility"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/black-clinic.test.ts",
+            "contains": "Black Clinic: space and attachment hand modifiers sum by current pawn controller"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/black-clinic.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "space-modifier",
+        "kinds": [
+          "hand-size"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/hand_size.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/hand-size.ts"
+          ]
+        },
+        "order": 9
+      }
+    },
+    {
+      "id": "space-ice-bonus",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "An ICE amount on a space changes the effective ICE dice of a target pawn occupying it (Icebreaker query).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-ABILITY-002"
+      ],
+      "data": [],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_test.go",
+            "contains": "TestSpaceIceModifierChangesIceCount"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker.test.ts",
+            "contains": "space ice modifiers change the target's effective ICE dice count"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "space-modifier",
+        "kinds": [
+          "ice"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/icebreaker.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/icebreaker.ts"
+          ]
+        },
+        "order": 11
+      }
+    },
+    {
+      "id": "steal-random-card",
+      "class": "primitive",
+      "status": "planned",
+      "summary": "At turn beginning the source pawn's controller may steal one random hand card from another pawn's controller in the Cybernet, or decline (Gynoid).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "amount",
+          "scope",
+          "target",
+          "optional"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          },
+          "amount": {
+            "const": 1
+          },
+          "scope": {
+            "const": "cybernet"
+          },
+          "target": {
+            "const": "another-pawn"
+          },
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "steal-card",
+      "events": [
+        "card-stolen"
+      ],
+      "callerEvents": [],
+      "rng": true,
+      "rules": [
+        "SR-PAWN-005"
+      ],
+      "data": [
+        "gynoid"
+      ],
+      "handlers": null,
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/gynoid_test.go",
+            "contains": "TestGynoidPhysicalRandomTheftAndHistoricalPrivacy"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/gynoid.test.ts",
+            "contains": "Gynoid: accepted theft transfers one physical duplicate-weighted card"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/gynoid.json"
+      ],
+      "vectors": [],
+      "gaps": [
+        "T-DATA-018: port from the legacy pawn-phase dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
+      ],
+      "port": {
+        "surface": "pawn-phase",
+        "kinds": [
+          "steal-random-card"
+        ],
+        "legacy": {
+          "go": [
+            "impl/go/internal/engine/pawn_phase_effects.go"
+          ],
+          "ts": [
+            "impl/ts/src/engine/pawn-phase-effects.ts"
+          ]
+        },
+        "order": 6
+      }
     }
   ],
   "bindings": [
+    {
+      "surface": "attach-phase",
+      "kind": "discard-and-relocate",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "disposition": "legacy",
+      "op": "discard-and-relocate"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "discard-cards",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "disposition": "legacy",
+      "op": "discard-cards"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "discard-hand",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "disposition": "legacy",
+      "op": "discard-hand"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "discard-or-sacrifice",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "disposition": "legacy",
+      "op": "discard-or-sacrifice"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "discard-self",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "disposition": "legacy",
+      "op": "discard-phase-source"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "sacrifice-and-draw",
+      "triggers": [
+        "begin-turn",
+        "end-action"
+      ],
+      "disposition": "legacy",
+      "op": "sacrifice-and-draw"
+    },
     {
       "surface": "block",
       "kind": "all-players",
@@ -2020,6 +3421,103 @@
       ],
       "disposition": "reserved",
       "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
+    },
+    {
+      "surface": "card-attach",
+      "kind": "gain-target-control",
+      "triggers": [
+        "on-attach"
+      ],
+      "disposition": "legacy",
+      "op": "gain-target-control"
+    },
+    {
+      "surface": "control-marker",
+      "kind": "place-on-control-card",
+      "triggers": [
+        "on-control"
+      ],
+      "disposition": "legacy",
+      "op": "place-on-control-card"
+    },
+    {
+      "surface": "elimination-prevention",
+      "kind": "discard-self",
+      "triggers": [
+        "on-elimination"
+      ],
+      "disposition": "legacy",
+      "op": "prevent-by-discarding-self"
+    },
+    {
+      "surface": "pawn-phase",
+      "kind": "steal-random-card",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "legacy",
+      "op": "steal-random-card"
+    },
+    {
+      "surface": "space-effect",
+      "kind": "discard-attachment",
+      "triggers": [
+        "on-stop"
+      ],
+      "disposition": "legacy",
+      "op": "space-discard-attachment"
+    },
+    {
+      "surface": "space-modifier",
+      "kind": "attack",
+      "triggers": [
+        "continuous"
+      ],
+      "disposition": "legacy",
+      "op": "space-attack-bonus",
+      "owner": {
+        "go": "impl/go/internal/engine/combat.go",
+        "ts": "impl/ts/src/engine/combat.ts"
+      }
+    },
+    {
+      "surface": "space-modifier",
+      "kind": "defense",
+      "triggers": [
+        "continuous"
+      ],
+      "disposition": "legacy",
+      "op": "space-defense",
+      "owner": {
+        "go": "impl/go/internal/engine/defense.go",
+        "ts": "impl/ts/src/engine/defense.ts"
+      }
+    },
+    {
+      "surface": "space-modifier",
+      "kind": "hand-size",
+      "triggers": [
+        "continuous"
+      ],
+      "disposition": "legacy",
+      "op": "space-hand-size",
+      "owner": {
+        "go": "impl/go/internal/engine/hand_size.go",
+        "ts": "impl/ts/src/engine/hand-size.ts"
+      }
+    },
+    {
+      "surface": "space-modifier",
+      "kind": "ice",
+      "triggers": [
+        "continuous"
+      ],
+      "disposition": "legacy",
+      "op": "space-ice-bonus",
+      "owner": {
+        "go": "impl/go/internal/engine/icebreaker.go",
+        "ts": "impl/ts/src/engine/icebreaker.ts"
+      }
     }
   ],
   "predicates": [],

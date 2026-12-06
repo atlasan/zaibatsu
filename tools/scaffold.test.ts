@@ -5,9 +5,9 @@ import { delimiter, join } from "node:path";
 import { homedir } from "node:os";
 import { repoRoot } from "./ingest-lib.ts";
 import { applyPatch, type EditorPatch } from "./promote.ts";
-import { main, scaffoldGolden, scaffoldRecord, slugify } from "./scaffold.ts";
-import { BLOCKS, centralCore, makeFixture, read, write } from "./task-fixture.ts";
-import { buildQueue, loadItems } from "./task-lib.ts";
+import { OPS_INDEX_PATH, main, scaffoldGolden, scaffoldOp, scaffoldRecord, slugify } from "./scaffold.ts";
+import { BLOCKS, FIXTURE_OPS_INDEX, addOps, centralCore, makeFixture, read, write } from "./task-fixture.ts";
+import { OPS_PATH, buildQueue, loadItems } from "./task-lib.ts";
 import { writeQueue } from "./work-queue.ts";
 
 let root: string;
@@ -118,6 +118,101 @@ describe("golden", () => {
     const [goPath] = scaffoldGolden("vet-probe", options()).written;
     const env = { ...process.env, PATH: `${goBin}${delimiter}${process.env.PATH ?? ""}` };
     const fmt = spawnSync(join(goBin!, "gofmt"), ["-l", join(root, goPath!)], { encoding: "utf8", env });
+    expect(fmt.status).toBe(0);
+    expect(fmt.stdout).toBe("");
+    const vet = spawnSync(join(goBin!, "go"), ["vet", "./internal/engine/"], { cwd: join(root, "impl/go"), encoding: "utf8", env });
+    expect(vet.stderr).toBe("");
+    expect(vet.status).toBe(0);
+  }, 180_000);
+});
+
+describe("op", () => {
+  const OP_FILES = ["impl/go/internal/engine/op_probe_op.go", "impl/go/internal/engine/op_probe_op_test.go", "impl/ts/src/engine/op-probe-op.ts", "impl/ts/test/op-probe-op.test.ts"];
+  beforeEach(() => { addOps(root); writeQueue(root); });
+
+  test("writes the four stubs, inserts sorted index lines and flips the catalog entry canonically", () => {
+    expect(loadItems(root).find((item) => item.id === "implement-op:probe-op")?.status).toBe("open");
+    const result = scaffoldOp("probe-op", options());
+    expect(result.written).toEqual([...OP_FILES, OPS_INDEX_PATH, OPS_PATH]);
+    expect(result.notes[0]).toBe("golden/op-probe-op.json not yet written");
+    const [goOp, goTest, tsOp, tsTest] = OP_FILES.map((path) => readFileSync(join(root, path), "utf8"));
+    expect(goOp).toContain('{Surface: OpSurfaceBlock, Kind: "probe-kind", Triggers: []string{"inCybernet", "underControl"}},');
+    expect(goOp).toContain('return nil, fmt.Errorf("op %s is not implemented", "probe-op")');
+    expect(goTest).toContain('func TestOpProbeOpCatalogVectors(t *testing.T) { runOpVectors(t, "probe-op") }');
+    expect(goTest).toContain('readGolden(t, "op-probe-op.json")');
+    expect(tsOp).toContain('bindings:[{surface:"block",kind:"probe-kind",triggers:["inCybernet","underControl"]}]');
+    expect(tsTest).toContain('test("op probe-op: catalog vectors",()=>{expect(runOpVectors("probe-op")).toEqual([]);});');
+    for (const text of [goOp, goTest, tsOp, tsTest]) expect(text).toContain("TODO(scaffold)");
+    const transpiler = new Bun.Transpiler({ loader: "ts" });
+    for (const text of [tsOp, tsTest]) expect(() => transpiler.transformSync(text!)).not.toThrow();
+    const index = readFileSync(join(root, OPS_INDEX_PATH), "utf8");
+    expect(index).toBe(FIXTURE_OPS_INDEX.replace('import {op as zetaOp}', 'import {op as probeOp} from "./op-probe-op.ts";\nimport {op as zetaOp}').replace("    zetaOp,", "    probeOp,\n    zetaOp,"));
+    const text = readFileSync(join(root, OPS_PATH), "utf8");
+    expect(text).toBe(`${JSON.stringify(JSON.parse(text), null, 2)}\n`);
+    const catalog = JSON.parse(text);
+    expect(catalog.ops.find((op: { id: string }) => op.id === "probe-op")).toMatchObject({
+      status: "implemented", handlers: { go: OP_FILES[0], ts: OP_FILES[2] }, goldens: ["golden/op-probe-op.json"],
+      tests: { go: [{ path: OP_FILES[1], contains: "TestOpProbeOpCatalogVectors" }], ts: [{ path: OP_FILES[3], contains: "op probe-op: catalog vectors" }] },
+    });
+    expect(catalog.bindings.find((binding: { kind: string }) => binding.kind === "probe-kind")).toMatchObject({ disposition: "op", op: "probe-op" });
+    expect(catalog.bindings.find((binding: { kind: string }) => binding.kind === "alpha-kind").disposition).toBe("reserved");
+    expect(buildQueue(root).items.some((item) => item.id === "implement-op:probe-op")).toBe(false);
+    expect(result.next.join("\n")).toContain("bun tools/check-task.ts implement-op:probe-op");
+  });
+
+  test("keeps a port op's existing test evidence and feature goldens, appending the scaffolded ones once", () => {
+    const catalog = read(root, OPS_PATH);
+    const entry = catalog.ops.find((op: { id: string }) => op.id === "probe-op");
+    entry.tests = { go: [{ path: "impl/go/internal/engine/feature_test.go", contains: "TestFeature" }], ts: [{ path: "impl/ts/test/feature.test.ts", contains: "feature" }] };
+    entry.goldens = ["golden/feature.json", "golden/op-probe-op.json"];
+    write(root, OPS_PATH, catalog);
+    scaffoldOp("probe-op", options());
+    expect(read(root, OPS_PATH).ops.find((op: { id: string }) => op.id === "probe-op")).toMatchObject({
+      goldens: ["golden/feature.json", "golden/op-probe-op.json"],
+      tests: {
+        go: [{ path: "impl/go/internal/engine/feature_test.go", contains: "TestFeature" }, { path: OP_FILES[1], contains: "TestOpProbeOpCatalogVectors" }],
+        ts: [{ path: "impl/ts/test/feature.test.ts", contains: "feature" }, { path: OP_FILES[3], contains: "op probe-op: catalog vectors" }],
+      },
+    });
+  });
+
+  test("refuses non-planned, unknown, unbound and legacy-surface ops", () => {
+    expect(() => scaffoldOp("done-op", options())).toThrow("op done-op is implemented, not planned; add a planned entry for done-op to spec/engine/ops.json first (see DOCS/work-queue.md#implement-op)");
+    expect(quiet(["op", "nope-op"])).toMatchObject({ code: 2, lines: ["error: add a planned entry for nope-op to spec/engine/ops.json first (see DOCS/work-queue.md#implement-op)"] });
+    expect(quiet(["op", "Bad_Id"]).code).toBe(2);
+    expect(quiet(["op", "probe-wasm"]).lines[0]).toContain('ends in the Go build constraint "wasm"');
+    expect(quiet(["op"]).lines).toEqual(["error: op needs an op id"]);
+    expect(() => scaffoldOp("gamma-port", options())).toThrow("surface attach-phase has no registry hook yet (surface-hook:attach-phase)");
+    const catalog = read(root, OPS_PATH);
+    catalog.bindings = catalog.bindings.filter((binding: { op?: string }) => binding.op !== "probe-op");
+    write(root, OPS_PATH, catalog);
+    expect(() => scaffoldOp("probe-op", options())).toThrow("op probe-op has no binding naming it");
+    for (const path of OP_FILES) expect(existsSync(join(root, path))).toBe(false);
+    expect(readFileSync(join(root, OPS_INDEX_PATH), "utf8")).toBe(FIXTURE_OPS_INDEX);
+  });
+
+  test("refuses to overwrite an existing stub without --force and to edit an index without markers", () => {
+    write(root, OP_FILES[2]!, "// hand-written\n");
+    const refused = quiet(["op", "probe-op"]);
+    expect(refused.code).toBe(1);
+    expect(refused.lines[0]).toBe("error: impl/ts/src/engine/op-probe-op.ts already exists; refusing to overwrite (pass --force to replace it)");
+    expect(existsSync(join(root, OP_FILES[0]!))).toBe(false);
+    expect(read(root, OPS_PATH).ops.find((op: { id: string }) => op.id === "probe-op").status).toBe("planned");
+    write(root, OPS_INDEX_PATH, FIXTURE_OPS_INDEX.replace("// ops:list:end", ""));
+    expect(() => scaffoldOp("probe-op", options({ force: true }))).toThrow("lacks the // ops:list:begin / // ops:list:end marker lines");
+    expect(existsSync(join(root, OP_FILES[0]!))).toBe(false);
+    write(root, OPS_INDEX_PATH, FIXTURE_OPS_INDEX);
+    expect(quiet(["op", "probe-op", "--force"]).code).toBe(0);
+    expect(readFileSync(join(root, OP_FILES[2]!), "utf8")).toContain("defineOp");
+  });
+
+  const goBin = [join(homedir(), ".local/go/bin"), ...(process.env.PATH ?? "").split(delimiter)].find((dir) => existsSync(join(dir, "go")));
+  test.skipIf(!goBin)("the Go stubs are gofmt-clean and vet inside a copy of the engine package", () => {
+    cpSync(join(repoRoot, "impl/go/go.mod"), join(root, "impl/go/go.mod"));
+    cpSync(join(repoRoot, "impl/go/internal"), join(root, "impl/go/internal"), { recursive: true });
+    const [goOp, goTest] = scaffoldOp("probe-op", options()).written;
+    const env = { ...process.env, PATH: `${goBin}${delimiter}${process.env.PATH ?? ""}` };
+    const fmt = spawnSync(join(goBin!, "gofmt"), ["-l", join(root, goOp!), join(root, goTest!)], { encoding: "utf8", env });
     expect(fmt.status).toBe(0);
     expect(fmt.stdout).toBe("");
     const vet = spawnSync(join(goBin!, "go"), ["vet", "./internal/engine/"], { cwd: join(root, "impl/go"), encoding: "utf8", env });

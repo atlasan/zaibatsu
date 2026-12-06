@@ -67,6 +67,11 @@ type catalogBinding struct {
 }
 
 type opCatalog struct {
+	// Surfaces carry each surface's dispatch: "registry" once its hook routes through the op registry.
+	Surfaces []struct {
+		ID       string `json:"id"`
+		Dispatch string `json:"dispatch"`
+	} `json:"surfaces"`
 	Ops      []catalogOp      `json:"ops"`
 	Bindings []catalogBinding `json:"bindings"`
 	// BlockValidatorOrder is the shared constructor order of the whole-block validators (T-DATA-008).
@@ -95,7 +100,9 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 	return cat, root
 }
 
-// registrySurfaces grows as surfaces move onto the registry (Phase-5 surfaces later).
+// registrySurfaces are the surfaces whose effects dispatch through the op registry. They must equal the
+// catalog surfaces with dispatch "registry" (TestOpRegistrySurfacesMatchCatalogDispatch): a Phase-5
+// surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
 var registrySurfaces = map[string]bool{"block": true, "card": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
@@ -192,6 +199,27 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 	}
 }
 
+// TestOpRegistrySurfacesMatchCatalogDispatch requires the registry surfaces to equal the catalog surfaces
+// whose dispatch is "registry"; the others are legacy surfaces still on their old dispatchers (T-DATA-010).
+// Mirrors "registry surfaces match the catalog dispatch" in impl/ts/test/ops-catalog.test.ts.
+func TestOpRegistrySurfacesMatchCatalogDispatch(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	var want, got []string
+	for _, s := range cat.Surfaces {
+		if s.Dispatch == "registry" {
+			want = append(want, s.ID)
+		}
+	}
+	for s := range registrySurfaces {
+		got = append(got, s)
+	}
+	slices.Sort(want)
+	slices.Sort(got)
+	if len(want) == 0 || !slices.Equal(got, want) {
+		t.Fatalf("Go registry surfaces %v != catalog registry-dispatch surfaces %v", got, want)
+	}
+}
+
 func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	x := newOpIndex()
 	ok := OpDef{ID: "a", Status: OpImplemented, Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "k"}}, Resolve: func(*OpContext, OpEffect) (*EffectResolution, error) { return nil, nil }}
@@ -259,9 +287,86 @@ func vectorValidationMatches(got, want string) bool {
 	return got != "ok" && strings.Contains(got, want)
 }
 
-// TestOpCatalogVectors runs every shared catalog vector's expectations: search through the
-// registry-driven SupportsSearchBlockEffect, demand through the bound op's Demand hook (absent hook: 0),
-// and validate/validateStrict through validateBlockContent against the canonical data.
+// runCatalogOpVectors runs one catalog op's shared vectors: search through the registry-driven
+// SupportsSearchBlockEffect, demand through the bound op's Demand hook (absent hook: 0), and
+// validate/validateStrict through validateBlockContent against the canonical data. It returns the
+// number of expectations it checked. Mirrors opVectorProblems in impl/ts/test/ops-vectors.ts.
+func runCatalogOpVectors(t *testing.T, cat opCatalog, gd *domain.GameData, c catalogOp) int {
+	t.Helper()
+	ran := 0
+	for _, v := range c.Vectors {
+		kind := ""
+		for _, b := range cat.Bindings {
+			if b.Surface == v.Surface && b.Disposition == "op" && b.Op == c.ID {
+				kind = b.Kind
+				break
+			}
+		}
+		if kind == "" || v.Surface != string(OpSurfaceBlock) {
+			t.Errorf("op %s vector %s: no %s binding dispatches to the op", c.ID, v.Name, v.Surface)
+			continue
+		}
+		block := vectorBlock(t, kind, v)
+		if v.Expect.Search != nil {
+			ran++
+			if got := SupportsSearchBlockEffect(block); got != *v.Expect.Search {
+				t.Errorf("op %s vector %s: search eligibility %v, catalog expects %v", c.ID, v.Name, got, *v.Expect.Search)
+			}
+		}
+		if v.Expect.Demand != nil {
+			ran++
+			s := &domain.GameState{}
+			for i := 0; i < v.Players; i++ {
+				s.Players = append(s.Players, &domain.Player{ID: fmt.Sprintf("p%d", i+1)})
+			}
+			got := 0
+			if op := boundOp(OpSurfaceBlock, kind); op != nil && op.Demand != nil {
+				got = op.Demand(s, block.Effects.InCybernet)
+			}
+			if got != *v.Expect.Demand {
+				t.Errorf("op %s vector %s: demand %d, catalog expects %d", c.ID, v.Name, got, *v.Expect.Demand)
+			}
+		}
+		for _, check := range []struct {
+			label  string
+			want   *string
+			strict bool
+		}{{"validate", v.Expect.Validate, false}, {"validateStrict", v.Expect.ValidateStrict, true}} {
+			if check.want == nil {
+				continue
+			}
+			ran++
+			got, failing := vectorValidation(block, gd, check.strict)
+			if len(failing) > 1 {
+				t.Errorf("op %s vector %s: %s is rejected by %d validators %v; vectors must violate one validator only", c.ID, v.Name, check.label, len(failing), failing)
+			}
+			if !vectorValidationMatches(got, *check.want) {
+				t.Errorf("op %s vector %s: %s gives %q, catalog expects %q", c.ID, v.Name, check.label, got, *check.want)
+			}
+		}
+	}
+	return ran
+}
+
+// runOpVectors runs the shared vectors of the catalog op opID; scaffolded op tests
+// (bun tools/scaffold.ts op <id>) call it. Mirrors runOpVectors in impl/ts/test/ops-vectors.ts.
+func runOpVectors(t *testing.T, opID string) int {
+	t.Helper()
+	cat, _ := readOpCatalog(t)
+	gd, err := data.LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatalf("load canonical speedrunners data: %v", err)
+	}
+	for _, c := range cat.Ops {
+		if c.ID == opID {
+			return runCatalogOpVectors(t, cat, gd, c)
+		}
+	}
+	t.Fatalf("spec/engine/ops.json has no op %s", opID)
+	return 0
+}
+
+// TestOpCatalogVectors runs every shared catalog vector's expectations (runCatalogOpVectors).
 // Mirrors "op catalog vectors hold in TS" in impl/ts/test/ops-catalog.test.ts.
 func TestOpCatalogVectors(t *testing.T) {
 	cat, _ := readOpCatalog(t)
@@ -271,60 +376,29 @@ func TestOpCatalogVectors(t *testing.T) {
 	}
 	ran := 0
 	for _, c := range cat.Ops {
-		for _, v := range c.Vectors {
-			kind := ""
-			for _, b := range cat.Bindings {
-				if b.Surface == v.Surface && b.Disposition == "op" && b.Op == c.ID {
-					kind = b.Kind
-					break
-				}
-			}
-			if kind == "" || v.Surface != string(OpSurfaceBlock) {
-				t.Errorf("op %s vector %s: no %s binding dispatches to the op", c.ID, v.Name, v.Surface)
-				continue
-			}
-			block := vectorBlock(t, kind, v)
-			if v.Expect.Search != nil {
-				ran++
-				if got := SupportsSearchBlockEffect(block); got != *v.Expect.Search {
-					t.Errorf("op %s vector %s: search eligibility %v, catalog expects %v", c.ID, v.Name, got, *v.Expect.Search)
-				}
-			}
-			if v.Expect.Demand != nil {
-				ran++
-				s := &domain.GameState{}
-				for i := 0; i < v.Players; i++ {
-					s.Players = append(s.Players, &domain.Player{ID: fmt.Sprintf("p%d", i+1)})
-				}
-				got := 0
-				if op := boundOp(OpSurfaceBlock, kind); op != nil && op.Demand != nil {
-					got = op.Demand(s, block.Effects.InCybernet)
-				}
-				if got != *v.Expect.Demand {
-					t.Errorf("op %s vector %s: demand %d, catalog expects %d", c.ID, v.Name, got, *v.Expect.Demand)
-				}
-			}
-			for _, check := range []struct {
-				label  string
-				want   *string
-				strict bool
-			}{{"validate", v.Expect.Validate, false}, {"validateStrict", v.Expect.ValidateStrict, true}} {
-				if check.want == nil {
-					continue
-				}
-				ran++
-				got, failing := vectorValidation(block, gd, check.strict)
-				if len(failing) > 1 {
-					t.Errorf("op %s vector %s: %s is rejected by %d validators %v; vectors must violate one validator only", c.ID, v.Name, check.label, len(failing), failing)
-				}
-				if !vectorValidationMatches(got, *check.want) {
-					t.Errorf("op %s vector %s: %s gives %q, catalog expects %q", c.ID, v.Name, check.label, got, *check.want)
+		ran += runCatalogOpVectors(t, cat, gd, c)
+	}
+	if ran == 0 {
+		t.Fatal("spec/engine/ops.json has no search, demand or validate vectors")
+	}
+}
+
+func TestRunOpVectorsRunsOneOp(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	want := 0
+	for _, c := range cat.Ops {
+		if c.ID == "gain-bonus-all-players" {
+			for _, v := range c.Vectors {
+				for _, set := range []bool{v.Expect.Search != nil, v.Expect.Demand != nil, v.Expect.Validate != nil, v.Expect.ValidateStrict != nil} {
+					if set {
+						want++
+					}
 				}
 			}
 		}
 	}
-	if ran == 0 {
-		t.Fatal("spec/engine/ops.json has no search, demand or validate vectors")
+	if got := runOpVectors(t, "gain-bonus-all-players"); got != want || want == 0 {
+		t.Fatalf("runOpVectors(gain-bonus-all-players) checked %d expectations, catalog declares %d", got, want)
 	}
 }
 

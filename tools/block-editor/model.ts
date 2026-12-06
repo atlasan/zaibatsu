@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import opsCatalog from "../../spec/engine/ops.json";
+import { surfaceKinds } from "../ops-lib.ts";
 
 export type Expansion = "speedrunners" | "shadowraiders";
 export type ResourceType = "block" | "action-card";
@@ -20,6 +22,19 @@ export interface GridCell { q: number; r: number; }
 export interface LegacyFootprint { shape?: "hex" | "pill" | "large"; cells?: GridCell[]; }
 
 export type SpaceModifierKind = "defense" | "hand-size" | "attack" | "ice";
+/**
+ * Effect kinds the editor accepts and offers, per surface, read from the spec/engine/ops.json bindings
+ * (T-DATA-010) instead of hand-written copies; tools/ops-lib.ts holds the bindings equal to the schema enums.
+ * The browser UIs fetch the same lists from GET /api/effect-kinds. The *Kind type unions stay hand-written.
+ */
+export const EFFECT_KINDS = {
+  block: surfaceKinds(opsCatalog, "block"),
+  card: surfaceKinds(opsCatalog, "card"),
+  attachPhase: surfaceKinds(opsCatalog, "attach-phase"),
+  spaceModifier: surfaceKinds(opsCatalog, "space-modifier"),
+  spaceEffect: surfaceKinds(opsCatalog, "space-effect"),
+} as const;
+export function effectKindCatalog(): typeof EFFECT_KINDS { return EFFECT_KINDS; }
 export type BlockEffectKind = "discard-hands-above-markers" | "place-block-bonus" | "collect-block-bonus" | "discard-pawn-attachments" | "attack-pawn" | "place-controlled-pawn" | "controller-core" | "gain-bonus-all-players" | "gain-control-card" | "place-pawn" | "place-neutral-pawn" | "sacrifice-per-player" | "discard-per-controlled-pawn" | "return-control-marker" | "area-attack" | "all-players" | "modify-ice" | "custom";
 export type BlockEffect = string | { kind: BlockEffectKind;markerThreshold?:number;scope?:"adjacent-blocks"|"cybernet";optional?:true; minimumControlledPawns?:number;amount?: number; target?: string; text?: string };
 export interface EditorSpace {
@@ -196,7 +211,7 @@ function validKnowledgeTag(value: string): boolean { return /^[a-z][a-z0-9-]*:[a
 function validEntryId(value: string): boolean { return /^[a-z0-9./-]+$/.test(value); }
 function validBlockEffect(effect: BlockEffect | undefined): boolean {
   if (effect === undefined || typeof effect === "string") return true;
-  if (!["place-block-bonus", "collect-block-bonus", "discard-pawn-attachments", "discard-hands-above-markers", "attack-pawn", "place-controlled-pawn", "controller-core", "gain-bonus-all-players", "gain-control-card", "place-pawn", "place-neutral-pawn", "sacrifice-per-player", "discard-per-controlled-pawn", "return-control-marker", "area-attack", "all-players", "modify-ice", "custom"].includes(effect.kind)) return false;
+  if (!EFFECT_KINDS.block.includes(effect.kind)) return false;
   if(effect.kind==="discard-hands-above-markers" && (!Number.isInteger(effect.markerThreshold) || effect.markerThreshold!<1 || effect.amount!==undefined || effect.target!==undefined || effect.scope!==undefined || effect.optional!==undefined || effect.minimumControlledPawns!==undefined))return false;
   if(effect.kind!=="discard-hands-above-markers" && effect.markerThreshold!==undefined)return false;
   if(effect.kind==="discard-pawn-attachments" && (effect.scope!=="cybernet" || effect.optional!==undefined || effect.amount!==undefined || effect.target!==undefined || effect.markerThreshold!==undefined || effect.minimumControlledPawns!==undefined))return false;
@@ -213,7 +228,7 @@ function validBlockEffect(effect: BlockEffect | undefined): boolean {
 }
 function object(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
 function validMovement(value: unknown): boolean { return object(value) && Object.keys(value).every((key) => ["type", "amount", "stealth"].includes(key)) && ["fixed", "d6", "2d6", "hex"].includes(String(value.type)) && (value.amount === undefined || (Number.isInteger(value.amount) && Number(value.amount) >= 1)) && (value.stealth === undefined || typeof value.stealth === "boolean"); }
-function validCardEffect(value: unknown): boolean { return object(value) && Object.keys(value).every((key) => ["kind", "amount", "target", "text", "trigger"].includes(key)) && ["gain-control-card", "gain-target-control", "place-pawn", "area-attack", "all-players", "modify-ice", "draw-cards", "gain-bonus", "sacrifice-pawn", "custom"].includes(String(value.kind)) && (value.amount === undefined || Number.isInteger(value.amount)) && (value.target === undefined || typeof value.target === "string") && (value.text === undefined || typeof value.text === "string") && (value.trigger === undefined || ["on-attach", "on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous"].includes(String(value.trigger))); }
+function validCardEffect(value: unknown): boolean { return object(value) && Object.keys(value).every((key) => ["kind", "amount", "target", "text", "trigger"].includes(key)) && EFFECT_KINDS.card.includes(String(value.kind)) && (value.amount === undefined || Number.isInteger(value.amount)) && (value.target === undefined || typeof value.target === "string") && (value.text === undefined || typeof value.text === "string") && (value.trigger === undefined || ["on-attach", "on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous"].includes(String(value.trigger))); }
 function validActionCard(card: ActionCardRecord): boolean {
   const abilities = ["search", "delete", "reboot", "icebreaker", "move"], slots = ["add-on", "gadget", "weapon", "armor", "module", "mission"];
   if (card.type !== undefined && ![...slots, "action", "movement", "event", "block"].includes(card.type)) return false;
@@ -246,7 +261,7 @@ function validActionCard(card: ActionCardRecord): boolean {
   const ice = attach.iceModifier; if (ice && (!object(ice) || Object.keys(ice).some((key) => !["faces", "deltaDice", "black"].includes(key)) || (ice.faces !== undefined && (!Array.isArray(ice.faces) || ice.faces.some((face) => !Number.isInteger(face) || Number(face) < 1 || Number(face) > 6))) || (ice.deltaDice !== undefined && !Number.isInteger(ice.deltaDice)) || (ice.black !== undefined && typeof ice.black !== "boolean"))) return false;
   if (attach.defenseOverride && (!Array.isArray(attach.defenseOverride) || attach.defenseOverride.some((die) => !object(die) || Object.keys(die).some((key) => !["value", "shielded"].includes(key)) || !Number.isInteger(die.value) || Number(die.value) < 1 || Number(die.value) > 6 || typeof die.shielded !== "boolean"))) return false;
   if (attach.eliminationPrevention !== undefined && (!object(attach.eliminationPrevention) || attach.eliminationPrevention.kind!=="discard-self" || Object.keys(attach.eliminationPrevention).some(key=>key!=="kind"))) return false;
-  if (attach.phaseEffects !== undefined && (!Array.isArray(attach.phaseEffects) || attach.phaseEffects.some(effect => !object(effect) || !["begin-turn","end-action"].includes(effect.trigger) || !["discard-self","discard-hand","discard-or-sacrifice","sacrifice-and-draw","discard-and-relocate","discard-cards"].includes(effect.kind) || (["sacrifice-and-draw","discard-cards"].includes(effect.kind) ? !Number.isInteger(effect.amount) || effect.amount! < 1 : effect.amount !== undefined) || (effect.threatMode !== undefined && (effect.kind !== "discard-and-relocate" || !["normal-movement","placement"].includes(effect.threatMode))) || Object.keys(effect).some(key => !["trigger","kind","amount","threatMode"].includes(key))))) return false;
+  if (attach.phaseEffects !== undefined && (!Array.isArray(attach.phaseEffects) || attach.phaseEffects.some(effect => !object(effect) || !["begin-turn","end-action"].includes(effect.trigger) || !EFFECT_KINDS.attachPhase.includes(effect.kind) || (["sacrifice-and-draw","discard-cards"].includes(effect.kind) ? !Number.isInteger(effect.amount) || effect.amount! < 1 : effect.amount !== undefined) || (effect.threatMode !== undefined && (effect.kind !== "discard-and-relocate" || !["normal-movement","placement"].includes(effect.threatMode))) || Object.keys(effect).some(key => !["trigger","kind","amount","threatMode"].includes(key))))) return false;
   if (attach.ignoresDirectionArrows !== undefined && typeof attach.ignoresDirectionArrows !== "boolean") return false;
   if (attach.movementModifier !== undefined && !Number.isInteger(attach.movementModifier)) return false;
   if ((attach.attackModifier !== undefined && !Number.isInteger(attach.attackModifier)) || (attach.drawModifier !== undefined && !Number.isInteger(attach.drawModifier)) || (attach.handModifier !== undefined && !Number.isInteger(attach.handModifier)) || (attach.cost !== undefined && (!Number.isInteger(attach.cost) || attach.cost < 0)) || (attach.grantsStealth !== undefined && typeof attach.grantsStealth !== "boolean") || (attach.nullifiesIce !== undefined && typeof attach.nullifiesIce !== "boolean") || (attach.effectText !== undefined && typeof attach.effectText !== "string") || (attach.effectTrigger !== undefined && !["on-attach", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous"].includes(attach.effectTrigger))) return false;
@@ -288,7 +303,7 @@ export function validateDocument(document: EditorDocument, assets: AssetRecord[]
     if (space.capacity !== "unlimited" && (!Number.isInteger(space.capacity) || space.capacity < 1)) errors.push(`Space ${space.id} capacity must be a positive whole number or unlimited.`);
     if (isCapacityOverride(space) && !space.capacityNote?.trim()) errors.push(`Space ${space.id} needs a source-review note for its capacity override.`);
     if (space.direction !== undefined && (!Number.isInteger(space.direction) || space.direction < 0 || space.direction > 5)) errors.push(`Space ${space.id} direction must be an edge index from 0 to 5.`);
-    if (space.modifier && (!["defense", "hand-size", "attack", "ice"].includes(space.modifier.kind) || (space.modifier.amount !== undefined && !Number.isInteger(space.modifier.amount)))) errors.push(`Space ${space.id} has an invalid modifier.`);
+    if (space.modifier && (!EFFECT_KINDS.spaceModifier.includes(space.modifier.kind) || (space.modifier.amount !== undefined && !Number.isInteger(space.modifier.amount)))) errors.push(`Space ${space.id} has an invalid modifier.`);
     if(space.modifier?.kind==="hand-size" && (!Number.isInteger(space.modifier.amount) || !space.modifier.amount || space.modifier.dice!==undefined))errors.push(`Space ${space.id} requires a nonzero signed hand-size amount without defense dice.`);
   }
   for(const space of block.spaces) {const e=space.effect;if(e && (space.type!=="effect" || e.kind!=="discard-attachment" || !["add-on","gadget"].includes(e.cardType) || e.scope!=="cybernet" || e.optional!==true || Object.keys(e).some(k=>!["kind","cardType","scope","optional"].includes(k)))) errors.push(`Space ${space.id} has an invalid optional attachment effect.`);}

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { BLOCK_VALIDATION_PATHS, checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, zeroValuePaths } from "./ops-lib.ts";
+import { BLOCK_VALIDATION_PATHS, checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, surfaceKinds, zeroValuePaths } from "./ops-lib.ts";
 
 const root = resolve(import.meta.dir, "..");
 const base = repoReader(root);
@@ -38,10 +38,10 @@ test("ops catalog: formatting, order and shape are enforced", () => {
 
 test("ops catalog: bindings must match the schema enum, surface triggers and catalogued ops", () => {
   expect(errorsAfter((catalog) => { catalog.bindings = catalog.bindings.filter((entry) => !(entry.surface === "block" && entry.kind === "modify-ice")); })).toEqual([`${OPS_CATALOG_PATH}: surface block schema kind modify-ice has no binding`]);
-  expect(errorsAfter((catalog) => { catalog.bindings.splice(catalog.bindings.findIndex((entry) => entry.surface !== "block"), 0, { surface: "block", kind: "zz-invented", triggers: ["inCybernet"], disposition: "reserved" }); })).toEqual([`${OPS_CATALOG_PATH}: surface block binding zz-invented is not in its schema kinds`]);
+  expect(errorsAfter((catalog) => { catalog.bindings.splice(catalog.bindings.findIndex((entry) => entry.surface === "card"), 0, { surface: "block", kind: "zz-invented", triggers: ["inCybernet"], disposition: "reserved" }); })).toEqual([`${OPS_CATALOG_PATH}: surface block binding zz-invented is not in its schema kinds`]);
   expect(errorsAfter((catalog) => { binding(catalog, "controller-core").triggers = ["on-play"]; })).toContain(`${OPS_CATALOG_PATH}: binding block/controller-core trigger on-play is not a block trigger`);
   expect(errorsAfter((catalog) => { binding(catalog, "area-attack").op = "missing-op"; })).toContain(`${OPS_CATALOG_PATH}: binding block/area-attack must name a catalogued op (got missing-op)`);
-  expect(errorsAfter((catalog) => { binding(catalog, "custom").op = "area-attack"; })).toContain(`${OPS_CATALOG_PATH}: binding block/custom is reserved and must not name an op`);
+  expect(errorsAfter((catalog) => { binding(catalog, "custom").op = "area-attack"; })).toEqual([`${OPS_CATALOG_PATH}: binding block/custom is reserved and names op area-attack, which is implemented; a reserved binding may only name the planned op it will dispatch to`]);
   expect(errorsAfter((catalog) => { op(catalog, "area-attack").status = "planned"; })).toContain(`${OPS_CATALOG_PATH}: binding block/area-attack binds op area-attack, which is planned; only implemented or blocked ops can be bound`);
 });
 
@@ -146,4 +146,80 @@ test("ops catalog: the shared block validator order is linted (T-DATA-008)", () 
     `${OPS_CATALOG_PATH}: blockValidatorOrder[10] pairs Go ValidateSpaceArrows with TS validateSpaceEffects; the TS name must be the Go name with a lower-case first letter`,
   ]);
   expect(errorsAfter((catalog) => { delete (catalog as Partial<Ordered>).blockValidatorOrder; })[0]).toContain("blockValidatorOrder");
+});
+
+type Surface = Record<string, unknown> & { id: string; dispatch: string };
+const surfaceOf = (catalog: Catalog, id: string) => (catalog as unknown as { surfaces: Surface[] }).surfaces.find((entry) => entry.id === id)!;
+const at = (catalog: Catalog, surface: string, kind: string) => catalog.bindings.find((entry) => entry.surface === surface && entry.kind === kind)!;
+
+test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are linted (T-DATA-010)", () => {
+  expect(errorsAfter((catalog) => { delete surfaceOf(catalog, "pawn-phase").legacyOwner; })).toEqual([`${OPS_CATALOG_PATH}: binding pawn-phase/steal-random-card is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface pawn-phase has dispatch legacy and must name its legacyOwner dispatcher files`]);
+  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/pawn_phase_effects.go": undefined })).toEqual([
+    `${OPS_CATALOG_PATH}: surface pawn-phase legacyOwner impl/go/internal/engine/pawn_phase_effects.go does not exist`,
+    `${OPS_CATALOG_PATH}: op steal-random-card port legacy file impl/go/internal/engine/pawn_phase_effects.go does not exist`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "card", "gain-target-control").op = "gain-target-control"; })).toContain(`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must not name an op`);
+  expect(errorsAfter((catalog) => { at(catalog, "pawn-phase", "steal-random-card").op = "nope"; })).toContain(`${OPS_CATALOG_PATH}: binding pawn-phase/steal-random-card names unknown op nope`);
+  // A legacy surface has no registry hook, so nothing on it may dispatch to an op yet.
+  expect(errorsAfter((catalog) => { at(catalog, "pawn-phase", "steal-random-card").disposition = "op"; at(catalog, "pawn-phase", "steal-random-card").op = "place-pawn"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding pawn-phase/steal-random-card dispatches to an op, but surface pawn-phase has no registry hook yet (dispatch legacy, surface-hook:pawn-phase)`,
+  ]));
+  expect(errorsAfter((catalog) => { op(catalog, "steal-random-card").handlers = { go: "impl/go/internal/engine/op_steal_random_card.go", ts: "impl/ts/src/engine/op-steal-random-card.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op steal-random-card is planned and must not name handler files (bun tools/scaffold.ts op steal-random-card sets them)`);
+});
+
+test("ops catalog: planned ports must cover their bindings and name existing legacy files (T-DATA-010)", () => {
+  type Port = { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number };
+  const port = (catalog: Catalog, id: string) => op(catalog, id).port as Port;
+  expect(errorsAfter((catalog) => { port(catalog, "space-defense").kinds = ["defense", "attack"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: op space-defense port kind space-modifier/attack has no binding naming the op`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "space-modifier", "attack").op = "space-defense"; })).toEqual([
+    `${OPS_CATALOG_PATH}: op space-attack-bonus port kind space-modifier/attack has no binding naming the op`,
+    `${OPS_CATALOG_PATH}: op space-defense binding space-modifier/attack names the op but is not in its port`,
+  ]);
+  expect(errorsAfter((catalog) => { port(catalog, "space-defense").surface = "nowhere"; })).toEqual([
+    `${OPS_CATALOG_PATH}: op space-defense port names unknown surface nowhere`,
+    `${OPS_CATALOG_PATH}: op space-defense port kind nowhere/defense has no binding naming the op`,
+    `${OPS_CATALOG_PATH}: op space-defense binding space-modifier/defense names the op but is not in its port`,
+  ]);
+  expect(errorsAfter((catalog) => { port(catalog, "space-defense").order = port(catalog, "space-ice-bonus").order; })).toEqual([
+    `${OPS_CATALOG_PATH}: op space-defense port order 11 is not unique`,
+    `${OPS_CATALOG_PATH}: op space-ice-bonus port order 11 is not unique`,
+  ]);
+});
+
+test("ops catalog: an unfinished scaffold cannot land (T-DATA-010)", () => {
+  const handler = "impl/ts/src/engine/op-area-attack.ts";
+  expect(errorsAfter(() => undefined, { [handler]: `${base(handler)}// TODO(scaffold): implement resolve\n` })).toEqual([`${OPS_CATALOG_PATH}: op area-attack is implemented, but ${handler} still contains TODO(scaffold)`]);
+  const evidence = "impl/go/internal/engine/sprawl_test.go";
+  expect(errorsAfter(() => undefined, { [evidence]: `${base(evidence)}// TODO(scaffold): evidence\n` })).toEqual(expect.arrayContaining([`${OPS_CATALOG_PATH}: op return-control-marker is blocked, but ${evidence} still contains TODO(scaffold)`]));
+  expect(errorsAfter((catalog) => { (op(catalog, "area-attack").tests as { ts: unknown[] }).ts = []; })).toEqual([`${OPS_CATALOG_PATH}: op area-attack is implemented without a golden or test evidence in both mirrors`]);
+  // A planned op is never registered, so a placeholder in its (future) files is not checked.
+  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/phase_effects.go": `${base("impl/go/internal/engine/phase_effects.go")}// TODO(scaffold)\n` })).toEqual([]);
+});
+
+test("ops catalog: spec/data effects on Phase-5 surfaces are bound and match their planned ops (T-DATA-010)", () => {
+  expect(errorsAfter((catalog) => { op(catalog, "space-hand-size").data = ["arms-industry", "cleaner-b", "military-development"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block black-clinic space hand modifier uses op space-hand-size, whose data list omits black-clinic`,
+  ]);
+  expect(errorsAfter((catalog) => { (op(catalog, "prevent-by-discarding-self").params as { required?: string[] }).required = ["amount"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card dummy attach.eliminationPrevention does not match op prevent-by-discarding-self params: $.amount is required`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "attach-phase", "discard-hand").triggers = ["begin-turn"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card rootkit attach.phaseEffects 0 kind discard-hand is not bound on end-action`,
+  ]);
+  const pawnsPath = "spec/data/speedrunners/pawns.json";
+  const pawns = JSON.parse(base(pawnsPath)!) as { pawns: Array<{ id: string; controlMarkerEffect?: Record<string, unknown> }> };
+  pawns.pawns.find((entry) => entry.id === "idoru")!.controlMarkerEffect = { kind: "place-on-control-card", amount: 2 };
+  expect(errorsAfter(() => undefined, { [pawnsPath]: canonical(pawns) })).toEqual([
+    `${OPS_CATALOG_PATH}: ${pawnsPath} pawn idoru controlMarkerEffect does not match op place-on-control-card params: $.amount must equal 1`,
+  ]);
+});
+
+test("ops catalog: surface kinds are read from the bindings (editor kind lists)", () => {
+  const catalog = JSON.parse(catalogText) as Catalog;
+  expect(surfaceKinds(catalog, "space-modifier")).toEqual(["attack", "defense", "hand-size", "ice"]);
+  expect(surfaceKinds(catalog, "attach-phase")).toEqual(["discard-and-relocate", "discard-cards", "discard-hand", "discard-or-sacrifice", "discard-self", "sacrifice-and-draw"]);
+  expect(surfaceKinds(catalog, "block")).toContain("controller-core");
+  expect(surfaceKinds(catalog, "nowhere")).toEqual([]);
 });

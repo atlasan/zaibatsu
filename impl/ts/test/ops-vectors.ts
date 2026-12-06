@@ -6,7 +6,8 @@ import {BLOCK_CONTENT_VALIDATORS,validateBlockContent} from "../src/engine/block
 import {boundOp} from "../src/engine/ops-registry.ts";
 import {supportsSearchBlockEffect} from "../src/engine/search-choice.ts";
 import type {TypedBlockEffect} from "../src/engine/ops-define.ts";
-import type {CatalogVector,OpCatalog} from "./ops-catalog-reader.ts";
+import {loadDefault} from "../src/data/index.ts";
+import {readOpCatalog,type CatalogOp,type CatalogVector,type OpCatalog} from "./ops-catalog-reader.ts";
 
 /** The binding kind on the vector's surface that dispatches to `opId`, or undefined. */
 export function vectorKind(catalog:OpCatalog,opId:string,vector:CatalogVector):string|undefined{
@@ -44,4 +45,34 @@ export function runVector(kind:string,vector:CatalogVector,gd:GameData):VectorOu
   if(vector.expect.validate!==undefined)out.validate=vectorValidation(block,gd,false);
   if(vector.expect.validateStrict!==undefined)out.validateStrict=vectorValidation(block,gd,true);
   return out;
+}
+
+/** One catalog op's vector problems and the number of expectations checked. Mirrors runCatalogOpVectors in
+ *  impl/go/internal/engine/ops_catalog_test.go: search through supportsSearchBlockEffect, demand through the bound
+ *  op (absent hook: 0), validate/validateStrict through validateBlockContent against the canonical data. */
+export function opVectorProblems(catalog:OpCatalog,c:CatalogOp,gd:GameData):{problems:string[];ran:number}{
+  const problems:string[]=[];let ran=0;
+  for(const vector of c.vectors){
+    const kind=vectorKind(catalog,c.id,vector);
+    if(!kind || vector.surface!=="block"){problems.push(`op ${c.id} vector ${vector.name}: no ${vector.surface} binding dispatches to the op`);continue;}
+    const got=runVector(kind,vector,gd);
+    if(vector.expect.search!==undefined){ran++;if(got.search!==vector.expect.search)problems.push(`op ${c.id} vector ${vector.name}: search eligibility ${got.search}, catalog expects ${vector.expect.search}`);}
+    if(vector.expect.demand!==undefined){ran++;if(got.demand!==vector.expect.demand)problems.push(`op ${c.id} vector ${vector.name}: demand ${got.demand}, catalog expects ${vector.expect.demand}`);}
+    for(const label of ["validate","validateStrict"] as const){
+      const want=vector.expect[label],outcome=got[label];
+      if(want===undefined || !outcome)continue;
+      ran++;
+      if(outcome.failing.length>1)problems.push(`op ${c.id} vector ${vector.name}: ${label} is rejected by ${outcome.failing.length} validators [${outcome.failing.join(" ")}]; vectors must violate one validator only`);
+      if(!vectorValidationMatches(outcome.result,want))problems.push(`op ${c.id} vector ${vector.name}: ${label} gives ${JSON.stringify(outcome.result)}, catalog expects ${JSON.stringify(want)}`);
+    }
+  }
+  return {problems,ran};
+}
+
+/** The vector problems of the catalog op `opId` (empty when they all hold); scaffolded op tests
+ *  (bun tools/scaffold.ts op <id>) call it. Mirrors runOpVectors in impl/go/internal/engine/ops_catalog_test.go. */
+export function runOpVectors(opId:string):string[]{
+  const catalog=readOpCatalog(),c=catalog.ops.find(op=>op.id===opId);
+  if(!c)return [`spec/engine/ops.json has no op ${opId}`];
+  return opVectorProblems(catalog,c,loadDefault("speedrunners")).problems;
 }

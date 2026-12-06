@@ -79,6 +79,10 @@
       "sha256": "c3eacd92c77b4868c86c0d7e7c4d8294b4af102c796ed6e3bbec3cd5ac7a4f5c"
     },
     {
+      "path": "spec/engine/ops.json",
+      "sha256": "41784b141cfb6cf99f37b99e7648b3c73ce1e54786e77a7f3c80556f99885684"
+    },
+    {
       "path": "spec/ingest/shadowraiders.recipe.json",
       "sha256": "3f33bba1e52af049836d309dcda482684ecbcb294450362b4449d050d102684d"
     },
@@ -107,6 +111,7 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
+      "implement-op": 15,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -116,10 +121,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 158
+      "speedrunners": 173
     },
     "byStatus": {
-      "blocked": 140,
+      "blocked": 155,
       "open": 156
     }
   },
@@ -13195,6 +13200,909 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
+    },
+    {
+      "id": "implement-op:discard-phase-source",
+      "type": "implement-op",
+      "title": "Port attach-phase discard-self onto effect op discard-phase-source",
+      "game": "speedrunners",
+      "priority": 70,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-006-typed-phase-obligations-and-player-decisions",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "discard-phase-source",
+        "rule": "SR-TURN-006"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.8, “Beginning of turn” and phase order"
+        },
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 2, cards 2 and 5, and page 3, card 4."
+        }
+      ],
+      "tasks": [
+        "T-DATA-017"
+      ],
+      "blockedBy": [
+        "surface-hook:attach-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_discard_phase_source.go",
+        "impl/go/internal/engine/op_discard_phase_source_test.go",
+        "impl/ts/src/engine/op-discard-phase-source.ts",
+        "impl/ts/test/op-discard-phase-source.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-discard-phase-source.json",
+        "impl/go/internal/engine/phase_effects.go",
+        "impl/ts/src/engine/phase-effects.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:attach-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-discard-phase-source.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpDiscardPhaseSource')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-discard-phase-source.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:discard-hand",
+      "type": "implement-op",
+      "title": "Port attach-phase discard-hand onto effect op discard-hand",
+      "game": "speedrunners",
+      "priority": 71,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-006-typed-phase-obligations-and-player-decisions",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "discard-hand",
+        "rule": "SR-TURN-006"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.8, “Beginning of turn” and phase order"
+        },
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 2, cards 2 and 5, and page 3, card 4."
+        }
+      ],
+      "tasks": [
+        "T-DATA-017"
+      ],
+      "blockedBy": [
+        "surface-hook:attach-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_discard_hand.go",
+        "impl/go/internal/engine/op_discard_hand_test.go",
+        "impl/ts/src/engine/op-discard-hand.ts",
+        "impl/ts/test/op-discard-hand.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-discard-hand.json",
+        "impl/go/internal/engine/phase_effects.go",
+        "impl/ts/src/engine/phase-effects.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:attach-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-discard-hand.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpDiscardHand')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-discard-hand.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:discard-or-sacrifice",
+      "type": "implement-op",
+      "title": "Port attach-phase discard-or-sacrifice onto effect op discard-or-sacrifice",
+      "game": "speedrunners",
+      "priority": 72,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-006-typed-phase-obligations-and-player-decisions",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "discard-or-sacrifice",
+        "rule": "SR-TURN-006"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.8, “Beginning of turn” and phase order"
+        },
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 2, cards 2 and 5, and page 3, card 4."
+        }
+      ],
+      "tasks": [
+        "T-DATA-017"
+      ],
+      "blockedBy": [
+        "surface-hook:attach-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_discard_or_sacrifice.go",
+        "impl/go/internal/engine/op_discard_or_sacrifice_test.go",
+        "impl/ts/src/engine/op-discard-or-sacrifice.ts",
+        "impl/ts/test/op-discard-or-sacrifice.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-discard-or-sacrifice.json",
+        "impl/go/internal/engine/phase_effects.go",
+        "impl/ts/src/engine/phase-effects.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:attach-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-discard-or-sacrifice.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpDiscardOrSacrifice')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-discard-or-sacrifice.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:sacrifice-and-draw",
+      "type": "implement-op",
+      "title": "Port attach-phase sacrifice-and-draw onto effect op sacrifice-and-draw",
+      "game": "speedrunners",
+      "priority": 73,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-007-sacrificedraw-relocation-and-required-hand-choices",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "sacrifice-and-draw",
+        "rule": "SR-TURN-007"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 3, cards 2, 3 and 5"
+        },
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.8, beginning phase and marker removal."
+        }
+      ],
+      "tasks": [
+        "T-DATA-017"
+      ],
+      "blockedBy": [
+        "surface-hook:attach-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_sacrifice_and_draw.go",
+        "impl/go/internal/engine/op_sacrifice_and_draw_test.go",
+        "impl/ts/src/engine/op-sacrifice-and-draw.ts",
+        "impl/ts/test/op-sacrifice-and-draw.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-sacrifice-and-draw.json",
+        "impl/go/internal/engine/phase_effects.go",
+        "impl/ts/src/engine/phase-effects.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:attach-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-sacrifice-and-draw.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSacrificeAndDraw')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-sacrifice-and-draw.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:discard-cards",
+      "type": "implement-op",
+      "title": "Port attach-phase discard-cards onto effect op discard-cards",
+      "game": "speedrunners",
+      "priority": 74,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-007-sacrificedraw-relocation-and-required-hand-choices",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "discard-cards",
+        "rule": "SR-TURN-007"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 3, cards 2, 3 and 5"
+        },
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.8, beginning phase and marker removal."
+        }
+      ],
+      "tasks": [
+        "T-DATA-017"
+      ],
+      "blockedBy": [
+        "surface-hook:attach-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_discard_cards.go",
+        "impl/go/internal/engine/op_discard_cards_test.go",
+        "impl/ts/src/engine/op-discard-cards.ts",
+        "impl/ts/test/op-discard-cards.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-discard-cards.json",
+        "impl/go/internal/engine/phase_effects.go",
+        "impl/ts/src/engine/phase-effects.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:attach-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-discard-cards.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpDiscardCards')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-discard-cards.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:discard-and-relocate",
+      "type": "implement-op",
+      "title": "Port attach-phase discard-and-relocate onto effect op discard-and-relocate",
+      "game": "speedrunners",
+      "priority": 75,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-007-sacrificedraw-relocation-and-required-hand-choices",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "discard-and-relocate",
+        "rule": "SR-TURN-007"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 3, cards 2, 3 and 5"
+        },
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.8, beginning phase and marker removal."
+        }
+      ],
+      "tasks": [
+        "T-DATA-017"
+      ],
+      "blockedBy": [
+        "surface-hook:attach-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_discard_and_relocate.go",
+        "impl/go/internal/engine/op_discard_and_relocate_test.go",
+        "impl/ts/src/engine/op-discard-and-relocate.ts",
+        "impl/ts/test/op-discard-and-relocate.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-discard-and-relocate.json",
+        "impl/go/internal/engine/phase_effects.go",
+        "impl/ts/src/engine/phase-effects.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:attach-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-discard-and-relocate.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpDiscardAndRelocate')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-discard-and-relocate.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:steal-random-card",
+      "type": "implement-op",
+      "title": "Port pawn-phase steal-random-card onto effect op steal-random-card",
+      "game": "speedrunners",
+      "priority": 76,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-pawn-005-gynoid-beginning-of-turn-theft",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "steal-random-card",
+        "rule": "SR-PAWN-005"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-control-cards",
+          "locator": "p.2 cell3"
+        },
+        {
+          "artifactId": "sp-es-control-cards",
+          "locator": "p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38."
+        }
+      ],
+      "tasks": [
+        "T-DATA-018"
+      ],
+      "blockedBy": [
+        "surface-hook:pawn-phase"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_steal_random_card.go",
+        "impl/go/internal/engine/op_steal_random_card_test.go",
+        "impl/ts/src/engine/op-steal-random-card.ts",
+        "impl/ts/test/op-steal-random-card.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-steal-random-card.json",
+        "impl/go/internal/engine/pawn_phase_effects.go",
+        "impl/ts/src/engine/pawn-phase-effects.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:pawn-phase",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-steal-random-card.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpStealRandomCard')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-steal-random-card.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:space-discard-attachment",
+      "type": "implement-op",
+      "title": "Port space-effect discard-attachment onto effect op space-discard-attachment",
+      "game": "speedrunners",
+      "priority": 77,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-space-001-optional-attachment-discard-on-stopping",
+        "module": "DOCS/rules/speedrunners/board-and-movement.md",
+        "op": "space-discard-attachment",
+        "rule": "SR-SPACE-001"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "p.13, Effect space; pp.24–25, completing movement; pp.33/35, attachment discard and refunds."
+        },
+        {
+          "artifactId": "sp-es-rulebook",
+          "locator": "the same pages. Printed instructions: both A4 block sheets p.2 tile1 (Antro)."
+        }
+      ],
+      "tasks": [
+        "T-DATA-019"
+      ],
+      "blockedBy": [
+        "surface-hook:space-effect"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_space_discard_attachment.go",
+        "impl/go/internal/engine/op_space_discard_attachment_test.go",
+        "impl/ts/src/engine/op-space-discard-attachment.ts",
+        "impl/ts/test/op-space-discard-attachment.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-space-discard-attachment.json",
+        "impl/go/internal/engine/space_effects.go",
+        "impl/ts/src/engine/space-effects.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:space-effect",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-discard-attachment.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceDiscardAttachment')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-discard-attachment.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:space-defense",
+      "type": "implement-op",
+      "title": "Port space-modifier defense onto effect op space-defense",
+      "game": "speedrunners",
+      "priority": 78,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-defense-001-printed-space-dice-change-face-shielding",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "space-defense",
+        "rule": "SR-DEFENSE-001"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "pp.13/21, defense spaces and illustrated before/after profiles; p.38, square defense versus rhombus pawn ICE symbols; p.36, armor replaces normal defense."
+        },
+        {
+          "artifactId": "sp-es-rulebook",
+          "locator": "the same pages."
+        }
+      ],
+      "tasks": [
+        "T-DATA-020"
+      ],
+      "blockedBy": [
+        "surface-hook:space-modifier"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_space_defense.go",
+        "impl/go/internal/engine/op_space_defense_test.go",
+        "impl/ts/src/engine/op-space-defense.ts",
+        "impl/ts/test/op-space-defense.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-space-defense.json",
+        "impl/go/internal/engine/defense.go",
+        "impl/ts/src/engine/defense.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:space-modifier",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-defense.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceDefense')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-defense.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:space-hand-size",
+      "type": "implement-op",
+      "title": "Port space-modifier hand-size onto effect op space-hand-size",
+      "game": "speedrunners",
+      "priority": 79,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-turn-008-current-space-hand-limits-at-recycling",
+        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
+        "op": "space-hand-size",
+        "rule": "SR-TURN-008"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "pp.8 (recycling), 13 (stopping on a hand-size space), 31 (cards/spaces alter the recycling maximum), 38 (signed hand symbols)"
+        },
+        {
+          "artifactId": "sp-es-rulebook",
+          "locator": "same pages"
+        },
+        {
+          "artifactId": "sp-en-blocks-a4",
+          "locator": ""
+        },
+        {
+          "artifactId": "sp-es-blocks-a4",
+          "locator": "p.4 tile3 (Black Clinic)."
+        }
+      ],
+      "tasks": [
+        "T-DATA-020"
+      ],
+      "blockedBy": [
+        "surface-hook:space-modifier"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_space_hand_size.go",
+        "impl/go/internal/engine/op_space_hand_size_test.go",
+        "impl/ts/src/engine/op-space-hand-size.ts",
+        "impl/ts/test/op-space-hand-size.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-space-hand-size.json",
+        "impl/go/internal/engine/hand_size.go",
+        "impl/ts/src/engine/hand-size.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:space-modifier",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-hand-size.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceHandSize')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-hand-size.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:space-attack-bonus",
+      "type": "implement-op",
+      "title": "Port space-modifier attack onto effect op space-attack-bonus",
+      "game": "speedrunners",
+      "priority": 80,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-card-003-counters-and-open-classes",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "space-attack-bonus",
+        "rule": "SR-CARD-003"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "pp. 4–9, counters and card symbology."
+        }
+      ],
+      "tasks": [
+        "T-DATA-020"
+      ],
+      "blockedBy": [
+        "surface-hook:space-modifier"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_space_attack_bonus.go",
+        "impl/go/internal/engine/op_space_attack_bonus_test.go",
+        "impl/ts/src/engine/op-space-attack-bonus.ts",
+        "impl/ts/test/op-space-attack-bonus.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-space-attack-bonus.json",
+        "impl/go/internal/engine/combat.go",
+        "impl/ts/src/engine/combat.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:space-modifier",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-attack-bonus.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceAttackBonus')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-attack-bonus.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:space-ice-bonus",
+      "type": "implement-op",
+      "title": "Port space-modifier ice onto effect op space-ice-bonus",
+      "game": "speedrunners",
+      "priority": 81,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-ability-002-search-delete-reboot-and-icebreaker",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "space-ice-bonus",
+        "rule": "SR-ABILITY-002"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "pp.27–29, Search, Delete, Icebreaker and Reboot; combat/control procedure pp.22–23. Source Search sequence is specified by SR-BOARD-005."
+        }
+      ],
+      "tasks": [
+        "T-DATA-020"
+      ],
+      "blockedBy": [
+        "surface-hook:space-modifier"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_space_ice_bonus.go",
+        "impl/go/internal/engine/op_space_ice_bonus_test.go",
+        "impl/ts/src/engine/op-space-ice-bonus.ts",
+        "impl/ts/test/op-space-ice-bonus.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-space-ice-bonus.json",
+        "impl/go/internal/engine/icebreaker.go",
+        "impl/ts/src/engine/icebreaker.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:space-modifier",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-ice-bonus.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceIceBonus')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-ice-bonus.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:prevent-by-discarding-self",
+      "type": "implement-op",
+      "title": "Port elimination-prevention discard-self onto effect op prevent-by-discarding-self",
+      "game": "speedrunners",
+      "priority": 82,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-card-007-dummy-elimination-prevention",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "prevent-by-discarding-self",
+        "rule": "SR-CARD-007"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 3, card 1"
+        },
+        {
+          "artifactId": "sp-es-action-cards",
+          "locator": "page 3, card 1. Cleanup:"
+        },
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": ""
+        },
+        {
+          "artifactId": "sp-es-rulebook",
+          "locator": "p.23; attachment rules: English pp.33–34."
+        }
+      ],
+      "tasks": [
+        "T-DATA-021"
+      ],
+      "blockedBy": [
+        "surface-hook:elimination-prevention"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_prevent_by_discarding_self.go",
+        "impl/go/internal/engine/op_prevent_by_discarding_self_test.go",
+        "impl/ts/src/engine/op-prevent-by-discarding-self.ts",
+        "impl/ts/test/op-prevent-by-discarding-self.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-prevent-by-discarding-self.json",
+        "impl/go/internal/engine/prevention.go",
+        "impl/go/internal/engine/engine.go",
+        "impl/ts/src/engine/prevention.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:elimination-prevention",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-prevent-by-discarding-self.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpPreventByDiscardingSelf')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-prevent-by-discarding-self.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:place-on-control-card",
+      "type": "implement-op",
+      "title": "Port control-marker place-on-control-card onto effect op place-on-control-card",
+      "game": "speedrunners",
+      "priority": 83,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-pawn-004-idoru-attributes-and-counted-control-card-marker",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "place-on-control-card",
+        "rule": "SR-PAWN-004"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-control-cards",
+          "locator": "p.2, card 2 (Idoru)"
+        },
+        {
+          "artifactId": "sp-es-control-cards",
+          "locator": "p.2, third card in the top row. Both rulebooks pp.18 (markers), 20–23 (attributes, control and elimination), 24–25 (movement), 36 (Armor), 38 (symbols)."
+        }
+      ],
+      "tasks": [
+        "T-DATA-022"
+      ],
+      "blockedBy": [
+        "surface-hook:control-marker"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_place_on_control_card.go",
+        "impl/go/internal/engine/op_place_on_control_card_test.go",
+        "impl/ts/src/engine/op-place-on-control-card.ts",
+        "impl/ts/test/op-place-on-control-card.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-place-on-control-card.json",
+        "impl/go/internal/engine/control_markers.go",
+        "impl/go/internal/engine/engine.go",
+        "impl/ts/src/engine/control-markers.ts",
+        "impl/ts/src/engine/index.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:control-marker",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-place-on-control-card.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpPlaceOnControlCard')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-place-on-control-card.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
+    },
+    {
+      "id": "implement-op:gain-target-control",
+      "type": "implement-op",
+      "title": "Port card-attach gain-target-control onto effect op gain-target-control",
+      "game": "speedrunners",
+      "priority": 84,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-card-014-virus-attachment-time-control",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "op": "gain-target-control",
+        "rule": "SR-CARD-014"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 2, cell 1"
+        },
+        {
+          "artifactId": "sp-es-action-cards",
+          "locator": "page 2, cell 4. Enemy attachment eligibility: both rulebooks p.32. Taking an opposing pawn: both rulebooks p.22; attachment cleanup p.33."
+        }
+      ],
+      "tasks": [
+        "T-DATA-023"
+      ],
+      "blockedBy": [
+        "surface-hook:card-attach"
+      ],
+      "touches": [
+        "spec/engine/ops.json",
+        "impl/go/internal/engine/op_gain_target_control.go",
+        "impl/go/internal/engine/op_gain_target_control_test.go",
+        "impl/ts/src/engine/op-gain-target-control.ts",
+        "impl/ts/test/op-gain-target-control.test.ts",
+        "impl/ts/src/engine/ops-index.ts",
+        "golden/op-gain-target-control.json",
+        "impl/go/internal/engine/attach.go",
+        "impl/ts/src/engine/attach.ts",
+        "DOCS/parity.md",
+        "DOCS/domain-model.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "ops:card-attach",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-gain-target-control.test.ts",
+        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpGainTargetControl')",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+        "bun tools/verify-regression.ts",
+        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-gain-target-control.json'",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "review-component:sh-en-chaos-card-p01-c01",

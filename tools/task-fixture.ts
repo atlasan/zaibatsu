@@ -105,3 +105,57 @@ export function addVision(root: string): void {
     tiles: [tile(`${BLOCKS}-p01-c01`, { edges: [false, true, true, true, true, true] }), tile(`${BLOCKS}-p01-c03`), tile(`${BLOCKS}-p01-c04`)],
   });
 }
+
+const fixtureOp = (id: string, status: string, extra: Record<string, unknown> = {}) => ({
+  id, class: "primitive", status, summary: `Fixture op ${id}.`, params: { type: "object", additionalProperties: false, properties: {} }, validator: null,
+  eligibility: { search: null }, demand: false, actorScoped: false, suspends: "never", resolution: null, choice: null, events: [], callerEvents: [], rng: false,
+  rules: [], data: [], handlers: null, tests: { go: [], ts: [] }, goldens: [], vectors: [], ...extra,
+});
+
+/** A small spec/engine/ops.json: an open new op, a dependent op, a gate-blocked op, a legacy-surface port and an implemented op. */
+export const FIXTURE_OPS = {
+  catalogVersion: 1,
+  surfaces: [
+    { id: "attach-phase", dispatch: "legacy", triggers: ["begin-turn"], schemaKinds: ["spec/schema/action-card.schema.json#/properties/attach/properties/phaseEffects/items/oneOf/0/properties/kind/enum"], legacyOwner: { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" } },
+    { id: "block", dispatch: "registry", triggers: ["inCybernet", "underControl"], schemaKinds: ["spec/schema/block.schema.json#/$defs/effect/oneOf/1/properties/kind/enum"] },
+  ],
+  ops: [
+    fixtureOp("alpha-op", "planned", { rules: ["SR-TEST-004"], dependsOn: ["beta-op", "done-op"], gaps: ["T-DATA-901: alpha waits for beta."] }),
+    fixtureOp("beta-op", "planned", { rules: ["SR-TEST-001"], gaps: ["ALPHA-CODE: beta needs the alpha ruling."] }),
+    fixtureOp("done-op", "implemented", { handlers: { go: "impl/go/internal/engine/op_done_op.go", ts: "impl/ts/src/engine/op-done-op.ts" } }),
+    fixtureOp("gamma-port", "planned", { rules: ["SR-TEST-002"], gaps: ["T-DATA-917: port the legacy hunk."], port: { surface: "attach-phase", kinds: ["discard-self"], legacy: { go: ["impl/go/internal/engine/phase_effects.go"], ts: ["impl/ts/src/engine/phase-effects.ts"] }, order: 3 } }),
+    fixtureOp("probe-op", "planned", { summary: "Probe the scaffold." }),
+  ],
+  bindings: [
+    { surface: "attach-phase", kind: "discard-self", triggers: ["begin-turn"], disposition: "legacy", op: "gamma-port" },
+    { surface: "block", kind: "alpha-kind", triggers: ["inCybernet", "underControl"], disposition: "reserved", op: "alpha-op" },
+    { surface: "block", kind: "beta-kind", triggers: ["underControl"], disposition: "reserved", op: "beta-op" },
+    { surface: "block", kind: "done-kind", triggers: ["inCybernet"], disposition: "op", op: "done-op" },
+    { surface: "block", kind: "probe-kind", triggers: ["inCybernet", "underControl"], disposition: "reserved", op: "probe-op" },
+  ],
+  predicates: [],
+  blockValidatorOrder: [],
+};
+
+export const FIXTURE_OPS_INDEX = `// Fixture builtin effect ops.
+import type {OpDef} from "./ops-define.ts";
+// ops:imports:begin
+import {op as doneOp} from "./op-done-op.ts";
+import {op as zetaOp} from "./op-zeta-op.ts";
+// ops:imports:end
+
+export function builtinOps():readonly OpDef[]{
+  return [
+    // ops:list:begin
+    doneOp,
+    zetaOp,
+    // ops:list:end
+  ];
+}
+`;
+
+/** Add the fixture op catalog and the TS op index the op scaffold edits. */
+export function addOps(root: string): void {
+  write(root, "spec/engine/ops.json", FIXTURE_OPS);
+  write(root, "impl/ts/src/engine/ops-index.ts", FIXTURE_OPS_INDEX);
+}

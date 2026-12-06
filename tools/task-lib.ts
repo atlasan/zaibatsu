@@ -15,7 +15,7 @@ export const QUEUE_SCHEMA_PATH = "spec/schema/work-queue.schema.json";
 export const GUIDE_PATH = "DOCS/work-queue.md";
 
 export type QueueStatus = "open" | "blocked";
-export interface QueueRefs { coverage?: string; rule?: string; record?: string; asset?: string; artifact?: string; module?: string; anchor?: string; code?: string }
+export interface QueueRefs { coverage?: string; rule?: string; record?: string; asset?: string; artifact?: string; module?: string; anchor?: string; code?: string; op?: string }
 export interface QueueSource { artifactId: string; locator: string }
 export interface QueueItem {
   id: string; type: string; title: string; game: string; priority: number; status: QueueStatus;
@@ -443,6 +443,65 @@ export function reviewComponents(ctx: ProducerContext): QueueItem[] {
   });
 }
 
+export const OPS_PATH = "spec/engine/ops.json";
+/** The parts of a spec/engine/ops.json op entry the implement-op producer reads (tools/ops-lib.ts checks the rest). */
+interface CatalogOpEntry {
+  id: string; status: "implemented" | "blocked" | "planned"; summary: string; rules: string[]; gaps?: string[]; dependsOn?: string[];
+  port?: { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number };
+}
+interface OpsCatalog {
+  surfaces: Array<{ id: string; dispatch: "registry" | "legacy" }>; ops: CatalogOpEntry[];
+  bindings: Array<{ surface: string; kind: string; op?: string }>;
+}
+/** A blockedBy entry that is not a queue id: the surface still runs its legacy dispatcher (catalog dispatch "legacy"). */
+export const surfaceHookBlocker = (surface: string): string => `surface-hook:${surface}`;
+export const pascal = (slug: string): string => slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+const opGame = (op: CatalogOpEntry): string => op.rules[0]?.startsWith("SH-") ? "shadowraiders" : op.rules[0]?.startsWith("SR-") ? "speedrunners" : "shared";
+const OP_ACCEPTANCE = (op: CatalogOpEntry): string[] => [
+  "bun tools/validate-spec.ts",
+  `bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-${op.id}.test.ts`,
+  `(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOp${pascal(op.id)}')`,
+  "bun test", "(cd impl/go && go test ./...)", "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
+  "bun tools/verify-regression.ts",
+  // A port moves behaviour verbatim: every existing golden stays byte-identical.
+  ...(op.port ? [`git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-${op.id}.json'`] : []),
+  "bun tools/validate-docs.ts", QUEUE_CHECK,
+];
+
+/**
+ * One item per planned op in spec/engine/ops.json: a port of a legacy dispatcher (`port`) or a new op.
+ * Blocked by planned ops it depends on, by `surface-hook:<surface>` while a surface it lands on is still
+ * legacy, and by the gates its gaps cite. Ports share their surface's lane, so edits to one legacy
+ * dispatcher run one at a time.
+ */
+export function implementOps(ctx: ProducerContext): QueueItem[] {
+  if (!ctx.read.exists(OPS_PATH)) return [];
+  const catalog = ctx.read.json<OpsCatalog>(OPS_PATH);
+  const planned = new Set(catalog.ops.filter((op) => op.status === "planned").map((op) => op.id));
+  const legacySurfaces = new Set(catalog.surfaces.filter((surface) => surface.dispatch === "legacy").map((surface) => surface.id));
+  return catalog.ops.filter((op) => op.status === "planned").map((op) => {
+    const snake = op.id.replaceAll("-", "_");
+    const rule = op.rules[0] ? ctx.rules().get(op.rules[0]) : undefined;
+    const surfaces = op.port ? [op.port.surface] : catalog.bindings.filter((binding) => binding.op === op.id).map((binding) => binding.surface);
+    return item({
+      id: `implement-op:${op.id}`, type: "implement-op", game: opGame(op), priority: op.port ? 70 + op.port.order : 35,
+      title: op.port ? `Port ${op.port.surface} ${op.port.kinds.join("/")} onto effect op ${op.id}` : `Implement effect op ${op.id}: ${op.summary}`,
+      refs: { op: op.id, rule: rule?.id, module: rule?.module, anchor: rule?.anchor },
+      sources: rule?.sources ?? [], tasks: citedTaskIds((op.gaps ?? []).join("\n")),
+      blockedBy: [
+        ...(op.dependsOn ?? []).filter((id) => planned.has(id)).map((id) => `implement-op:${id}`),
+        ...surfaces.filter((surface) => legacySurfaces.has(surface)).map(surfaceHookBlocker),
+        ...ctx.gatesFor(op.gaps ?? []),
+      ],
+      touches: [OPS_PATH, `impl/go/internal/engine/op_${snake}.go`, `impl/go/internal/engine/op_${snake}_test.go`,
+        `impl/ts/src/engine/op-${op.id}.ts`, `impl/ts/test/op-${op.id}.test.ts`, "impl/ts/src/engine/ops-index.ts", `golden/op-${op.id}.json`,
+        ...(op.port ? [...op.port.legacy.go, ...op.port.legacy.ts] : []), "DOCS/parity.md", "DOCS/domain-model.md", "tasks/BACKLOG.md", QUEUE_PATH],
+      lane: op.port ? `ops:${op.port.surface}` : `op:${op.id}`,
+      acceptance: OP_ACCEPTANCE(op),
+    });
+  });
+}
+
 const liveTarget = (ctx: ProducerContext, artifact: ArtifactDrift): IngestTarget | null => {
   try { return profileForArtifact(artifact.artifactId, ctx.root).profile.target ?? null; } catch { return null; }
 };
@@ -483,7 +542,7 @@ export function fixDrift(ctx: ProducerContext): QueueItem[] {
 }
 
 export interface Producer { type: string; live: boolean; produce: (ctx: ProducerContext) => QueueItem[] }
-/** Ordered producer registry. Later phases append producers (e.g. "implement-op" from spec/engine/ops.json). */
+/** Ordered producer registry. New producers are appended; existing entries are never reordered. */
 export const PRODUCERS: Producer[] = [
   { type: "interpretation-gate", live: false, produce: interpretationGates },
   { type: "implement-rule", live: false, produce: implementRules },
@@ -493,6 +552,7 @@ export const PRODUCERS: Producer[] = [
   { type: "link-record", live: false, produce: linkRecords },
   { type: "verify-record", live: false, produce: verifyRecords },
   { type: "review-component", live: false, produce: reviewComponents },
+  { type: "implement-op", live: false, produce: implementOps },
   { type: "review-candidate", live: true, produce: reviewCandidates },
   { type: "fix-drift", live: true, produce: fixDrift },
 ];

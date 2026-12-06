@@ -6,7 +6,8 @@ const ACTIVATE_ABILITIES = ["search", "delete", "reboot", "icebreaker"];
 const GRANTABLE_ABILITIES = ["move", "search", "delete", "icebreaker", "reboot"];
 const ATTACH_AS = ["pawn", "enemy", "block"];
 const CARD_SLOTS = ["add-on", "gadget", "weapon", "armor", "module", "mission"];
-const CARD_EFFECT_KINDS = ["gain-control-card", "gain-target-control", "place-pawn", "area-attack", "all-players", "modify-ice", "draw-cards", "gain-bonus", "sacrifice-pawn", "custom"];
+// Read from spec/engine/ops.json via GET /api/effect-kinds in start() (T-DATA-010).
+const CARD_EFFECT_KINDS = [], PHASE_EFFECT_KINDS = [];
 const CARD_EFFECT_TRIGGERS = ["on-attach", "on-play", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous"];
 const ATTACH_EFFECT_TRIGGERS = ["on-attach", "begin-turn", "end-turn", "on-control", "on-icebreak", "continuous"];
 const BLOCK_SPACE_SHAPES = ["circle", "hex"];
@@ -368,7 +369,7 @@ function renderInspector(draft) {
       <label class="toggle"><input name="attach-face-up" type="checkbox" ${boolAttr(attach.controllerHand === "face-up")}> Controller plays with hand face up</label>
       <label class="toggle"><input name="attach-forbid-core" type="checkbox" ${boolAttr(Boolean(attach.forbiddenDestinations?.includes("central-core")))}> Cannot move onto Central Core</label>
       <label class="toggle"><input name="attach-prevent-elimination" type="checkbox" ${boolAttr(Boolean(attach.eliminationPrevention))}> Discard this attachment to prevent pawn elimination</label>
-      <fieldset><legend>Turn effects</legend>${["begin-turn","end-action"].flatMap(trigger => ["discard-self","discard-hand","discard-or-sacrifice","sacrifice-and-draw","discard-and-relocate","discard-cards"].map(kind => {
+      <fieldset><legend>Turn effects</legend>${["begin-turn","end-action"].flatMap(trigger => PHASE_EFFECT_KINDS.map(kind => {
         const effect=attach.phaseEffects?.find(effect=>effect.trigger===trigger && effect.kind===kind);
         const key=`${trigger}-${kind}`;
         return `<div><label class="toggle"><input type="checkbox" data-phase-kind="${kind}" data-phase-trigger="${trigger}" ${boolAttr(Boolean(effect))}>${trigger === "begin-turn" ? "Beginning of turn" : "End of actions"}: ${{"discard-self":"Discard this attachment","discard-hand":"Discard controller hand","discard-or-sacrifice":"Discard a card or sacrifice this pawn","sacrifice-and-draw":"Sacrifice this pawn, then draw cards","discard-and-relocate":"Discard this attachment, then relocate pawn","discard-cards":"Discard selected hand cards"}[kind]}</label>${["sacrifice-and-draw","discard-cards"].includes(kind) ? `<label>Number of cards<input type="number" min="1" step="1" data-phase-amount="${key}" value="${effect?.amount??1}"></label>` : ""}${kind === "discard-and-relocate" ? `<label>Threat interaction<select data-phase-threat="${key}"><option value="">Unresolved</option><option value="normal-movement" ${effect?.threatMode==="normal-movement"?"selected":""}>Normal movement</option><option value="placement" ${effect?.threatMode==="placement"?"selected":""}>Placement</option></select></label>` : ""}</div>`;
@@ -503,6 +504,11 @@ function readDraft() {
     const threat=form.querySelector(`[data-phase-threat="${key}"]`);
     return {trigger:input.dataset.phaseTrigger,kind:input.dataset.phaseKind,...(amount?{amount:Number(amount.value)}:{}),...(threat?.value?{threatMode:threat.value}:{})};
   });
+  // The checkboxes render in catalog (alphabetical) order; keep the draft's authored
+  // phaseEffects order so a round trip never reorders effects, and append new ones.
+  const priorPhaseOrder = (card.attach?.phaseEffects ?? []).map(effect=>`${effect.trigger}-${effect.kind}`);
+  const phaseRank = (effect) => { const index = priorPhaseOrder.indexOf(`${effect.trigger}-${effect.kind}`); return index < 0 ? priorPhaseOrder.length : index; };
+  phaseEffects.sort((a, b) => phaseRank(a) - phaseRank(b));
   const attach = {
     ...(get("attach-prevent-elimination").checked ? {eliminationPrevention:{kind:"discard-self"}} : {}),
     ...(phaseEffects.length ? {phaseEffects} : {}),
@@ -771,7 +777,9 @@ function bind() {
 
 async function start() {
   try {
-    const [data, catalog, coverage] = await Promise.all([api("/api/action-card-assets"), api("/api/action-card-visions"), api("/api/coverage")]);
+    const [data, catalog, coverage, kinds] = await Promise.all([api("/api/action-card-assets"), api("/api/action-card-visions"), api("/api/coverage"), api("/api/effect-kinds")]);
+    CARD_EFFECT_KINDS.push(...kinds.card);
+    PHASE_EFFECT_KINDS.push(...kinds.attachPhase);
     state.assets = data.assets;
     state.visions = catalog.visions ?? {};
     state.copyGroupCandidates = catalog.copyGroupCandidates ?? {};

@@ -20,7 +20,9 @@ export interface CatalogVector{
 }
 export interface CatalogBinding{surface:string;kind:string;triggers:string[];disposition:"op"|"reserved"|"delegated"|"legacy";op?:string}
 /** `blockValidatorOrder` is the shared constructor order of the whole-block validators (T-DATA-008). */
-export interface OpCatalog{ops:CatalogOp[];bindings:CatalogBinding[];blockValidatorOrder:{go:string;ts:string}[]}
+/** A surface's `dispatch` is "registry" once its hook routes through the op registry (T-DATA-010). */
+export interface CatalogSurface{id:string;dispatch:"registry"|"legacy"}
+export interface OpCatalog{surfaces:CatalogSurface[];ops:CatalogOp[];bindings:CatalogBinding[];blockValidatorOrder:{go:string;ts:string}[]}
 
 export function readOpCatalog():OpCatalog{
   return JSON.parse(readFileSync(join(repoRoot,"spec/engine/ops.json"),"utf8")) as OpCatalog;
