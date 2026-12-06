@@ -7,10 +7,13 @@ export const repoRoot=join(import.meta.dir,"../../..");
 export interface CatalogEvidence{path:string;contains:string}
 export interface CatalogOp{
   id:string;status:"implemented"|"blocked"|"planned";demand:boolean;eligibility:{search:string|null};
+  /** The op's owning whole-block constructor validator (null: none). */
+  validator:{go:string;ts:string}|null;
   handlers:{go:string;ts:string}|null;tests:{go:CatalogEvidence[];ts:CatalogEvidence[]};
   vectors:CatalogVector[];
 }
-/** One shared op vector; both mirrors execute the same expectations (T-DATA-006). */
+/** One shared op vector; both mirrors execute the same expectations (T-DATA-006). `validate`/`validateStrict`
+ *  are "ok" or a substring of the first constructor error (T-DATA-007). */
 export interface CatalogVector{
   name:string;surface:"block"|"card";trigger:string;effect:Record<string,unknown>;spaces?:unknown[];players?:number;
   expect:{search?:boolean;validate?:string;validateStrict?:string;demand?:number};

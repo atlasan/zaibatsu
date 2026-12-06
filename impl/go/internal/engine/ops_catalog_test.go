@@ -30,6 +30,11 @@ type catalogOp struct {
 		Go string `json:"go"`
 		TS string `json:"ts"`
 	} `json:"handlers"`
+	// Validator names the op's owning whole-block constructor validator (nil: none).
+	Validator *struct {
+		Go string `json:"go"`
+		TS string `json:"ts"`
+	} `json:"validator"`
 	Tests struct {
 		Go []catalogEvidence `json:"go"`
 	} `json:"tests"`
@@ -47,6 +52,9 @@ type catalogVector struct {
 	Expect  struct {
 		Search *bool `json:"search"`
 		Demand *int  `json:"demand"`
+		// Validate and ValidateStrict are "ok" or a substring of the first constructor error (T-DATA-007).
+		Validate       *string `json:"validate"`
+		ValidateStrict *string `json:"validateStrict"`
 	} `json:"expect"`
 }
 
@@ -223,11 +231,39 @@ func vectorBlock(t *testing.T, kind string, v catalogVector) *domain.Block {
 	return &block
 }
 
-// TestOpCatalogVectors runs every shared catalog vector's search and demand expectation through the
-// registry-driven SupportsSearchBlockEffect and the bound op's Demand hook (absent hook: 0).
+// vectorValidation runs the block through validateBlockContent and reports "ok" or the first error.
+// It also requires at most one validator to reject the block, so the expectation does not depend on
+// either mirror's validator order (T-DATA-008).
+func vectorValidation(block *domain.Block, gd *domain.GameData, strict bool) (string, []string) {
+	var failing []string
+	for _, v := range blockContentValidators {
+		if v.Run(block, gd, strict) != nil {
+			failing = append(failing, v.Name)
+		}
+	}
+	if err := validateBlockContent(block, gd, strict); err != nil {
+		return err.Error(), failing
+	}
+	return "ok", failing
+}
+
+func vectorValidationMatches(got, want string) bool {
+	if want == "ok" {
+		return got == "ok"
+	}
+	return got != "ok" && strings.Contains(got, want)
+}
+
+// TestOpCatalogVectors runs every shared catalog vector's expectations: search through the
+// registry-driven SupportsSearchBlockEffect, demand through the bound op's Demand hook (absent hook: 0),
+// and validate/validateStrict through validateBlockContent against the canonical data.
 // Mirrors "op catalog vectors hold in TS" in impl/ts/test/ops-catalog.test.ts.
 func TestOpCatalogVectors(t *testing.T) {
 	cat, _ := readOpCatalog(t)
+	gd, err := data.LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatalf("load canonical speedrunners data: %v", err)
+	}
 	ran := 0
 	for _, c := range cat.Ops {
 		for _, v := range c.Vectors {
@@ -263,9 +299,62 @@ func TestOpCatalogVectors(t *testing.T) {
 					t.Errorf("op %s vector %s: demand %d, catalog expects %d", c.ID, v.Name, got, *v.Expect.Demand)
 				}
 			}
+			for _, check := range []struct {
+				label  string
+				want   *string
+				strict bool
+			}{{"validate", v.Expect.Validate, false}, {"validateStrict", v.Expect.ValidateStrict, true}} {
+				if check.want == nil {
+					continue
+				}
+				ran++
+				got, failing := vectorValidation(block, gd, check.strict)
+				if len(failing) > 1 {
+					t.Errorf("op %s vector %s: %s is rejected by %d validators %v; vectors must violate one validator only", c.ID, v.Name, check.label, len(failing), failing)
+				}
+				if !vectorValidationMatches(got, *check.want) {
+					t.Errorf("op %s vector %s: %s gives %q, catalog expects %q", c.ID, v.Name, check.label, got, *check.want)
+				}
+			}
 		}
 	}
 	if ran == 0 {
-		t.Fatal("spec/engine/ops.json has no search or demand vectors")
+		t.Fatal("spec/engine/ops.json has no search, demand or validate vectors")
+	}
+}
+
+// TestBlockContentValidatorsCoverCatalog checks blockContentValidators against the catalog validators:
+// every op with a validator is owned by exactly one list entry with that Go name, and every op a list
+// entry owns is catalogued with that validator. A new op whose validator is never wired fails here.
+// Mirrors "block content validators cover the catalog" in impl/ts/test/ops-catalog.test.ts.
+func TestBlockContentValidatorsCoverCatalog(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	catalogValidator := map[string]string{}
+	for _, c := range cat.Ops {
+		if c.Validator != nil {
+			catalogValidator[c.ID] = c.Validator.Go
+		}
+	}
+	owners := map[string][]string{}
+	names := map[string]bool{}
+	for _, v := range blockContentValidators {
+		if names[v.Name] || v.Run == nil {
+			t.Errorf("block content validator %s is listed twice or has no Run", v.Name)
+		}
+		names[v.Name] = true
+		for _, id := range v.Ops {
+			owners[id] = append(owners[id], v.Name)
+			if want, ok := catalogValidator[id]; !ok || want != v.Name {
+				t.Errorf("block content validator %s owns op %s, but spec/engine/ops.json gives it validator %q", v.Name, id, want)
+			}
+		}
+	}
+	for id, want := range catalogValidator {
+		if got := owners[id]; len(got) != 1 || got[0] != want {
+			t.Errorf("catalog op %s names validator %s, but blockContentValidators owners are %v", id, want, got)
+		}
+	}
+	if len(catalogValidator) == 0 {
+		t.Fatal("spec/engine/ops.json names no validators")
 	}
 }

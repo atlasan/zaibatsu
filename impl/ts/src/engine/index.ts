@@ -1,25 +1,20 @@
-import {handSizeProfile,validateHandSizeSpaces} from "./hand-size.ts";
+import {validateBlockContent} from "./block-validation.ts";
+import {handSizeProfile} from "./hand-size.ts";
 export {handSizeProfile} from "./hand-size.ts";
-import {validateBlockDetach,resolveBlockDetach} from "./block-detach.ts";
-import {validateMarkerHandDiscard} from "./block-hand-discards.ts";
+import {resolveBlockDetach} from "./block-detach.ts";
 export {cybernetControlMarkerCount} from "./block-hand-discards.ts";
-import {validateBlockAttack,resolveBlockAttack} from "./block-attacks.ts";
+import {resolveBlockAttack} from "./block-attacks.ts";
 export {blockAttackResponses} from "./block-attacks.ts";
-import {validateControlledPlacement} from "./controlled-placement.ts";
-import {validateBlockBonus} from "./block-bonus.ts";
 import {validateAbilityTurn,permittedAbilityTurn,permittedAttackAssignment} from "./ability-turns.ts";
 import {validatePawnPhaseEffects,resolvePawnTheft} from "./pawn-phase-effects.ts";
 export {pawnTheftResponses} from "./pawn-phase-effects.ts";
-import {validateControllerCore} from "./reboot-destinations.ts";
 export * from "./reboot-destinations.ts";
-import {bonusCounterPool,validateGlobalBonusEffect} from "./bonus-pool.ts";
-import {validateBlockSacrifices,blockSacrificeChoice,resolveBlockSacrifice} from "./block-sacrifices.ts";
+import {bonusCounterPool} from "./bonus-pool.ts";
+import {blockSacrificeChoice,resolveBlockSacrifice} from "./block-sacrifices.ts";
 import {validateIcebreakerAttachment} from "./icebreaker-modifiers.ts";
-import {validateSpaceEffects,offerSpaceEffect,resolveSpaceEffect} from "./space-effects.ts";
-import {validateSpaceArrows} from "./space-arrows.ts";
+import {offerSpaceEffect,resolveSpaceEffect} from "./space-effects.ts";
 import {blockDiscardChoice,resolveBlockDiscard} from "./block-discards.ts";
 import {hasLimitedAttachmentUses,useMarkerAllocations,useMarkerEvents} from "./use-markers.ts";
-import {validateBlockDefenseSpaces} from "./defense.ts";
 export * from "./defense.ts";
 import {beginRolledMovement,resolveMovementChoice} from "./movement-choice.ts";
 import {beginSearch,resolveSearchPlacement,supportsSearchBlockEffect} from "./search-choice.ts";
@@ -282,7 +277,7 @@ export function newGame(cfg: Config): GameState {
 
   if (!cfg.allowProvisional && !mode.provisional && cfg.data.cards.some(card=>!supportsAttachmentTiming(card))) throw new Error("unsupported attachment-time effects in official content");
   if (!cfg.allowProvisional && !mode.provisional && !cfg.data.regressionFixture && cfg.data.cards.some(hasLimitedAttachmentUses)) throw new Error("unresolved discarded-card use-marker lifetime in official content");
-  if(!cfg.data.regressionFixture) for(const block of cfg.data.blocks) {validateBlockDefenseSpaces(block,!cfg.allowProvisional && !mode.provisional);validateSpaceArrows(block);validateBlockAttack(block);validateBlockDetach(block);validateHandSizeSpaces(block);validateMarkerHandDiscard(block);validateControllerCore(block);validateControlledPlacement(block,cfg.data);validateSpaceEffects(block,!cfg.allowProvisional && !mode.provisional);validateBlockSacrifices(block,!cfg.allowProvisional && !mode.provisional);validateGlobalBonusEffect(block,!cfg.allowProvisional && !mode.provisional);validateBlockBonus(block,!cfg.allowProvisional && !mode.provisional);}
+  if(!cfg.data.regressionFixture) {const strict=!cfg.allowProvisional && !mode.provisional;for(const block of cfg.data.blocks)validateBlockContent(block,cfg.data,strict);}
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (pawn.controlMarkerEffect.kind!=="place-on-control-card" || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");
   if(!cfg.data.regressionFixture && !cfg.allowProvisional && !mode.provisional && mode.bonusCounterSupply===undefined)throw new Error("official mode requires a configured physical bonus-counter supply");
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns){validateAbilityTurn(pawn);validatePawnPhaseEffects(pawn,cfg.data,!cfg.allowProvisional && !mode.provisional);}

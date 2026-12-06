@@ -10,6 +10,8 @@ import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts"
 
 export const OPS_CATALOG_PATH = "spec/engine/ops.json";
 export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
+/** The ordered whole-block constructor validator lists each mirror runs for every block (T-DATA-007). */
+export const BLOCK_VALIDATION_PATHS = { go: "impl/go/internal/engine/block_validation.go", ts: "impl/ts/src/engine/block-validation.ts" } as const;
 
 /** Returns a repository file's text, or undefined when it does not exist. */
 export type FileReader = (path: string) => string | undefined;
@@ -87,7 +89,7 @@ interface CatalogVector {
 }
 interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[];
-  eligibility: { search: string | null }; demand: boolean;
+  eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
   vectors: CatalogVector[];
 }
@@ -130,7 +132,9 @@ function vectorErrors(read: FileReader, op: CatalogOp, catalog: Catalog): string
         for (const error of schemaErrors(value, { ...schema, $defs: blockSchema.$defs })) errors.push(`${where} spaces[${index}].${key}: ${error}`);
       }
     }
-    const { search, demand } = vector.expect;
+    const { search, demand, validate, validateStrict } = vector.expect;
+    if (search === undefined && demand === undefined && validate === undefined && validateStrict === undefined) errors.push(`${where} declares no expectation`);
+    if ((validate !== undefined || validateStrict !== undefined) && vector.surface !== "block") errors.push(`${where} validate expectations run the block content validators and need a block vector`);
     if ((search !== undefined || demand !== undefined) && (vector.surface !== "block" || vector.trigger !== "inCybernet")) errors.push(`${where} search and demand expectations read the block inCybernet slot only`);
     if (search === true) {
       if (op.eligibility.search === null) errors.push(`${where} expects search eligibility, but the op declares none`);
@@ -224,6 +228,13 @@ export function checkOpsCatalog(read: FileReader): string[] {
       }
     }
     for (const golden of op.goldens) if (read(golden) === undefined) fail(`${where} golden ${golden} does not exist`);
+    // The owning validator must be wired into both ordered lists; the mirrors' completeness tests check ownership.
+    if (op.validator) {
+      for (const mirror of ["go", "ts"] as const) {
+        const path = BLOCK_VALIDATION_PATHS[mirror];
+        if (!(read(path) ?? "").includes(`"${op.validator[mirror]}"`)) fail(`${where} validator ${op.validator[mirror]} is not listed in ${path}`);
+      }
+    }
     for (const error of vectorErrors(read, op, catalog)) fail(error);
   }
 

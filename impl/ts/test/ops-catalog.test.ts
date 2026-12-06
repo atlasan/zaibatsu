@@ -6,7 +6,9 @@ import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
 import {join} from "node:path";
 import {readOpCatalog,repoRoot} from "./ops-catalog-reader.ts";
-import {runVector,vectorKind} from "./ops-vectors.ts";
+import {runVector,vectorKind,vectorValidationMatches} from "./ops-vectors.ts";
+import {BLOCK_CONTENT_VALIDATORS} from "../src/engine/block-validation.ts";
+import {loadDefault} from "../src/data/index.ts";
 
 // Grows as surfaces move onto the registry (Phase-5 surfaces later).
 const REGISTRY_SURFACES=new Set(["block","card"]);
@@ -57,15 +59,44 @@ test("op definitions are frozen",()=>{
 });
 
 test("op catalog vectors hold in TS",()=>{
-  // Mirrors TestOpCatalogVectors: search through supportsSearchBlockEffect, demand through the bound op (absent hook: 0).
-  const catalog=readOpCatalog(),problems:string[]=[];let ran=0;
+  // Mirrors TestOpCatalogVectors: search through supportsSearchBlockEffect, demand through the bound op (absent hook: 0),
+  // validate/validateStrict through validateBlockContent against the canonical data.
+  const catalog=readOpCatalog(),gd=loadDefault("speedrunners"),problems:string[]=[];let ran=0;
   for(const c of catalog.ops)for(const vector of c.vectors){
     const kind=vectorKind(catalog,c.id,vector);
     if(!kind || vector.surface!=="block"){problems.push(`op ${c.id} vector ${vector.name}: no ${vector.surface} binding dispatches to the op`);continue;}
-    const got=runVector(kind,vector);
+    const got=runVector(kind,vector,gd);
     if(vector.expect.search!==undefined){ran++;if(got.search!==vector.expect.search)problems.push(`op ${c.id} vector ${vector.name}: search eligibility ${got.search}, catalog expects ${vector.expect.search}`);}
     if(vector.expect.demand!==undefined){ran++;if(got.demand!==vector.expect.demand)problems.push(`op ${c.id} vector ${vector.name}: demand ${got.demand}, catalog expects ${vector.expect.demand}`);}
+    for(const label of ["validate","validateStrict"] as const){
+      const want=vector.expect[label],outcome=got[label];
+      if(want===undefined || !outcome)continue;
+      ran++;
+      if(outcome.failing.length>1)problems.push(`op ${c.id} vector ${vector.name}: ${label} is rejected by ${outcome.failing.length} validators [${outcome.failing.join(" ")}]; vectors must violate one validator only`);
+      if(!vectorValidationMatches(outcome.result,want))problems.push(`op ${c.id} vector ${vector.name}: ${label} gives ${JSON.stringify(outcome.result)}, catalog expects ${JSON.stringify(want)}`);
+    }
   }
   expect(problems).toEqual([]);
   expect(ran).toBeGreaterThan(0);
+});
+
+test("block content validators cover the catalog",()=>{
+  // Mirrors TestBlockContentValidatorsCoverCatalog: every op with a validator is owned by exactly one list entry with
+  // that TS name, and every op a list entry owns is catalogued with that validator.
+  const catalog=readOpCatalog(),problems:string[]=[],owners=new Map<string,string[]>(),names=new Set<string>();
+  const catalogValidator=new Map(catalog.ops.filter(c=>c.validator!==null).map(c=>[c.id,c.validator!.ts]));
+  for(const v of BLOCK_CONTENT_VALIDATORS){
+    if(names.has(v.name))problems.push(`block content validator ${v.name} is listed twice`);
+    names.add(v.name);
+    for(const id of v.ops){
+      owners.set(id,[...(owners.get(id)??[]),v.name]);
+      if(catalogValidator.get(id)!==v.name)problems.push(`block content validator ${v.name} owns op ${id}, but spec/engine/ops.json gives it validator ${JSON.stringify(catalogValidator.get(id)??"")}`);
+    }
+  }
+  for(const [id,want] of catalogValidator){
+    const got=owners.get(id)??[];
+    if(got.length!==1 || got[0]!==want)problems.push(`catalog op ${id} names validator ${want}, but BLOCK_CONTENT_VALIDATORS owners are [${got.join(" ")}]`);
+  }
+  expect(problems).toEqual([]);
+  expect(catalogValidator.size).toBeGreaterThan(0);
 });

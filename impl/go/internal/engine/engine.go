@@ -303,41 +303,9 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 		}
 	}
 	if cfg.Data.RegressionFixture == "" {
+		strict := !cfg.AllowProvisional && !mode.Provisional
 		for i := range cfg.Data.Blocks {
-			if err := ValidateControlledPlacement(&cfg.Data.Blocks[i], cfg.Data); err != nil {
-				return nil, err
-			}
-			if err := ValidateMarkerHandDiscard(&cfg.Data.Blocks[i]); err != nil {
-				return nil, err
-			}
-			if err := ValidateBlockDetach(&cfg.Data.Blocks[i]); err != nil {
-				return nil, err
-			}
-			if err := ValidateHandSizeSpaces(&cfg.Data.Blocks[i]); err != nil {
-				return nil, err
-			}
-			if err := ValidateBlockAttack(&cfg.Data.Blocks[i]); err != nil {
-				return nil, err
-			}
-			if err := ValidateControllerCore(&cfg.Data.Blocks[i]); err != nil {
-				return nil, err
-			}
-			if err := ValidateBlockBonus(&cfg.Data.Blocks[i], !cfg.AllowProvisional && !mode.Provisional); err != nil {
-				return nil, err
-			}
-			if err := ValidateGlobalBonusEffect(&cfg.Data.Blocks[i], !cfg.AllowProvisional && !mode.Provisional); err != nil {
-				return nil, err
-			}
-			if err := ValidateBlockSacrifices(&cfg.Data.Blocks[i], !cfg.AllowProvisional && !mode.Provisional); err != nil {
-				return nil, err
-			}
-			if err := ValidateSpaceEffects(&cfg.Data.Blocks[i], !cfg.AllowProvisional && !mode.Provisional); err != nil {
-				return nil, err
-			}
-			if err := ValidateSpaceArrows(&cfg.Data.Blocks[i]); err != nil {
-				return nil, err
-			}
-			if err := ValidateBlockDefenseSpaces(&cfg.Data.Blocks[i], !cfg.AllowProvisional && !mode.Provisional); err != nil {
+			if err := validateBlockContent(&cfg.Data.Blocks[i], cfg.Data, strict); err != nil {
 				return nil, err
 			}
 		}

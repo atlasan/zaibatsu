@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, zeroValuePaths } from "./ops-lib.ts";
+import { BLOCK_VALIDATION_PATHS, checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, zeroValuePaths } from "./ops-lib.ts";
 
 const root = resolve(import.meta.dir, "..");
 const base = repoReader(root);
@@ -108,4 +108,17 @@ test("ops catalog: shared vectors are linted (T-DATA-006)", () => {
   const pawn = `${OPS_CATALOG_PATH}: op place-neutral-pawn vector printed-idoru`;
   expect(errorsAfter((catalog) => { (vectors(catalog, "place-neutral-pawn")[0]!.spaces as Array<Record<string, unknown>>)[0]!.type = "standard"; })).toEqual([`${pawn} spaces[0].type: $ must be one of "normal", "special", "pawn", "effect", "event", "drone"`]);
   expect(errorsAfter((catalog) => { (vectors(catalog, "place-neutral-pawn")[0]!.spaces as Array<Record<string, unknown>>)[0]!.pawn = "idoru"; })).toEqual([`${pawn} spaces[0].pawn is not a block space field`]);
+});
+
+test("ops catalog: validate vectors and validator wiring are linted (T-DATA-007)", () => {
+  const vectors = (catalog: Catalog, id: string) => op(catalog, id).vectors as Array<Record<string, unknown> & { expect: Record<string, unknown> }>;
+  const yakuza = `${OPS_CATALOG_PATH}: op attack-pawn vector printed-yakuza`;
+  expect(errorsAfter((catalog) => { vectors(catalog, "attack-pawn")[0]!.expect = {}; })).toEqual([`${yakuza} declares no expectation`]);
+  expect(errorsAfter((catalog) => { vectors(catalog, "attack-pawn")[0]!.surface = "card"; })).toContain(`${yakuza} validate expectations run the block content validators and need a block vector`);
+  const goList = base(BLOCK_VALIDATION_PATHS.go)!.replace(`"ValidateBlockAttack"`, `"ValidateBlockAttackRenamed"`);
+  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.go]: goList })).toEqual([`${OPS_CATALOG_PATH}: op attack-pawn validator ValidateBlockAttack is not listed in ${BLOCK_VALIDATION_PATHS.go}`]);
+  expect(errorsAfter((catalog) => { op(catalog, "controller-core").validator = { go: "ValidateControllerCores", ts: "validateControllerCores" }; })).toEqual([
+    `${OPS_CATALOG_PATH}: op controller-core validator ValidateControllerCores is not listed in ${BLOCK_VALIDATION_PATHS.go}`,
+    `${OPS_CATALOG_PATH}: op controller-core validator validateControllerCores is not listed in ${BLOCK_VALIDATION_PATHS.ts}`,
+  ]);
 });

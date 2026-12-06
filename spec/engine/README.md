@@ -21,7 +21,12 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   `data` list. Every `spec/data` card effect must sit on a bound trigger (the
   surface `defaultTrigger` when absent) and be either delegated or match its
   op's `params` and `data` list. Handlers, test evidence, goldens and rule ids
-  must exist.
+  must exist, and each op `validator` must be listed in both mirrors' ordered
+  block-validator lists (`block_validation.go` / `block-validation.ts`).
+- `TestBlockContentValidatorsCoverCatalog` (Go) and "block content validators
+  cover the catalog" (TS) require every op with a `validator` to be owned by
+  exactly one entry of that mirror's list, under that name, and every op a list
+  entry owns to name it.
 - The shared characterization tables (`ops_characterization_test.go` /
   `ops-characterization.test.ts`) pin dispatch results for every bound,
   reserved and string-form kind.
@@ -56,7 +61,16 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   `false` or `""`, because Go reads them as absent. `spaces` are partial block
   spaces. `search` and `demand` expectations use the block `inCybernet` slot,
   and `demand` needs `players`. A `search: true` effect must match `params`.
-  `validate`/`validateStrict` expectations arrive with T-DATA-007.
+  `validate` and `validateStrict` expectations run the vector block through
+  `validateBlockContent` (non-strict and official-strict) against the canonical
+  `speedrunners` data; each is `"ok"` or a substring of the first error, and
+  any slot may be used. A rejected vector may violate one validator only, so
+  its message does not depend on either mirror's validator order (T-DATA-008).
+  Every vector declares at least one expectation.
+- **`validator`** names the op's owning whole-block constructor validator.
+  Validators run for every block, whatever kinds it uses, from an ordered list
+  per mirror (`blockContentValidators` / `BLOCK_CONTENT_VALIDATORS`). An op
+  only names its owner; space-level validators own no op.
 
 ## Workflow
 

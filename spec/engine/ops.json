@@ -106,7 +106,9 @@
           "trigger": "inCybernet",
           "effect": {},
           "expect": {
-            "search": true
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
           }
         },
         {
@@ -142,6 +144,17 @@
           },
           "expect": {
             "search": false
+          }
+        },
+        {
+          "name": "optional-flag",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "optional": true
+          },
+          "expect": {
+            "validate": "block attack scope/optionality belongs only to a targeted attack"
           }
         }
       ],
@@ -231,6 +244,20 @@
       ],
       "vectors": [
         {
+          "name": "printed-yakuza",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 1,
+            "scope": "adjacent-blocks",
+            "optional": true
+          },
+          "expect": {
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
           "name": "in-cybernet",
           "surface": "block",
           "trigger": "inCybernet",
@@ -240,7 +267,8 @@
             "optional": true
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "targeted block attack requires under-control timing, adjacent scope, optional choice and positive skulls"
           }
         }
       ]
@@ -314,7 +342,17 @@
       "gaps": [
         "T-RULES-031: reserve-shortage policy keeps strict official construction rejecting the place/collect pair"
       ],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "lone-collection",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {},
+          "expect": {
+            "validate": "block bonus requires placement of one counter and collection on control"
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -388,7 +426,45 @@
       "goldens": [
         "golden/broadcast.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "printed-broadcast",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "target": "broadcast"
+          },
+          "spaces": [
+            {
+              "id": "broadcast",
+              "type": "special",
+              "capacity": "unlimited"
+            }
+          ],
+          "expect": {
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "broadcast"
+          },
+          "spaces": [
+            {
+              "id": "broadcast",
+              "type": "special",
+              "capacity": "unlimited"
+            }
+          ],
+          "expect": {
+            "validate": "controller Core permission requires under-control timing and one unlimited special landing space"
+          }
+        }
+      ]
     },
     {
       "id": "discard-hands-above-markers",
@@ -464,7 +540,31 @@
       "goldens": [
         "golden/corporate-scandal.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "printed-corporate-scandal",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "markerThreshold": 5
+          },
+          "expect": {
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "markerThreshold": 5
+          },
+          "expect": {
+            "validate": "marker hand discard requires under-control timing and a positive exclusive threshold without other costs/targets"
+          }
+        }
+      ]
     },
     {
       "id": "discard-pawn-attachments",
@@ -539,7 +639,31 @@
       "goldens": [
         "golden/black-clinic.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "printed-black-clinic",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "scope": "cybernet"
+          },
+          "expect": {
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "scope": "cybernet"
+          },
+          "expect": {
+            "validate": "pawn detachment requires mandatory under-control timing and Cybernet scope without extra costs or targets"
+          }
+        }
+      ]
     },
     {
       "id": "discard-per-controlled-pawn",
@@ -614,7 +738,9 @@
           "trigger": "inCybernet",
           "effect": {},
           "expect": {
-            "search": true
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
           }
         },
         {
@@ -792,6 +918,8 @@
           "players": 4,
           "expect": {
             "search": true,
+            "validate": "ok",
+            "validateStrict": "global bonus reserve shortfall policy remains unresolved in official content",
             "demand": 4
           }
         },
@@ -816,7 +944,8 @@
             "amount": -1
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "unsupported all-player bonus award descriptor"
           }
         },
         {
@@ -828,7 +957,19 @@
             "target": "eko"
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "unsupported all-player bonus award descriptor"
+          }
+        },
+        {
+          "name": "wrong-slot",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "validate": "unsupported all-player bonus award descriptor"
           }
         }
       ],
@@ -931,7 +1072,8 @@
             "amount": 2
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "block bonus requires placement of one counter and collection on control"
           }
         },
         {
@@ -943,7 +1085,8 @@
             "target": "eko"
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "block bonus requires placement of one counter and collection on control"
           }
         }
       ],
@@ -1038,7 +1181,56 @@
         "golden/gynoid.json"
       ],
       "knownDivergence": "Guard order differs in the rejection message only: Go checks the controlled block first and the matching pawn/card second, TS combines both guards under the first message. Copied verbatim per mirror; T-DATA-016.",
-      "vectors": []
+      "vectors": [
+        {
+          "name": "printed-pink-district",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "target": "gynoid"
+          },
+          "spaces": [
+            {
+              "id": "gynoid",
+              "type": "pawn",
+              "pawnId": "gynoid"
+            }
+          ],
+          "expect": {
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "gynoid"
+          },
+          "spaces": [
+            {
+              "id": "gynoid",
+              "type": "pawn",
+              "pawnId": "gynoid"
+            }
+          ],
+          "expect": {
+            "validate": "controlled placement requires under-control timing, a known pawn, one matching space and physical control card"
+          }
+        },
+        {
+          "name": "no-pawn-space",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "target": "gynoid"
+          },
+          "expect": {
+            "validate": "controlled placement requires under-control timing, a known pawn, one matching space and physical control card"
+          }
+        }
+      ]
     },
     {
       "id": "place-neutral-pawn",
@@ -1126,7 +1318,9 @@
             }
           ],
           "expect": {
-            "search": true
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
           }
         },
         {
@@ -1447,6 +1641,8 @@
           "players": 2,
           "expect": {
             "search": true,
+            "validate": "ok",
+            "validateStrict": "global sacrifice ordering and retained-pawn eligibility remain unresolved in official content",
             "demand": 0
           }
         },
@@ -1458,7 +1654,8 @@
             "amount": 1
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "unsupported per-player sacrifice descriptor"
           }
         },
         {
@@ -1470,7 +1667,8 @@
             "minimumControlledPawns": 2
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "unsupported per-player sacrifice descriptor"
           }
         },
         {
@@ -1483,7 +1681,20 @@
             "target": "eko"
           },
           "expect": {
-            "search": false
+            "search": false,
+            "validate": "unsupported per-player sacrifice descriptor"
+          }
+        },
+        {
+          "name": "under-control",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 1,
+            "minimumControlledPawns": 2
+          },
+          "expect": {
+            "validate": "unsupported per-player sacrifice descriptor"
           }
         }
       ],
