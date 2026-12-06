@@ -1,6 +1,10 @@
 package engine
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/zaibatsu/zaibatsu-go/internal/domain"
+)
 
 // Effect op gain-bonus-all-players (ADR-0027): every player takes counters from the physical reserve.
 // Catalog: spec/engine/ops.json (gain-bonus-all-players). Mirror: impl/ts/src/engine/op-gain-bonus-all-players.ts.
@@ -8,6 +12,11 @@ func init() {
 	registerOp(OpDef{
 		ID: "gain-bonus-all-players", Status: OpImplemented,
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "gain-bonus-all-players", Triggers: []string{"inCybernet"}}},
+		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist
+		// (Go absent==zero semantics kept; T-DATA-016).
+		Eligible: func(q OpEligibility) bool { return q.Effect.Amount >= 1 && q.Effect.Target == "" },
+		// T-DATA-006: every player takes amount counters (moved from BonusPlacementError).
+		Demand: func(s *domain.GameState, e *domain.BlockEffect) int { return len(s.Players) * e.Amount },
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			s, effect := ctx.State, e.Block
 			if effect.Amount < 1 || effect.Target != "" {

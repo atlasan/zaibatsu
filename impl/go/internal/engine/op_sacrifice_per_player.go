@@ -6,6 +6,10 @@ func init() {
 	registerOp(OpDef{
 		ID: "sacrifice-per-player", Status: OpImplemented,
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "sacrifice-per-player", Triggers: []string{"inCybernet"}}},
+		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist.
+		Eligible: func(q OpEligibility) bool {
+			return q.Effect.Amount == 1 && q.Effect.MinimumControlledPawns >= 1 && q.Effect.Target == ""
+		},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			if err := BeginBlockSacrifices(ctx.State, ctx.Data, *ctx.Coord, e.Block); err != nil {
 				return nil, err

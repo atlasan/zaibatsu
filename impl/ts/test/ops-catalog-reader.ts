@@ -8,6 +8,12 @@ export interface CatalogEvidence{path:string;contains:string}
 export interface CatalogOp{
   id:string;status:"implemented"|"blocked"|"planned";demand:boolean;eligibility:{search:string|null};
   handlers:{go:string;ts:string}|null;tests:{go:CatalogEvidence[];ts:CatalogEvidence[]};
+  vectors:CatalogVector[];
+}
+/** One shared op vector; both mirrors execute the same expectations (T-DATA-006). */
+export interface CatalogVector{
+  name:string;surface:"block"|"card";trigger:string;effect:Record<string,unknown>;spaces?:unknown[];players?:number;
+  expect:{search?:boolean;validate?:string;validateStrict?:string;demand?:number};
 }
 export interface CatalogBinding{surface:string;kind:string;triggers:string[];disposition:"op"|"reserved"|"delegated"|"legacy";op?:string}
 export interface OpCatalog{ops:CatalogOp[];bindings:CatalogBinding[]}

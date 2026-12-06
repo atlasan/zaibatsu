@@ -6,6 +6,7 @@ import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
 import {join} from "node:path";
 import {readOpCatalog,repoRoot} from "./ops-catalog-reader.ts";
+import {runVector,vectorKind} from "./ops-vectors.ts";
 
 // Grows as surfaces move onto the registry (Phase-5 surfaces later).
 const REGISTRY_SURFACES=new Set(["block","card"]);
@@ -53,4 +54,18 @@ test("op definitions are frozen",()=>{
     expect(Object.isFrozen(op)).toBe(true);
     for(const binding of op.bindings)expect(Object.isFrozen(binding) && Object.isFrozen(binding.triggers)).toBe(true);
   }
+});
+
+test("op catalog vectors hold in TS",()=>{
+  // Mirrors TestOpCatalogVectors: search through supportsSearchBlockEffect, demand through the bound op (absent hook: 0).
+  const catalog=readOpCatalog(),problems:string[]=[];let ran=0;
+  for(const c of catalog.ops)for(const vector of c.vectors){
+    const kind=vectorKind(catalog,c.id,vector);
+    if(!kind || vector.surface!=="block"){problems.push(`op ${c.id} vector ${vector.name}: no ${vector.surface} binding dispatches to the op`);continue;}
+    const got=runVector(kind,vector);
+    if(vector.expect.search!==undefined){ran++;if(got.search!==vector.expect.search)problems.push(`op ${c.id} vector ${vector.name}: search eligibility ${got.search}, catalog expects ${vector.expect.search}`);}
+    if(vector.expect.demand!==undefined){ran++;if(got.demand!==vector.expect.demand)problems.push(`op ${c.id} vector ${vector.name}: demand ${got.demand}, catalog expects ${vector.expect.demand}`);}
+  }
+  expect(problems).toEqual([]);
+  expect(ran).toBeGreaterThan(0);
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors } from "./ops-lib.ts";
+import { checkOpsCatalog, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, zeroValuePaths } from "./ops-lib.ts";
 
 const root = resolve(import.meta.dir, "..");
 const base = repoReader(root);
@@ -83,4 +83,29 @@ test("ops catalog: handlers, evidence, goldens and rule ids must exist", () => {
   expect(errorsAfter((catalog) => { op(catalog, "attack-pawn").goldens = ["golden/no-such.json"]; })).toEqual([`${OPS_CATALOG_PATH}: op attack-pawn golden golden/no-such.json does not exist`]);
   expect(errorsAfter((catalog) => { op(catalog, "attack-pawn").rules = ["SR-BOARD-999"]; })).toEqual([`${OPS_CATALOG_PATH}: op attack-pawn cites rule SR-BOARD-999, which no registered rule module declares`]);
   expect(errorsAfter((catalog) => { catalog.bindings = catalog.bindings.map((entry) => entry.kind === "controller-core" ? { surface: "block", kind: "controller-core", triggers: ["underControl"], disposition: "reserved" } : entry); })).toContain(`${OPS_CATALOG_PATH}: op controller-core is implemented but no binding dispatches to it`);
+});
+
+test("ops catalog: shared vectors are linted (T-DATA-006)", () => {
+  const vectors = (catalog: Catalog, id: string) => op(catalog, id).vectors as Array<Record<string, unknown> & { effect: Record<string, unknown>; expect: Record<string, unknown> }>;
+  const where = `${OPS_CATALOG_PATH}: op gain-bonus-all-players vector printed-copyleft`;
+  expect(zeroValuePaths({ amount: 0, nested: [{ target: "" }, { optional: false }], ok: 1 })).toEqual(["$.amount", "$.nested[0].target", "$.nested[1].optional"]);
+  expect(errorsAfter((catalog) => { vectors(catalog, "gain-bonus-all-players")[0]!.effect.target = ""; })).toEqual([
+    `${where} effect.target is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`,
+    `${where} is search-eligible but does not match the op params: $.target is not allowed`,
+  ]);
+  expect(errorsAfter((catalog) => { vectors(catalog, "gain-bonus-all-players")[0]!.effect.amont = 1; })).toEqual([
+    `${where} effect field amont is not a block effect field`,
+    `${where} is search-eligible but does not match the op params: $.amont is not allowed`,
+  ]);
+  expect(errorsAfter((catalog) => { vectors(catalog, "gain-bonus-all-players")[0]!.effect.kind = "gain-bonus-all-players"; })).toContain(`${where} effect must omit kind (the binding supplies it)`);
+  expect(errorsAfter((catalog) => { vectors(catalog, "gain-bonus-all-players")[0]!.trigger = "underControl"; })).toEqual([`${where} search and demand expectations read the block inCybernet slot only`]);
+  expect(errorsAfter((catalog) => { vectors(catalog, "gain-bonus-all-players")[0]!.trigger = "on-play"; })).toContain(`${where} trigger on-play is not a block trigger`);
+  expect(errorsAfter((catalog) => { vectors(catalog, "gain-bonus-all-players")[0]!.surface = "card"; })).toContain(`${where} surface card has no binding dispatching to the op`);
+  expect(errorsAfter((catalog) => { delete vectors(catalog, "gain-bonus-all-players")[0]!.players; })).toEqual([`${where} expects a demand without a player count`]);
+  expect(errorsAfter((catalog) => { op(catalog, "gain-bonus-all-players").demand = false; })).toContain(`${where} expects demand 4, but the op declares no demand hook`);
+  expect(errorsAfter((catalog) => { op(catalog, "gain-bonus-all-players").eligibility = { search: null }; })).toContain(`${where} expects search eligibility, but the op declares none`);
+  expect(errorsAfter((catalog) => { const list = vectors(catalog, "gain-bonus-all-players"); list[1]!.name = list[0]!.name; })).toContain(`${where} is not the only vector with that name`);
+  const pawn = `${OPS_CATALOG_PATH}: op place-neutral-pawn vector printed-idoru`;
+  expect(errorsAfter((catalog) => { (vectors(catalog, "place-neutral-pawn")[0]!.spaces as Array<Record<string, unknown>>)[0]!.type = "standard"; })).toEqual([`${pawn} spaces[0].type: $ must be one of "normal", "special", "pawn", "effect", "event", "drone"`]);
+  expect(errorsAfter((catalog) => { (vectors(catalog, "place-neutral-pawn")[0]!.spaces as Array<Record<string, unknown>>)[0]!.pawn = "idoru"; })).toEqual([`${pawn} spaces[0].pawn is not a block space field`]);
 });

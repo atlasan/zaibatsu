@@ -5,13 +5,17 @@ import {neighbor} from "../domain/hex.ts";
 import {effectiveAbility,abilityUsedKey} from "./combat.ts";
 import {edgeHasSpace,validPlacements,placeBlock} from "./placement.ts";
 import {applyBlockEffectForTrigger} from "./effects.ts";
+import {boundOp} from "./ops-registry.ts";
 import {deployThreats} from "./threats.ts";
 import {checkWin} from "./win.ts";
 import type {Action,EngineEvent} from "./index.ts";
 
+/** No placement effect, or a typed one whose bound op declares it search-eligible (T-DATA-006). String-form ids and reserved kinds are unsupported. */
 export function supportsSearchBlockEffect(block:Block):boolean {
   const effect=block.effects?.inCybernet;
-  return !effect || typeof effect!=="string" && (effect.kind==="place-block-bonus" && effect.amount===1 && effect.target===undefined || effect.kind==="gain-bonus-all-players" && Number.isInteger(effect.amount) && effect.amount!>=1 && effect.target===undefined || effect.kind==="sacrifice-per-player" && effect.amount===1 && Number.isInteger(effect.minimumControlledPawns) && effect.minimumControlledPawns!>=1 && effect.target===undefined || effect.kind==="discard-per-controlled-pawn" && effect.target===undefined && (effect.amount===undefined || effect.amount===0) || effect.kind==="area-attack" && effect.target===undefined && (effect.amount===undefined || Number.isInteger(effect.amount) && effect.amount>=0) || effect.kind==="place-neutral-pawn" && !!effect.target && (effect.amount===undefined || effect.amount===0) && block.spaces?.filter(space=>space.type==="pawn" && space.pawnId===effect.target).length===1);
+  if(!effect)return true;
+  if(typeof effect==="string")return false;
+  return !!boundOp("block",effect.kind)?.eligible?.({use:"search",block,effect});
 }
 
 /** Public eligibility only: never inspect the identity/topology of the hidden tile. */

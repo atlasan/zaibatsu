@@ -46,9 +46,17 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   not listed. **`callerEvents`** are emitted by the trigger site, not the op.
 - **`actorScoped`** marks an op whose resolver takes its acting player from
   the context actor.
-- **`eligibility.search`** and **`demand`** describe the registry's search
-  eligibility and bonus demand hooks. They stay `null`/`false` until T-DATA-006
-  moves those clauses onto the ops. `vectors` arrive with T-DATA-006/007.
+- **`eligibility.search`** describes the op's search eligibility hook
+  (`Eligible`/`eligible`; `null` means none, so the effect is never eligible).
+  **`demand`** says whether the op has a bonus demand hook
+  (`Demand`/`demand`). The parity tests compare both with the registries.
+- **`vectors`** are shared cases that both mirrors execute
+  (`TestOpCatalogVectors`, "op catalog vectors hold in TS"). A vector's
+  `effect` omits `kind`, which the binding supplies, and never uses `0`,
+  `false` or `""`, because Go reads them as absent. `spaces` are partial block
+  spaces. `search` and `demand` expectations use the block `inCybernet` slot,
+  and `demand` needs `players`. A `search: true` effect must match `params`.
+  `validate`/`validateStrict` expectations arrive with T-DATA-007.
 
 ## Workflow
 

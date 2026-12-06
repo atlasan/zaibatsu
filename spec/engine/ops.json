@@ -57,7 +57,7 @@
       },
       "validator": null,
       "eligibility": {
-        "search": null
+        "search": "target is absent and amount, when present, is a non-negative integer"
       },
       "demand": false,
       "actorScoped": false,
@@ -99,7 +99,52 @@
         ]
       },
       "goldens": [],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "default-skull",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": true
+          }
+        },
+        {
+          "name": "two-skulls",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 2
+          },
+          "players": 2,
+          "expect": {
+            "search": true,
+            "demand": 0
+          }
+        },
+        {
+          "name": "negative-amount",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": -1
+          },
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "phantom-target",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "eko"
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -184,7 +229,21 @@
       "goldens": [
         "golden/yakuza.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "scope": "adjacent-blocks",
+            "optional": true
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ]
     },
     {
       "id": "collect-block-bonus",
@@ -498,7 +557,7 @@
       },
       "validator": null,
       "eligibility": {
-        "search": null
+        "search": "target and amount are absent"
       },
       "demand": false,
       "actorScoped": false,
@@ -548,7 +607,39 @@
       "gaps": [
         "T-RULES-026: global commitment order and hand shortfall remain provisional interpretations"
       ],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "printed-chiba-city",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": true
+          }
+        },
+        {
+          "name": "authored-amount",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "phantom-target",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "eko"
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -640,9 +731,9 @@
         "ts": "validateGlobalBonusEffect"
       },
       "eligibility": {
-        "search": null
+        "search": "amount is an integer of at least 1 and target is absent"
       },
-      "demand": false,
+      "demand": true,
       "actorScoped": false,
       "suspends": "never",
       "resolution": "gain-bonus-all-players",
@@ -690,7 +781,57 @@
       "gaps": [
         "T-RULES-030/031: reserve exhaustion policy keeps strict official construction rejecting the award"
       ],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "printed-copyleft",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "players": 4,
+          "expect": {
+            "search": true,
+            "demand": 4
+          }
+        },
+        {
+          "name": "double-award",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 2
+          },
+          "players": 3,
+          "expect": {
+            "search": true,
+            "demand": 6
+          }
+        },
+        {
+          "name": "negative-amount",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": -1
+          },
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "phantom-target",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "target": "eko"
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -718,9 +859,9 @@
         "ts": "validateBlockBonus"
       },
       "eligibility": {
-        "search": null
+        "search": "amount is exactly 1 and target is absent"
       },
-      "demand": false,
+      "demand": true,
       "actorScoped": false,
       "suspends": "never",
       "resolution": "block-bonus",
@@ -768,7 +909,44 @@
       "gaps": [
         "T-RULES-031: reserve-shortage policy keeps strict official construction rejecting the place/collect pair"
       ],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "printed-arms-industry",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "players": 2,
+          "expect": {
+            "search": true,
+            "demand": 1
+          }
+        },
+        {
+          "name": "two-counters",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 2
+          },
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "phantom-target",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "target": "eko"
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -885,7 +1063,7 @@
       },
       "validator": null,
       "eligibility": {
-        "search": null
+        "search": "target names exactly one printed pawn space on the block and amount is absent"
       },
       "demand": false,
       "actorScoped": false,
@@ -932,7 +1110,85 @@
         "golden/search-choice.json",
         "golden/toyeku.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "printed-idoru",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "idoru"
+          },
+          "spaces": [
+            {
+              "id": "idoru",
+              "type": "pawn",
+              "pawnId": "idoru"
+            }
+          ],
+          "expect": {
+            "search": true
+          }
+        },
+        {
+          "name": "no-pawn-space",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "idoru"
+          },
+          "spaces": [
+            {
+              "id": "left",
+              "type": "normal"
+            }
+          ],
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "two-pawn-spaces",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "idoru"
+          },
+          "spaces": [
+            {
+              "id": "idoru",
+              "type": "pawn",
+              "pawnId": "idoru"
+            },
+            {
+              "id": "idoru-2",
+              "type": "pawn",
+              "pawnId": "idoru"
+            }
+          ],
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "authored-amount",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "idoru",
+            "amount": 1
+          },
+          "spaces": [
+            {
+              "id": "idoru",
+              "type": "pawn",
+              "pawnId": "idoru"
+            }
+          ],
+          "expect": {
+            "search": false
+          }
+        }
+      ]
     },
     {
       "id": "place-pawn",
@@ -1007,7 +1263,21 @@
         "golden/prevention.snap"
       ],
       "knownDivergence": "TS firstOpenSpace skips spaces failing blockSpace() (effects.ts); Go firstOpenSpace (movement.go) relies on CanEndOn. Copied verbatim per mirror; T-DATA-015.",
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "idoru"
+          },
+          "players": 2,
+          "expect": {
+            "search": false,
+            "demand": 0
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -1070,7 +1340,19 @@
       "gaps": [
         "T-RULES-025: Cybernet marker removal and Idoru counted-card refill are unresolved"
       ],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "printed-hacktivism",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ],
       "provisional": true
     },
     {
@@ -1103,7 +1385,7 @@
         "ts": "validateBlockSacrifices"
       },
       "eligibility": {
-        "search": null
+        "search": "amount is exactly 1, minimumControlledPawns is an integer of at least 1 and target is absent"
       },
       "demand": false,
       "actorScoped": false,
@@ -1153,7 +1435,58 @@
       "gaps": [
         "T-RULES-029: global sacrifice ordering and retained-pawn eligibility remain unresolved"
       ],
-      "vectors": [],
+      "vectors": [
+        {
+          "name": "printed-emp",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "minimumControlledPawns": 2
+          },
+          "players": 2,
+          "expect": {
+            "search": true,
+            "demand": 0
+          }
+        },
+        {
+          "name": "missing-minimum",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "two-sacrifices",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 2,
+            "minimumControlledPawns": 2
+          },
+          "expect": {
+            "search": false
+          }
+        },
+        {
+          "name": "phantom-target",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "minimumControlledPawns": 2,
+            "target": "eko"
+          },
+          "expect": {
+            "search": false
+          }
+        }
+      ],
       "provisional": true
     }
   ],

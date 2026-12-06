@@ -5,21 +5,17 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
+// SupportsSearchBlockEffect reports whether a block's placement effect is in the registered
+// subset a Search-drawn (or any official) tile may carry: no effect, or a typed effect whose
+// bound op declares it eligible (T-DATA-006). String-form ids ("" kind) and reserved kinds have
+// no bound op and are unsupported.
 func SupportsSearchBlockEffect(block *domain.Block) bool {
 	effect := block.Effects.InCybernet
 	if effect == nil {
 		return true
 	}
-	if effect.Kind == "place-neutral-pawn" && effect.Target != "" && effect.Amount == 0 {
-		count := 0
-		for _, space := range block.Spaces {
-			if space.Type == "pawn" && space.PawnID == effect.Target {
-				count++
-			}
-		}
-		return count == 1
-	}
-	return effect.Kind == "place-block-bonus" && effect.Amount == 1 && effect.Target == "" || effect.Kind == "gain-bonus-all-players" && effect.Amount >= 1 && effect.Target == "" || effect.Kind == "sacrifice-per-player" && effect.Amount == 1 && effect.MinimumControlledPawns >= 1 && effect.Target == "" || effect.Kind == "discard-per-controlled-pawn" && effect.Target == "" && effect.Amount == 0 || effect.Kind == "area-attack" && effect.Target == "" && effect.Amount >= 0
+	op := boundOp(OpSurfaceBlock, effect.Kind)
+	return op != nil && op.Eligible != nil && op.Eligible(OpEligibility{Use: "search", Block: block, Effect: effect})
 }
 
 // SearchDeclarationError checks public eligibility without inspecting the hidden tile.

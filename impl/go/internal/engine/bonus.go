@@ -129,12 +129,11 @@ func BonusPlacementError(s *domain.GameState, gd *domain.GameData, placed *domai
 		if err := ValidateBlockBonus(block, false); err != nil {
 			return err
 		}
-		e := block.Effects.InCybernet
-		if e != nil && e.Kind == "place-block-bonus" {
-			award = 1
-		}
-		if e != nil && e.Kind == "gain-bonus-all-players" {
-			award = len(s.Players) * e.Amount
+		// T-DATA-006: the placement's own award is its bound op's reserve demand.
+		if e := block.Effects.InCybernet; e != nil {
+			if op := boundOp(OpSurfaceBlock, e.Kind); op != nil && op.Demand != nil {
+				award = op.Demand(s, e)
+			}
 		}
 	}
 	return RequireBonusReserve(s, len(bonusCandidates(&virtual, gd, placed))+award)

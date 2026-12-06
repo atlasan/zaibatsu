@@ -1,5 +1,6 @@
 import {validateBlockBonus} from "./block-bonus.ts";
 import {requireBonusReserve,validateGlobalBonusEffect} from "./bonus-pool.ts";
+import {boundOp} from "./ops-registry.ts";
 import { newCybernet,coordKey, neighbor, type BonusIcon, type Coord, type PlacedBlock } from "../domain/hex.ts";
 import { blockById, playerById, type Block, type GameData, type GameState } from "../domain/types.ts";
 
@@ -61,7 +62,12 @@ function bonusCandidates(s:GameState,gd:GameData,placed:PlacedBlock):BonusIcon[]
 /** Preview allocation and the following global award without using state or RNG. */
 export function bonusPlacementError(s:GameState,gd:GameData,placed:PlacedBlock):string|undefined {
  const cy=newCybernet();cy.blocks=[...s.cybernet.blocks,placed];cy.bonusIcons=s.cybernet.bonusIcons;cy.pawns=s.cybernet.pawns;const virtual={...s,cybernet:cy},block=blockById(gd,placed.blockId);
- try {if(block){validateGlobalBonusEffect(block);validateBlockBonus(block);}const effect=block?.effects?.inCybernet,award=effect && typeof effect!=="string" && effect.kind==="gain-bonus-all-players"?s.players.length*effect.amount!:0;requireBonusReserve(s,bonusCandidates(virtual,gd,placed).length+award+(typeof effect==="object" && effect.kind==="place-block-bonus"?1:0));}catch(error){return (error as Error).message;}
+ try {
+  if(block){validateGlobalBonusEffect(block);validateBlockBonus(block);}
+  // T-DATA-006: the placement's own award is its bound op's reserve demand.
+  const effect=block?.effects?.inCybernet,op=typeof effect==="object"?boundOp("block",effect.kind):undefined,award=op?.demand&&typeof effect==="object"?op.demand(s,effect):0;
+  requireBonusReserve(s,bonusCandidates(virtual,gd,placed).length+award);
+ }catch(error){return (error as Error).message;}
 }
 /** Allocate every newly formed icon atomically before any placement effect. */
 export function detectBonusIconsAfterPlacement(s:GameState,gd:GameData,placed:PlacedBlock):BonusIcon[] {

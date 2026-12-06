@@ -81,13 +81,66 @@ function registeredRuleIds(read: FileReader): Set<string> {
 interface CatalogEvidence { path: string; contains: string }
 interface CatalogSurface { id: string; triggers: string[]; defaultTrigger?: string; schemaKinds: string[] }
 interface CatalogBinding { surface: string; kind: string; triggers: string[]; disposition: string; op?: string; owner?: { go: string; ts: string } }
+interface CatalogVector {
+  name: string; surface: string; trigger: string; effect: Json; spaces?: unknown[]; players?: number;
+  expect: { search?: boolean; validate?: string; validateStrict?: string; demand?: number };
+}
 interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[];
+  eligibility: { search: string | null }; demand: boolean;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
+  vectors: CatalogVector[];
 }
 interface Catalog { surfaces: CatalogSurface[]; ops: CatalogOp[]; bindings: CatalogBinding[] }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/** JSON paths under `value` holding 0, false or "": Go cannot tell them from an absent field (T-DATA-016). */
+export function zeroValuePaths(value: unknown, path = "$"): string[] {
+  if (value === 0 || value === false || value === "") return [path];
+  if (Array.isArray(value)) return value.flatMap((item, index) => zeroValuePaths(item, `${path}[${index}]`));
+  if (isObject(value)) return Object.entries(value).flatMap(([key, item]) => zeroValuePaths(item, `${path}.${key}`));
+  return [];
+}
+
+/** Problems with one op's shared vectors (T-DATA-006); both mirrors' catalog tests execute them. */
+function vectorErrors(read: FileReader, op: CatalogOp, catalog: Catalog): string[] {
+  const errors: string[] = [];
+  const blockSchemaText = read("spec/schema/block.schema.json");
+  const blockSchema = blockSchemaText === undefined ? undefined : (JSON.parse(blockSchemaText) as Schema);
+  const effectFields = new Set(Object.keys((pointerValue(read, "spec/schema/block.schema.json#/$defs/effect/oneOf/1/properties") ?? {}) as Json));
+  const names = new Set<string>();
+  for (const vector of op.vectors) {
+    const where = `op ${op.id} vector ${vector.name}`;
+    if (names.has(vector.name)) errors.push(`${where} is not the only vector with that name`);
+    names.add(vector.name);
+    const surface = catalog.surfaces.find((entry) => entry.id === vector.surface);
+    if (!catalog.bindings.some((binding) => binding.surface === vector.surface && binding.disposition === "op" && binding.op === op.id)) errors.push(`${where} surface ${vector.surface} has no binding dispatching to the op`);
+    if (surface && !surface.triggers.includes(vector.trigger)) errors.push(`${where} trigger ${vector.trigger} is not a ${vector.surface} trigger`);
+    for (const path of zeroValuePaths(vector.effect, "effect")) errors.push(`${where} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
+    if ("kind" in vector.effect) errors.push(`${where} effect must omit kind (the binding supplies it)`);
+    if (vector.surface === "block") for (const key of Object.keys(vector.effect)) if (key !== "kind" && !effectFields.has(key)) errors.push(`${where} effect field ${key} is not a block effect field`);
+    // Vector spaces are partial block spaces: every field present must be a valid block-space field.
+    const spaceProperties = (pointerValue(read, "spec/schema/block.schema.json#/$defs/space/properties") ?? {}) as Json;
+    for (const [index, space] of (vector.spaces ?? []).entries()) {
+      if (!isObject(space)) { errors.push(`${where} spaces[${index}] must be an object`); continue; }
+      for (const [key, value] of Object.entries(space)) {
+        const schema = spaceProperties[key];
+        if (!isObject(schema) || !blockSchema) { errors.push(`${where} spaces[${index}].${key} is not a block space field`); continue; }
+        for (const error of schemaErrors(value, { ...schema, $defs: blockSchema.$defs })) errors.push(`${where} spaces[${index}].${key}: ${error}`);
+      }
+    }
+    const { search, demand } = vector.expect;
+    if ((search !== undefined || demand !== undefined) && (vector.surface !== "block" || vector.trigger !== "inCybernet")) errors.push(`${where} search and demand expectations read the block inCybernet slot only`);
+    if (search === true) {
+      if (op.eligibility.search === null) errors.push(`${where} expects search eligibility, but the op declares none`);
+      for (const error of schemaErrors(vector.effect, op.params)) errors.push(`${where} is search-eligible but does not match the op params: ${error}`);
+    }
+    if (demand !== undefined && vector.players === undefined) errors.push(`${where} expects a demand without a player count`);
+    if (demand !== undefined && demand > 0 && !op.demand) errors.push(`${where} expects demand ${demand}, but the op declares no demand hook`);
+  }
+  return errors;
+}
 const bindingKey = (binding: { surface: string; kind: string }): string => `${binding.surface}/${binding.kind}`;
 
 /** Every problem with the catalog as seen through `read`; empty when it is consistent. */
@@ -171,6 +224,7 @@ export function checkOpsCatalog(read: FileReader): string[] {
       }
     }
     for (const golden of op.goldens) if (read(golden) === undefined) fail(`${where} golden ${golden} does not exist`);
+    for (const error of vectorErrors(read, op, catalog)) fail(error);
   }
 
   // Every typed block effect in spec/data is bound on its slot and matches its op's params.

@@ -8,6 +8,8 @@ func init() {
 	registerOp(OpDef{
 		ID: "area-attack", Status: OpImplemented,
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "area-attack", Triggers: []string{"inCybernet", "underControl"}}},
+		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist.
+		Eligible: func(q OpEligibility) bool { return q.Effect.Target == "" && q.Effect.Amount >= 0 },
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			result, err := resolveDeleteAreaAtCoord(ctx.State, ctx.Data, *ctx.Coord, skullsFromBlockEffect(e.Block))
 			return &EffectResolution{Kind: "area-attack", Result: &result}, err

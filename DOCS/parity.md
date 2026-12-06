@@ -112,6 +112,9 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Bound op / registered ops | internal `boundOp(surface, kind)` / `registeredOps()` | `boundOp(surface, kind)` / `registeredOps()` (`ops-registry.ts`, lazily indexed; not exported from `index.ts`) |
 | Card effect dispatch | internal `applyCardEffect(s, gd, playerID, cardID, trigger, coord, effect)` → `boundOp(OpSurfaceCard, kind)` | internal `applyCardEffect(s, gd, playerId, cardId, trigger, coord, effect)` → `boundOp("card", kind)` (`effects.ts`) |
 | Delegated op kinds | internal `delegatedOpKinds` (`ops_registry.go`) | `DELEGATED_OP_KINDS` (`ops-registry.ts`; not exported from `index.ts`) |
+| Search eligibility (registry-driven) | `engine.SupportsSearchBlockEffect(block)` → bound op `OpDef.Eligible(OpEligibility{Use: "search", ...})`; nil hook means ineligible | `supportsSearchBlockEffect(block)` → bound op `eligible?.({use:"search",...})`; absent hook means ineligible |
+| Op bonus demand | `OpDef.Demand(s, effect)`, read by `BonusPlacementError` for the placement slot | `OpDef.demand?.(s, effect)`, read by `bonusPlacementError` for the placement slot |
+| Shared op vectors | `TestOpCatalogVectors` (`vectorBlock`, `ops_catalog_test.go`) | "op catalog vectors hold in TS" (`test/ops-vectors.ts` `vectorBlock`/`runVector`) |
 
 ¹ **Naming exception:** `delete` is a reserved word in JavaScript, so the TS
 export is `deleteAbility`. This is the only intentional name divergence; behavior
@@ -172,7 +175,7 @@ divergence here and compare states *modulo* RNG-internal fields.
 | Card attachment | ✅ | ✅ | attach to pawn/enemy/block, slot + cost checks, discard+refund on elimination/takeover; granted slots, recycle draw/hand modifiers, ICE-face / ICE-dice / Black-ICE modifiers, armor-style `defenseOverride`, ICE nullification, granted stealth reporting, and explicit attachment-granted movement activation with card / once-per-turn / `perTurn` / `d6` move-use budgets now resolve identically |
 | Bonus economy | ✅ | ✅ | bonus icons form from authored block corners, collect once when one player controls all three contributing blocks, and pay/refund attachment costs; identical across mirrors |
 | Typed effect execution | ✅ | ✅ | typed block `area-attack` and `place-pawn`, plus card-triggered `place-pawn`, execute in both mirrors with structured `pawn-placed` / combat events for the explicitly authored/tested slice; source accuracy is tracked independently |
-| Effect op registry | ✅ | ✅ | typed block and card effects dispatch through one-op-per-file registries (15 ops; 18 block bindings, 4 reserved; 10 card bindings, 7 reserved, 1 delegated) that equal `spec/engine/ops.json` |
+| Effect op registry | ✅ | ✅ | typed block and card effects dispatch through one-op-per-file registries (15 ops; 18 block bindings, 4 reserved; 10 card bindings, 7 reserved, 1 delegated) that equal `spec/engine/ops.json`; search eligibility and placement bonus demand come from op hooks, checked by 25 shared catalog vectors |
 | Block visual layout metadata | OK | OK | six entrances, bonus corners, asset refs, and the source-aligned 2–3–2 point-up placement layout; displayShape renders circle/capsule/compound source coverage only, with no effect or movement resolution |
 | Space-to-space movement | ✅ | ✅ | intra-block neighbours + rotation-aware cross-edge boundary hops; path/capacity/budget behavior is mirror-tested, while provisional data records still need source review |
 | Card-use: move / attach | ✅ | ✅ | card movement consumes its printed-budget card; attachment actions are live; attached effect grants/removals remain a separate gap |
@@ -541,3 +544,19 @@ The card-effect switch (`applyCardEffect`) moved onto the op registry in both mi
 `spec/engine/ops.json` gains the card surface, op `gain-bonus` and 10 card bindings (15 ops, 28 bindings). `tools/ops-lib.ts` now also checks the surface default trigger and every `spec/data` card effect: it must sit on a bound trigger (absent means `on-play`) and either be delegated or match its op's `params` and `data` list. Card binding kinds already had to equal the `genericCardEffect` enum plus the `cardEffect` `gain-target-control` const. The registry parity tests in both mirrors now cover the card surface and the delegated kinds, and they reject a delegated kind that is also bound to an op. `tools/ops-lib.test.ts` adds two tests. The shared 79-row characterization table, including its card rows with and without a coordinate and with an empty player, is unchanged and passes in both mirrors.
 
 All feature goldens are byte-identical, including `golden/prevention.snap` and `prevention.events.json` (card `place-pawn` on Icebreak) and `malware-control-movement.json` (delegated Virus). The 22 frozen fixture files, the validation manifest and `rulesVersion` `source-v21` are unchanged. The temporary gaps T-DATA-008, T-DATA-015 and T-DATA-016 are unchanged.
+
+## Effect-op registry, search eligibility and bonus demand (T-DATA-006)
+
+The Search placement whitelist (`SupportsSearchBlockEffect` / `supportsSearchBlockEffect`) no longer names kinds. It resolves the placement effect's bound block op and asks its `Eligible` / `eligible` hook. No effect is still eligible; string-form ids, reserved kinds and ops without a hook are not. The old expression was an OR of side-effect-free clauses, one per kind, so each clause moved verbatim into its op file per mirror: `place-block-bonus`, `gain-bonus-all-players`, `sacrifice-per-player`, `discard-per-controlled-pawn`, `area-attack` and `place-neutral-pawn` (whose clause counts the block's matching pawn spaces). Each mirror keeps its own absent-versus-zero predicates (T-DATA-016). The NewGame guard message ("unsupported block placement effects in official content") and `ResolveSearchPlacement`'s "unsupported drawn block placement effect" are unchanged.
+
+`BonusPlacementError` / `bonusPlacementError` keep both validator calls in the same order. Only the placement's own award moved: it is now the bound op's `Demand` / `demand` hook (`place-block-bonus` 1, `gain-bonus-all-players` players × amount), which is the same sum as before. The `roll` and `bonus-awarded` events stay at the Search trigger site as catalog `callerEvents`.
+
+`spec/engine/ops.json` declares these hooks (`eligibility.search` text and `demand: true`); the parity tests already compare hook presence with the catalog. Nine ops now carry 25 shared vectors: 25 search and 6 demand expectations. `TestOpCatalogVectors` and "op catalog vectors hold in TS" decode each vector as content loads (binding kind added, effect in its slot, optional pawn spaces) and run it through the real whitelist and the bound op's demand. `tools/ops-lib.ts` lints vectors:
+- no `0`, `false` or `""` in a vector effect, because Go reads them as absent;
+- effect fields must be block effect fields, and no `kind`;
+- spaces must use valid block-space fields;
+- search and demand expectations use the block `inCybernet` slot only;
+- a search-eligible vector must match the op `params`, and a non-zero demand needs a demand hook;
+- a demand needs a player count, and names are unique per op.
+
+Go and TS each add one test; `tools/ops-lib.test.ts` adds one. All feature goldens are byte-identical, including search-choice, copyleft, emp, sprawl, toyeku and arms-industry. The 22 frozen fixture files, the validation manifest and `rulesVersion` `source-v21` are unchanged. The temporary gaps T-DATA-008, T-DATA-015 and T-DATA-016 are unchanged.

@@ -6,6 +6,9 @@ func init() {
 	registerOp(OpDef{
 		ID: "discard-per-controlled-pawn", Status: OpImplemented,
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "discard-per-controlled-pawn", Triggers: []string{"inCybernet", "underControl"}}},
+		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist
+		// (Go absent==zero semantics kept; T-DATA-016).
+		Eligible: func(q OpEligibility) bool { return q.Effect.Target == "" && q.Effect.Amount == 0 },
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			if err := BeginBlockDiscards(ctx.State, ctx.Data, *ctx.Coord); err != nil {
 				return nil, err

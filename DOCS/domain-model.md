@@ -262,6 +262,13 @@ missions, and mode collections so both mirrors can consume complete structured
 content as it is transcribed. Inventory verification does not imply that every
 effect is executable; that status remains governed by `DOCS/parity.md`.
 
+Executable placement effects are also bounded by the effect-op registry. A
+block may enter official content, or be drawn by Search, only when it has no
+placement effect or its placement effect's bound op declares search
+eligibility for that descriptor (T-DATA-006). The reserve a placement must fund
+is that op's bonus demand. Shared vectors in `spec/engine/ops.json` pin both
+answers for both mirrors. See "Effect operation catalog" below.
+
 Cross-cutting metadata does **not** belong in the runtime model by default.
 Source links, asset links, status labels, documentation links, and relation
 graphs now live in `spec/knowledge/`, which joins:
@@ -555,6 +562,8 @@ Engines never read the catalog. Parity tests and `tools/ops-lib.ts` hold both re
 - **Surfaces**: `block` (triggers `inCybernet`, `underControl`) and `card` (the seven card triggers; an absent trigger means `on-play`) dispatch through the registry. On cards, `place-pawn` and `gain-bonus` are ops (`place-pawn` is the same op as on blocks), `gain-target-control` is delegated to the attachment path, and the other seven kinds are reserved. Attachment phase, pawn phase, space, prevention and control-marker effects follow as later ports.
 - **Op context** (`OpContext`): state, data, surface, triggering slot (`""` for a direct apply), source id, actor and coordinate, plus the event sink. For blocks, the source id is the placed block id, the actor is its owner (`""` when uncontrolled) and the coordinate is always set. For cards, the source id is the card id, the actor is the playing player, the trigger is the caller's trigger and the coordinate is the caller's (absent for an off-board award). The op reads randomness only through the state's seeded RNG.
 - **Op effect** (`OpEffect`): the authored block or card descriptor, never mutated.
+- **Op hooks**: an op may declare search eligibility (`Eligible`: may this placement effect appear on an official or Search-drawn block?) and bonus demand (`Demand`: reserve counters its placement awards). No hook means never eligible and no demand. The catalog's `eligibility.search` and `demand` record which ops have them.
+- **Vectors**: shared catalog cases (an effect, a slot, optional spaces and a player count) with expected search eligibility and demand, executed identically by both mirrors' catalog tests.
 
 Ownership: `spec/engine/ops.json` changes together with both mirrors' op files. See [the catalog workflow](../spec/engine/README.md) and the parity rows in [the parity contract](parity.md).
 

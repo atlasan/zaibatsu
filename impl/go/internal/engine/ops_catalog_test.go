@@ -2,6 +2,7 @@ package engine
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/data"
+	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
 type catalogEvidence struct {
@@ -31,6 +33,21 @@ type catalogOp struct {
 	Tests struct {
 		Go []catalogEvidence `json:"go"`
 	} `json:"tests"`
+	Vectors []catalogVector `json:"vectors"`
+}
+
+// catalogVector is one shared op vector; both mirrors execute the same expectations (T-DATA-006).
+type catalogVector struct {
+	Name    string          `json:"name"`
+	Surface string          `json:"surface"`
+	Trigger string          `json:"trigger"`
+	Effect  json.RawMessage `json:"effect"`
+	Spaces  json.RawMessage `json:"spaces"`
+	Players int             `json:"players"`
+	Expect  struct {
+		Search *bool `json:"search"`
+		Demand *int  `json:"demand"`
+	} `json:"expect"`
 }
 
 type catalogBinding struct {
@@ -179,5 +196,76 @@ func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	}
 	if len(x.ops) != 1 || len(x.bindings) != 1 {
 		t.Errorf("rejected ops changed the index: %d ops, %d bindings", len(x.ops), len(x.bindings))
+	}
+}
+
+// vectorBlock decodes a vector into a block the way content loads: the binding kind is added to the
+// vector effect, which sits in the vector's trigger slot of a block carrying the vector's spaces.
+func vectorBlock(t *testing.T, kind string, v catalogVector) *domain.Block {
+	t.Helper()
+	var effect map[string]any
+	if err := json.Unmarshal(v.Effect, &effect); err != nil {
+		t.Fatalf("vector %s effect: %v", v.Name, err)
+	}
+	effect["kind"] = kind
+	spaces := v.Spaces
+	if spaces == nil {
+		spaces = json.RawMessage("[]")
+	}
+	raw, err := json.Marshal(map[string]any{"id": "vector", "spaces": spaces, "effects": map[string]any{v.Trigger: effect}})
+	if err != nil {
+		t.Fatalf("vector %s: %v", v.Name, err)
+	}
+	var block domain.Block
+	if err := json.Unmarshal(raw, &block); err != nil {
+		t.Fatalf("vector %s block: %v", v.Name, err)
+	}
+	return &block
+}
+
+// TestOpCatalogVectors runs every shared catalog vector's search and demand expectation through the
+// registry-driven SupportsSearchBlockEffect and the bound op's Demand hook (absent hook: 0).
+// Mirrors "op catalog vectors hold in TS" in impl/ts/test/ops-catalog.test.ts.
+func TestOpCatalogVectors(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	ran := 0
+	for _, c := range cat.Ops {
+		for _, v := range c.Vectors {
+			kind := ""
+			for _, b := range cat.Bindings {
+				if b.Surface == v.Surface && b.Disposition == "op" && b.Op == c.ID {
+					kind = b.Kind
+					break
+				}
+			}
+			if kind == "" || v.Surface != string(OpSurfaceBlock) {
+				t.Errorf("op %s vector %s: no %s binding dispatches to the op", c.ID, v.Name, v.Surface)
+				continue
+			}
+			block := vectorBlock(t, kind, v)
+			if v.Expect.Search != nil {
+				ran++
+				if got := SupportsSearchBlockEffect(block); got != *v.Expect.Search {
+					t.Errorf("op %s vector %s: search eligibility %v, catalog expects %v", c.ID, v.Name, got, *v.Expect.Search)
+				}
+			}
+			if v.Expect.Demand != nil {
+				ran++
+				s := &domain.GameState{}
+				for i := 0; i < v.Players; i++ {
+					s.Players = append(s.Players, &domain.Player{ID: fmt.Sprintf("p%d", i+1)})
+				}
+				got := 0
+				if op := boundOp(OpSurfaceBlock, kind); op != nil && op.Demand != nil {
+					got = op.Demand(s, block.Effects.InCybernet)
+				}
+				if got != *v.Expect.Demand {
+					t.Errorf("op %s vector %s: demand %d, catalog expects %d", c.ID, v.Name, got, *v.Expect.Demand)
+				}
+			}
+		}
+	}
+	if ran == 0 {
+		t.Fatal("spec/engine/ops.json has no search or demand vectors")
 	}
 }
