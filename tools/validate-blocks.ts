@@ -1,5 +1,21 @@
 /** Cross-record checks beyond the JSON field schema. Provisional geometry stays reviewable. */
 import layouts from "../spec/data/block-layouts.json";
+import {expandBehaviourEntry,type BehaviourLibrary} from "../impl/ts/src/data/behaviours.ts";
+/**
+ * Blocks with their {use} behaviour references expanded as the loaders expand them (T-DATA-012), so the source
+ * rules below see the effective descriptors rather than a kind-less reference. The input is not mutated. A slot
+ * whose reference cannot expand stays as authored and its error is returned.
+ */
+export function expandedSourceBlocks(blocks:any[],library:BehaviourLibrary):{blocks:any[];errors:string[]} {
+ const errors:string[]=[];
+ const expanded=blocks.map((b,index)=>{
+  if(!b?.effects || typeof b.effects!=="object")return b;
+  const effects={...b.effects};
+  for(const slot of ["inCybernet","underControl"])if(slot in effects){try{effects[slot]=expandBehaviourEntry(effects[slot],library,"block",`blocks[${index}].effects.${slot}`);}catch(error){errors.push(`${String(b.id)}: ${(error as Error).message}`);}}
+  return {...b,effects};
+ });
+ return {blocks:expanded,errors};
+}
 export function controlCardSourceErrors(pawns:any[],cards:any[]):string[] {
  const errors=pawns.flatMap(p=>(p.phaseEffects??[]).flatMap((e:any)=>e.trigger!=="begin-turn" || e.kind!=="steal-random-card" || e.amount!==1 || e.scope!=="cybernet" || e.target!=="another-pawn" || e.optional!==true || cards.filter(c=>c.subject?.kind==="pawn" && c.subject.id===p.id).length!==1?[`${p.id}: invalid native pawn phase effect/control card`]:[]));
  return [...errors,...pawns.filter(p=>p.controlMarkerEffect).flatMap(p=>cards.filter(c=>c.subject?.kind==="pawn" && c.subject.id===p.id).length===1?[]:[`${p.id}: a control-marker effect requires one physical control card`])];

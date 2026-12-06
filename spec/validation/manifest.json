@@ -10,6 +10,10 @@
           "sha256": "7024adb74c67cc263119b741860fe866c3d619815d13c1be076b7a040466c90d"
         },
         {
+          "path": "spec/data/shared/behaviours.json",
+          "sha256": "9687a1b6094f4546d3a281b6bdf55e39b665315c8234160cfd1e5b8789a9a1c6"
+        },
+        {
           "path": "spec/data/speedrunners/action-cards.json",
           "sha256": "6a835a67b5a4faeca4fd6e3b40a1a75b9383f325167010cd5823892ac54cedf0"
         },
@@ -36,6 +40,10 @@
         {
           "path": "spec/schema/action-card.schema.json",
           "sha256": "0dfff2c96e53e1e233b93b8000037fbae64a10cf696f4b0e5dc8005f92df7e83"
+        },
+        {
+          "path": "spec/schema/behaviour.schema.json",
+          "sha256": "b64597bea38a6d5e1500c370558b2b63901e922c663fd7f3b69b22bfb96c086e"
         },
         {
           "path": "spec/schema/block-layout.schema.json",
@@ -77,6 +85,14 @@
         {
           "path": "spec/data/shadowraiders/threats.json",
           "sha256": "f75fc1c7ef66c5632064fce3b593a8d84b740d6f07206e95b7b94e7d1265b471"
+        },
+        {
+          "path": "spec/data/shared/behaviours.json",
+          "sha256": "9687a1b6094f4546d3a281b6bdf55e39b665315c8234160cfd1e5b8789a9a1c6"
+        },
+        {
+          "path": "spec/schema/behaviour.schema.json",
+          "sha256": "b64597bea38a6d5e1500c370558b2b63901e922c663fd7f3b69b22bfb96c086e"
         },
         {
           "path": "spec/schema/control-card.schema.json",

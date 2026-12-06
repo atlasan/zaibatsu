@@ -137,9 +137,14 @@ func Load(specDataDir, expansion string) (*domain.GameData, error) {
 		return nil, err
 	}
 	base := filepath.Join(specDataDir, expansion)
+	// Behaviours are expanded on the raw tree and not kept: GameData never holds a {use} reference.
+	behaviours, err := loadBehaviours(specDataDir)
+	if err != nil {
+		return nil, err
+	}
 
 	var bf blocksFile
-	if err := readJSON(filepath.Join(base, "blocks.json"), &bf); err != nil {
+	if err := readExpandedJSON(filepath.Join(base, "blocks.json"), behaviours, &bf); err != nil {
 		return nil, err
 	}
 	var pf pawnsFile
@@ -147,7 +152,7 @@ func Load(specDataDir, expansion string) (*domain.GameData, error) {
 		return nil, err
 	}
 	var cf cardsFile
-	if err := readJSON(filepath.Join(base, "action-cards.json"), &cf); err != nil {
+	if err := readExpandedJSON(filepath.Join(base, "action-cards.json"), behaviours, &cf); err != nil {
 		return nil, err
 	}
 	var mode domain.Mode

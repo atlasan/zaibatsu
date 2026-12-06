@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { BLOCK_VALIDATION_PATHS, checkOpsCatalog, EFFECT_SCHEMA_PATH, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, surfaceKinds, vocabularyErrors, zeroValuePaths } from "./ops-lib.ts";
+import { BEHAVIOURS_PATH, behaviourErrors, BLOCK_VALIDATION_PATHS, checkOpsCatalog, EFFECT_SCHEMA_PATH, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, surfaceKinds, vocabularyErrors, zeroValuePaths } from "./ops-lib.ts";
 
 const root = resolve(import.meta.dir, "..");
 const base = repoReader(root);
@@ -268,7 +268,7 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
   const cases: Array<[unknown, string]> = [
     [{ op: "no-such-op" }, `${where} names op no-such-op, which spec/engine/ops.json does not catalogue`],
     [{ op: "steal-random-card" }, `${where} names op steal-random-card, which is planned; only implemented or blocked ops can be authored`],
-    [{ use: "controlled-pawn-arrives" }, `${where} is a {use} behaviour reference, which the loaders do not expand yet (T-DATA-012)`],
+    [{ op: "sequence", params: { steps: [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }] } }, `${where} steps[0] is a {use} behaviour reference inside an effect node; the loaders expand references only at block slots and card effects (T-DATA-012)`],
     [{ op: "area-attack", trigger: "inCybernet" }, `${where} block slot effect node op area-attack must not carry a trigger`],
     [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack has a target selector, which the engines do not support yet`],
     [{ op: "area-attack", when: { test: "always" } }, `${where} op area-attack has a when condition always, but spec/engine/ops.json catalogues no such predicate`],
@@ -292,3 +292,64 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
   expect(cardErrors).toEqual([`${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 op place-pawn param trigger is not a card descriptor field`]);
 });
 
+
+test("ops catalog: the behaviours library is consistent and its examples expand (T-DATA-012)", () => {
+  expect(behaviourErrors(base)).toEqual([]);
+  const libraryText = base(BEHAVIOURS_PATH)!;
+  type Library = { behaviours: Array<Record<string, unknown> & { id: string; with: Record<string, unknown>; examples: Array<{ with: Record<string, unknown>; expands: Record<string, unknown> }> }> };
+  const after = (edit: (library: Library) => void): string[] => {
+    const library = JSON.parse(libraryText) as Library;
+    edit(library);
+    return behaviourErrors(overlayReader(base, { [BEHAVIOURS_PATH]: canonical(library) }));
+  };
+  const at = (id: string) => `${BEHAVIOURS_PATH}: behaviour ${id}`;
+  const sacrifice = (library: Library) => library.behaviours.find((entry) => entry.id === "sacrifice-per-player")!;
+  expect(behaviourErrors(overlayReader(base, { [BEHAVIOURS_PATH]: undefined }))).toEqual([`missing ${BEHAVIOURS_PATH}`]);
+  expect(after((library) => { sacrifice(library).bogus = 1; })).toEqual([`${BEHAVIOURS_PATH}: json: unknown field "bogus"`]);
+  expect(after((library) => { library.behaviours.push({ ...sacrifice(library) }); })).toEqual([`${BEHAVIOURS_PATH}: duplicate behaviour "sacrifice-per-player"`]);
+  expect(after((library) => { sacrifice(library).with = { type: "object", properties: { minimumControlledPawns: { anyOf: [] } } }; })).toEqual([
+    `${at("sacrifice-per-player")} with.properties.minimumControlledPawns uses unsupported schema keyword anyOf`,
+    `${at("sacrifice-per-player")} with must be an object schema with additionalProperties false`,
+  ]);
+  expect(after((library) => { (sacrifice(library).with.required as string[]).push("amount"); })).toContain(`${at("sacrifice-per-player")} with requires undeclared property amount`);
+  expect(after((library) => { sacrifice(library).effect = { kind: "sacrifice-per-player", amount: { $with: "amount" }, minimumControlledPawns: { $with: "minimumControlledPawns" } }; })).toContain(`${at("sacrifice-per-player")} effect.amount names undeclared with property amount`);
+  expect(after((library) => { sacrifice(library).effect = { kind: "sacrifice-per-player", amount: 1, minimumControlledPawns: { $with: "minimumControlledPawns", default: 2 } }; })).toContain(`${at("sacrifice-per-player")} effect.minimumControlledPawns must be {"$with": name} alone`);
+  expect(after((library) => { sacrifice(library).examples[0]!.expands.amount = 2; })).toEqual([
+    `${at("sacrifice-per-player")} example 0 expands on block to {"amount":1,"kind":"sacrifice-per-player","minimumControlledPawns":2}, not its expands`,
+  ]);
+  expect(after((library) => { sacrifice(library).examples[0]!.with = { minimumControlledPawns: 0 }; sacrifice(library).examples[0]!.expands.minimumControlledPawns = 0; })).toEqual([
+    `${at("sacrifice-per-player")} example 0 with: $.minimumControlledPawns must be >= 1`,
+    `${at("sacrifice-per-player")} example 0 expands is not a valid block effect: $ must match exactly one schema variant (matched 0)`,
+  ]);
+  expect(after((library) => { sacrifice(library).examples[0]!.with = {}; })).toContain(`${at("sacrifice-per-player")} example 0 does not expand on block: behaviour "sacrifice-per-player" at example 0 is missing with key "minimumControlledPawns"`);
+  expect(after((library) => { sacrifice(library).rules = ["SR-BOARD-999"]; })).toEqual([`${at("sacrifice-per-player")} cites rule SR-BOARD-999, which no registered rule module declares`]);
+});
+
+test("ops catalog: spec/data {use} references expand like the loaders and are checked as effects (T-DATA-012)", () => {
+  const blocksPath = "spec/data/speedrunners/blocks.json", cardsPath = "spec/data/speedrunners/action-cards.json";
+  const withBlockEffect = (id: string, slot: string, effect: unknown): Record<string, string> => {
+    const blocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
+    blocks.blocks.find((entry) => entry.id === id)!.effects = { [slot]: effect };
+    return { [blocksPath]: canonical(blocks) };
+  };
+  // The canonical Electromagnetic Pulse and Cleaner B effects, written as references, check exactly as authored.
+  expect(errorsAfter(() => {}, withBlockEffect("electromagnetic-pulse", "inCybernet", { use: "sacrifice-per-player", with: { minimumControlledPawns: 2 } }))).toEqual([]);
+  expect(errorsAfter(() => {}, withBlockEffect("cleaner-b", "underControl", { use: "controlled-pawn-arrives", with: { pawn: "cleaner-b" }, text: "Cleaner B arrives." }))).toEqual([]);
+  const where = `${OPS_CATALOG_PATH}: ${blocksPath} block electromagnetic-pulse inCybernet`;
+  expect(errorsAfter(() => {}, withBlockEffect("electromagnetic-pulse", "inCybernet", { use: "sacrifice-per-player", with: { minimumControlledPawns: 0 } }))).toEqual([
+    `${where} with does not match behaviour sacrifice-per-player: $.minimumControlledPawns must be >= 1`,
+    `${where} does not match op sacrifice-per-player params: $.minimumControlledPawns must be >= 1`,
+  ]);
+  expect(errorsAfter(() => {}, withBlockEffect("electromagnetic-pulse", "inCybernet", { use: "no-such-behaviour" }))).toEqual([
+    `${OPS_CATALOG_PATH}: unknown behaviour "no-such-behaviour" at ${blocksPath} block electromagnetic-pulse inCybernet`,
+  ]);
+  // The expansion is held to the slot binding: controller placement is bound on underControl only.
+  expect(errorsAfter(() => {}, withBlockEffect("cleaner-b", "inCybernet", { use: "controlled-pawn-arrives", with: { pawn: "cleaner-b" } }))).toContain(
+    `${OPS_CATALOG_PATH}: ${blocksPath} block cleaner-b inCybernet effect kind place-controlled-pawn is not bound on inCybernet`,
+  );
+  const cards = JSON.parse(base(cardsPath)!) as { cards: Array<{ id: string; effects?: unknown[] }> };
+  cards.cards.find((entry) => entry.id === "move-1")!.effects = [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }];
+  expect(errorsAfter(() => {}, { [cardsPath]: canonical(cards) })).toEqual([
+    `${OPS_CATALOG_PATH}: behaviour "controlled-pawn-arrives" at ${cardsPath} card move-1 effect 0 does not apply to card effects`,
+  ]);
+});

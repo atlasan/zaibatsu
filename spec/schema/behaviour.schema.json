@@ -1,0 +1,45 @@
+{
+  "$comment": "A named reusable effect (ADR-0027, T-DATA-012). Content references it as {\"use\": id, \"with\": {...}} in a block slot or a card effect; both loaders expand the reference on the raw JSON tree before typed decode, so the engines never see it. tools/ops-lib.ts behaviourErrors checks the with schemas, the $with names, the examples and every use site.",
+  "title": "Behaviour",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "summary", "surfaces", "with", "effect", "examples"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "summary": { "type": "string", "minLength": 1 },
+    "surfaces": {
+      "description": "The effect sites that may reference the behaviour: block slots (inCybernet, underControl) and card effects.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["block", "card"] }
+    },
+    "with": {
+      "description": "Schema (schema-lib subset, an object with additionalProperties false) of the reference's with values. The loaders check only its required keys and property names; the spec gate checks the types.",
+      "type": "object"
+    },
+    "effect": {
+      "description": "The expanded effect: a legacy {kind, ...} descriptor or an effect vocabulary node. A {\"$with\": name} object anywhere in it is replaced by that with value (whole-value substitution; an absent optional value drops the property).",
+      "type": "object"
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["with", "expands"],
+        "properties": {
+          "with": { "type": "object" },
+          "expands": { "type": "object" }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(SR|SH)-[A-Z]+-[0-9]{3}$" }
+    },
+    "provisional": { "const": true }
+  }
+}

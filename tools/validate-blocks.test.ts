@@ -1,5 +1,7 @@
 import {test,expect} from "bun:test";
-import {blockSourceErrors,controlCardSourceErrors} from "./validate-blocks.ts";
+import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks} from "./validate-blocks.ts";
+import {loadBehaviours} from "../impl/ts/src/data/behaviours.ts";
+import {findSpecDir} from "../impl/ts/src/data/index.ts";
 import blocks from "../spec/data/speedrunners/blocks.json";
 import pawns from "../spec/data/speedrunners/pawns.json";
 import cards from "../spec/data/speedrunners/control-cards.json";
@@ -81,4 +83,18 @@ test("block checks read zones and entrances from the block's declared layout",()
  // Rotating the entrance map in the layout must change the expected boundaries.
  const rotated=structuredClone(layouts.layouts);rotated[0]!.edges=rotated[0]!.edges.map((e:any,i:number,all:any[])=>({...e,zoneId:all[(i+1)%6].zoneId}));
  expect(blockSourceErrors([b],pawns.pawns,cards.controlCards,rotated).join(" ")).toContain("boundaries must match");
+});
+
+test("source rules see {use} references expanded, so a reference to an invalid placement fails like its descriptor",()=>{
+ // T-DATA-012: a reference has no kind, so the rules must run on the loaders' expansion, not on the authored reference.
+ const library=loadBehaviours(findSpecDir()),original:any=blocks.blocks.find(b=>b.id==="cleaner-b")!;
+ const withRef=(pawn:string)=>({...structuredClone(original),effects:{underControl:{use:"controlled-pawn-arrives",with:{pawn}}}});
+ const good=expandedSourceBlocks([withRef("cleaner-b")],library);
+ expect(good.errors).toEqual([]);expect(good.blocks[0].effects.underControl).toEqual(original.effects.underControl);expect(blockSourceErrors(good.blocks,pawns.pawns,cards.controlCards)).toEqual([]);
+ const descriptor={...structuredClone(original),effects:{underControl:{kind:"place-controlled-pawn",target:"cracker"}}},authored=withRef("cracker");
+ const bad=expandedSourceBlocks([authored],library);
+ expect(blockSourceErrors(bad.blocks,pawns.pawns,cards.controlCards)).toEqual(blockSourceErrors([descriptor],pawns.pawns,cards.controlCards));
+ expect(blockSourceErrors(bad.blocks,pawns.pawns,cards.controlCards).join(" ")).toContain("controlled placement");
+ expect(authored.effects.underControl).toEqual({use:"controlled-pawn-arrives",with:{pawn:"cracker"}});
+ expect(expandedSourceBlocks([{...structuredClone(original),effects:{underControl:{use:"no-such-behaviour"}}}],library).errors).toEqual([`cleaner-b: unknown behaviour "no-such-behaviour" at blocks[0].effects.underControl`]);
 });

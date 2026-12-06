@@ -6,10 +6,11 @@ import {modeBonusSupplyErrors} from "./validate-bonus.ts";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import {blockSourceErrors,controlCardSourceErrors} from "./validate-blocks.ts";
+import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks} from "./validate-blocks.ts";
+import {parseBehaviours,type Behaviour} from "../impl/ts/src/data/behaviours.ts";
 import { allowComment, collectionSchema, schemaErrors, type Schema } from "./schema-lib.ts";
 import { loadRecipes, recipeErrors } from "./ingest-lib.ts";
-import { opsCatalogErrors } from "./ops-lib.ts";
+import { BEHAVIOUR_SCHEMA_PATH, BEHAVIOURS_PATH, behaviourErrors, opsCatalogErrors, repoReader } from "./ops-lib.ts";
 
 type Json = Record<string, unknown>;
 const root = resolve(import.meta.dir, "..");
@@ -72,6 +73,7 @@ const modeSchema = readJson(join(root, "spec/schema/mode.schema.json"));
 const controlCardSchema = readJson(join(root, "spec/schema/control-card.schema.json"));
 const threatSchema = readJson(join(root, "spec/schema/threat.schema.json"));
 const missionCardSchema = readJson(join(root, "spec/schema/mission-card.schema.json"));
+const behaviourSchema = readJson(join(root, BEHAVIOUR_SCHEMA_PATH));
 const inventory = readJson(join(root, "spec/inventory.json"));
 const transcriptPaths = [
   "DOCS/rules/transcripts/README.md",
@@ -243,6 +245,16 @@ for (const expansion of ["speedrunners", "shadowraiders"]) {
   }
 }
 
+// The shared behaviours library (T-DATA-012) follows the same id rule as the expansion collections.
+{
+  const ids = new Set<string>();
+  for (const record of (readJson(join(root, BEHAVIOURS_PATH)).behaviours as Json[] | undefined) ?? []) {
+    if (!validId(record.id) || ids.has(record.id)) fail(`shared/behaviours.json has invalid or duplicate record id ${String(record.id)}`);
+    if (typeof record.id === "string") ids.add(record.id);
+  }
+}
+
+validateFileAgainstSchema(join(root, BEHAVIOURS_PATH), collectionSchema("behaviours", behaviourSchema), "shared/behaviours.json");
 validateFileAgainstSchema(join(root, "spec/data/speedrunners/blocks.json"), collectionSchema("blocks", blockSchema), "speedrunners/blocks.json");
 validateFileAgainstSchema(join(root, "spec/data/speedrunners/pawns.json"), collectionSchema("pawns", pawnSchema), "speedrunners/pawns.json");
 validateFileAgainstSchema(join(root, "spec/data/speedrunners/action-cards.json"), collectionSchema("cards", actionCardSchema), "speedrunners/action-cards.json");
@@ -253,9 +265,14 @@ validateFileAgainstSchema(join(root, "spec/data/shadowraiders/control-cards.json
 validateFileAgainstSchema(join(root, "spec/data/shadowraiders/modes.json"), collectionSchema("modes", modeSchema), "shadowraiders/modes.json");
 validateFileAgainstSchema(join(root, "spec/data/shadowraiders/threats.json"), collectionSchema("threats", threatSchema), "shadowraiders/threats.json");
 validateFileAgainstSchema(join(root, "spec/data/shadowraiders/missions.json"), collectionSchema("missions", missionCardSchema), "shadowraiders/missions.json");
-for(const error of blockSourceErrors((readJson(join(root,"spec/data/speedrunners/blocks.json")).blocks as Json[])??[],(readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
+// Source rules run on the blocks as the loaders see them: {use} references expanded (T-DATA-012).
+const sourceBehaviours=(()=>{try{return parseBehaviours(readJson(join(root,BEHAVIOURS_PATH)));}catch{return new Map<string,Behaviour>();}})(); // behaviourErrors reports a malformed library
+const sourceBlocks=expandedSourceBlocks((readJson(join(root,"spec/data/speedrunners/blocks.json")).blocks as Json[])??[],sourceBehaviours);
+for(const error of sourceBlocks.errors) fail(`speedrunners/blocks.json: ${error}`);
+for(const error of blockSourceErrors(sourceBlocks.blocks,(readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
 for(const error of controlCardSourceErrors((readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
 for (const error of opsCatalogErrors(root)) fail(error);
+for (const error of behaviourErrors(repoReader(root))) fail(error);
 
 // The knowledge layer is the canonical cross-reference index across sources, assets, data, and docs.
 if (knowledgeTaxonomy.taxonomyVersion !== 1) fail("spec/knowledge/taxonomy.json must declare taxonomyVersion 1");
@@ -347,6 +364,9 @@ const speedrunnersLoaderFiles = [
   join(root, "spec/schema/pawn.schema.json"),
   join(root, "spec/schema/action-card.schema.json"),
   join(root, "spec/schema/mode.schema.json"),
+  // Both loaders read the shared behaviours library for every expansion (T-DATA-012).
+  join(root, BEHAVIOURS_PATH),
+  join(root, BEHAVIOUR_SCHEMA_PATH),
 ];
 if (speedrunnersLoaderFiles.every((path) => existsSync(path))) {
   validationManifestEntries.push(buildValidationManifestEntry("speedrunners", speedrunnersLoaderFiles));
@@ -354,7 +374,8 @@ if (speedrunnersLoaderFiles.every((path) => existsSync(path))) {
 
 validationManifestEntries.push(buildValidationManifestEntry("shadowraiders", [
   join(root,"spec/data/shadowraiders/threats.json"),join(root,"spec/data/shadowraiders/missions.json"),join(root,"spec/data/shadowraiders/control-cards.json"),join(root,"spec/data/shadowraiders/modes.json"),
-  join(root,"spec/schema/threat.schema.json"),join(root,"spec/schema/mission-card.schema.json"),join(root,"spec/schema/control-card.schema.json"),join(root,"spec/schema/mode.schema.json")
+  join(root,"spec/schema/threat.schema.json"),join(root,"spec/schema/mission-card.schema.json"),join(root,"spec/schema/control-card.schema.json"),join(root,"spec/schema/mode.schema.json"),
+  join(root,BEHAVIOURS_PATH),join(root,BEHAVIOUR_SCHEMA_PATH)
 ]));
 // Every promotion target declared by an ingest recipe is held to its declared schema once the file exists, and
 // must be wired into the validation manifest (and therefore the loaders) so imported records are never dead data.

@@ -7,6 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts";
+import { expandBehaviourEntry, parseBehaviours, type Behaviour, type BehaviourLibrary, type BehaviourSurface } from "../impl/ts/src/data/behaviours.ts";
 
 export const OPS_CATALOG_PATH = "spec/engine/ops.json";
 export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
@@ -19,6 +20,10 @@ export const VOCABULARY_EMBEDDINGS = [
 ] as const;
 /** The ordered whole-block constructor validator lists each mirror runs for every block (T-DATA-007); both follow the catalog blockValidatorOrder (T-DATA-008). */
 export const BLOCK_VALIDATION_PATHS = { go: "impl/go/internal/engine/block_validation.go", ts: "impl/ts/src/engine/block-validation.ts" } as const;
+
+/** The shared behaviours library (T-DATA-012), expanded by both loaders, and the schema of one behaviour. */
+export const BEHAVIOURS_PATH = "spec/data/shared/behaviours.json";
+export const BEHAVIOUR_SCHEMA_PATH = "spec/schema/behaviour.schema.json";
 
 /** Returns a repository file's text, or undefined when it does not exist. */
 export type FileReader = (path: string) => string | undefined;
@@ -272,7 +277,9 @@ interface NodeContext { read: FileReader; catalog: Catalog; ops: Map<string, Cat
 export function nodeErrors(context: NodeContext, node: unknown, parent?: CatalogOp): string[] {
   const { read, catalog, ops, surface, trigger, record, where } = context;
   if (!isObject(node)) return [`${where} must be an effect node object`];
-  if ("use" in node) return [`${where} is a {use} behaviour reference, which the loaders do not expand yet (T-DATA-012)`];
+  // The loaders expand {use} references only at block slots and card effects (T-DATA-012); a top-level reference
+  // is expanded by useSite before this check, so one seen here sits inside a node (a composer step).
+  if ("use" in node) return [`${where} is a {use} behaviour reference inside an effect node; the loaders expand references only at block slots and card effects (T-DATA-012)`];
   // Shape first, against spec/schema/effect.schema.json: the slot schemas check only a top-level node and the
   // sequence params schema types a step as a bare object, so a composer step reaches this check unvalidated.
   const shape = effectNodeShapeErrors(read, node);
@@ -306,6 +313,96 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
   const fields = nodeParamFieldNames(read, surface);
   for (const name of Object.keys(params)) if (!fields.has(name)) errors.push(`${where} op ${id} param ${name} is not a ${surface} descriptor field`);
   if (op.validator) errors.push(`${where} op ${id} is policed by a whole-block validator and cannot be authored as an effect node yet`);
+  return errors;
+}
+
+/** The behaviours library through `read`; undefined when it is missing or malformed (behaviourErrors reports it). */
+function readBehaviours(read: FileReader): Map<string, Behaviour> | undefined {
+  const text = read(BEHAVIOURS_PATH);
+  if (text === undefined) return undefined;
+  try { return parseBehaviours(JSON.parse(text)); } catch { return undefined; }
+}
+
+/**
+ * One spec/data effect site (T-DATA-012): a {use} reference must name a known behaviour that applies to the
+ * site's surface, with values matching the behaviour's with schema, and expand as the loaders expand it. Returns
+ * the effect to check further (the expansion, the authored value itself when it is no reference, or undefined
+ * when the reference cannot be expanded).
+ */
+function useSite(library: BehaviourLibrary, authored: unknown, surface: BehaviourSurface, where: string): { errors: string[]; effect: unknown } {
+  if (!isObject(authored) || !("use" in authored)) return { errors: [], effect: authored };
+  const errors: string[] = [];
+  const behaviour = typeof authored.use === "string" ? library.get(authored.use) : undefined;
+  if (behaviour && isObject(authored.with)) for (const error of schemaErrors(authored.with, behaviour.with)) errors.push(`${where} with does not match behaviour ${behaviour.id}: ${error}`);
+  try {
+    return { errors, effect: expandBehaviourEntry(authored, library, surface, where) };
+  } catch (error) {
+    return { errors: [...errors, (error as Error).message], effect: undefined };
+  }
+}
+
+/** Every {"$with"} object under `value`, with its JSON path. */
+function withReferences(value: unknown, path: string): Array<{ path: string; ref: Json }> {
+  if (Array.isArray(value)) return value.flatMap((item, index) => withReferences(item, `${path}[${index}]`));
+  if (!isObject(value)) return [];
+  if ("$with" in value) return [{ path, ref: value }];
+  return Object.entries(value).flatMap(([key, item]) => withReferences(item, `${path}.${key}`));
+}
+
+/** The effect schema of a surface: the block slot effect or the action-card effect, with its schema's $defs. */
+function surfaceEffectSchema(read: FileReader, surface: BehaviourSurface): Schema | undefined {
+  const [path, ref] = surface === "block" ? ["spec/schema/block.schema.json", "#/$defs/effect"] : ["spec/schema/action-card.schema.json", "#/$defs/cardEffect"];
+  const text = read(path);
+  return text === undefined ? undefined : { $ref: ref, $defs: (JSON.parse(text) as Json).$defs };
+}
+
+const sameJson = (a: unknown, b: unknown): boolean => JSON.stringify(sortedJson(a)) === JSON.stringify(sortedJson(b));
+function sortedJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedJson);
+  if (!isObject(value)) return value;
+  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortedJson(value[key])]));
+}
+
+/**
+ * Problems with the shared behaviours library (T-DATA-012), beyond its schema (validate-spec binds
+ * behaviour.schema.json): the loaders' strict parse (unknown fields, unique ids); each with schema stays in the
+ * schema-lib subset, is an object schema with additionalProperties false and requires only declared properties;
+ * every {"$with"} names a declared with property and is the only key of its object; rules exist in a registered rule
+ * module; and every example's with matches the with schema and expands, on each surface, to its `expands`, which
+ * is a valid effect for that surface. Use sites in spec/data are checked by checkOpsCatalog.
+ */
+export function behaviourErrors(read: FileReader): string[] {
+  const text = read(BEHAVIOURS_PATH);
+  if (text === undefined) return [`missing ${BEHAVIOURS_PATH}`];
+  let library: Map<string, Behaviour>;
+  try { library = parseBehaviours(JSON.parse(text)); } catch (error) { return [`${BEHAVIOURS_PATH}: ${(error as Error).message}`]; }
+  const errors: string[] = [];
+  const ruleIds = registeredRuleIds(read);
+  for (const behaviour of library.values()) {
+    const where = `${BEHAVIOURS_PATH}: behaviour ${behaviour.id}`;
+    const schema = isObject(behaviour.with) ? behaviour.with : {};
+    for (const error of subsetKeywordErrors(schema, "with")) errors.push(`${where} ${error}`);
+    if (schema.type !== "object" || schema.additionalProperties !== false) errors.push(`${where} with must be an object schema with additionalProperties false`);
+    const properties = new Set(isObject(schema.properties) ? Object.keys(schema.properties) : []);
+    for (const key of Array.isArray(schema.required) ? schema.required : []) if (!properties.has(String(key))) errors.push(`${where} with requires undeclared property ${String(key)}`);
+    for (const { path, ref } of withReferences(behaviour.effect, "effect")) {
+      if (Object.keys(ref).length !== 1 || typeof ref.$with !== "string") errors.push(`${where} ${path} must be {"$with": name} alone`);
+      else if (!properties.has(ref.$with)) errors.push(`${where} ${path} names undeclared with property ${ref.$with}`);
+    }
+    for (const rule of behaviour.rules ?? []) if (!ruleIds.has(rule)) errors.push(`${where} cites rule ${rule}, which no registered rule module declares`);
+    behaviour.examples.forEach((example, index) => {
+      const at = `${where} example ${index}`;
+      for (const error of schemaErrors(example.with, schema)) errors.push(`${at} with: ${error}`);
+      for (const surface of behaviour.surfaces) {
+        let expanded: unknown;
+        try { expanded = expandBehaviourEntry({ use: behaviour.id, with: example.with }, library, surface, `example ${index}`); }
+        catch (error) { errors.push(`${at} does not expand on ${surface}: ${(error as Error).message}`); continue; }
+        if (!sameJson(expanded, example.expands)) errors.push(`${at} expands on ${surface} to ${JSON.stringify(expanded)}, not its expands`);
+        const effectSchema = surfaceEffectSchema(read, surface);
+        for (const error of effectSchema ? schemaErrors(example.expands, effectSchema) : [`missing the ${surface} effect schema`]) errors.push(`${at} expands is not a valid ${surface} effect: ${error}`);
+      }
+    });
+  }
   return errors;
 }
 
@@ -443,6 +540,9 @@ export function checkOpsCatalog(read: FileReader): string[] {
     for (const error of vectorErrors(read, op, catalog)) fail(error);
   }
 
+  // {use} references in spec/data are expanded as the loaders expand them, then checked like authored effects.
+  const behaviours = readBehaviours(read) ?? new Map<string, Behaviour>();
+
   // Every block effect in spec/data is typed (the engines reject string-form ids outside the
   // provisional-v1 fixture, T-DATA-009), bound on its slot and matches its op's params.
   const bindings = new Map(catalog.bindings.map((binding) => [bindingKey(binding), binding]));
@@ -452,11 +552,14 @@ export function checkOpsCatalog(read: FileReader): string[] {
     if (blocksText === undefined) continue;
     for (const block of ((JSON.parse(blocksText) as { blocks?: Json[] }).blocks ?? [])) {
       const effects = isObject(block.effects) ? block.effects : {};
-      for (const [trigger, effect] of Object.entries(effects)) {
+      for (const [trigger, authored] of Object.entries(effects)) {
         const where = `${path} block ${String(block.id)} ${trigger}`;
-        if (typeof effect === "string") { fail(`${where} is a legacy string-form effect id, rejected outside the provisional-v1 fixture`); continue; }
+        if (typeof authored === "string") { fail(`${where} is a legacy string-form effect id, rejected outside the provisional-v1 fixture`); continue; }
+        const site = useSite(behaviours, authored, "block", where);
+        for (const error of site.errors) fail(error);
+        const effect = site.effect;
         if (!isObject(effect)) continue;
-        if ("op" in effect || "use" in effect) {
+        if ("op" in effect) {
           for (const error of nodeErrors({ read, catalog, ops, surface: "block", trigger, record: String(block.id), where }, effect)) fail(error);
           continue;
         }
@@ -480,10 +583,13 @@ export function checkOpsCatalog(read: FileReader): string[] {
     const cardsText = cardSurface ? read(path) : undefined;
     if (cardsText === undefined) continue;
     for (const card of ((JSON.parse(cardsText) as { cards?: Json[] }).cards ?? [])) {
-      for (const [index, effect] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
-        if (!isObject(effect)) continue;
+      for (const [index, authored] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
         const where = `${path} card ${String(card.id)} effect ${index}`;
-        if ("op" in effect || "use" in effect) {
+        const site = useSite(behaviours, authored, "card", where);
+        for (const error of site.errors) fail(error);
+        const effect = site.effect;
+        if (!isObject(effect)) continue;
+        if ("op" in effect) {
           const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
           for (const error of nodeErrors({ read, catalog, ops, surface: "card", trigger, record: String(card.id), where }, effect)) fail(error);
           continue;

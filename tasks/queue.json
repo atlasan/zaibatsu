@@ -55,6 +55,10 @@
       "sha256": "f75fc1c7ef66c5632064fce3b593a8d84b740d6f07206e95b7b94e7d1265b471"
     },
     {
+      "path": "spec/data/shared/behaviours.json",
+      "sha256": "9687a1b6094f4546d3a281b6bdf55e39b665315c8234160cfd1e5b8789a9a1c6"
+    },
+    {
       "path": "spec/data/speedrunners/action-cards.json",
       "sha256": "6a835a67b5a4faeca4fd6e3b40a1a75b9383f325167010cd5823892ac54cedf0"
     },

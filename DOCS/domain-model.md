@@ -261,6 +261,8 @@ mode register. `GameData` additionally exposes optional control cards, threats,
 missions, and mode collections so both mirrors can consume complete structured
 content as it is transcribed. Inventory verification does not imply that every
 effect is executable; that status remains governed by `DOCS/parity.md`.
+`GameData` holds no behaviours library: `{use, with}` references are expanded
+by the loaders before typed decode and are never stored (see "Behaviours").
 
 Executable placement effects are also bounded by the effect-op registry. A
 block may enter official content, or be drawn by Search, only when it has no
@@ -573,10 +575,17 @@ Ownership: `spec/engine/ops.json` changes together with both mirrors' op files. 
 ## Effect vocabulary
 
 T-DATA-011 (ADR-0027 addendum). A block slot or a card effect is either a legacy descriptor `{kind, ...}` or an **effect node** `{op, trigger?, when?, target?, params?, text?}` (`spec/schema/effect.schema.json`, copied byte-identically into the block and action-card schemas). No canonical record authors a node yet.
-- **Grammar**: `op` names a catalogued op by id; `params` are that op's params (for a primitive, only the catalog params of that op other than `trigger`, each a field of its legacy descriptor on that surface, never 0, false or ""; an integer may be written as any integral JSON number); `text` is display text; `trigger` is a card node's trigger and is absent on a block slot node and on a composer step. A `{use, with}` behaviour reference is part of the grammar but is expanded by the loaders (T-DATA-012); one that reaches typed decoding is an error.
+- **Grammar**: `op` names a catalogued op by id; `params` are that op's params (for a primitive, only the catalog params of that op other than `trigger`, each a field of its legacy descriptor on that surface, never 0, false or ""; an integer may be written as any integral JSON number); `text` is display text; `trigger` is a card node's trigger and is absent on a block slot node and on a composer step. A `{use, with}` behaviour reference is part of the grammar but is expanded by the loaders (T-DATA-012, see "Behaviours" below); one that reaches typed decoding is an error.
 - **Selectors** (`target`): `source-controller`, `source-block`, `each-player`, `each-controlled-pawn`, `adjacent-blocks`, `cybernet`. Reserved for composers that iterate (T-DATA-013); a node with a `target` is rejected today, so each op's own default target applies. A legacy pawn or space id stays in `params.target`.
 - **Conditions** (`when`): `{test, params?}` naming a registered predicate. No predicate is registered, so a `when` is rejected today (T-DATA-013).
 - **Resolution**: a primitive node resolves through its op exactly as the legacy descriptor of its binding on that surface would (the engines build that descriptor from the params). A composer resolves its child nodes. `sequence` (`nodeParams: ["steps"]`) runs its steps in order on the same context and stops at the first error; its resolution is `{kind: "sequence", steps}` with the non-nil step resolutions. Callers that emit caller events per resolution kind read its leaves.
 - **Suspension classes**: `never` (resolves in one call) | `pending-choice` (opens a decision answered later) | `batch` (opens a simultaneous off-turn batch). Composer steps must be `never`, because there is no continuation stack yet (T-DATA-024).
 - **Construction**: a node must name a registered op, bound on its surface and slot (primitives), with no `when` or `target`; a primitive owned by a whole-block constructor validator cannot be a node yet, because those validators read the legacy slot descriptor and their ops re-read it when they resolve. Nodes are never Search-eligible and add no placement bonus demand.
+
+## Behaviours
+
+T-DATA-012 (ADR-0027 addendum). A **behaviour** is a named reusable effect in the shared library `spec/data/shared/behaviours.json` (schema `spec/schema/behaviour.schema.json`): an id, a summary, the `surfaces` it may be used on (`block` slots, `card` effects), a `with` schema for its parameters, an `effect` template (a legacy descriptor or an effect node) and documented `examples`.
+- **Reference**: a block slot or a card effect may be written `{use: id, with?: {...}, trigger?, text?}`. `trigger` is allowed on card effects only; `trigger` and `text` override the template's own.
+- **Expansion**: both loaders expand every reference at load time, on the raw JSON, before typed decode: each `{"$with": name}` object in the template is replaced by that `with` value (whole-value substitution; an absent optional value drops its property). The reference must name a known behaviour for its surface, give every required `with` key and no undeclared one, and the expanded effect must not hold another reference. The library is not stored: `GameData` gains no field and the engine never sees `use`. A spec/data directory without the library (the frozen `provisional-v1` corpus) loads with an empty one.
+- **Adoption**: no canonical record uses a reference yet. Rewriting an existing record to use one is accepted only when its feature golden stays byte-identical.
 

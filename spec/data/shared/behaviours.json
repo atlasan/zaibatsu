@@ -1,0 +1,88 @@
+{
+  "$comment": "Named reusable effects referenced by content as {\"use\": id, \"with\": {...}} and expanded by both loaders before typed decode (ADR-0027, T-DATA-012). No canonical record adopts a reference in Phase 4.",
+  "behaviours": [
+    {
+      "id": "sacrifice-per-player",
+      "summary": "Each player with at least N controlled pawns sacrifices one.",
+      "surfaces": [
+        "block"
+      ],
+      "with": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minimumControlledPawns"
+        ],
+        "properties": {
+          "minimumControlledPawns": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "effect": {
+        "kind": "sacrifice-per-player",
+        "amount": 1,
+        "minimumControlledPawns": {
+          "$with": "minimumControlledPawns"
+        }
+      },
+      "examples": [
+        {
+          "with": {
+            "minimumControlledPawns": 2
+          },
+          "expands": {
+            "kind": "sacrifice-per-player",
+            "amount": 1,
+            "minimumControlledPawns": 2
+          }
+        }
+      ],
+      "rules": [
+        "SR-BOARD-011"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "controlled-pawn-arrives",
+      "summary": "On control, the printed pawn enters its printed space under the new controller.",
+      "surfaces": [
+        "block"
+      ],
+      "with": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pawn"
+        ],
+        "properties": {
+          "pawn": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      },
+      "effect": {
+        "kind": "place-controlled-pawn",
+        "target": {
+          "$with": "pawn"
+        }
+      },
+      "examples": [
+        {
+          "with": {
+            "pawn": "cleaner-b"
+          },
+          "expands": {
+            "kind": "place-controlled-pawn",
+            "target": "cleaner-b"
+          }
+        }
+      ],
+      "rules": [
+        "SR-BOARD-014"
+      ]
+    }
+  ]
+}

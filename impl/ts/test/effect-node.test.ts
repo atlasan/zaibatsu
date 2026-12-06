@@ -3,7 +3,8 @@
 import {expect,test} from "bun:test";
 import {existsSync,readFileSync} from "node:fs";
 import {join} from "node:path";
-import {loadDefault} from "../src/data/index.ts";
+import {expandBehaviourEntry,expandBehaviourRefs,loadBehaviours} from "../src/data/behaviours.ts";
+import {findSpecDir,loadDefault} from "../src/data/index.ts";
 import {checkEffectEntry,decodeEffectNode,isEffectNode,UNEXPANDED_BEHAVIOUR} from "../src/domain/effect-node.ts";
 import {repoRoot} from "./ops-catalog-reader.ts";
 
@@ -54,7 +55,9 @@ test("effect node slots keep their form and reject behaviour references",()=>{
 
 test("typed decode drops nothing",()=>{
   // Mirrors TestTypedDecodeDropsNothing: every authored block and action card field of both canonical
-  // expansions survives loading (the TS loader may only add derived fields such as boundarySpaces).
+  // expansions, after behaviour expansion (T-DATA-012), survives loading (the TS loader may only add derived
+  // fields such as boundarySpaces), and every behaviour example expansion passes the loader's effect checks intact.
+  const behaviours=loadBehaviours(findSpecDir());
   const leafPaths=(value:unknown,path:string,out:Set<string>):Set<string>=>{
     if(Array.isArray(value))value.forEach((item,index)=>leafPaths(item,`${path}[${index}]`,out));
     else if(typeof value==="object" && value!==null)for(const [key,item] of Object.entries(value))leafPaths(item,`${path}.${key}`,out);
@@ -66,7 +69,7 @@ test("typed decode drops nothing",()=>{
     if(!existsSync(join(dir,"blocks.json")))continue; // an expansion bundle still being authored
     const gd=loadDefault(expansion);
     for(const [file,key,loaded] of [["blocks.json","blocks",gd.blocks],["action-cards.json","cards",gd.cards]] as const){
-      const raw=(JSON.parse(readFileSync(join(dir,file),"utf8")) as Record<string,unknown[]>)[key]!;
+      const raw=expandBehaviourRefs(JSON.parse(readFileSync(join(dir,file),"utf8")) as Record<string,unknown[]>,behaviours)[key]!;
       raw.forEach((record,index)=>{
         const got=leafPaths(loaded[index],"$",new Set());
         const lost=[...leafPaths(record,"$",new Set())].filter(path=>!got.has(path));
@@ -74,4 +77,11 @@ test("typed decode drops nothing",()=>{
       });
     }
   }
+  for(const behaviour of behaviours.values())behaviour.examples.forEach((example,index)=>{
+    for(const surface of behaviour.surfaces){
+      const effect=expandBehaviourEntry({use:behaviour.id,with:example.with},behaviours,surface,"example");
+      expect(()=>checkEffectEntry(effect)).not.toThrow();
+      expect([behaviour.id,index,surface,effect]).toEqual([behaviour.id,index,surface,example.expands]);
+    }
+  });
 });

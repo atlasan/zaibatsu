@@ -16,6 +16,7 @@ import type {
 } from "../domain/types.ts";
 import { resolveBlockLayouts, type BlockLayout } from "../domain/layout.ts";
 import { checkEffectEntry } from "../domain/effect-node.ts";
+import { expandBehaviourRefs, loadBehaviours, type BehaviourLibrary } from "./behaviours.ts";
 
 type ValidationManifest = {
   manifestVersion: number;
@@ -55,6 +56,16 @@ function readJson<T>(path: string): T {
     return JSON.parse(readFileSync(path, "utf8")) as T;
   } catch (err) {
     throw new Error(`read/parse ${path}: ${(err as Error).message}`);
+  }
+}
+
+/** Reads a blocks.json or action-cards.json file and expands its {use} behaviour references (T-DATA-012). */
+function readExpandedJson<T>(path: string, behaviours: BehaviourLibrary): T {
+  const raw = readJson<T>(path);
+  try {
+    return expandBehaviourRefs(raw, behaviours);
+  } catch (err) {
+    throw new Error(`expand ${path}: ${(err as Error).message}`);
   }
 }
 
@@ -114,11 +125,14 @@ function loadLayouts(specDataDir: string): BlockLayout[] {
 export function loadGameData(specDataDir: string, expansion: string): GameData {
   assertValidatedSpecData(specDataDir, expansion);
   const base = join(specDataDir, expansion);
+  // Behaviours are expanded on the raw tree and not kept: GameData never holds a {use} reference.
+  const behaviours = loadBehaviours(specDataDir);
 
-  const blocks = readJson<{ blocks: Block[] }>(join(base, "blocks.json")).blocks;
+  const blocks = readExpandedJson<{ blocks: Block[] }>(join(base, "blocks.json"), behaviours).blocks;
   const pawns = readJson<{ pawns: Pawn[] }>(join(base, "pawns.json")).pawns;
-  const cards = readJson<{ cards: ActionCard[] }>(
+  const cards = readExpandedJson<{ cards: ActionCard[] }>(
     join(base, "action-cards.json"),
+    behaviours,
   ).cards;
   const mode = readJson<Mode>(join(base, "mode.json"));
 

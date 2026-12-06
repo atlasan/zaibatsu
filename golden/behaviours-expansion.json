@@ -1,0 +1,395 @@
+{
+  "site": "site",
+  "synthetic": {
+    "behaviours": [
+      {
+        "id": "nested",
+        "summary": "References another behaviour.",
+        "surfaces": [
+          "block",
+          "card"
+        ],
+        "with": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "effect": {
+          "op": "sequence",
+          "params": {
+            "steps": [
+              {
+                "use": "sacrifice-per-player",
+                "with": {
+                  "minimumControlledPawns": 2
+                }
+              }
+            ]
+          }
+        },
+        "examples": []
+      },
+      {
+        "id": "listed",
+        "summary": "A card placement with a listed value.",
+        "surfaces": [
+          "card"
+        ],
+        "with": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pawn"
+          ],
+          "properties": {
+            "pawn": {
+              "type": "string"
+            },
+            "extra": {
+              "type": "string"
+            }
+          }
+        },
+        "effect": {
+          "kind": "place-pawn",
+          "target": {
+            "$with": "pawn"
+          },
+          "list": [
+            {
+              "$with": "extra"
+            }
+          ],
+          "text": "Printed."
+        },
+        "examples": []
+      },
+      {
+        "id": "optional",
+        "summary": "An attack whose amount is optional.",
+        "surfaces": [
+          "block"
+        ],
+        "with": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "integer"
+            }
+          }
+        },
+        "effect": {
+          "kind": "area-attack",
+          "amount": {
+            "$with": "amount"
+          }
+        },
+        "examples": []
+      },
+      {
+        "id": "malformed",
+        "summary": "A malformed substitution.",
+        "surfaces": [
+          "block"
+        ],
+        "with": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "effect": {
+          "kind": "area-attack",
+          "amount": {
+            "$with": 1
+          }
+        },
+        "examples": []
+      }
+    ]
+  },
+  "examples": [
+    {
+      "behaviour": "sacrifice-per-player",
+      "example": 0,
+      "surface": "block",
+      "expands": {
+        "amount": 1,
+        "kind": "sacrifice-per-player",
+        "minimumControlledPawns": 2
+      }
+    },
+    {
+      "behaviour": "controlled-pawn-arrives",
+      "example": 0,
+      "surface": "block",
+      "expands": {
+        "kind": "place-controlled-pawn",
+        "target": "cleaner-b"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "legacy descriptor passes through",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "kind": "area-attack",
+        "amount": 2
+      },
+      "expands": {
+        "kind": "area-attack",
+        "amount": 2
+      }
+    },
+    {
+      "name": "card override of trigger and text",
+      "library": "synthetic",
+      "surface": "card",
+      "entry": {
+        "use": "listed",
+        "with": {
+          "pawn": "cracker",
+          "extra": "Extra."
+        },
+        "trigger": "end-turn",
+        "text": "Override."
+      },
+      "expands": {
+        "kind": "place-pawn",
+        "list": [
+          "Extra."
+        ],
+        "target": "cracker",
+        "text": "Override.",
+        "trigger": "end-turn"
+      }
+    },
+    {
+      "name": "absent optional value drops its property",
+      "library": "synthetic",
+      "surface": "block",
+      "entry": {
+        "use": "optional"
+      },
+      "expands": {
+        "kind": "area-attack"
+      }
+    },
+    {
+      "name": "present optional value",
+      "library": "synthetic",
+      "surface": "block",
+      "entry": {
+        "use": "optional",
+        "with": {
+          "amount": 2
+        },
+        "text": "Two skulls."
+      },
+      "expands": {
+        "amount": 2,
+        "kind": "area-attack",
+        "text": "Two skulls."
+      }
+    },
+    {
+      "name": "unknown behaviour",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "no-such-behaviour"
+      },
+      "error": "unknown behaviour \"no-such-behaviour\" at site"
+    },
+    {
+      "name": "unknown reference key",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": {
+          "minimumControlledPawns": 2
+        },
+        "params": {},
+        "kind": "x"
+      },
+      "error": "behaviour reference at site has unknown key \"kind\""
+    },
+    {
+      "name": "reference without an id",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": 7
+      },
+      "error": "behaviour reference at site must name a behaviour id"
+    },
+    {
+      "name": "behaviour on another surface",
+      "library": "canonical",
+      "surface": "card",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": {
+          "minimumControlledPawns": 2
+        }
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site does not apply to card effects"
+    },
+    {
+      "name": "with that is not an object",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": [
+          2
+        ]
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site has a with that is not an object"
+    },
+    {
+      "name": "missing with key",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player"
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site is missing with key \"minimumControlledPawns\""
+    },
+    {
+      "name": "unknown with key",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": {
+          "minimumControlledPawns": 2,
+          "zeta": 1,
+          "amount": 3
+        }
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site has unknown with key \"amount\""
+    },
+    {
+      "name": "trigger on a block slot",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": {
+          "minimumControlledPawns": 2
+        },
+        "trigger": "on-play"
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site cannot set a trigger on a block slot"
+    },
+    {
+      "name": "empty card trigger",
+      "library": "synthetic",
+      "surface": "card",
+      "entry": {
+        "use": "listed",
+        "with": {
+          "pawn": "cracker",
+          "extra": "e"
+        },
+        "trigger": ""
+      },
+      "error": "behaviour \"listed\" at site has an invalid trigger"
+    },
+    {
+      "name": "text that is not a string",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": {
+          "minimumControlledPawns": 2
+        },
+        "text": 5
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site has an invalid text"
+    },
+    {
+      "name": "nested behaviour reference",
+      "library": "synthetic",
+      "surface": "block",
+      "entry": {
+        "use": "nested"
+      },
+      "error": "nested behaviour reference in behaviour \"nested\" at site"
+    },
+    {
+      "name": "nested reference through a with value",
+      "library": "synthetic",
+      "surface": "card",
+      "entry": {
+        "use": "listed",
+        "with": {
+          "pawn": {
+            "use": "nested"
+          },
+          "extra": "e"
+        }
+      },
+      "error": "nested behaviour reference in behaviour \"listed\" at site"
+    },
+    {
+      "name": "absent with value inside an array",
+      "library": "synthetic",
+      "surface": "card",
+      "entry": {
+        "use": "listed",
+        "with": {
+          "pawn": "cracker"
+        }
+      },
+      "error": "behaviour \"listed\" at site has no with value for \"extra\""
+    },
+    {
+      "name": "malformed substitution",
+      "library": "synthetic",
+      "surface": "block",
+      "entry": {
+        "use": "malformed"
+      },
+      "error": "behaviour \"malformed\" at site has a malformed $with substitution"
+    },
+    {
+      "name": "reference key needing escapes quoted verbatim",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "a\"b": 1
+      },
+      "error": "behaviour reference at site has unknown key \"a\"b\""
+    },
+    {
+      "name": "behaviour id with a control character quoted verbatim",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "bad\tid"
+      },
+      "error": "unknown behaviour \"bad\tid\" at site"
+    },
+    {
+      "name": "with keys ordered by code point",
+      "library": "canonical",
+      "surface": "block",
+      "entry": {
+        "use": "sacrifice-per-player",
+        "with": {
+          "minimumControlledPawns": 2,
+          "😀": 1,
+          "～": 1
+        }
+      },
+      "error": "behaviour \"sacrifice-per-player\" at site has unknown with key \"～\""
+    }
+  ]
+}

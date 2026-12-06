@@ -38,3 +38,12 @@ Status unchanged (accepted). A block slot or card effect may be an **effect node
 3. **Go decodes nodes strictly.** `BlockEffect` / `CardEffect` decode an `op` object into `EffectNode` with unknown fields rejected, so Go's default decoder cannot drop node keys (`TestTypedDecodeDropsNothing`), and reject an unexpanded `use` reference. The TS loader applies the same checks to its raw JSON.
 4. **Fail closed on what cannot be policed.** Construction rejects nodes with `when` (no predicate yet) or a `target` selector, and primitive nodes whose op is owned by a whole-block constructor validator: those validators read the legacy slot descriptor, so they cannot see inside a node, and their ops re-read that descriptor when they resolve. Lifting this needs node-aware validators.
 5. **No content adopts nodes in Phase 4.** Feature goldens stay byte-identical; `golden/op-sequence.json` is the synthetic cross-mirror proof.
+
+## Addendum: behaviours (T-DATA-012)
+
+Status unchanged (accepted). Named reusable effects live in `spec/data/shared/behaviours.json`; content references one as `{use, with, trigger?, text?}` in a block slot or a card effect.
+
+1. **Expanded at load time, on the raw tree.** Both loaders expand references before typed decode, so Go's decoder never drops `use`/`with` and the engines never see a reference; `GameData` keeps no library. An expanded body may not hold another reference.
+2. **Loaders check names, the spec gate checks types.** The loaders check the id, the surface, the required `with` keys and undeclared keys, with identical messages; `tools/ops-lib.ts` checks `with` types against each behaviour's schema, the examples, and every use site's expansion as an authored effect.
+3. **Optional library.** A missing library is an empty one, so the frozen `provisional-v1` corpus loads unchanged without joining the manifest.
+4. **No adoption in Phase 4.** Rewriting a canonical record to use a behaviour is a Phase-5 task per record, accepted only with its feature golden byte-identical.
