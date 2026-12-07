@@ -117,8 +117,11 @@ export function composerStepError(parent:OpDef,step:OpDef):Error|undefined{
   return undefined;
 }
 
-/** Catalog bindings with disposition "delegated": resolved by another engine path (the value names it), never by the op registry. */
-export const DELEGATED_OP_KINDS:ReadonlyMap<string,string>=new Map([["card/gain-target-control","attach"]]);
+/**
+ * Catalog bindings with disposition "delegated": resolved by another engine path (the value names it), never by the op
+ * registry. Empty since T-DATA-023: card gain-target-control, the last one, is bound to its op.
+ */
+export const DELEGATED_OP_KINDS:ReadonlyMap<string,string>=new Map<string,string>();
 
 /** Whether op's (surface, kind) binding lists trigger. */
 export function opBindingAllows(op:OpDef,surface:OpSurface,kind:string,trigger:string):boolean{
@@ -177,7 +180,9 @@ function blockValidatorOwning(id:string):string|undefined{
  * `target` outside the op's selectors (nodeEffect, T-DATA-013); a primitive not bound on the surface, or
  * (block) not bound on the slot; a primitive owned by a whole-block constructor validator, which reads the
  * legacy slot descriptor and so cannot police a node (the ops it owns re-read that descriptor when they
- * resolve); and params the descriptor adapter (nodeEffect) rejects. Throws the same messages as Go
+ * resolve); a primitive bound on card-attach (gain-target-control, T-DATA-023), whose effect resolves only through
+ * the attach path, which reads the legacy card kind, so a node would pass construction and then silently do nothing;
+ * and params the descriptor adapter (nodeEffect) rejects. Throws the same messages as Go
  * validateEffectNode (impl/go/internal/engine/ops_registry.go).
  */
 export function validateEffectNode(surface:OpSurface,trigger:string,node:EffectNode,parent?:OpDef):void{
@@ -198,4 +203,5 @@ export function validateEffectNode(surface:OpSurface,trigger:string,node:EffectN
   if(surface==="block" && !opBindingAllows(op,surface,kind,trigger))throw new Error(`unsupported block effect op "${op.id}" on ${trigger}`);
   const owner=blockValidatorOwning(op.id);
   if(owner)throw new Error(`op "${op.id}" is policed by the whole-block validator ${owner} and cannot be authored as an effect node yet`);
+  if(op.bindings.some(b=>b.surface==="card-attach"))throw new Error(`op "${op.id}" resolves only when its card is attached and cannot be authored as an effect node`);
 }

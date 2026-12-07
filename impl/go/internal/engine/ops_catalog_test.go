@@ -129,7 +129,7 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 // registrySurfaces are the surfaces whose effects dispatch through the op registry. They must equal the
 // catalog surfaces with dispatch "registry" (TestOpRegistrySurfacesMatchCatalogDispatch): a Phase-5
 // surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true, "space-modifier": true, "elimination-prevention": true, "control-marker": true}
+var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true, "space-modifier": true, "elimination-prevention": true, "control-marker": true, "card-attach": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
 	return surface + "/" + kind + "->" + op + "@" + strings.Join(triggers, ",")

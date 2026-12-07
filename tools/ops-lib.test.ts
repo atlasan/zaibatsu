@@ -65,7 +65,8 @@ test("ops catalog: card bindings must match both action-card schema kind sources
     `${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card virus effect 0 kind gain-target-control has no card binding`,
   ]);
   expect(errorsAfter((catalog) => { cardBinding(catalog, "place-pawn").triggers = ["underControl"]; })).toContain(`${OPS_CATALOG_PATH}: binding card/place-pawn trigger underControl is not a card trigger`);
-  expect(errorsAfter((catalog) => { delete cardBinding(catalog, "gain-target-control").owner; })).toEqual([`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must name its owner files`]);
+  // No delegated binding remains (T-DATA-023); the rule is checked on the reconstructed pre-hook catalog.
+  expect(errorsAfter((catalog) => { preCardAttachHook(catalog); delete cardBinding(catalog, "gain-target-control").owner; })).toEqual([`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must name its owner files`]);
   expect(errorsAfter((catalog) => { (catalog as unknown as { surfaces: Array<Record<string, unknown>> }).surfaces[1]!.defaultTrigger = "inCybernet"; })).toContain(`${OPS_CATALOG_PATH}: surface card default trigger inCybernet is not one of its triggers`);
 });
 
@@ -74,7 +75,7 @@ test("ops catalog: spec/data card effects must sit on a bound trigger and match 
   expect(errorsAfter((catalog) => { op(catalog, "place-pawn").data = []; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 uses op place-pawn, whose data list omits cracker`);
   const strict = errorsAfter((catalog) => { op(catalog, "place-pawn").params = { type: "object", additionalProperties: false, properties: { target: { type: "string" } } }; });
   expect(strict).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 does not match op place-pawn params: $.trigger is not allowed`);
-  // The delegated Virus effect is owned by the attach path; its catalog binding alone covers it.
+  // The Virus effect is bound on on-attach only (T-DATA-023: card and card-attach bind it to gain-target-control).
   expect(errorsAfter((catalog) => { cardBinding(catalog, "gain-target-control").triggers = ["on-play"]; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card virus effect 0 kind gain-target-control is not bound on on-attach`);
   expect(errorsAfter((catalog) => { cardBinding(catalog, "place-pawn").disposition = "reserved"; delete cardBinding(catalog, "place-pawn").op; })).toContain(`${OPS_CATALOG_PATH}: spec/data/speedrunners/action-cards.json card cracker effect 0 kind place-pawn is reserved, not dispatched to an op`);
 });
@@ -152,23 +153,43 @@ type Surface = Record<string, unknown> & { id: string; dispatch: string };
 const surfaceOf = (catalog: Catalog, id: string) => (catalog as unknown as { surfaces: Surface[] }).surfaces.find((entry) => entry.id === id)!;
 const at = (catalog: Catalog, surface: string, kind: string) => catalog.bindings.find((entry) => entry.surface === surface && entry.kind === kind)!;
 
+/**
+ * Rewinds a catalog copy to its state before the last Phase-5 surface hook (T-DATA-023): card-attach is a legacy
+ * surface whose one binding names the planned op gain-target-control, and the card binding of that kind is delegated
+ * to the attach path. Every surface now dispatches through the registry and no op is planned, so the legacy,
+ * planned-op and delegated lint rules are exercised on this reconstruction.
+ */
+function preCardAttachHook(catalog: Catalog): void {
+  const owner = { go: "impl/go/internal/engine/attach.go", ts: "impl/ts/src/engine/attach.ts" };
+  Object.assign(surfaceOf(catalog, "card-attach"), { dispatch: "legacy", legacyOwner: owner });
+  at(catalog, "card-attach", "gain-target-control").disposition = "legacy";
+  const card = at(catalog, "card", "gain-target-control");
+  card.disposition = "delegated";
+  delete card.op;
+  card.owner = owner;
+  Object.assign(op(catalog, "gain-target-control"), { status: "planned", handlers: null });
+}
+
 test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are linted (T-DATA-010)", () => {
-  // card-attach stays a legacy surface until its hook (T-DATA-023); control-marker served here until its hook
-  // (T-DATA-022), elimination-prevention (T-DATA-021), space-effect (T-DATA-019) and pawn-phase (T-DATA-018) before it.
-  expect(errorsAfter((catalog) => { delete surfaceOf(catalog, "card-attach").legacyOwner; })).toEqual([`${OPS_CATALOG_PATH}: binding card-attach/gain-target-control is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface card-attach has dispatch legacy and must name its legacyOwner dispatcher files`]);
+  // Every Phase-5 surface hook has landed (card-attach last, T-DATA-023), so these rules run on the reconstructed
+  // pre-hook catalog; control-marker (T-DATA-022), elimination-prevention (T-DATA-021), space-effect (T-DATA-019) and
+  // pawn-phase (T-DATA-018) served here before it.
+  expect(errorsAfter(preCardAttachHook)).toEqual([]);
+  const legacy = (edit: (catalog: Catalog) => void) => (catalog: Catalog) => { preCardAttachHook(catalog); edit(catalog); };
+  expect(errorsAfter(legacy((catalog) => { delete surfaceOf(catalog, "card-attach").legacyOwner; }))).toEqual([`${OPS_CATALOG_PATH}: binding card-attach/gain-target-control is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface card-attach has dispatch legacy and must name its legacyOwner dispatcher files`]);
   // (attach.go also owns the delegated card binding gain-target-control.)
-  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/attach.go": undefined })).toEqual([
+  expect(errorsAfter(preCardAttachHook, { "impl/go/internal/engine/attach.go": undefined })).toEqual([
     `${OPS_CATALOG_PATH}: binding card/gain-target-control owner impl/go/internal/engine/attach.go does not exist`,
     `${OPS_CATALOG_PATH}: surface card-attach legacyOwner impl/go/internal/engine/attach.go does not exist`,
     `${OPS_CATALOG_PATH}: op gain-target-control port legacy file impl/go/internal/engine/attach.go does not exist`,
   ]);
-  expect(errorsAfter((catalog) => { at(catalog, "card", "gain-target-control").op = "gain-target-control"; })).toContain(`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must not name an op`);
-  expect(errorsAfter((catalog) => { at(catalog, "card-attach", "gain-target-control").op = "nope"; })).toContain(`${OPS_CATALOG_PATH}: binding card-attach/gain-target-control names unknown op nope`);
+  expect(errorsAfter(legacy((catalog) => { at(catalog, "card", "gain-target-control").op = "gain-target-control"; }))).toContain(`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must not name an op`);
+  expect(errorsAfter(legacy((catalog) => { at(catalog, "card-attach", "gain-target-control").op = "nope"; }))).toContain(`${OPS_CATALOG_PATH}: binding card-attach/gain-target-control names unknown op nope`);
   // A legacy surface has no registry hook, so nothing on it may dispatch to an op yet.
-  expect(errorsAfter((catalog) => { at(catalog, "card-attach", "gain-target-control").disposition = "op"; at(catalog, "card-attach", "gain-target-control").op = "place-pawn"; })).toEqual(expect.arrayContaining([
+  expect(errorsAfter(legacy((catalog) => { at(catalog, "card-attach", "gain-target-control").disposition = "op"; at(catalog, "card-attach", "gain-target-control").op = "place-pawn"; }))).toEqual(expect.arrayContaining([
     `${OPS_CATALOG_PATH}: binding card-attach/gain-target-control dispatches to an op, but surface card-attach has no registry hook yet (dispatch legacy, surface-hook:card-attach)`,
   ]));
-  expect(errorsAfter((catalog) => { op(catalog, "gain-target-control").handlers = { go: "impl/go/internal/engine/op_gain_target_control.go", ts: "impl/ts/src/engine/op-gain-target-control.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op gain-target-control is planned and must not name handler files (bun tools/scaffold.ts op gain-target-control sets them)`);
+  expect(errorsAfter(legacy((catalog) => { op(catalog, "gain-target-control").handlers = { go: "impl/go/internal/engine/op_gain_target_control.go", ts: "impl/ts/src/engine/op-gain-target-control.ts" }; }))).toContain(`${OPS_CATALOG_PATH}: op gain-target-control is planned and must not name handler files (bun tools/scaffold.ts op gain-target-control sets them)`);
 });
 
 test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-DATA-017)", () => {
@@ -213,6 +234,13 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
   expect(errorsAfter((catalog) => { at(catalog, "control-marker", "place-on-control-card").disposition = "legacy"; })).toEqual(expect.arrayContaining([
     `${OPS_CATALOG_PATH}: binding control-marker/place-on-control-card is legacy, but surface control-marker dispatches through the registry (its hook has landed); bind it to its op`,
   ]));
+  // card-attach is the seventh and last hook (T-DATA-023): the same rules hold for it.
+  expect(errorsAfter((catalog) => { surfaceOf(catalog, "card-attach").legacyOwner = { go: "impl/go/internal/engine/attach.go", ts: "impl/ts/src/engine/attach.ts" }; })).toEqual([
+    `${OPS_CATALOG_PATH}: surface card-attach dispatches through the registry and must not name a legacyOwner`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "card-attach", "gain-target-control").disposition = "legacy"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding card-attach/gain-target-control is legacy, but surface card-attach dispatches through the registry (its hook has landed); bind it to its op`,
+  ]));
   // Flipping the surface back to legacy while its bindings dispatch to ops is the surface-hook error.
   expect(errorsAfter((catalog) => { surfaceOf(catalog, "attach-phase").dispatch = "legacy"; surfaceOf(catalog, "attach-phase").legacyOwner = { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" }; })).toContain(
     `${OPS_CATALOG_PATH}: binding attach-phase/discard-hand dispatches to an op, but surface attach-phase has no registry hook yet (dispatch legacy, surface-hook:attach-phase)`,
@@ -222,19 +250,24 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
 test("ops catalog: planned ports must cover their bindings and name existing legacy files (T-DATA-010)", () => {
   type Port = { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number };
   const port = (catalog: Catalog, id: string) => op(catalog, id).port as Port;
-  // The space-modifier (T-DATA-020), elimination-prevention (T-DATA-021) and control-marker (T-DATA-022) ports landed
-  // with their hooks; the one still-planned port serves here, and a landed port keeps its order as provenance.
-  expect(errorsAfter((catalog) => { port(catalog, "gain-target-control").kinds = ["gain-target-control", "place-on-control-card"]; })).toEqual([
+  // Every port has landed with its hook (card-attach last, T-DATA-023) and keeps its port as provenance, so the
+  // planned-port rules run on the reconstructed pre-hook catalog.
+  const planned = (edit: (catalog: Catalog) => void) => (catalog: Catalog) => { preCardAttachHook(catalog); edit(catalog); };
+  expect(errorsAfter(planned((catalog) => { port(catalog, "gain-target-control").kinds = ["gain-target-control", "place-on-control-card"]; }))).toEqual([
     `${OPS_CATALOG_PATH}: op gain-target-control port kind card-attach/place-on-control-card has no binding naming the op`,
   ]);
   // A reserved binding may name a planned op, but only a binding in that op's port.
-  expect(errorsAfter((catalog) => { at(catalog, "card", "draw-cards").op = "gain-target-control"; })).toEqual([
+  expect(errorsAfter(planned((catalog) => { at(catalog, "card", "draw-cards").op = "gain-target-control"; }))).toEqual([
     `${OPS_CATALOG_PATH}: op gain-target-control binding card/draw-cards names the op but is not in its port`,
   ]);
-  expect(errorsAfter((catalog) => { port(catalog, "gain-target-control").surface = "nowhere"; })).toEqual([
+  expect(errorsAfter(planned((catalog) => { port(catalog, "gain-target-control").surface = "nowhere"; }))).toEqual([
     `${OPS_CATALOG_PATH}: op gain-target-control port names unknown surface nowhere`,
     `${OPS_CATALOG_PATH}: op gain-target-control port kind nowhere/gain-target-control has no binding naming the op`,
     `${OPS_CATALOG_PATH}: op gain-target-control binding card-attach/gain-target-control names the op but is not in its port`,
+  ]);
+  // A landed port is still linted: its kinds must name bindings of the op, and its order stays unique.
+  expect(errorsAfter((catalog) => { port(catalog, "gain-target-control").kinds = ["gain-target-control", "place-on-control-card"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: op gain-target-control port kind card-attach/place-on-control-card has no binding naming the op`,
   ]);
   expect(errorsAfter((catalog) => { port(catalog, "gain-target-control").order = port(catalog, "place-on-control-card").order; })).toEqual([
     `${OPS_CATALOG_PATH}: op gain-target-control port order 13 is not unique`,
@@ -321,7 +354,7 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
   expect(errorsAfter(() => {}, withBlockNode(valid))).toEqual([`${where} uses op sequence, whose data list omits server-farm`, `${where} steps[0] uses op area-attack, whose data list omits server-farm`, `${where} steps[1] uses op place-pawn, whose data list omits server-farm`]);
   const cases: Array<[unknown, string]> = [
     [{ op: "no-such-op" }, `${where} names op no-such-op, which spec/engine/ops.json does not catalogue`],
-    [{ op: "gain-target-control" }, `${where} names op gain-target-control, which is planned; only implemented or blocked ops can be authored`],
+    [{ op: "gain-target-control" }, `${where} op gain-target-control is not bound on the block surface`],
     [{ op: "sequence", params: { steps: [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }] } }, `${where} steps[0] is a {use} behaviour reference inside an effect node; the loaders expand references only at block slots and card effects (T-DATA-012)`],
     [{ op: "area-attack", trigger: "inCybernet" }, `${where} block slot effect node op area-attack must not carry a trigger`],
     [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack takes no target selector`],
@@ -339,6 +372,8 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
     [{ op: "sequence", params: { steps: [{ op: "area-attack", target: "nowhere" }] } }, `${where} steps[0] is not a valid effect node: $.target must be one of "source-controller", "source-block", "each-player", "each-controlled-pawn", "adjacent-blocks", "cybernet"`],
   ];
   for (const [node, want] of cases) expect(errorsAfter(listData, withBlockNode(node))).toContain(want);
+  // No op is planned since T-DATA-023, so the planned-op rule runs on the reconstructed pre-hook catalog.
+  expect(errorsAfter((catalog) => { listData(catalog); preCardAttachHook(catalog); }, withBlockNode({ op: "gain-target-control" }))).toContain(`${where} names op gain-target-control, which is planned; only implemented or blocked ops can be authored`);
   expect(errorsAfter(listData, withBlockNode({ op: "place-pawn", params: { target: "cracker" } }, "underControl"))).toEqual([]);
   const cards = JSON.parse(base(cardsPath)!) as { cards: Array<{ id: string; effects?: unknown[] }> };
   cards.cards.find((entry) => entry.id === "move-1")!.effects = [{ op: "place-pawn", params: { target: "cracker", trigger: "on-play" } }, { op: "sequence", trigger: "end-turn", params: { steps: [{ op: "gain-bonus", params: { amount: 2 } }] } }];

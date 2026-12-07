@@ -11,7 +11,7 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   (TS) require each mirror's op registry to equal it in both directions. They
   compare ops, statuses, hook presence, the registering file, every
   `disposition: "op"` binding with its triggers, and the `delegated` bindings
-  (Go `delegatedOpKinds`, TS `DELEGATED_OP_KINDS`).
+  (Go `delegatedOpKinds`, TS `DELEGATED_OP_KINDS`; none since T-DATA-023).
 - `tools/ops-lib.ts`, called from `bun tools/validate-spec.ts`, checks the
   schema, canonical formatting and sort order. It requires each surface's
   binding kinds to equal the schema enums named in `schemaKinds` (both
@@ -47,7 +47,8 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   - `op`: dispatched to the named op;
   - `reserved`: schema enum only; the engines reject it at construction and
     dispatch (T-DATA-009);
-  - `delegated`: resolved by another engine path;
+  - `delegated`: resolved by another engine path (none since T-DATA-023, when
+    card `gain-target-control` was bound to its op);
   - `legacy`: still on its old dispatcher.
 - **Binding triggers** equal exactly what the kind's constructor validator
   accepts. A kind without a validator lists every surface trigger.
@@ -126,9 +127,11 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   (T-DATA-018), `space-effect` the third (T-DATA-019), `space-modifier`
   the fourth (T-DATA-020; its ops answer continuous queries through
   `OpDef.Query` and resolve no effect), `elimination-prevention` the
-  fifth (T-DATA-021) and `control-marker` the sixth (T-DATA-022; the
+  fifth (T-DATA-021), `control-marker` the sixth (T-DATA-022; the
   `GainPawnControl` shell keeps its guards and resolves the op once control
-  changes). Each of their ops
+  changes) and `card-attach` the seventh and last (T-DATA-023; the attach path
+  resolves the card's on-attach effect through the op once the card is
+  attached). Every surface now dispatches through the registry. Each of their ops
   that opens a pending choice also answers it
   through `OpDef.Choices`, keyed by the op's catalog `choice`
   (`TestOpChoicesMatchCatalog` and its TS twin). A ported op keeps its `port`

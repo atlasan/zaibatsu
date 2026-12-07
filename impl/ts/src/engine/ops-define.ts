@@ -19,9 +19,11 @@ import type {SpaceRef} from "./movement.ts";
  * prevention.ts offerEliminationPrevention opens the replacement window through the op bound to its kind, which
  * answers its own choice (T-DATA-021). "control-marker" is a pawn's control-marker effect (pawn controlMarkerEffect,
  * Idoru): control-markers.ts gainPawnControl places the new controller's marker through the op bound to its kind once
- * control changes (T-DATA-022).
+ * control changes (T-DATA-022). "card-attach" is an attached card's attachment-time effect (card effects with trigger
+ * on-attach, Virus): attaching a pawn or enemy card (attach.ts) resolves its on-attach effect through the op bound to
+ * its kind (T-DATA-023).
  */
-export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect"|"space-modifier"|"elimination-prevention"|"control-marker";
+export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect"|"space-modifier"|"elimination-prevention"|"control-marker"|"card-attach";
 /** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
 export type OpStatus="implemented"|"blocked";
 /** Mirrors the catalog `class`: a composer has no binding and is reached only as a vocabulary node (T-DATA-011). */
@@ -55,22 +57,31 @@ export interface OpPrevention{readonly effect?:NonNullable<NonNullable<ActionCar
  */
 export interface OpControlMarker{readonly effect:ControlMarkerEffect;readonly cardId:string;}
 /**
- * The authored effect. Exactly one of block, card, phase, space, prevention and controlMarker is set for a primitive;
- * node is set as well when the effect was authored as a vocabulary node (block/card is then the legacy descriptor
- * nodeEffect built from it), and alone for a composer. phase is the pending attach-phase effect (its authored descriptor plus the
- * pawn and card carrying it, T-DATA-017) or the pending pawn-phase effect (its native descriptor plus the source
+ * The card-attach surface's effect (T-DATA-023): the authored on-attach effect of the card just attached and the pawn
+ * it was attached to. OpContext.sourceId is the card and OpContext.actor the attaching player; there is no coordinate.
+ * The attach path has already checked the attachment (including supportsAttachmentTiming), paid its cost and added the
+ * card to the pawn's attachments. Mirror: OpCardAttach in ops_registry.go.
+ */
+export interface OpCardAttach{readonly effect:CardEffect;readonly pawnId:string;}
+/**
+ * The authored effect. Exactly one of block, card, phase, space, prevention, controlMarker and cardAttach is set for a
+ * primitive; node is set as well when the effect was authored as a vocabulary node (block/card is then the legacy
+ * descriptor nodeEffect built from it), and alone for a composer. phase is the pending attach-phase effect (its
+ * authored descriptor plus the pawn and card carrying it, T-DATA-017) or the pending pawn-phase effect (its native descriptor plus the source
  * pawn, T-DATA-018). space is the stop effect of the space a pawn stopped on (T-DATA-019). prevention is the
  * elimination prevention of the pawn about to be eliminated (T-DATA-021). controlMarker is the control-marker effect
- * of the pawn whose control changed (T-DATA-022). Loaded data or the pending effect: never mutate.
+ * of the pawn whose control changed (T-DATA-022). cardAttach is the on-attach effect of the card just attached to a
+ * pawn (T-DATA-023). Loaded data or the pending effect: never mutate.
  */
 export type OpEffect=
-  |{readonly block:TypedBlockEffect;readonly card?:undefined;readonly node?:EffectNode;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined}
-  |{readonly card:CardEffect;readonly block?:undefined;readonly node?:EffectNode;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined}
-  |{readonly node:EffectNode;readonly block?:undefined;readonly card?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined}
-  |{readonly phase:PendingEffect;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined}
-  |{readonly space:OpSpaceStop;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined}
-  |{readonly prevention:OpPrevention;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly controlMarker?:undefined}
-  |{readonly controlMarker:OpControlMarker;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined};
+  |{readonly block:TypedBlockEffect;readonly card?:undefined;readonly node?:EffectNode;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined;readonly cardAttach?:undefined}
+  |{readonly card:CardEffect;readonly block?:undefined;readonly node?:EffectNode;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined;readonly cardAttach?:undefined}
+  |{readonly node:EffectNode;readonly block?:undefined;readonly card?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined;readonly cardAttach?:undefined}
+  |{readonly phase:PendingEffect;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined;readonly cardAttach?:undefined}
+  |{readonly space:OpSpaceStop;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined;readonly cardAttach?:undefined}
+  |{readonly prevention:OpPrevention;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly controlMarker?:undefined;readonly cardAttach?:undefined}
+  |{readonly controlMarker:OpControlMarker;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly cardAttach?:undefined}
+  |{readonly cardAttach:OpCardAttach;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined;readonly space?:undefined;readonly prevention?:undefined;readonly controlMarker?:undefined};
 /** Everything a resolver may read or write. Randomness: ctx.state.rng only. */
 export interface OpContext{
   readonly state:GameState;readonly data:GameData;readonly surface:OpSurface;

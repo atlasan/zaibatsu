@@ -200,16 +200,21 @@ test("reserved effect kinds fail closed",()=>{
   }
 });
 
-// The remaining fail-closed cases (T-DATA-009). Twin: TestValidateDeclaredOps.
+// The remaining fail-closed cases (T-DATA-009); a card node naming the attachment-only op gain-target-control is
+// rejected on any trigger and as a composer step (T-DATA-023). Twin: TestValidateDeclaredOps.
 test("validateDeclaredOps fails closed",()=>{
   const base=failClosedData(),coreId=base.gd.blocks[base.core]!.id;
   expect(declaredOpsError(base.gd)).toBe("");
+  const attachOnlyNode=`card fail-closed: op "gain-target-control" resolves only when its card is attached and cannot be authored as an effect node`;
   const cases:readonly [name:string,edit:(gd:GameData,core:number)=>void,want:string][]=[
     ["string-form id",(gd,core)=>setBlockSlot(gd,core,"underControl","sp-hacktivism"),`legacy block effect id "sp-hacktivism" on ${coreId} is supported only by the provisional-v1 fixture`],
     ["unknown block kind",(gd,core)=>setBlockSlot(gd,core,"inCybernet",{kind:"no-such-kind"} as unknown as BlockEffect),`unsupported block effect "no-such-kind" on inCybernet`],
     ["bound kind outside its triggers",(gd,core)=>setBlockSlot(gd,core,"underControl",{kind:"gain-bonus-all-players",amount:1} as BlockEffect),`unsupported block effect "gain-bonus-all-players" on underControl`],
     ["bound kind inside its triggers",(gd,core)=>setBlockSlot(gd,core,"inCybernet",{kind:"gain-bonus-all-players",amount:1} as BlockEffect),""],
-    ["delegated card kind",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{kind:"gain-target-control",trigger:"on-attach"} as CardEffect]});},""],
+    ["attachment-time card kind",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{kind:"gain-target-control",trigger:"on-attach"} as CardEffect]});},""],
+    ["card node gain-target-control on-play",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{op:"gain-target-control",trigger:"on-play"}]});},attachOnlyNode],
+    ["card node gain-target-control on-attach",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{op:"gain-target-control",trigger:"on-attach"}]});},attachOnlyNode],
+    ["card node gain-target-control as a composer step",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{op:"sequence",trigger:"on-play",params:{steps:[{op:"gain-target-control"}]}}]});},attachOnlyNode],
     ["unknown card kind",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{kind:"no-such-kind"} as unknown as CardEffect]});},`unsupported card effect "no-such-kind"`],
     ["null block slot",(gd,core)=>setBlockSlot(gd,core,"inCybernet",null as unknown as BlockEffect),""],
     ["kind-less card effect",gd=>{gd.cards.push({id:"fail-closed",name:"fail-closed",effects:[{trigger:"on-play"} as unknown as CardEffect]});},`unsupported card effect ""`],

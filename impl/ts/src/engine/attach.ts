@@ -1,6 +1,6 @@
 import {supportsAttachmentTiming,validateAttachmentRules} from "./attachment-timing.ts";
 import {newAttachmentInstance,retainDiscardedUseCards,requireResolvedCardReuse} from "./use-markers.ts";
-import { gainPawnControl } from "./control-markers.ts";
+import { boundOp } from "./ops-registry.ts";
 import type {EngineEvent} from "./index.ts";
 // Card attachment: attaching action cards to pawns, enemy pawns, and blocks.
 // Mirrors impl/go/internal/engine/attach.go. See DOCS/rules/speedrunners/pawns-abilities-and-cards.md
@@ -24,7 +24,7 @@ import type {EngineEvent} from "./index.ts";
 
 import { type Coord } from "../domain/hex.ts";
 import { slotFilled, type Attachment, type PawnOnBoard } from "../domain/pawn_board.ts";
-import { blockById, pawnById, type ActionCard, type DefenseDie, type GameData, type GameState, type Player } from "../domain/types.ts";
+import { blockById, pawnById, type ActionCard, type CardEffect, type DefenseDie, type GameData, type GameState, type Player } from "../domain/types.ts";
 import { availableAttachmentSlots, pawnAttachmentSlots } from "./attachment-slots.ts";
 import { iceFaces } from "./icebreaker.ts";
 
@@ -164,10 +164,10 @@ function attachToPawnElement(s: GameState, gd: GameData, p: Player, card: Action
   }
   const att: Attachment = { cardId: card.id, slot, ...(selected?{slotRef:selected}:{}), bonusPaid: paid,...(s.rulesVersion?{instanceId:newAttachmentInstance(s)}:{}) };
   (tgt.attachments ??= []).push(att);
-  if(card.effects?.some(effect=>effect.trigger==="on-attach" && effect.kind==="gain-target-control")) {
-    for(const attached of tgt.attachments) events.push({type:"card-discarded",cardId:attached.cardId});
-    discardAttachments(s,tgt);gainPawnControl(s,gd,tgt.pawnId,p.id,events);
-  }
+  // The card-attach surface (T-DATA-023): the on-attach effect resolves through the op bound to its kind (Virus:
+  // gain-target-control). supportsAttachmentTiming has already rejected any other on-attach effect.
+  const effect=card.effects?.find((effect):effect is CardEffect=>effect.trigger==="on-attach" && effect.kind!==undefined && !!boundOp("card-attach",effect.kind));
+  if(effect) boundOp("card-attach",effect.kind)!.resolve({state:s,data:gd,surface:"card-attach",trigger:"on-attach",sourceId:card.id,actor:p.id,events},{cardAttach:{effect,pawnId:tgt.pawnId}});
 }
 
 /** Attaches a `pawn` card to a pawn the player controls. */

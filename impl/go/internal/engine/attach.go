@@ -223,17 +223,23 @@ func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, pla
 		att.InstanceID = NewAttachmentInstance(s)
 	}
 	tgt.Attachments = append(tgt.Attachments, att)
-	for _, effect := range card.Effects {
-		if effect.Trigger == "on-attach" && effect.Kind == "gain-target-control" {
-			if events != nil {
-				for _, att := range tgt.Attachments {
-					*events = append(*events, EngineEvent{Type: "card-discarded", CardID: att.CardID})
-				}
-			}
-			discardAttachments(s, tgt)
-			if err := GainPawnControl(s, gd, tgt.PawnID, player.ID, events); err != nil {
-				return err
-			}
+	// The card-attach surface (T-DATA-023): each on-attach effect resolves through the op bound to its kind
+	// (Virus: gain-target-control). SupportsAttachmentTiming has already rejected any other on-attach effect.
+	for i, effect := range card.Effects {
+		if effect.Trigger != "on-attach" {
+			continue
+		}
+		op := boundOp(OpSurfaceCardAttach, effect.Kind)
+		if op == nil {
+			continue
+		}
+		sink := events
+		if sink == nil {
+			sink = &[]EngineEvent{} // a caller without a sink reads the takeover from the state delta
+		}
+		ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCardAttach, Trigger: "on-attach", SourceID: card.ID, Actor: player.ID, Events: sink}
+		if _, err := op.Resolve(ctx, OpEffect{CardAttach: &OpCardAttach{Effect: &card.Effects[i], PawnID: tgt.PawnID}}); err != nil {
+			return err
 		}
 	}
 	return nil

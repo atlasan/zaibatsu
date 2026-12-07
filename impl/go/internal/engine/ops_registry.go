@@ -43,6 +43,10 @@ const (
 	// places the new controller's marker through the op bound to its kind once control changes (surface hook,
 	// T-DATA-022).
 	OpSurfaceControlMarker OpSurface = "control-marker"
+	// OpSurfaceCardAttach is an attached card's attachment-time effect (card effects with trigger on-attach, Virus):
+	// attaching a pawn or enemy card resolves each on-attach effect through the op bound to its kind (surface hook,
+	// T-DATA-023).
+	OpSurfaceCardAttach OpSurface = "card-attach"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -80,14 +84,15 @@ type OpBinding struct {
 	Triggers []string
 }
 
-// OpEffect is the authored effect. Exactly one of Block, Card, Phase, Space, Prevention and ControlMarker is set
-// for a primitive; Node is set as well when the effect was authored as a vocabulary node (Block/Card is then the
+// OpEffect is the authored effect. Exactly one of Block, Card, Phase, Space, Prevention, ControlMarker and
+// CardAttach is set for a primitive; Node is set as well when the effect was authored as a vocabulary node (Block/Card is then the
 // legacy descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
 // effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017) or the pending
 // pawn-phase effect (its native descriptor plus the source pawn, T-DATA-018). Space is the stop effect of
 // the space a pawn stopped on (T-DATA-019). Prevention is the elimination prevention of the pawn about to be
 // eliminated (T-DATA-021). ControlMarker is the control-marker effect of the pawn whose control changed
-// (T-DATA-022). Pointers are loaded data or a copy of the pending effect: never mutate.
+// (T-DATA-022). CardAttach is the on-attach effect of the card just attached to a pawn (T-DATA-023). Pointers
+// are loaded data or a copy of the pending effect: never mutate.
 type OpEffect struct {
 	Block         *domain.BlockEffect
 	Card          *domain.CardEffect
@@ -96,6 +101,7 @@ type OpEffect struct {
 	Space         *OpSpaceStop
 	Prevention    *OpPrevention
 	ControlMarker *OpControlMarker
+	CardAttach    *OpCardAttach
 }
 
 // OpSpaceStop is the space-effect surface's effect (T-DATA-019): the authored stop effect of the space a
@@ -128,6 +134,15 @@ type OpPrevention struct {
 type OpControlMarker struct {
 	Effect *domain.ControlMarkerEffect
 	CardID string
+}
+
+// OpCardAttach is the card-attach surface's effect (T-DATA-023): the authored on-attach effect of the card just
+// attached and the pawn it was attached to. OpContext.SourceID is the card and OpContext.Actor the attaching player;
+// there is no coordinate. The attach path has already checked the attachment (including SupportsAttachmentTiming),
+// paid its cost and added the card to the pawn's attachments. Mirror: OpCardAttach in ops-define.ts.
+type OpCardAttach struct {
+	Effect *domain.CardEffect
+	PawnID string
 }
 
 // Target is the authored target of whichever effect is set.
@@ -341,7 +356,8 @@ func registerOp(def OpDef) {
 
 // delegatedOpKinds are catalog bindings with disposition "delegated": resolved by another engine
 // path (the value names it), never by the op registry. TestOpRegistryMatchesCatalog checks them.
-var delegatedOpKinds = map[opBindingKey]string{{OpSurfaceCard, "gain-target-control"}: "attach"}
+// Empty since T-DATA-023: card gain-target-control, the last one, is bound to its op.
+var delegatedOpKinds = map[opBindingKey]string{}
 
 // boundOp returns the op bound to (surface, kind), or nil for reserved, delegated and unknown kinds.
 func boundOp(surface OpSurface, kind string) *OpDef {
@@ -598,8 +614,10 @@ func blockValidatorOwning(id string) string {
 // (effectChoiceSlotError, T-DATA-014); a `when` the engine cannot evaluate or a `target` outside the op's selectors (nodeEffect,
 // T-DATA-013); a primitive not bound on the surface, or (block) not bound on the slot; a primitive owned by a
 // whole-block constructor validator, which reads the legacy slot descriptor and so cannot police a
-// node (the ops it owns re-read that descriptor when they resolve); and params the descriptor
-// adapter (nodeEffect) rejects. Mirror: validateEffectNode in impl/ts/src/engine/ops-registry.ts.
+// node (the ops it owns re-read that descriptor when they resolve); a primitive bound on card-attach
+// (gain-target-control, T-DATA-023), whose effect resolves only through the attach path, which reads
+// the legacy card kind, so a node would pass construction and then silently do nothing; and params the
+// descriptor adapter (nodeEffect) rejects. Mirror: validateEffectNode in impl/ts/src/engine/ops-registry.ts.
 func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNode, parent *OpDef) error {
 	op := registeredOp(node.Op)
 	if op == nil {
@@ -640,6 +658,9 @@ func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNo
 	}
 	if name := blockValidatorOwning(op.ID); name != "" {
 		return fmt.Errorf("op %q is policed by the whole-block validator %s and cannot be authored as an effect node yet", op.ID, name)
+	}
+	if opBindingKind(op, OpSurfaceCardAttach) != "" {
+		return fmt.Errorf("op %q resolves only when its card is attached and cannot be authored as an effect node", op.ID)
 	}
 	return nil
 }

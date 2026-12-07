@@ -253,9 +253,10 @@ function cardEffectsForTrigger(
 }
 
 /**
- * Dispatches one authored card effect through the op registry (ADR-0027). A delegated kind
- * (gain-target-control, resolved by attach.ts) is skipped; any other kind with no bound op
- * (reserved or unknown) fails closed (T-DATA-009). A vocabulary node resolves through
+ * Dispatches one authored card effect through the op registry (ADR-0027). A delegated kind is
+ * skipped (none since T-DATA-023: card gain-target-control is bound to its op, which resolves
+ * nothing on the card surface); any other kind with no bound op (reserved or unknown) fails
+ * closed (T-DATA-009). A vocabulary node resolves through
  * resolveEffectNode (T-DATA-011), addressed by the effect's index (T-DATA-014).
  */
 function applyCardEffect(

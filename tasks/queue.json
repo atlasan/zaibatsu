@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "85b348ff895f59ad9c21ca7e56ebbe7791b1a2c127c87edba19618ae1ca814dc"
+      "sha256": "a823e42bc5870c55db43860bcc14b9ab45e5182c4fd6356afec546526caeb96e"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -115,7 +115,6 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-op": 1,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -125,10 +124,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 159
+      "speedrunners": 158
     },
     "byStatus": {
-      "blocked": 141,
+      "blocked": 140,
       "open": 156
     }
   },
@@ -13204,65 +13203,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "implement-op:gain-target-control",
-      "type": "implement-op",
-      "title": "Port card-attach gain-target-control onto effect op gain-target-control",
-      "game": "speedrunners",
-      "priority": 84,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-card-014-virus-attachment-time-control",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "gain-target-control",
-        "rule": "SR-CARD-014"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 2, cell 1"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 2, cell 4. Enemy attachment eligibility: both rulebooks p.32. Taking an opposing pawn: both rulebooks p.22; attachment cleanup p.33."
-        }
-      ],
-      "tasks": [
-        "T-DATA-023"
-      ],
-      "blockedBy": [
-        "surface-hook:card-attach"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_gain_target_control.go",
-        "impl/go/internal/engine/op_gain_target_control_test.go",
-        "impl/ts/src/engine/op-gain-target-control.ts",
-        "impl/ts/test/op-gain-target-control.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-gain-target-control.json",
-        "impl/go/internal/engine/attach.go",
-        "impl/ts/src/engine/attach.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:card-attach",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-gain-target-control.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpGainTargetControl')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-gain-target-control.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "review-component:sh-en-chaos-card-p01-c01",

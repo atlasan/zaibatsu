@@ -37,7 +37,7 @@
     },
     {
       "id": "card-attach",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "on-attach"
       ],
@@ -45,11 +45,7 @@
         "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/const"
       ],
       "actor": "player attaching the card",
-      "coord": "none; the target pawn is the attachment target",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/attach.go",
-        "ts": "impl/ts/src/engine/attach.ts"
-      }
+      "coord": "none; the target pawn is the attachment target"
     },
     {
       "id": "attach-phase",
@@ -1648,7 +1644,7 @@
     {
       "id": "gain-target-control",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Attaching the card discards every attachment of the target pawn, including itself, and transfers the pawn's control to the attaching player (Virus).",
       "params": {
         "type": "object",
@@ -1675,7 +1671,8 @@
       "resolution": null,
       "choice": null,
       "events": [
-        "card-discarded"
+        "card-discarded",
+        "control-changed"
       ],
       "callerEvents": [],
       "rng": false,
@@ -1685,7 +1682,10 @@
       "data": [
         "virus"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_gain_target_control.go",
+        "ts": "impl/ts/src/engine/op-gain-target-control.ts"
+      },
       "tests": {
         "go": [
           {
@@ -1704,9 +1704,6 @@
         "golden/malware-control-movement.json"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-023: port from the legacy card-attach dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "card-attach",
         "kinds": [
@@ -3669,12 +3666,9 @@
       "triggers": [
         "on-attach"
       ],
-      "disposition": "delegated",
-      "owner": {
-        "go": "impl/go/internal/engine/attach.go",
-        "ts": "impl/ts/src/engine/attach.ts"
-      },
-      "note": "Virus: resolved by the attach path (attach.go / attach.ts), never by applyCardEffect; becomes an op in T-DATA-023"
+      "disposition": "op",
+      "op": "gain-target-control",
+      "note": "Virus: resolved when the card is attached (card-attach); on the card surface the op resolves nothing (T-DATA-023)"
     },
     {
       "surface": "card",
@@ -3727,7 +3721,7 @@
       "triggers": [
         "on-attach"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "gain-target-control"
     },
     {

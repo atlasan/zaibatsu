@@ -399,8 +399,9 @@ func cardEffectsForTrigger(gd *domain.GameData, cardID, trigger string) []int {
 }
 
 // applyCardEffect dispatches one authored card effect through the op registry (ADR-0027).
-// A delegated kind (gain-target-control, resolved by attach.go) is skipped; any other kind with no
-// bound op (reserved or unknown) fails closed (T-DATA-009).
+// A delegated kind is skipped (none since T-DATA-023: card gain-target-control is bound to its op, which
+// resolves nothing on the card surface); any other kind with no bound op (reserved or unknown) fails closed
+// (T-DATA-009).
 // A vocabulary node resolves through resolveEffectNode (T-DATA-011), addressed by the effect's index (T-DATA-014).
 func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord, index int, effect domain.CardEffect) (*EffectResolution, error) {
 	ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCard, Trigger: trigger, SourceID: cardID, Actor: playerID, Coord: coord, Address: cardEffectAddress(cardID, trigger, index), Events: phaseEventSink(nil)}

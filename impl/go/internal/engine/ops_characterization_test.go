@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -284,7 +285,9 @@ func TestReservedOpKindsFailClosed(t *testing.T) {
 
 // TestValidateDeclaredOps covers the remaining fail-closed cases (T-DATA-009): canonical content
 // passes, string-form ids, unknown kinds and bound kinds outside their binding triggers are
-// rejected, the delegated card kind is accepted, and the regression fixture skips the check.
+// rejected, the attachment-time card kind (gain-target-control, bound to its op since T-DATA-023) is accepted
+// while a card node naming that op is rejected on any trigger and as a composer step, and the regression
+// fixture skips the check.
 // Twin: "validateDeclaredOps fails closed" in impl/ts/test/ops-characterization.test.ts.
 func TestValidateDeclaredOps(t *testing.T) {
 	gd, core := failClosedData(t)
@@ -292,6 +295,7 @@ func TestValidateDeclaredOps(t *testing.T) {
 	if err := validateDeclaredOps(gd); err != nil {
 		t.Fatalf("canonical content: %v", err)
 	}
+	const attachOnlyNode = `card fail-closed: op "gain-target-control" resolves only when its card is attached and cannot be authored as an effect node`
 	cases := []struct {
 		name string
 		edit func(gd *domain.GameData)
@@ -309,9 +313,19 @@ func TestValidateDeclaredOps(t *testing.T) {
 		{"bound kind inside its triggers", func(gd *domain.GameData) {
 			setBlockSlot(&gd.Blocks[core], "inCybernet", &domain.BlockEffect{Kind: "gain-bonus-all-players", Amount: 1})
 		}, ""},
-		{"delegated card kind", func(gd *domain.GameData) {
+		{"attachment-time card kind", func(gd *domain.GameData) {
 			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Kind: "gain-target-control", Trigger: "on-attach"}}})
 		}, ""},
+		{"card node gain-target-control on-play", func(gd *domain.GameData) {
+			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Trigger: "on-play", Node: &domain.EffectNode{Op: "gain-target-control", Trigger: "on-play"}}}})
+		}, attachOnlyNode},
+		{"card node gain-target-control on-attach", func(gd *domain.GameData) {
+			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Trigger: "on-attach", Node: &domain.EffectNode{Op: "gain-target-control", Trigger: "on-attach"}}}})
+		}, attachOnlyNode},
+		{"card node gain-target-control as a composer step", func(gd *domain.GameData) {
+			steps := map[string]json.RawMessage{"steps": json.RawMessage(`[{"op":"gain-target-control"}]`)}
+			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Trigger: "on-play", Node: &domain.EffectNode{Op: "sequence", Trigger: "on-play", Params: steps}}}})
+		}, attachOnlyNode},
 		{"unknown card kind", func(gd *domain.GameData) {
 			gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fail-closed", Effects: []domain.CardEffect{{Kind: "no-such-kind"}}})
 		}, `unsupported card effect "no-such-kind"`},

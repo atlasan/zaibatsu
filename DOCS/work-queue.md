@@ -317,7 +317,9 @@ T-DATA-017; the `pawn-phase` port `steal-random-card`, T-DATA-018; the
 `space-effect` port `space-discard-attachment`, T-DATA-019; the four
 `space-modifier` query ops, T-DATA-020; the `elimination-prevention` port
 `prevent-by-discarding-self`, T-DATA-021; the `control-marker` port
-`place-on-control-card`, T-DATA-022).
+`place-on-control-card`, T-DATA-022; the `card-attach` port
+`gain-target-control`, T-DATA-023). Every Phase-5 port has now landed, so the
+queue holds no `implement-op` item until a new `planned` op is catalogued.
 
 An unfinished op cannot land. The stub resolver fails at dispatch, so a port's
 feature tests and goldens fail. The golden test fails until the golden exists.
