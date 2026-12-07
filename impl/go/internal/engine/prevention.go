@@ -5,6 +5,8 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
+// PreventionCards lists, once each in attachment order, the pawn's attached cards whose elimination prevention
+// kind has an op bound on the elimination-prevention surface (T-DATA-021).
 func PreventionCards(s *domain.GameState, gd *domain.GameData, pawnID string) []string {
 	cards := []string{}
 	pawn := s.Cybernet.PawnByID(pawnID)
@@ -13,13 +15,16 @@ func PreventionCards(s *domain.GameState, gd *domain.GameData, pawnID string) []
 	}
 	for _, att := range pawn.Attachments {
 		card := cardByID(gd, att.CardID)
-		if card != nil && card.Attach != nil && card.Attach.EliminationPrevention != nil && card.Attach.EliminationPrevention.Kind == "discard-self" && !containsString(cards, att.CardID) {
+		if card != nil && card.Attach != nil && card.Attach.EliminationPrevention != nil && boundOp(OpSurfaceEliminationPrevention, card.Attach.EliminationPrevention.Kind) != nil && !containsString(cards, att.CardID) {
 			cards = append(cards, att.CardID)
 		}
 	}
 	return cards
 }
 
+// offerEliminationPrevention opens only the replacement window named by a typed attachment: the prevention of the
+// first attached prevention card resolves through the op bound to its kind (surface hook, T-DATA-021), which
+// holds the pawn's cleanup behind its choice.
 func offerEliminationPrevention(s *domain.GameState, gd *domain.GameData, pawnID, cause string) (bool, error) {
 	cards := PreventionCards(s, gd, pawnID)
 	if len(cards) == 0 {
@@ -35,11 +40,19 @@ func offerEliminationPrevention(s *domain.GameState, gd *domain.GameData, pawnID
 	if s.PlayerByID(pawn.OwnerID) == nil {
 		return false, fmt.Errorf("the prevention decision needs a controlling player")
 	}
-	s.DecisionSerial++
-	id := fmt.Sprintf("elimination:%d:%d", s.Turn, s.DecisionSerial)
-	s.PendingEliminations = []domain.PendingElimination{{ID: id, PawnID: pawnID, PlayerID: pawn.OwnerID, Cause: cause}}
-	s.PendingChoice = &domain.PendingChoice{ID: id, PlayerID: pawn.OwnerID, Kind: "prevent-elimination", EffectID: id, PawnID: pawnID, CardID: cards[0], CardIDs: cards}
+	prevention := cardByID(gd, cards[0]).Attach.EliminationPrevention
+	op := boundOp(OpSurfaceEliminationPrevention, prevention.Kind)
+	// offerEliminationPrevention has no event sink: an elimination-prevention op emits nothing when it opens its choice.
+	if _, err := op.Resolve(preventionOpContext(s, gd, cards[0], pawn.OwnerID, &[]EngineEvent{}), OpEffect{Prevention: &OpPrevention{Effect: prevention, PawnID: pawnID, Cause: cause, CardIDs: cards}}); err != nil {
+		return false, err
+	}
 	return true, nil
+}
+
+// preventionOpContext is the OpContext of an elimination prevention (T-DATA-021): the prevention card is the
+// source and the threatened pawn's controller the actor; there is no coordinate.
+func preventionOpContext(s *domain.GameState, gd *domain.GameData, cardID, actor string, events *[]EngineEvent) *OpContext {
+	return &OpContext{State: s, Data: gd, Surface: OpSurfaceEliminationPrevention, Trigger: "on-elimination", SourceID: cardID, Actor: actor, Events: events}
 }
 
 // attemptEliminatePawn defers final cleanup only for a source-defined replacement.
@@ -51,6 +64,8 @@ func attemptEliminatePawn(s *domain.GameState, gd *domain.GameData, pawnID, caus
 	return finalizePawnElimination(s, pawnID, gd, phaseEventSink(events)), nil
 }
 
+// PreventionResponses lists the open prevent-elimination choice's responses: prevent with each attached prevention
+// card, then allow. The prevent-by-discarding-self op choice offers them (T-DATA-021).
 func PreventionResponses(s *domain.GameState, gd *domain.GameData) []Action {
 	out := []Action{}
 	choice := s.PendingChoice
@@ -63,37 +78,25 @@ func PreventionResponses(s *domain.GameState, gd *domain.GameData) []Action {
 	return append(out, Action{Type: ActResolveChoice, ChoiceID: choice.ID, PlayerID: choice.PlayerID, OptionID: "allow"})
 }
 
+// ResolveEliminationChoice is the elimination-prevention choice shell (T-DATA-021): it checks the open choice is
+// current, holds the pending elimination and is answered by an op bound on elimination-prevention, runs that
+// op's OpChoice (prevent-by-discarding-self answers prevent-elimination) and closes the choice and the pending
+// elimination. resolveOpChoice then resumes the phase.
 func ResolveEliminationChoice(s *domain.GameState, gd *domain.GameData, a Action, events *[]EngineEvent) error {
 	choice := s.PendingChoice
-	if choice == nil || choice.Kind != "prevent-elimination" || choice.ID != a.ChoiceID || len(s.PendingEliminations) != 1 || s.PendingEliminations[0].ID != choice.EffectID {
+	if choice == nil || choice.ID != a.ChoiceID || len(s.PendingEliminations) != 1 || s.PendingEliminations[0].ID != choice.EffectID {
 		return fmt.Errorf("unknown or stale elimination choice")
 	}
-	if a.Coord != nil || a.SpaceID != "" || len(a.CardIDs) > 0 || a.TargetID != "" || len(a.TargetIDs) > 0 || len(a.Path) > 0 || a.PawnID != "" || a.ExtraSkulls != 0 || a.ExtraRollDice != 0 || a.Joint || a.Dir != 0 || a.Rotation != 0 || a.MovementIndex != 0 {
-		return fmt.Errorf("prevention cannot include another payment, target or movement")
+	op, answer := choiceOp(choice.Kind)
+	if answer.Resolve == nil || opBindingKind(op, OpSurfaceEliminationPrevention) == "" {
+		return fmt.Errorf("unknown or stale elimination choice")
 	}
-	pawn := s.Cybernet.PawnByID(choice.PawnID)
-	if pawn == nil || pawn.OwnerID != choice.PlayerID {
-		return fmt.Errorf("the threatened pawn is unavailable")
+	prevention := &OpPrevention{PawnID: choice.PawnID, Cause: s.PendingEliminations[0].Cause, CardIDs: choice.CardIDs}
+	if card := cardByID(gd, choice.CardID); card != nil && card.Attach != nil {
+		prevention.Effect = card.Attach.EliminationPrevention
 	}
-	switch a.OptionID {
-	case "prevent":
-		if a.CardID == "" || !containsString(PreventionCards(s, gd, pawn.PawnID), a.CardID) {
-			return fmt.Errorf("choose an attached prevention card")
-		}
-		for i, att := range pawn.Attachments {
-			if att.CardID == a.CardID {
-				DiscardPawnAttachment(s, gd, pawn, i, events)
-				*events = append(*events, EngineEvent{Type: "elimination-prevented", PawnID: pawn.PawnID, PlayerID: choice.PlayerID, CardID: att.CardID})
-				break
-			}
-		}
-	case "allow":
-		if a.CardID != "" {
-			return fmt.Errorf("allowing elimination does not also spend a prevention card")
-		}
-		finalizePawnElimination(s, pawn.PawnID, gd, events)
-	default:
-		return fmt.Errorf("choose prevent or allow elimination")
+	if _, err := answer.Resolve(preventionOpContext(s, gd, choice.CardID, choice.PlayerID, events), OpEffect{Prevention: prevention}, choice, a); err != nil {
+		return err
 	}
 	s.PendingChoice = nil
 	s.PendingEliminations = nil

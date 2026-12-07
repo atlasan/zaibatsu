@@ -14,7 +14,7 @@ import {loadDefault} from "../src/data/index.ts";
 
 // The surfaces whose effects dispatch through the op registry. They must equal the catalog surfaces with dispatch
 // "registry": a Phase-5 surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-const REGISTRY_SURFACES=new Set(["block","card","attach-phase","pawn-phase","space-effect","space-modifier"]);
+const REGISTRY_SURFACES=new Set(["block","card","attach-phase","pawn-phase","space-effect","space-modifier","elimination-prevention"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
 /** An op's catalog params property names other than trigger, sorted (OpDef.params). */
@@ -153,15 +153,16 @@ test("space-modifier query ops answer one query each",()=>{
 });
 
 test("op choices match the catalog choice",()=>{
-  // Mirrors TestOpChoicesMatchCatalog: an attach-phase (T-DATA-017), pawn-phase (T-DATA-018) or space-effect
-  // (T-DATA-019) op answers exactly the catalog `choice` it opens through OpDef.choices; no other op declares choices.
+  // Mirrors TestOpChoicesMatchCatalog: an attach-phase (T-DATA-017), pawn-phase (T-DATA-018), space-effect (T-DATA-019)
+  // or elimination-prevention (T-DATA-021) op answers exactly the catalog `choice` it opens through OpDef.choices; no
+  // other op declares choices.
   const byId=new Map(readOpCatalog().ops.map(c=>[c.id,c])),problems:string[]=[];
   for(const op of registeredOps()){
     const got=Object.keys(op.choices??{}).sort();
     for(const kind of got)if(choiceOp(kind)?.op!==op)problems.push(`op ${op.id} choice ${kind} is not indexed to the op`);
     const choice=byId.get(op.id)?.choice;
-    const want=choice && op.bindings.some(b=>b.surface==="attach-phase" || b.surface==="pawn-phase" || b.surface==="space-effect")?[choice]:[];
-    if(got.join()!==want.join())problems.push(`op ${op.id} choices ${got.join()}, want ${want.join()} (the catalog choice of an attach-phase, pawn-phase or space-effect op)`);
+    const want=choice && op.bindings.some(b=>b.surface==="attach-phase" || b.surface==="pawn-phase" || b.surface==="space-effect" || b.surface==="elimination-prevention")?[choice]:[];
+    if(got.join()!==want.join())problems.push(`op ${op.id} choices ${got.join()}, want ${want.join()} (the catalog choice of an attach-phase, pawn-phase, space-effect or elimination-prevention op)`);
   }
   expect(problems).toEqual([]);
 });

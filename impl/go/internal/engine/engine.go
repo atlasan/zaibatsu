@@ -219,7 +219,8 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 				return nil, fmt.Errorf("target-class restrictions require a pawn or enemy attachment")
 			}
 			// Elimination prevention is checked before phase effects in both mirrors (T-DATA-008).
-			if card.Attach.EliminationPrevention != nil && card.Attach.EliminationPrevention.Kind != "discard-self" {
+			// The kind must have an op bound on the elimination-prevention surface (T-DATA-021).
+			if card.Attach.EliminationPrevention != nil && boundOp(OpSurfaceEliminationPrevention, card.Attach.EliminationPrevention.Kind) == nil {
 				return nil, fmt.Errorf("unsupported elimination prevention handler")
 			}
 			for _, effect := range card.Attach.PhaseEffects {

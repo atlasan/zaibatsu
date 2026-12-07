@@ -83,7 +83,7 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 	if s.PendingChoice != nil {
 		if _, answer := choiceOp(s.PendingChoice.Kind); answer.Responses != nil {
 			// a registry op's choice offers exactly its responses (steal-card, T-DATA-018; space-discard,
-			// T-DATA-019), or nothing when they cannot be listed
+			// T-DATA-019; prevent-elimination, T-DATA-021), or nothing when they cannot be listed
 			responses, err := answer.Responses(s, gd)
 			if err != nil {
 				return out
@@ -106,9 +106,6 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		option := AvailableAction{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}}
 		if s.PendingChoice.Kind == "place-block" {
 			option.Responses = SearchPlacementResponses(s, gd)
-		}
-		if s.PendingChoice.Kind == "prevent-elimination" {
-			option.Responses = PreventionResponses(s, gd)
 		}
 		if _, answer := choiceOp(s.PendingChoice.Kind); answer.Targets != nil {
 			option.Targets = answer.Targets(s, gd) // a registry op's choice (relocate-pawn, T-DATA-017)

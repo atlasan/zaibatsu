@@ -4,6 +4,10 @@ import { loadDefault, loadRegression } from "../src/data/index.ts";
 import { newRng } from "../src/domain/rng.ts";
 import { advancePhase, applyAction, applyActionWithEvents, availableActions, cloneGameState, eliminatePawn, newGame, snapshot } from "../src/engine/index.ts";
 import { playerAttachmentModifiers } from "../src/engine/attach.ts";
+import { resolvePhaseChoice } from "../src/engine/phase-effects.ts";
+import { preventionCards, preventionResponses, resolveEliminationChoice } from "../src/engine/prevention.ts";
+import { boundOp, choiceOp } from "../src/engine/ops-registry.ts";
+import { resolveSpaceEffect } from "../src/engine/space-effects.ts";
 
 function preventionGame() {
   const gd=loadDefault("speedrunners");
@@ -142,4 +146,42 @@ test("source command compatibility entry enforces live phase and active-player a
   const {gd,s,attacker}=preventionGame();s.phase="beginning";const before=snapshot(s),rng=s.rng.clone();
   expect(()=>applyAction(s,gd,{type:"pass"})).toThrow(/action phase/);expect(snapshot(s)).toBe(before);
   s.phase="action";const active=snapshot(s);expect(()=>applyAction(s,gd,{type:"pass",playerId:"p2"})).toThrow(/active player/);expect(snapshot(s)).toBe(active);expect(s.rng.intn(1000)).toBe(rng.intn(1000));
+});
+
+test("prevention: elimination prevention and its choice dispatch through the op registry",()=>{
+  // Mirrors TestEliminationPreventionDispatchesThroughPreventByDiscardingSelfOp (T-DATA-021): a lethal hit opens Dummy's
+  // replacement window through the op bound on elimination-prevention, availableActions offers that op choice's
+  // responses, and the pending-choice reducer answers it through the registry ahead of its legacy chain. Construction and
+  // preventionCards accept only a bound kind, the elimination-prevention shell rejects a stale choice or one another
+  // surface's op answers, and the attach-phase and space-effect shells do not answer prevent-elimination.
+  const unbound=(gd:ReturnType<typeof loadDefault>,kind:string)=>{gd.cards.find(card=>card.id==="dummy")!.attach!.eliminationPrevention!.kind=kind as "discard-self";};
+  const rejected=preventionGame();unbound(rejected.gd,"unbound");
+  expect(()=>newGame({data:rejected.gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/^unsupported elimination prevention handler$/);
+  const f=preventionGame(),{gd,s,victim}=f;
+  unbound(gd,"unbound");expect(preventionCards(s,gd,victim)).toEqual([]);
+  unbound(gd,"discard-self");expect(preventionCards(s,gd,victim)).toEqual(["dummy"]);
+
+  publicHit(f);
+  const c=s.pendingChoice!;
+  expect(c).toEqual({id:c.id,playerId:"p2",kind:"prevent-elimination",effectId:c.id,pawnId:victim,cardId:"dummy",cardIds:["dummy"]});
+  expect(c.id).toBe(`elimination:${s.turn}:${s.decisionSerial}`);
+  expect(s.pendingEliminations).toEqual([{id:c.id,pawnId:victim,playerId:"p2",cause:"attack"}]);
+  const answered=choiceOp("prevent-elimination");
+  expect(answered?.op).toBe(boundOp("elimination-prevention","discard-self")!);
+  expect(answered?.choice.responses).toBeDefined();expect(answered?.choice.targets).toBeUndefined();
+  const options=availableActions(s,gd);
+  expect(options.length).toBe(1);expect(options[0]!.responses).toEqual(preventionResponses(s,gd));expect(options[0]!.responses!.length).toBe(2);
+
+  const before=snapshot(s),prevent=options[0]!.responses![0]!;
+  expect(()=>resolvePhaseChoice(s,gd,c.id,"prevent")).toThrow("unknown or stale phase choice");
+  expect(()=>resolveSpaceEffect(s,gd,prevent,[])).toThrow("choose only the current optional space response");
+  expect(()=>resolveEliminationChoice(s,gd,{...prevent,choiceId:"stale"},[])).toThrow("unknown or stale elimination choice");
+  s.pendingChoice!.kind="discard-cards"; // answered by an attach-phase op, not an elimination-prevention op
+  expect(()=>resolveEliminationChoice(s,gd,prevent,[])).toThrow("unknown or stale elimination choice");
+  s.pendingChoice!.kind="prevent-elimination";
+  expect(snapshot(s)).toBe(before);
+
+  const r=applyActionWithEvents(s,gd,prevent);
+  expect(r.accepted).toBe(true);expect(s.pendingChoice).toBeUndefined();expect(s.pendingEliminations).toBeUndefined();
+  expect(s.cybernet.pawnById(victim)).toBeDefined();expect(s.eliminated).not.toContain(victim);expect(s.discard).toEqual(["dummy"]);
 });

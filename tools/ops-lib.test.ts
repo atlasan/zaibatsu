@@ -153,20 +153,20 @@ const surfaceOf = (catalog: Catalog, id: string) => (catalog as unknown as { sur
 const at = (catalog: Catalog, surface: string, kind: string) => catalog.bindings.find((entry) => entry.surface === surface && entry.kind === kind)!;
 
 test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are linted (T-DATA-010)", () => {
-  // elimination-prevention stays a legacy surface until its hook (T-DATA-021); space-effect served here until its hook
-  // (T-DATA-019), pawn-phase before it (T-DATA-018).
-  expect(errorsAfter((catalog) => { delete surfaceOf(catalog, "elimination-prevention").legacyOwner; })).toEqual([`${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface elimination-prevention has dispatch legacy and must name its legacyOwner dispatcher files`]);
-  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/prevention.go": undefined })).toEqual([
-    `${OPS_CATALOG_PATH}: surface elimination-prevention legacyOwner impl/go/internal/engine/prevention.go does not exist`,
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port legacy file impl/go/internal/engine/prevention.go does not exist`,
+  // control-marker stays a legacy surface until its hook (T-DATA-022); elimination-prevention served here until its
+  // hook (T-DATA-021), space-effect (T-DATA-019) and pawn-phase (T-DATA-018) before it.
+  expect(errorsAfter((catalog) => { delete surfaceOf(catalog, "control-marker").legacyOwner; })).toEqual([`${OPS_CATALOG_PATH}: binding control-marker/place-on-control-card is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface control-marker has dispatch legacy and must name its legacyOwner dispatcher files`]);
+  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/control_markers.go": undefined })).toEqual([
+    `${OPS_CATALOG_PATH}: surface control-marker legacyOwner impl/go/internal/engine/control_markers.go does not exist`,
+    `${OPS_CATALOG_PATH}: op place-on-control-card port legacy file impl/go/internal/engine/control_markers.go does not exist`,
   ]);
   expect(errorsAfter((catalog) => { at(catalog, "card", "gain-target-control").op = "gain-target-control"; })).toContain(`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must not name an op`);
-  expect(errorsAfter((catalog) => { at(catalog, "elimination-prevention", "discard-self").op = "nope"; })).toContain(`${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self names unknown op nope`);
+  expect(errorsAfter((catalog) => { at(catalog, "control-marker", "place-on-control-card").op = "nope"; })).toContain(`${OPS_CATALOG_PATH}: binding control-marker/place-on-control-card names unknown op nope`);
   // A legacy surface has no registry hook, so nothing on it may dispatch to an op yet.
-  expect(errorsAfter((catalog) => { at(catalog, "elimination-prevention", "discard-self").disposition = "op"; at(catalog, "elimination-prevention", "discard-self").op = "place-pawn"; })).toEqual(expect.arrayContaining([
-    `${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self dispatches to an op, but surface elimination-prevention has no registry hook yet (dispatch legacy, surface-hook:elimination-prevention)`,
+  expect(errorsAfter((catalog) => { at(catalog, "control-marker", "place-on-control-card").disposition = "op"; at(catalog, "control-marker", "place-on-control-card").op = "place-pawn"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding control-marker/place-on-control-card dispatches to an op, but surface control-marker has no registry hook yet (dispatch legacy, surface-hook:control-marker)`,
   ]));
-  expect(errorsAfter((catalog) => { op(catalog, "prevent-by-discarding-self").handlers = { go: "impl/go/internal/engine/op_prevent_by_discarding_self.go", ts: "impl/ts/src/engine/op-prevent-by-discarding-self.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op prevent-by-discarding-self is planned and must not name handler files (bun tools/scaffold.ts op prevent-by-discarding-self sets them)`);
+  expect(errorsAfter((catalog) => { op(catalog, "place-on-control-card").handlers = { go: "impl/go/internal/engine/op_place_on_control_card.go", ts: "impl/ts/src/engine/op-place-on-control-card.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op place-on-control-card is planned and must not name handler files (bun tools/scaffold.ts op place-on-control-card sets them)`);
 });
 
 test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-DATA-017)", () => {
@@ -197,6 +197,13 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
   expect(errorsAfter((catalog) => { at(catalog, "space-modifier", "ice").disposition = "legacy"; })).toEqual(expect.arrayContaining([
     `${OPS_CATALOG_PATH}: binding space-modifier/ice is legacy, but surface space-modifier dispatches through the registry (its hook has landed); bind it to its op`,
   ]));
+  // elimination-prevention is the fifth hook (T-DATA-021): the same rules hold for it.
+  expect(errorsAfter((catalog) => { surfaceOf(catalog, "elimination-prevention").legacyOwner = { go: "impl/go/internal/engine/prevention.go", ts: "impl/ts/src/engine/prevention.ts" }; })).toEqual([
+    `${OPS_CATALOG_PATH}: surface elimination-prevention dispatches through the registry and must not name a legacyOwner`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "elimination-prevention", "discard-self").disposition = "legacy"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self is legacy, but surface elimination-prevention dispatches through the registry (its hook has landed); bind it to its op`,
+  ]));
   // Flipping the surface back to legacy while its bindings dispatch to ops is the surface-hook error.
   expect(errorsAfter((catalog) => { surfaceOf(catalog, "attach-phase").dispatch = "legacy"; surfaceOf(catalog, "attach-phase").legacyOwner = { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" }; })).toContain(
     `${OPS_CATALOG_PATH}: binding attach-phase/discard-hand dispatches to an op, but surface attach-phase has no registry hook yet (dispatch legacy, surface-hook:attach-phase)`,
@@ -206,23 +213,23 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
 test("ops catalog: planned ports must cover their bindings and name existing legacy files (T-DATA-010)", () => {
   type Port = { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number };
   const port = (catalog: Catalog, id: string) => op(catalog, id).port as Port;
-  // The space-modifier ports landed with their hook (T-DATA-020); the still-planned ports serve here.
-  expect(errorsAfter((catalog) => { port(catalog, "prevent-by-discarding-self").kinds = ["discard-self", "place-on-control-card"]; })).toEqual([
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port kind elimination-prevention/place-on-control-card has no binding naming the op`,
+  // The space-modifier (T-DATA-020) and elimination-prevention (T-DATA-021) ports landed with their hooks; the
+  // still-planned ports serve here.
+  expect(errorsAfter((catalog) => { port(catalog, "place-on-control-card").kinds = ["place-on-control-card", "gain-target-control"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: op place-on-control-card port kind control-marker/gain-target-control has no binding naming the op`,
   ]);
-  // (idoru's control marker effect now also mismatches the renamed op's params and data list.)
-  expect(errorsAfter((catalog) => { at(catalog, "control-marker", "place-on-control-card").op = "prevent-by-discarding-self"; })).toEqual(expect.arrayContaining([
-    `${OPS_CATALOG_PATH}: op place-on-control-card port kind control-marker/place-on-control-card has no binding naming the op`,
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self binding control-marker/place-on-control-card names the op but is not in its port`,
+  expect(errorsAfter((catalog) => { at(catalog, "card-attach", "gain-target-control").op = "place-on-control-card"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: op gain-target-control port kind card-attach/gain-target-control has no binding naming the op`,
+    `${OPS_CATALOG_PATH}: op place-on-control-card binding card-attach/gain-target-control names the op but is not in its port`,
   ]));
-  expect(errorsAfter((catalog) => { port(catalog, "prevent-by-discarding-self").surface = "nowhere"; })).toEqual([
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port names unknown surface nowhere`,
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port kind nowhere/discard-self has no binding naming the op`,
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self binding elimination-prevention/discard-self names the op but is not in its port`,
+  expect(errorsAfter((catalog) => { port(catalog, "place-on-control-card").surface = "nowhere"; })).toEqual([
+    `${OPS_CATALOG_PATH}: op place-on-control-card port names unknown surface nowhere`,
+    `${OPS_CATALOG_PATH}: op place-on-control-card port kind nowhere/place-on-control-card has no binding naming the op`,
+    `${OPS_CATALOG_PATH}: op place-on-control-card binding control-marker/place-on-control-card names the op but is not in its port`,
   ]);
-  expect(errorsAfter((catalog) => { port(catalog, "prevent-by-discarding-self").order = port(catalog, "place-on-control-card").order; })).toEqual([
-    `${OPS_CATALOG_PATH}: op place-on-control-card port order 13 is not unique`,
-    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port order 13 is not unique`,
+  expect(errorsAfter((catalog) => { port(catalog, "place-on-control-card").order = port(catalog, "gain-target-control").order; })).toEqual([
+    `${OPS_CATALOG_PATH}: op gain-target-control port order 14 is not unique`,
+    `${OPS_CATALOG_PATH}: op place-on-control-card port order 14 is not unique`,
   ]);
 });
 
@@ -305,7 +312,7 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
   expect(errorsAfter(() => {}, withBlockNode(valid))).toEqual([`${where} uses op sequence, whose data list omits server-farm`, `${where} steps[0] uses op area-attack, whose data list omits server-farm`, `${where} steps[1] uses op place-pawn, whose data list omits server-farm`]);
   const cases: Array<[unknown, string]> = [
     [{ op: "no-such-op" }, `${where} names op no-such-op, which spec/engine/ops.json does not catalogue`],
-    [{ op: "prevent-by-discarding-self" }, `${where} names op prevent-by-discarding-self, which is planned; only implemented or blocked ops can be authored`],
+    [{ op: "place-on-control-card" }, `${where} names op place-on-control-card, which is planned; only implemented or blocked ops can be authored`],
     [{ op: "sequence", params: { steps: [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }] } }, `${where} steps[0] is a {use} behaviour reference inside an effect node; the loaders expand references only at block slots and card effects (T-DATA-012)`],
     [{ op: "area-attack", trigger: "inCybernet" }, `${where} block slot effect node op area-attack must not carry a trigger`],
     [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack takes no target selector`],

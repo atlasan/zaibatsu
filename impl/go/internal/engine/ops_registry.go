@@ -35,6 +35,10 @@ const (
 	// profile, hand size, attack skulls and Icebreaker ICE dice ask the op bound to the modifier's kind through
 	// querySpaceModifier (surface hook, T-DATA-020). Its ops answer queries (OpDef.Query) and resolve no effect.
 	OpSurfaceSpaceModifier OpSurface = "space-modifier"
+	// OpSurfaceEliminationPrevention is an attached card's elimination prevention (card attach.eliminationPrevention,
+	// Dummy): offerEliminationPrevention opens the replacement window through the op bound to its kind, which
+	// answers its own choice (surface hook, T-DATA-021).
+	OpSurfaceEliminationPrevention OpSurface = "elimination-prevention"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -72,19 +76,20 @@ type OpBinding struct {
 	Triggers []string
 }
 
-// OpEffect is the authored effect. Exactly one of Block, Card, Phase and Space is set for a primitive;
+// OpEffect is the authored effect. Exactly one of Block, Card, Phase, Space and Prevention is set for a primitive;
 // Node is set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
 // descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
 // effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017) or the pending
 // pawn-phase effect (its native descriptor plus the source pawn, T-DATA-018). Space is the stop effect of
-// the space a pawn stopped on (T-DATA-019). Pointers are loaded data or a copy of the pending effect:
-// never mutate.
+// the space a pawn stopped on (T-DATA-019). Prevention is the elimination prevention of the pawn about to be
+// eliminated (T-DATA-021). Pointers are loaded data or a copy of the pending effect: never mutate.
 type OpEffect struct {
-	Block *domain.BlockEffect
-	Card  *domain.CardEffect
-	Node  *domain.EffectNode
-	Phase *domain.PendingEffect
-	Space *OpSpaceStop
+	Block      *domain.BlockEffect
+	Card       *domain.CardEffect
+	Node       *domain.EffectNode
+	Phase      *domain.PendingEffect
+	Space      *OpSpaceStop
+	Prevention *OpPrevention
 }
 
 // OpSpaceStop is the space-effect surface's effect (T-DATA-019): the authored stop effect of the space a
@@ -95,6 +100,18 @@ type OpSpaceStop struct {
 	Effect  *domain.SpaceEffect
 	PawnID  string
 	SpaceID string
+}
+
+// OpPrevention is the elimination-prevention surface's effect (T-DATA-021): the authored prevention of the first
+// attached prevention card, the pawn about to be eliminated, the elimination cause and every attached card whose
+// prevention kind has a bound op (PreventionCards). OpContext.SourceID is that first card and OpContext.Actor
+// the pawn's controller; there is no coordinate. Effect is nil only when an open choice's card no longer
+// resolves; the op choice re-validates the card before it acts. Mirror: OpPrevention in ops-define.ts.
+type OpPrevention struct {
+	Effect  *domain.EliminationPrevention
+	PawnID  string
+	Cause   string
+	CardIDs []string
 }
 
 // Target is the authored target of whichever effect is set.
@@ -167,15 +184,16 @@ type OpQueryResult struct {
 
 // OpChoice answers one PendingChoice kind that an op's Resolve opens (surface hooks, T-DATA-017). The
 // surface owns the shell around it: ResolvePhaseChoice (attach-phase), ResolvePawnTheft (pawn-phase,
-// T-DATA-018) or ResolveSpaceEffect (space-effect, T-DATA-019) checks the choice is current, runs Resolve
-// on the effect that opened it and retires that effect or choice; the phase then resumes. applyPendingChoice
+// T-DATA-018), ResolveSpaceEffect (space-effect, T-DATA-019) or ResolveEliminationChoice (elimination-prevention,
+// T-DATA-021) checks the choice is current, runs Resolve on the effect that opened it and retires that effect or
+// choice; the phase then resumes. applyPendingChoice
 // reaches the shell through resolveOpChoice before its legacy chain. Mirror: OpChoice in ops-define.ts.
 type OpChoice struct {
 	// Targets lists the destination spaces offered with the open choice (AvailableActions); nil: none.
 	Targets func(s *domain.GameState, gd *domain.GameData) []SpaceRef
 	// Responses lists the legal responses to the open choice; when set, AvailableActions offers the choice
-	// with exactly these responses (steal-card, T-DATA-018; space-discard, T-DATA-019), or no options when
-	// it errors; nil: none.
+	// with exactly these responses (steal-card, T-DATA-018; space-discard, T-DATA-019; prevent-elimination,
+	// T-DATA-021), or no options when it errors; nil: none.
 	Responses func(s *domain.GameState, gd *domain.GameData) ([]Action, error)
 	// Resolve applies the chooser's response a to the open choice; an error rejects the response atomically.
 	Resolve func(ctx *OpContext, e OpEffect, choice *domain.PendingChoice, a Action) (OpChoiceOutcome, error)
@@ -213,7 +231,7 @@ type OpDef struct {
 	Resolve func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
 	// Choices answer the PendingChoice kinds Resolve opens, keyed by kind (catalog `choice`). Only ops on a
 	// surface whose hook routes choices through the registry declare them (attach-phase, T-DATA-017;
-	// pawn-phase, T-DATA-018; space-effect, T-DATA-019).
+	// pawn-phase, T-DATA-018; space-effect, T-DATA-019; elimination-prevention, T-DATA-021).
 	Choices map[string]OpChoice
 	// Query answers the continuous queries of a space-modifier op (T-DATA-020); its Resolve is resolveQueryOp.
 	// Exactly the ops bound on space-modifier declare it, and they are primitives that never suspend and open

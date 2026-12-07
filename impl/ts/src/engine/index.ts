@@ -1,5 +1,5 @@
 import {validateBlockContent} from "./block-validation.ts";
-import {choiceOp,validateDeclaredOps} from "./ops-registry.ts";
+import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
@@ -23,7 +23,6 @@ import {beginRolledMovement,resolveMovementChoice} from "./movement-choice.ts";
 import {beginSearch,resolveSearchPlacement,supportsSearchBlockEffect} from "./search-choice.ts";
 import {supportsAttachmentTiming,validateAttachmentRules} from "./attachment-timing.ts";
 import {validateDeleteAttachment,requireDeleteActivation} from "./delete-profile.ts";
-import { resolveEliminationChoice } from "./prevention.ts";
 // The Zaibatsu rules engine: setup and the turn-phase state machine. A pure
 // reducer (state Ã— action â†’ state) with no I/O. Mirrors
 // impl/go/internal/engine. See DOCS/turn-flow.md and DOCS/parity.md.
@@ -263,7 +262,8 @@ export function newGame(cfg: Config): GameState {
     if(cfg.data.regressionFixture!=="provisional-v1") {validateDeleteAttachment(card.attach);validateAttachmentRules(card);validateIcebreakerAttachment(card.attach);}
     if (cfg.data.regressionFixture !== "provisional-v1" && (card.attach?.class?.length || card.attach?.forbiddenClasses?.length) && !["pawn","enemy"].includes(card.attach!.as)) throw new Error("target-class restrictions require a pawn or enemy attachment");
     // Elimination prevention is checked before phase effects in both mirrors (T-DATA-008).
-    if (card.attach?.eliminationPrevention && card.attach.eliminationPrevention.kind !== "discard-self") throw new Error("unsupported elimination prevention handler");
+    // The kind must have an op bound on the elimination-prevention surface (T-DATA-021).
+    if (card.attach?.eliminationPrevention && !boundOp("elimination-prevention",card.attach.eliminationPrevention.kind)) throw new Error("unsupported elimination prevention handler");
     for (const effect of card.attach?.phaseEffects ?? []) validatePhaseEffect(effect);
   }
   if(!cfg.allowProvisional && cfg.data.regressionFixture!=="provisional-v1" && cfg.data.blocks.some(block=>!supportsSearchBlockEffect(block))) throw new Error("unsupported block placement effects in official content");
@@ -689,7 +689,6 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       else if(choice.kind==="block-discard") resolveBlockDiscard(s,gd,a,effects);
       else if (choice.kind==="move-path") resolveMovementChoice(s,gd,a,effects);
       else if (choice.kind==="place-block") resolveSearchPlacement(s,gd,a,effects);
-      else if (choice.kind==="prevent-elimination") {resolveEliminationChoice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,effects);
       const events: EngineEvent[]=[{type:"choice-resolved",playerId,...(choice.cardId?{cardId:choice.cardId}:{}),elementId:choice.id},...effects];
       appendUnreportedDeltas(events,deltaEvents(s,before));

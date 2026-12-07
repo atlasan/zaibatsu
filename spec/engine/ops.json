@@ -104,7 +104,7 @@
     },
     {
       "id": "elimination-prevention",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "on-elimination"
       ],
@@ -112,11 +112,7 @@
         "spec/schema/action-card.schema.json#/properties/attach/properties/eliminationPrevention/properties/kind/const"
       ],
       "actor": "controller of the pawn about to be eliminated",
-      "coord": "none; the pending choice names the pawn and card",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/prevention.go",
-        "ts": "impl/ts/src/engine/prevention.ts"
-      }
+      "coord": "none; the pending choice names the pawn and card"
     },
     {
       "id": "control-marker",
@@ -2381,7 +2377,7 @@
     {
       "id": "prevent-by-discarding-self",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "The defending controller may discard this attachment to prevent its pawn's elimination (Dummy).",
       "params": {
         "type": "object",
@@ -2398,6 +2394,7 @@
       "resolution": null,
       "choice": "prevent-elimination",
       "events": [
+        "card-discarded",
         "elimination-prevented"
       ],
       "callerEvents": [],
@@ -2408,7 +2405,10 @@
       "data": [
         "dummy"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_prevent_by_discarding_self.go",
+        "ts": "impl/ts/src/engine/op-prevent-by-discarding-self.ts"
+      },
       "tests": {
         "go": [
           {
@@ -2436,9 +2436,6 @@
         "golden/prevention.snap"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-021: port from the legacy elimination-prevention dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "elimination-prevention",
         "kinds": [
@@ -2447,11 +2444,14 @@
         "legacy": {
           "go": [
             "impl/go/internal/engine/prevention.go",
-            "impl/go/internal/engine/engine.go"
+            "impl/go/internal/engine/engine.go",
+            "impl/go/internal/engine/phase_effects.go",
+            "impl/go/internal/engine/options.go"
           ],
           "ts": [
             "impl/ts/src/engine/prevention.ts",
-            "impl/ts/src/engine/index.ts"
+            "impl/ts/src/engine/index.ts",
+            "impl/ts/src/engine/options.ts"
           ]
         },
         "order": 12
@@ -3749,7 +3749,7 @@
       "triggers": [
         "on-elimination"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "prevent-by-discarding-self"
     },
     {

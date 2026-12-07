@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "ccd028b748e0b5a7bb7d2c32529d23655cdffa9ccebeb48d85438c3c6ff56782"
+      "sha256": "c7d614b10eb48d3288288e8a9ebc4016ad4ba234ecfca3a4e6699283cc2f51b8"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -115,7 +115,7 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-op": 3,
+      "implement-op": 2,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -125,10 +125,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 161
+      "speedrunners": 160
     },
     "byStatus": {
-      "blocked": 143,
+      "blocked": 142,
       "open": 156
     }
   },
@@ -13204,75 +13204,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "implement-op:prevent-by-discarding-self",
-      "type": "implement-op",
-      "title": "Port elimination-prevention discard-self onto effect op prevent-by-discarding-self",
-      "game": "speedrunners",
-      "priority": 82,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-card-007-dummy-elimination-prevention",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "prevent-by-discarding-self",
-        "rule": "SR-CARD-007"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 1"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 1. Cleanup:"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": ""
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.23; attachment rules: English pp.33–34."
-        }
-      ],
-      "tasks": [
-        "T-DATA-021"
-      ],
-      "blockedBy": [
-        "surface-hook:elimination-prevention"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_prevent_by_discarding_self.go",
-        "impl/go/internal/engine/op_prevent_by_discarding_self_test.go",
-        "impl/ts/src/engine/op-prevent-by-discarding-self.ts",
-        "impl/ts/test/op-prevent-by-discarding-self.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-prevent-by-discarding-self.json",
-        "impl/go/internal/engine/prevention.go",
-        "impl/go/internal/engine/engine.go",
-        "impl/ts/src/engine/prevention.ts",
-        "impl/ts/src/engine/index.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:elimination-prevention",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-prevent-by-discarding-self.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpPreventByDiscardingSelf')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-prevent-by-discarding-self.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "implement-op:place-on-control-card",

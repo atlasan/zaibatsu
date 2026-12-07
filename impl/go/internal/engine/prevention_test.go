@@ -2,6 +2,7 @@ package engine
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/zaibatsu/zaibatsu-go/internal/data"
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
@@ -337,5 +338,71 @@ func TestSourceCompatibilityEntryEnforcesLiveAuthority(t *testing.T) {
 	active := Snapshot(s)
 	if err := Apply(s, gd, Action{Type: ActPass, PlayerID: "p2"}); err == nil || !strings.Contains(err.Error(), "active player") || Snapshot(s) != active || s.RNG.Intn(1000) != rng.Intn(1000) {
 		t.Fatal("authority bypass", err)
+	}
+}
+
+// TestEliminationPreventionDispatchesThroughPreventByDiscardingSelfOp pins the elimination-prevention surface hook
+// (T-DATA-021): a lethal hit opens Dummy's replacement window through the op bound on elimination-prevention,
+// AvailableActions offers that op choice's responses, and the pending-choice reducer answers it through the registry
+// ahead of its legacy chain. Construction and PreventionCards accept only a bound kind, the elimination-prevention
+// shell rejects a stale choice or one another surface's op answers, and the attach-phase and space-effect shells do
+// not answer prevent-elimination. Mirrors "prevention: elimination prevention and its choice dispatch through the op
+// registry" in impl/ts/test/prevention.test.ts.
+func TestEliminationPreventionDispatchesThroughPreventByDiscardingSelfOp(t *testing.T) {
+	gd, _, _, _ := preventionGame(t)
+	cardByID(gd, "dummy").Attach.EliminationPrevention.Kind = "unbound"
+	if _, err := NewGame(Config{Data: gd, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || err.Error() != "unsupported elimination prevention handler" {
+		t.Fatalf("an unbound elimination prevention kind: %v", err)
+	}
+	gd, s, attacker, victim := preventionGame(t)
+	cardByID(gd, "dummy").Attach.EliminationPrevention.Kind = "unbound"
+	if cards := PreventionCards(s, gd, victim); len(cards) != 0 {
+		t.Fatalf("an unbound prevention kind offered %v", cards)
+	}
+	cardByID(gd, "dummy").Attach.EliminationPrevention.Kind = "discard-self"
+	if cards := PreventionCards(s, gd, victim); !slices.Equal(cards, []string{"dummy"}) {
+		t.Fatalf("prevention cards %v", cards)
+	}
+
+	preventionPublicHit(t, s, gd, attacker, victim)
+	c := s.PendingChoice
+	want := domain.PendingChoice{ID: c.ID, PlayerID: "p2", Kind: "prevent-elimination", EffectID: c.ID, PawnID: victim, CardID: "dummy", CardIDs: []string{"dummy"}}
+	if !reflect.DeepEqual(*c, want) || c.ID != fmt.Sprintf("elimination:%d:%d", s.Turn, s.DecisionSerial) || !reflect.DeepEqual(s.PendingEliminations, []domain.PendingElimination{{ID: c.ID, PawnID: victim, PlayerID: "p2", Cause: "attack"}}) {
+		t.Fatalf("elimination-prevention choice %+v / %+v", *c, s.PendingEliminations)
+	}
+	op, answer := choiceOp("prevent-elimination")
+	if op == nil || op != boundOp(OpSurfaceEliminationPrevention, "discard-self") || answer.Responses == nil || answer.Targets != nil {
+		t.Fatal("prevent-elimination is not answered by the elimination-prevention prevent-by-discarding-self op")
+	}
+	options := AvailableActions(s, gd)
+	if len(options) != 1 || !reflect.DeepEqual(options[0].Responses, PreventionResponses(s, gd)) || len(options[0].Responses) != 2 {
+		t.Fatalf("available responses %+v", options)
+	}
+
+	before := Snapshot(s)
+	prevent := options[0].Responses[0]
+	if err := ResolvePhaseChoice(s, gd, c.ID, "prevent", nil, nil, ""); err == nil || err.Error() != "unknown or stale phase choice" {
+		t.Fatalf("the attach-phase shell answered prevent-elimination: %v", err)
+	}
+	if err := ResolveSpaceEffect(s, gd, prevent, &[]EngineEvent{}); err == nil || err.Error() != "choose only the current optional space response" {
+		t.Fatalf("the space-effect shell answered prevent-elimination: %v", err)
+	}
+	stale := prevent
+	stale.ChoiceID = "stale"
+	if err := ResolveEliminationChoice(s, gd, stale, &[]EngineEvent{}); err == nil || err.Error() != "unknown or stale elimination choice" {
+		t.Fatalf("stale choice: %v", err)
+	}
+	s.PendingChoice.Kind = "discard-cards" // answered by an attach-phase op, not an elimination-prevention op
+	if err := ResolveEliminationChoice(s, gd, prevent, &[]EngineEvent{}); err == nil || err.Error() != "unknown or stale elimination choice" {
+		t.Fatalf("a choice answered by another surface's op: %v", err)
+	}
+	s.PendingChoice.Kind = "prevent-elimination"
+	if Snapshot(s) != before {
+		t.Fatal("rejected elimination-prevention choices changed state")
+	}
+
+	r := ApplyWithEvents(s, gd, prevent)
+	if !r.Accepted || s.PendingChoice != nil || len(s.PendingEliminations) != 0 || s.Cybernet.PawnByID(victim) == nil || slices.Contains(s.Eliminated, victim) || !slices.Equal(s.Discard, []string{"dummy"}) {
+		t.Fatalf("the reducer did not answer prevent-elimination through the op: %+v", r)
 	}
 }
