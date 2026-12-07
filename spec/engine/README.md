@@ -125,8 +125,10 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   `attach-phase` was the first hook (T-DATA-017), `pawn-phase` the second
   (T-DATA-018), `space-effect` the third (T-DATA-019), `space-modifier`
   the fourth (T-DATA-020; its ops answer continuous queries through
-  `OpDef.Query` and resolve no effect) and `elimination-prevention` the
-  fifth (T-DATA-021). Each of their ops
+  `OpDef.Query` and resolve no effect), `elimination-prevention` the
+  fifth (T-DATA-021) and `control-marker` the sixth (T-DATA-022; the
+  `GainPawnControl` shell keeps its guards and resolves the op once control
+  changes). Each of their ops
   that opens a pending choice also answers it
   through `OpDef.Choices`, keyed by the op's catalog `choice`
   (`TestOpChoicesMatchCatalog` and its TS twin). A ported op keeps its `port`

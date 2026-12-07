@@ -266,3 +266,74 @@ func TestIdoruFailedRollAndAttachmentRefunds(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestControlMarkerEffectDispatchesThroughPlaceOnControlCardOp pins the control-marker surface hook (T-DATA-022):
+// construction and GainPawnControl accept a pawn's control-marker effect only when its kind has an op bound on
+// control-marker (and its amount is 1), rejecting otherwise with the unchanged message and no state change; once
+// control changes, the bound place-on-control-card op places the new controller's marker after the previous
+// allocation's return, with or without an event sink; the op itself places the marker and checks victory; a pawn
+// with no control-marker effect gains control without a marker. Mirrors "Idoru: the control-marker effect dispatches
+// through the op registry" in impl/ts/test/control-markers.test.ts.
+func TestControlMarkerEffectDispatchesThroughPlaceOnControlCardOp(t *testing.T) {
+	op := boundOp(OpSurfaceControlMarker, "place-on-control-card")
+	if op == nil || op.ID != "place-on-control-card" || op.Suspends != OpSuspendsNever || len(op.Choices) != 0 || op.Query != nil || !slices.Equal(op.Params, []string{"amount"}) {
+		t.Fatalf("place-on-control-card is not the control-marker op: %+v", op)
+	}
+	for _, mutate := range []func(e *domain.ControlMarkerEffect){
+		func(e *domain.ControlMarkerEffect) { e.Kind = "unbound" },
+		func(e *domain.ControlMarkerEffect) { e.Amount = 2 },
+	} {
+		bad := cardMarkerFixture(t)
+		p, _ := bad.gd.PawnByID("idoru")
+		mutate(p.ControlMarkerEffect)
+		if _, err := NewGame(Config{Data: bad.gd, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || err.Error() != "unsupported control-marker effect" {
+			t.Fatalf("construction accepted %+v: %v", *p.ControlMarkerEffect, err)
+		}
+		before := Snapshot(bad.s)
+		if err := GainPawnControl(bad.s, bad.gd, "idoru", "p1", &[]EngineEvent{}); err == nil || err.Error() != "unsupported control-marker effect" || Snapshot(bad.s) != before {
+			t.Fatalf("GainPawnControl accepted %+v: %v", *p.ControlMarkerEffect, err)
+		}
+	}
+
+	f := cardMarkerFixture(t)
+	events := []EngineEvent{}
+	if err := GainPawnControl(f.s, f.gd, "idoru", "p1", &events); err != nil {
+		t.Fatal(err)
+	}
+	placed := EngineEvent{Type: "control-marker-placed", PlayerID: "p1", CardID: "idoru-control", Element: "control-card", ElementID: "idoru-control"}
+	if len(events) != 2 || events[0].Type != EventControlChanged || !reflect.DeepEqual(events[1], placed) {
+		t.Fatalf("gain events %+v", events)
+	}
+	if !reflect.DeepEqual(f.s.ControlCardMarkers, []domain.ControlCardMarker{{PlayerID: "p1", CardID: "idoru-control", Amount: 1}}) || f.s.Players[0].ControlMarkersPlaced != 1 {
+		t.Fatalf("marker %+v / %d", f.s.ControlCardMarkers, f.s.Players[0].ControlMarkersPlaced)
+	}
+	// Without a sink the op still places the transfer's new marker after the old one returns.
+	if err := GainPawnControl(f.s, f.gd, "idoru", "p2"); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(f.s.ControlCardMarkers, []domain.ControlCardMarker{{PlayerID: "p2", CardID: "idoru-control", Amount: 1}}) || f.s.Players[0].ControlMarkersPlaced != 0 || f.s.Players[1].ControlMarkersPlaced != 1 {
+		t.Fatalf("transfer %+v", f.s.ControlCardMarkers)
+	}
+
+	// The op alone places the marker and declares victory on the last one.
+	direct := cardMarkerFixture(t)
+	direct.s.Players[0].ControlMarkersTotal = 1
+	effect, _ := direct.gd.PawnByID("idoru")
+	sink := []EngineEvent{}
+	ctx := &OpContext{State: direct.s, Data: direct.gd, Surface: OpSurfaceControlMarker, Trigger: "on-control", SourceID: "idoru", Actor: "p1", Events: &sink}
+	if res, err := op.Resolve(ctx, OpEffect{ControlMarker: &OpControlMarker{Effect: effect.ControlMarkerEffect, CardID: "idoru-control"}}); res != nil || err != nil {
+		t.Fatal(res, err)
+	}
+	if !reflect.DeepEqual(sink, []EngineEvent{placed}) || direct.s.WinnerID != "p1" || direct.s.Players[0].ControlMarkersPlaced != 1 || len(direct.s.ControlCardMarkers) != 1 {
+		t.Fatalf("direct resolve %+v winner %q", sink, direct.s.WinnerID)
+	}
+
+	// A pawn with no control-marker effect never reaches the op.
+	plain := cardMarkerFixture(t)
+	if err := GainPawnControl(plain.s, plain.gd, plain.target, "p1", &[]EngineEvent{}); err != nil {
+		t.Fatal(err)
+	}
+	if len(plain.s.ControlCardMarkers) != 0 || plain.s.Players[0].ControlMarkersPlaced != 0 || plain.s.Cybernet.PawnByID(plain.target).OwnerID != "p1" {
+		t.Fatal("a pawn without a control-marker effect placed a marker")
+	}
+}

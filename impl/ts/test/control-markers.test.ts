@@ -4,6 +4,8 @@ import {loadDefault} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
 import {newGame,applyActionWithEvents,availableActions,cloneGameState,snapshot,controlMarkerAllocations,gainPawnControl,eliminatePawn,type Action} from "../src/engine/index.ts";
 import {playerView} from "../src/engine/player-view.ts";
+import {boundOp} from "../src/engine/ops-registry.ts";
+import type {EngineEvent} from "../src/engine/index.ts";
 
 function fixture() {
  const gd=loadDefault("speedrunners"),s=newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42});s.phase="action";
@@ -59,4 +61,40 @@ test("Idoru: a failed roll spends its card without a marker; takeover discards a
  const v=fixture();expect(applyActionWithEvents(v.s,v.gd,v.action()).accepted).toBe(true);v.gd.pawns.find(p=>p.id==="idoru")!.class=["cleaner"]; // synthetic eligibility isolates the Virus/card-marker journal
  const virus=v.s.deck.indexOf("virus");v.s.deck.splice(virus,1);v.s.players[1]!.hand.push("virus");v.s.currentPlayer=1;const taken=applyActionWithEvents(v.s,v.gd,{type:"attach-enemy",cardId:"virus",pawnId:v.s.players[1]!.pawnId,targetId:"idoru"});expect(taken.accepted).toBe(true);expect(taken.events.filter(e=>["control-marker-returned","control-changed","control-marker-placed"].includes(e.type) && e.elementId!=="markers").map(e=>e.type)).toEqual(["control-marker-returned","control-changed","control-marker-placed"]);expect(v.s.players.map(p=>p.controlMarkersPlaced)).toEqual([0,1]);
  const bad=fixture();(bad.gd.pawns.find(p=>p.id==="idoru")!.controlMarkerEffect as any).kind="unknown";expect(()=>newGame({data:bad.gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/unsupported control-marker effect/);
+});
+
+test("Idoru: the control-marker effect dispatches through the op registry",()=>{
+ // Mirrors TestControlMarkerEffectDispatchesThroughPlaceOnControlCardOp (T-DATA-022): construction and gainPawnControl
+ // accept a pawn's control-marker effect only when its kind has an op bound on control-marker (and its amount is 1),
+ // rejecting otherwise with the unchanged message and no state change; once control changes, the bound
+ // place-on-control-card op places the new controller's marker after the previous allocation's return, with or without
+ // an event sink; the op itself places the marker and checks victory; a pawn with no control-marker effect gains
+ // control without a marker.
+ const op=boundOp("control-marker","place-on-control-card")!;
+ expect(op.id).toBe("place-on-control-card");expect(op.suspends).toBe("never");expect(Object.keys(op.choices??{})).toEqual([]);expect(op.query).toBeUndefined();expect(op.params).toEqual(["amount"]);
+ for(const mutate of [(e:any)=>{e.kind="unbound";},(e:any)=>{e.amount=2;}]) {
+  const bad=fixture(),effect=bad.gd.pawns.find(p=>p.id==="idoru")!.controlMarkerEffect!;mutate(effect);
+  expect(()=>newGame({data:bad.gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/^unsupported control-marker effect$/);
+  const before=snapshot(bad.s);expect(()=>gainPawnControl(bad.s,bad.gd,"idoru","p1",[])).toThrow(/^unsupported control-marker effect$/);expect(snapshot(bad.s)).toBe(before);
+ }
+
+ const f=fixture(),events:EngineEvent[]=[];
+ gainPawnControl(f.s,f.gd,"idoru","p1",events);
+ const placed:EngineEvent={type:"control-marker-placed",playerId:"p1",cardId:"idoru-control",element:"control-card",elementId:"idoru-control"};
+ expect(events.map(e=>e.type)).toEqual(["control-changed","control-marker-placed"]);expect(events[1]).toEqual(placed);
+ expect(f.s.controlCardMarkers).toEqual([{playerId:"p1",cardId:"idoru-control",amount:1}]);expect(f.s.players[0]!.controlMarkersPlaced).toBe(1);
+ // Without a sink the op still places the transfer's new marker after the old one returns.
+ gainPawnControl(f.s,f.gd,"idoru","p2");
+ expect(f.s.controlCardMarkers).toEqual([{playerId:"p2",cardId:"idoru-control",amount:1}]);expect(f.s.players.map(p=>p.controlMarkersPlaced)).toEqual([0,1]);
+
+ // The op alone places the marker and declares victory on the last one.
+ const direct=fixture(),sink:EngineEvent[]=[];direct.s.players[0]!.controlMarkersTotal=1;
+ const effect=direct.gd.pawns.find(p=>p.id==="idoru")!.controlMarkerEffect!;
+ expect(op.resolve({state:direct.s,data:direct.gd,surface:"control-marker",trigger:"on-control",sourceId:"idoru",actor:"p1",events:sink},{controlMarker:{effect,cardId:"idoru-control"}})).toBeUndefined();
+ expect(sink).toEqual([placed]);expect(direct.s.winnerId).toBe("p1");expect(direct.s.players[0]!.controlMarkersPlaced).toBe(1);expect(direct.s.controlCardMarkers).toHaveLength(1);
+
+ // A pawn with no control-marker effect never reaches the op.
+ const plain=fixture(),target=plain.s.players[1]!.pawnId;
+ gainPawnControl(plain.s,plain.gd,target,"p1",[]);
+ expect(plain.s.controlCardMarkers??[]).toEqual([]);expect(plain.s.players[0]!.controlMarkersPlaced).toBe(0);expect(plain.s.cybernet.pawnById(target)!.ownerId).toBe("p1");
 });

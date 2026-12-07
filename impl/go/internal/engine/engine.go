@@ -315,7 +315,8 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 	}
 	if cfg.Data.RegressionFixture == "" {
 		for _, pawn := range cfg.Data.Pawns {
-			if e := pawn.ControlMarkerEffect; e != nil && (e.Kind != "place-on-control-card" || e.Amount != 1) {
+			// The kind must have an op bound on the control-marker surface (T-DATA-022).
+			if e := pawn.ControlMarkerEffect; e != nil && (boundOp(OpSurfaceControlMarker, e.Kind) == nil || e.Amount != 1) {
 				return nil, fmt.Errorf("unsupported control-marker effect")
 			}
 		}

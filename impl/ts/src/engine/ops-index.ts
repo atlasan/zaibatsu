@@ -23,6 +23,7 @@ import {op as optional} from "./op-optional.ts";
 import {op as placeBlockBonus} from "./op-place-block-bonus.ts";
 import {op as placeControlledPawn} from "./op-place-controlled-pawn.ts";
 import {op as placeNeutralPawn} from "./op-place-neutral-pawn.ts";
+import {op as placeOnControlCard} from "./op-place-on-control-card.ts";
 import {op as placePawn} from "./op-place-pawn.ts";
 import {op as preventByDiscardingSelf} from "./op-prevent-by-discarding-self.ts";
 import {op as returnControlMarker} from "./op-return-control-marker.ts";
@@ -62,6 +63,7 @@ export function builtinOps():readonly OpDef[]{
     placeBlockBonus,
     placeControlledPawn,
     placeNeutralPawn,
+    placeOnControlCard,
     placePawn,
     preventByDiscardingSelf,
     returnControlMarker,

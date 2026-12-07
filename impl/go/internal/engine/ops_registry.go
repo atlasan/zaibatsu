@@ -39,6 +39,10 @@ const (
 	// Dummy): offerEliminationPrevention opens the replacement window through the op bound to its kind, which
 	// answers its own choice (surface hook, T-DATA-021).
 	OpSurfaceEliminationPrevention OpSurface = "elimination-prevention"
+	// OpSurfaceControlMarker is a pawn's control-marker effect (pawn controlMarkerEffect, Idoru): GainPawnControl
+	// places the new controller's marker through the op bound to its kind once control changes (surface hook,
+	// T-DATA-022).
+	OpSurfaceControlMarker OpSurface = "control-marker"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -76,20 +80,22 @@ type OpBinding struct {
 	Triggers []string
 }
 
-// OpEffect is the authored effect. Exactly one of Block, Card, Phase, Space and Prevention is set for a primitive;
-// Node is set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
-// descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
+// OpEffect is the authored effect. Exactly one of Block, Card, Phase, Space, Prevention and ControlMarker is set
+// for a primitive; Node is set as well when the effect was authored as a vocabulary node (Block/Card is then the
+// legacy descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
 // effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017) or the pending
 // pawn-phase effect (its native descriptor plus the source pawn, T-DATA-018). Space is the stop effect of
 // the space a pawn stopped on (T-DATA-019). Prevention is the elimination prevention of the pawn about to be
-// eliminated (T-DATA-021). Pointers are loaded data or a copy of the pending effect: never mutate.
+// eliminated (T-DATA-021). ControlMarker is the control-marker effect of the pawn whose control changed
+// (T-DATA-022). Pointers are loaded data or a copy of the pending effect: never mutate.
 type OpEffect struct {
-	Block      *domain.BlockEffect
-	Card       *domain.CardEffect
-	Node       *domain.EffectNode
-	Phase      *domain.PendingEffect
-	Space      *OpSpaceStop
-	Prevention *OpPrevention
+	Block         *domain.BlockEffect
+	Card          *domain.CardEffect
+	Node          *domain.EffectNode
+	Phase         *domain.PendingEffect
+	Space         *OpSpaceStop
+	Prevention    *OpPrevention
+	ControlMarker *OpControlMarker
 }
 
 // OpSpaceStop is the space-effect surface's effect (T-DATA-019): the authored stop effect of the space a
@@ -112,6 +118,16 @@ type OpPrevention struct {
 	PawnID  string
 	Cause   string
 	CardIDs []string
+}
+
+// OpControlMarker is the control-marker surface's effect (T-DATA-022): the authored control-marker effect of the
+// pawn whose control changed and the one physical control card of that pawn. OpContext.SourceID is the pawn and
+// OpContext.Actor the player gaining control; there is no coordinate. GainPawnControl has already checked the
+// card, the marker supply and any previous allocation, returned that allocation and changed control.
+// Mirror: OpControlMarker in ops-define.ts.
+type OpControlMarker struct {
+	Effect *domain.ControlMarkerEffect
+	CardID string
 }
 
 // Target is the authored target of whichever effect is set.

@@ -284,7 +284,8 @@ export function newGame(cfg: Config): GameState {
   if (!cfg.allowProvisional && !mode.provisional && cfg.data.cards.some(card=>!supportsAttachmentTiming(card))) throw new Error("unsupported attachment-time effects in official content");
   if (!cfg.allowProvisional && !mode.provisional && !cfg.data.regressionFixture && cfg.data.cards.some(hasLimitedAttachmentUses)) throw new Error("unresolved discarded-card use-marker lifetime in official content");
   if(!cfg.data.regressionFixture) {const strict=!cfg.allowProvisional && !mode.provisional;for(const block of cfg.data.blocks)validateBlockContent(block,cfg.data,strict);}
-  if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (pawn.controlMarkerEffect.kind!=="place-on-control-card" || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");
+  // The kind must have an op bound on the control-marker surface (T-DATA-022).
+  if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (!boundOp("control-marker",pawn.controlMarkerEffect.kind) || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");
   if(!cfg.data.regressionFixture && !cfg.allowProvisional && !mode.provisional && mode.bonusCounterSupply===undefined)throw new Error("official mode requires a configured physical bonus-counter supply");
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns){validateAbilityTurn(pawn);validatePawnPhaseEffects(pawn,cfg.data,!cfg.allowProvisional && !mode.provisional);}
   // Fail closed on reserved, unbound and string-form effect kinds in every mode (T-DATA-009).

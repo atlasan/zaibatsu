@@ -26,7 +26,10 @@ func ControlMarkerAllocations(s *domain.GameState) []ControlMarkerAllocation {
 	return out
 }
 
-// GainPawnControl represents actual acquisition; Reboot and zone synchronization use SetPawnControl.
+// GainPawnControl represents actual acquisition; Reboot and zone synchronization use SetPawnControl. It is the
+// control-marker surface shell (T-DATA-022): a pawn's control-marker effect must have an op bound on that surface,
+// and once every check passes, any previous allocation is returned and control changes, that op places the new
+// controller's marker.
 func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID string, sinks ...*[]EngineEvent) error {
 	var events *[]EngineEvent
 	if len(sinks) > 0 {
@@ -68,7 +71,11 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 			}
 		}
 	}
-	if effect != nil && (effect.Kind != "place-on-control-card" || effect.Amount != 1) {
+	var op *OpDef
+	if effect != nil {
+		op = boundOp(OpSurfaceControlMarker, effect.Kind)
+	}
+	if effect != nil && (op == nil || effect.Amount != 1) {
 		return fmt.Errorf("unsupported control-marker effect")
 	}
 	if len(marked) > 1 {
@@ -116,12 +123,14 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 	SetPawnControl(s, pawnID, ownerID)
 	changed()
 	if effect != nil {
-		s.ControlCardMarkers = append(s.ControlCardMarkers, domain.ControlCardMarker{PlayerID: ownerID, CardID: cards[0].CardID, Amount: 1})
-		owner.ControlMarkersPlaced++
-		if events != nil {
-			*events = append(*events, EngineEvent{Type: "control-marker-placed", PlayerID: ownerID, CardID: cards[0].CardID, Element: "control-card", ElementID: cards[0].CardID})
+		sink := events
+		if sink == nil {
+			sink = &[]EngineEvent{} // a caller without a sink reads the placement from the state delta
 		}
-		checkWin(s)
+		ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceControlMarker, Trigger: "on-control", SourceID: pawnID, Actor: ownerID, Events: sink}
+		if _, err := op.Resolve(ctx, OpEffect{ControlMarker: &OpControlMarker{Effect: effect, CardID: cards[0].CardID}}); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -14,7 +14,7 @@ import {loadDefault} from "../src/data/index.ts";
 
 // The surfaces whose effects dispatch through the op registry. They must equal the catalog surfaces with dispatch
 // "registry": a Phase-5 surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-const REGISTRY_SURFACES=new Set(["block","card","attach-phase","pawn-phase","space-effect","space-modifier","elimination-prevention"]);
+const REGISTRY_SURFACES=new Set(["block","card","attach-phase","pawn-phase","space-effect","space-modifier","elimination-prevention","control-marker"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
 /** An op's catalog params property names other than trigger, sorted (OpDef.params). */

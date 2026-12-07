@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "c7d614b10eb48d3288288e8a9ebc4016ad4ba234ecfca3a4e6699283cc2f51b8"
+      "sha256": "85b348ff895f59ad9c21ca7e56ebbe7791b1a2c127c87edba19618ae1ca814dc"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -115,7 +115,7 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-op": 2,
+      "implement-op": 1,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -125,10 +125,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 160
+      "speedrunners": 159
     },
     "byStatus": {
-      "blocked": 142,
+      "blocked": 141,
       "open": 156
     }
   },
@@ -13204,67 +13204,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "implement-op:place-on-control-card",
-      "type": "implement-op",
-      "title": "Port control-marker place-on-control-card onto effect op place-on-control-card",
-      "game": "speedrunners",
-      "priority": 83,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-pawn-004-idoru-attributes-and-counted-control-card-marker",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "place-on-control-card",
-        "rule": "SR-PAWN-004"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "p.2, card 2 (Idoru)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "p.2, third card in the top row. Both rulebooks pp.18 (markers), 20–23 (attributes, control and elimination), 24–25 (movement), 36 (Armor), 38 (symbols)."
-        }
-      ],
-      "tasks": [
-        "T-DATA-022"
-      ],
-      "blockedBy": [
-        "surface-hook:control-marker"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_place_on_control_card.go",
-        "impl/go/internal/engine/op_place_on_control_card_test.go",
-        "impl/ts/src/engine/op-place-on-control-card.ts",
-        "impl/ts/test/op-place-on-control-card.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-place-on-control-card.json",
-        "impl/go/internal/engine/control_markers.go",
-        "impl/go/internal/engine/engine.go",
-        "impl/ts/src/engine/control-markers.ts",
-        "impl/ts/src/engine/index.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:control-marker",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-place-on-control-card.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpPlaceOnControlCard')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-place-on-control-card.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "implement-op:gain-target-control",

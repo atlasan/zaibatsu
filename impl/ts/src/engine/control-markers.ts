@@ -1,7 +1,7 @@
 import { pawnById, playerById, type GameData, type GameState } from "../domain/types.ts";
 import { setPawnControl } from "./control.ts";
 import type {EngineEvent} from "./index.ts";
-import { checkWin } from "./win.ts";
+import { boundOp } from "./ops-registry.ts";
 
 /** Public, detached locations of physical markers; block ownership already records its marker. */
 export interface ControlMarkerAllocation {playerId:string;kind:"block"|"control-card";elementId:string;amount:number;}
@@ -12,7 +12,11 @@ export function controlMarkerAllocations(s: GameState):ControlMarkerAllocation[]
   ];
 }
 
-/** A real gain of control, distinct from synchronizing a card's zone during Reboot. */
+/**
+ * A real gain of control, distinct from synchronizing a card's zone during Reboot. It is the control-marker surface
+ * shell (T-DATA-022): a pawn's control-marker effect must have an op bound on that surface, and once every check
+ * passes, any previous allocation is returned and control changes, that op places the new controller's marker.
+ */
 export function gainPawnControl(s: GameState, gd: GameData, pawnId: string, ownerId: string, events?:EngineEvent[]): void {
   const previous=s.cybernet.pawnById(pawnId)?.ownerId??s.controlCards?.find(c=>c.subject.kind==="pawn" && c.subject.id===pawnId)?.ownerId??"";
   const changed=()=>{if(previous!==ownerId) events?.push({type:"control-changed",element:"pawn",elementId:pawnId,...(previous || !s.rulesVersion?{fromOwnerId:previous}:{}),toOwnerId:ownerId});};
@@ -23,7 +27,8 @@ export function gainPawnControl(s: GameState, gd: GameData, pawnId: string, owne
   const cards=(s.controlCards??[]).filter(c=>c.subject.kind==="pawn" && c.subject.id===pawnId);
   const marked=(s.controlCardMarkers??[]).filter(m=>cards.some(c=>c.cardId===m.cardId));
   if(marked.length>1) throw new Error("duplicate control-card marker allocation");
-  if(effect && (effect.kind!=="place-on-control-card" || effect.amount!==1)) throw new Error("unsupported control-marker effect");
+  const op=effect && boundOp("control-marker",effect.kind);
+  if(effect && (!op || effect.amount!==1)) throw new Error("unsupported control-marker effect");
   if(effect && cards.length!==1) throw new Error("control-marker effect requires one physical control card");
   if(effect && cards[0]!.ownerId===ownerId) return; // zone synchronization never repeats the instruction
   if(marked.some(m=>m.playerId===ownerId)) throw new Error("reacquiring a common card with your own marker needs a source ruling");
@@ -32,10 +37,6 @@ export function gainPawnControl(s: GameState, gd: GameData, pawnId: string, owne
   for(const marker of marked) {playerById(s,marker.playerId)!.controlMarkersPlaced-=marker.amount;events?.push({type:"control-marker-returned",playerId:marker.playerId,cardId:marker.cardId,element:"control-card",elementId:marker.cardId});}
   if(marked.length) s.controlCardMarkers=s.controlCardMarkers!.filter(m=>!marked.includes(m));
   setPawnControl(s,pawnId,ownerId);changed();
-  if(effect) {
-    (s.controlCardMarkers??=[]).push({playerId:ownerId,cardId:cards[0]!.cardId,amount:1});
-    owner.controlMarkersPlaced++;
-    events?.push({type:"control-marker-placed",playerId:ownerId,cardId:cards[0]!.cardId,element:"control-card",elementId:cards[0]!.cardId});
-    checkWin(s);
-  }
+  // a caller without a sink reads the placement from the state delta
+  if(effect) op!.resolve({state:s,data:gd,surface:"control-marker",trigger:"on-control",sourceId:pawnId,actor:ownerId,events:events??[]},{controlMarker:{effect,cardId:cards[0]!.cardId}});
 }

@@ -116,7 +116,7 @@
     },
     {
       "id": "control-marker",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "on-control"
       ],
@@ -124,11 +124,7 @@
         "spec/schema/pawn.schema.json#/properties/controlMarkerEffect/properties/kind/enum"
       ],
       "actor": "player gaining control of the pawn",
-      "coord": "none; the marker goes on the pawn's control card",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/control_markers.go",
-        "ts": "impl/ts/src/engine/control-markers.ts"
-      }
+      "coord": "none; the marker goes on the pawn's control card"
     }
   ],
   "ops": [
@@ -2209,7 +2205,7 @@
     {
       "id": "place-on-control-card",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Gaining control of the pawn places one control marker on its physical control card, counting toward victory (Idoru).",
       "params": {
         "type": "object",
@@ -2233,8 +2229,7 @@
       "resolution": null,
       "choice": null,
       "events": [
-        "control-marker-placed",
-        "control-marker-returned"
+        "control-marker-placed"
       ],
       "callerEvents": [],
       "rng": false,
@@ -2244,7 +2239,10 @@
       "data": [
         "idoru"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_place_on_control_card.go",
+        "ts": "impl/ts/src/engine/op-place-on-control-card.ts"
+      },
       "tests": {
         "go": [
           {
@@ -2262,10 +2260,8 @@
       "goldens": [
         "golden/idoru-control-markers.json"
       ],
+      "knownDivergence": "Shell guard order differs in the rejection message only: Go GainPawnControl rejects an unsupported control-marker effect before a duplicate control-card allocation, TS gainPawnControl rejects the duplicate allocation first. Copied verbatim per mirror; T-DATA-016.",
       "vectors": [],
-      "gaps": [
-        "T-DATA-022: port from the legacy control-marker dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "control-marker",
         "kinds": [
@@ -3740,7 +3736,7 @@
       "triggers": [
         "on-control"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "place-on-control-card"
     },
     {
