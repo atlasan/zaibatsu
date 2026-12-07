@@ -82,16 +82,14 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 	}
 	if s.PendingChoice != nil {
 		if _, answer := choiceOp(s.PendingChoice.Kind); answer.Responses != nil {
-			// a registry op's choice offers exactly its responses (steal-card, T-DATA-018)
-			return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: answer.Responses(s, gd)}}
+			// a registry op's choice offers exactly its responses (steal-card, T-DATA-018; space-discard,
+			// T-DATA-019), or nothing when they cannot be listed
+			responses, err := answer.Responses(s, gd)
+			if err != nil {
+				return out
+			}
+			return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: responses}}
 		}
-	}
-	if s.PendingChoice != nil && s.PendingChoice.Kind == "space-discard" {
-		responses, err := SpaceEffectResponses(s, gd)
-		if err != nil {
-			return out
-		}
-		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: responses}}
 	}
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "move-path" {
 		preview, err := MovementChoicePreview(s, gd, nil)

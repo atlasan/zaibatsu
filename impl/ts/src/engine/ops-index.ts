@@ -28,6 +28,7 @@ import {op as returnControlMarker} from "./op-return-control-marker.ts";
 import {op as sacrificeAndDraw} from "./op-sacrifice-and-draw.ts";
 import {op as sacrificePerPlayer} from "./op-sacrifice-per-player.ts";
 import {op as sequence} from "./op-sequence.ts";
+import {op as spaceDiscardAttachment} from "./op-space-discard-attachment.ts";
 import {op as stealRandomCard} from "./op-steal-random-card.ts";
 // ops:imports:end
 // One predicate-<id>.ts per `when` predicate (T-DATA-013), sorted by id.
@@ -61,6 +62,7 @@ export function builtinOps():readonly OpDef[]{
     sacrificeAndDraw,
     sacrificePerPlayer,
     sequence,
+    spaceDiscardAttachment,
     stealRandomCard,
     // ops:list:end
   ];

@@ -21,8 +21,13 @@ func init() {
 			openPhaseChoice(ctx, e, "steal-card")
 			return nil, nil
 		},
-		Choices: map[string]OpChoice{"steal-card": {Responses: PawnTheftResponses, Resolve: resolveStealCard}},
+		Choices: map[string]OpChoice{"steal-card": {Responses: stealCardResponses, Resolve: resolveStealCard}},
 	})
+}
+
+// stealCardResponses offers the open steal-card choice's responses (PawnTheftResponses never errors).
+func stealCardResponses(s *domain.GameState, gd *domain.GameData) ([]Action, error) {
+	return PawnTheftResponses(s, gd), nil
 }
 
 // resolveStealCard answers the open steal-card choice: decline, or take one seeded-random card from the

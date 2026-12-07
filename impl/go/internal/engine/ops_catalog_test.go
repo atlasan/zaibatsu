@@ -128,7 +128,7 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 // registrySurfaces are the surfaces whose effects dispatch through the op registry. They must equal the
 // catalog surfaces with dispatch "registry" (TestOpRegistrySurfacesMatchCatalogDispatch): a Phase-5
 // surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true}
+var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
 	return surface + "/" + kind + "->" + op + "@" + strings.Join(triggers, ",")
@@ -431,10 +431,10 @@ func TestNodeParamFieldsMatchCatalogAndDescriptors(t *testing.T) {
 }
 
 // TestOpChoicesMatchCatalog requires every op on a registry surface whose hook routes choices (attach-phase,
-// T-DATA-017; pawn-phase, T-DATA-018) to answer exactly the catalog `choice` it opens through OpDef.Choices,
-// and no other op to declare Choices: block and card ops whose choices keep their own resolvers
-// (block-attack, effect-choice, ...) declare none. Mirrors "op choices match the catalog choice" in
-// impl/ts/test/ops-catalog.test.ts.
+// T-DATA-017; pawn-phase, T-DATA-018; space-effect, T-DATA-019) to answer exactly the catalog `choice` it
+// opens through OpDef.Choices, and no other op to declare Choices: block and card ops whose choices keep
+// their own resolvers (block-attack, effect-choice, ...) declare none. Mirrors "op choices match the catalog
+// choice" in impl/ts/test/ops-catalog.test.ts.
 func TestOpChoicesMatchCatalog(t *testing.T) {
 	cat, _ := readOpCatalog(t)
 	byID := map[string]catalogOp{}
@@ -450,11 +450,11 @@ func TestOpChoicesMatchCatalog(t *testing.T) {
 			}
 		}
 		var want []string
-		if c := byID[op.ID].Choice; c != nil && (opBindingKind(op, OpSurfaceAttachPhase) != "" || opBindingKind(op, OpSurfacePawnPhase) != "") {
+		if c := byID[op.ID].Choice; c != nil && (opBindingKind(op, OpSurfaceAttachPhase) != "" || opBindingKind(op, OpSurfacePawnPhase) != "" || opBindingKind(op, OpSurfaceSpaceEffect) != "") {
 			want = []string{*c}
 		}
 		if !slices.Equal(got, want) {
-			t.Errorf("op %s Choices %v, want %v (the catalog choice of an attach-phase or pawn-phase op)", op.ID, got, want)
+			t.Errorf("op %s Choices %v, want %v (the catalog choice of an attach-phase, pawn-phase or space-effect op)", op.ID, got, want)
 		}
 	}
 }

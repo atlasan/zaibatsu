@@ -2,6 +2,7 @@ package engine
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/zaibatsu/zaibatsu-go/internal/data"
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
@@ -436,5 +437,82 @@ func TestPhaseLoopInvalidActingModifiersAndNoGrantedActivation(t *testing.T) {
 	p.Abilities = nil
 	if _, err := IcebreakBlock(f.s, f.gd, f.actor, domain.Coord{}, 0); err == nil {
 		t.Fatal("Gadget granted activation")
+	}
+}
+
+// TestSpaceEffectsDispatchThroughSpaceDiscardAttachmentOp pins the space-effect surface hook (T-DATA-019):
+// Antro's stop effect opens its choice through the op bound on space-effect, AvailableActions offers that op
+// choice's responses (none when they cannot be listed), and the pending-choice reducer answers it through the
+// registry ahead of its legacy chain.
+// Construction and the stop check accept only a bound kind, the space-effect shell rejects a stale choice or one
+// another surface's op answers, and the attach-phase shell does not answer space-discard. Mirrors "Antro:
+// space-effect stop and choice dispatch through the op registry" in impl/ts/test/antro.test.ts.
+func TestSpaceEffectsDispatchThroughSpaceDiscardAttachmentOp(t *testing.T) {
+	gd, err := data.LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := gd.BlockByID("antro")
+	b.Space("add-on").Effect.Kind = "unbound"
+	if _, err := NewGame(Config{Data: gd, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || err.Error() != "unsupported or malformed optional space effect" {
+		t.Fatalf("an unbound space effect kind: %v", err)
+	}
+	stale := antroFixture(t, true)
+	antroStart(t, stale)
+	b, _ = stale.gd.BlockByID("antro")
+	b.Space("add-on").Effect.Kind = "unbound"
+	before := Snapshot(stale.s)
+	if r := ApplyWithEvents(stale.s, stale.gd, Action{Type: ActPlayMove, PawnID: stale.actor, CardID: "move-2", Path: []SpaceRef{{Coord: domain.Coord{Q: 1}, SpaceID: "dance"}, {Coord: domain.Coord{Q: 1}, SpaceID: "add-on"}}}); r.Accepted || r.Error != "unsupported or malformed optional space effect" || Snapshot(stale.s) != before {
+		t.Fatalf("a stop on an unbound space effect kind: %+v", r)
+	}
+
+	f := antroFixture(t, true)
+	antroStart(t, f)
+	antroMove(t, f, "add-on")
+	c := f.s.PendingChoice
+	coord := domain.Coord{Q: 1}
+	want := domain.PendingChoice{ID: c.ID, PlayerID: "p1", Kind: "space-discard", EffectID: c.ID, PawnID: f.actor, BlockID: "antro", SpaceID: "add-on", Reference: &coord}
+	if !reflect.DeepEqual(*c, want) || c.ID != fmt.Sprintf("space-%d", f.s.DecisionSerial) {
+		t.Fatalf("space-effect choice %+v, want %+v", *c, want)
+	}
+	op, answer := choiceOp("space-discard")
+	if op == nil || op != boundOp(OpSurfaceSpaceEffect, "discard-attachment") || answer.Responses == nil || answer.Targets != nil {
+		t.Fatal("space-discard is not answered by the space-effect space-discard-attachment op")
+	}
+	options := AvailableActions(f.s, f.gd)
+	if len(options) != 1 || !reflect.DeepEqual(options[0].Responses, antroResponses(t, f)) || len(options[0].Responses) != 3 {
+		t.Fatalf("available responses %+v", options)
+	}
+	f.s.PendingChoice.SpaceID = "dance" // the pawn no longer stands on the choice's space: no responses can be listed
+	if _, err := SpaceEffectResponses(f.s, f.gd); err == nil {
+		t.Fatal("a corrupted space-discard choice listed responses")
+	}
+	if options := AvailableActions(f.s, f.gd); len(options) != 0 {
+		t.Fatalf("a corrupted space-discard choice offered %+v", options)
+	}
+	f.s.PendingChoice.SpaceID = "add-on"
+
+	before = Snapshot(f.s)
+	if err := ResolvePhaseChoice(f.s, f.gd, c.ID, "discard", nil, nil, ""); err == nil || err.Error() != "unknown or stale phase choice" || Snapshot(f.s) != before {
+		t.Fatalf("the attach-phase shell answered space-discard: %v", err)
+	}
+	discard := antroResponses(t, f)[1]
+	stalePick := discard
+	stalePick.ChoiceID = "stale"
+	if err := ResolveSpaceEffect(f.s, f.gd, stalePick, &[]EngineEvent{}); err == nil || err.Error() != "choose only the current optional space response" {
+		t.Fatalf("stale choice: %v", err)
+	}
+	f.s.PendingChoice.Kind = "discard-cards" // answered by an attach-phase op, not a space-effect op
+	if err := ResolveSpaceEffect(f.s, f.gd, discard, &[]EngineEvent{}); err == nil || err.Error() != "choose only the current optional space response" {
+		t.Fatalf("a choice answered by another surface's op: %v", err)
+	}
+	f.s.PendingChoice.Kind = "space-discard"
+	if Snapshot(f.s) != before {
+		t.Fatal("rejected space-effect choices changed state")
+	}
+
+	antroAccept(t, f, discard)
+	if p := f.s.Cybernet.PawnByID(f.actor); len(p.Attachments) != 1 || p.Attachments[0].CardID != "phase-loop" || f.s.PendingChoice != nil {
+		t.Fatalf("the reducer did not answer space-discard through the op: %+v", f.s.PendingChoice)
 	}
 }

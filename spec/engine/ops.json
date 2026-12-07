@@ -80,7 +80,7 @@
     },
     {
       "id": "space-effect",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "on-stop"
       ],
@@ -88,11 +88,7 @@
         "spec/schema/block.schema.json#/$defs/space/properties/effect/properties/kind/enum"
       ],
       "actor": "controller of the stopping pawn",
-      "coord": "coordinate of the block holding the space",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/space_effects.go",
-        "ts": "impl/ts/src/engine/space-effects.ts"
-      }
+      "coord": "coordinate of the block holding the space"
     },
     {
       "id": "space-modifier",
@@ -3022,7 +3018,7 @@
     {
       "id": "space-discard-attachment",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "A pawn stopping on the space may discard one of its attachments of the authored card type (Antro).",
       "params": {
         "type": "object",
@@ -3058,7 +3054,9 @@
       "suspends": "pending-choice",
       "resolution": null,
       "choice": "space-discard",
-      "events": [],
+      "events": [
+        "card-discarded"
+      ],
       "callerEvents": [],
       "rng": false,
       "rules": [
@@ -3067,7 +3065,10 @@
       "data": [
         "antro"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_space_discard_attachment.go",
+        "ts": "impl/ts/src/engine/op-space-discard-attachment.ts"
+      },
       "tests": {
         "go": [
           {
@@ -3086,9 +3087,6 @@
         "golden/antro.json"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-019: port from the legacy space-effect dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "space-effect",
         "kinds": [
@@ -3096,10 +3094,14 @@
         ],
         "legacy": {
           "go": [
-            "impl/go/internal/engine/space_effects.go"
+            "impl/go/internal/engine/space_effects.go",
+            "impl/go/internal/engine/phase_effects.go",
+            "impl/go/internal/engine/options.go"
           ],
           "ts": [
-            "impl/ts/src/engine/space-effects.ts"
+            "impl/ts/src/engine/space-effects.ts",
+            "impl/ts/src/engine/index.ts",
+            "impl/ts/src/engine/options.ts"
           ]
         },
         "order": 7
@@ -3769,7 +3771,7 @@
       "triggers": [
         "on-stop"
       ],
-      "disposition": "legacy",
+      "disposition": "op",
       "op": "space-discard-attachment"
     },
     {

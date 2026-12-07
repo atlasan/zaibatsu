@@ -153,19 +153,20 @@ const surfaceOf = (catalog: Catalog, id: string) => (catalog as unknown as { sur
 const at = (catalog: Catalog, surface: string, kind: string) => catalog.bindings.find((entry) => entry.surface === surface && entry.kind === kind)!;
 
 test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are linted (T-DATA-010)", () => {
-  // space-effect stays a legacy surface until its hook (T-DATA-019); pawn-phase served here until its hook (T-DATA-018).
-  expect(errorsAfter((catalog) => { delete surfaceOf(catalog, "space-effect").legacyOwner; })).toEqual([`${OPS_CATALOG_PATH}: binding space-effect/discard-attachment is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface space-effect has dispatch legacy and must name its legacyOwner dispatcher files`]);
-  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/space_effects.go": undefined })).toEqual([
-    `${OPS_CATALOG_PATH}: surface space-effect legacyOwner impl/go/internal/engine/space_effects.go does not exist`,
-    `${OPS_CATALOG_PATH}: op space-discard-attachment port legacy file impl/go/internal/engine/space_effects.go does not exist`,
+  // elimination-prevention stays a legacy surface until its hook (T-DATA-021); space-effect served here until its hook
+  // (T-DATA-019), pawn-phase before it (T-DATA-018).
+  expect(errorsAfter((catalog) => { delete surfaceOf(catalog, "elimination-prevention").legacyOwner; })).toEqual([`${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface elimination-prevention has dispatch legacy and must name its legacyOwner dispatcher files`]);
+  expect(errorsAfter(() => undefined, { "impl/go/internal/engine/prevention.go": undefined })).toEqual([
+    `${OPS_CATALOG_PATH}: surface elimination-prevention legacyOwner impl/go/internal/engine/prevention.go does not exist`,
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port legacy file impl/go/internal/engine/prevention.go does not exist`,
   ]);
   expect(errorsAfter((catalog) => { at(catalog, "card", "gain-target-control").op = "gain-target-control"; })).toContain(`${OPS_CATALOG_PATH}: binding card/gain-target-control is delegated and must not name an op`);
-  expect(errorsAfter((catalog) => { at(catalog, "space-effect", "discard-attachment").op = "nope"; })).toContain(`${OPS_CATALOG_PATH}: binding space-effect/discard-attachment names unknown op nope`);
+  expect(errorsAfter((catalog) => { at(catalog, "elimination-prevention", "discard-self").op = "nope"; })).toContain(`${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self names unknown op nope`);
   // A legacy surface has no registry hook, so nothing on it may dispatch to an op yet.
-  expect(errorsAfter((catalog) => { at(catalog, "space-effect", "discard-attachment").disposition = "op"; at(catalog, "space-effect", "discard-attachment").op = "place-pawn"; })).toEqual(expect.arrayContaining([
-    `${OPS_CATALOG_PATH}: binding space-effect/discard-attachment dispatches to an op, but surface space-effect has no registry hook yet (dispatch legacy, surface-hook:space-effect)`,
+  expect(errorsAfter((catalog) => { at(catalog, "elimination-prevention", "discard-self").disposition = "op"; at(catalog, "elimination-prevention", "discard-self").op = "place-pawn"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding elimination-prevention/discard-self dispatches to an op, but surface elimination-prevention has no registry hook yet (dispatch legacy, surface-hook:elimination-prevention)`,
   ]));
-  expect(errorsAfter((catalog) => { op(catalog, "space-discard-attachment").handlers = { go: "impl/go/internal/engine/op_space_discard_attachment.go", ts: "impl/ts/src/engine/op-space-discard-attachment.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op space-discard-attachment is planned and must not name handler files (bun tools/scaffold.ts op space-discard-attachment sets them)`);
+  expect(errorsAfter((catalog) => { op(catalog, "prevent-by-discarding-self").handlers = { go: "impl/go/internal/engine/op_prevent_by_discarding_self.go", ts: "impl/ts/src/engine/op-prevent-by-discarding-self.ts" }; })).toContain(`${OPS_CATALOG_PATH}: op prevent-by-discarding-self is planned and must not name handler files (bun tools/scaffold.ts op prevent-by-discarding-self sets them)`);
 });
 
 test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-DATA-017)", () => {
@@ -181,6 +182,13 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
   ]);
   expect(errorsAfter((catalog) => { at(catalog, "pawn-phase", "steal-random-card").disposition = "legacy"; })).toEqual(expect.arrayContaining([
     `${OPS_CATALOG_PATH}: binding pawn-phase/steal-random-card is legacy, but surface pawn-phase dispatches through the registry (its hook has landed); bind it to its op`,
+  ]));
+  // space-effect is the third hook (T-DATA-019): the same rules hold for it.
+  expect(errorsAfter((catalog) => { surfaceOf(catalog, "space-effect").legacyOwner = { go: "impl/go/internal/engine/space_effects.go", ts: "impl/ts/src/engine/space-effects.ts" }; })).toEqual([
+    `${OPS_CATALOG_PATH}: surface space-effect dispatches through the registry and must not name a legacyOwner`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "space-effect", "discard-attachment").disposition = "legacy"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding space-effect/discard-attachment is legacy, but surface space-effect dispatches through the registry (its hook has landed); bind it to its op`,
   ]));
   // Flipping the surface back to legacy while its bindings dispatch to ops is the surface-hook error.
   expect(errorsAfter((catalog) => { surfaceOf(catalog, "attach-phase").dispatch = "legacy"; surfaceOf(catalog, "attach-phase").legacyOwner = { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" }; })).toContain(
@@ -288,7 +296,7 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
   expect(errorsAfter(() => {}, withBlockNode(valid))).toEqual([`${where} uses op sequence, whose data list omits server-farm`, `${where} steps[0] uses op area-attack, whose data list omits server-farm`, `${where} steps[1] uses op place-pawn, whose data list omits server-farm`]);
   const cases: Array<[unknown, string]> = [
     [{ op: "no-such-op" }, `${where} names op no-such-op, which spec/engine/ops.json does not catalogue`],
-    [{ op: "space-discard-attachment" }, `${where} names op space-discard-attachment, which is planned; only implemented or blocked ops can be authored`],
+    [{ op: "prevent-by-discarding-self" }, `${where} names op prevent-by-discarding-self, which is planned; only implemented or blocked ops can be authored`],
     [{ op: "sequence", params: { steps: [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }] } }, `${where} steps[0] is a {use} behaviour reference inside an effect node; the loaders expand references only at block slots and card effects (T-DATA-012)`],
     [{ op: "area-attack", trigger: "inCybernet" }, `${where} block slot effect node op area-attack must not carry a trigger`],
     [{ op: "area-attack", target: "cybernet" }, `${where} op area-attack takes no target selector`],

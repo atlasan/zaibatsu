@@ -15,7 +15,7 @@ export * from "./reboot-destinations.ts";
 import {bonusCounterPool} from "./bonus-pool.ts";
 import {blockSacrificeChoice,resolveBlockSacrifice} from "./block-sacrifices.ts";
 import {validateIcebreakerAttachment} from "./icebreaker-modifiers.ts";
-import {offerSpaceEffect,resolveSpaceEffect} from "./space-effects.ts";
+import {offerSpaceEffect} from "./space-effects.ts";
 import {blockDiscardChoice,resolveBlockDiscard} from "./block-discards.ts";
 import {hasLimitedAttachmentUses,useMarkerAllocations,useMarkerEvents} from "./use-markers.ts";
 export * from "./defense.ts";
@@ -685,7 +685,6 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       else if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
-      else if(choice.kind==="space-discard") {resolveSpaceEffect(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-sacrifice") resolveBlockSacrifice(s,gd,a,effects);
       else if(choice.kind==="block-discard") resolveBlockDiscard(s,gd,a,effects);
       else if (choice.kind==="move-path") resolveMovementChoice(s,gd,a,effects);

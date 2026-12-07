@@ -262,11 +262,18 @@ func discardChosen(s *domain.GameState, playerID string, cardIDs []string, amoun
 }
 
 // resolveOpChoice answers the open choice that registry op opened through the shell of the op's surface
-// (T-DATA-018): the pawn-phase shell ResolvePawnTheft, after which the phase resumes, or the attach-phase
-// shell ResolvePhaseChoice, which resumes it itself.
+// (T-DATA-018): the pawn-phase shell ResolvePawnTheft or the space-effect shell ResolveSpaceEffect
+// (T-DATA-019), after which the phase resumes, or the attach-phase shell ResolvePhaseChoice, which resumes
+// it itself.
 func resolveOpChoice(s *domain.GameState, gd *domain.GameData, op *OpDef, a Action, events *[]EngineEvent) error {
 	if opBindingKind(op, OpSurfacePawnPhase) != "" {
 		if err := ResolvePawnTheft(s, gd, a, events); err != nil {
+			return err
+		}
+		return ResumePhaseEffects(s, gd, events)
+	}
+	if opBindingKind(op, OpSurfaceSpaceEffect) != "" {
+		if err := ResolveSpaceEffect(s, gd, a, events); err != nil {
 			return err
 		}
 		return ResumePhaseEffects(s, gd, events)
@@ -276,7 +283,8 @@ func resolveOpChoice(s *domain.GameState, gd *domain.GameData, op *OpDef, a Acti
 
 // ResolvePhaseChoice answers the open attach-phase choice through the op that opened it (its OpChoice,
 // T-DATA-017), then retires the pending effect, offers a normal-movement stop its space effect and resumes.
-// A choice answered by an op on another surface (pawn-phase steal-card, T-DATA-018) is unsupported here.
+// A choice answered by an op on another surface (pawn-phase steal-card, T-DATA-018; space-effect
+// space-discard, T-DATA-019) is unsupported here.
 func ResolvePhaseChoice(s *domain.GameState, gd *domain.GameData, choiceID, optionID string, cardIDs []string, coord *domain.Coord, spaceID string, sinks ...*[]EngineEvent) error {
 	events := phaseEventSink(sinks)
 	choice := s.PendingChoice
@@ -336,11 +344,6 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 		}
 	} else if choice.Kind == effectChoiceKind {
 		err = ResolveEffectChoice(s, gd, a, &effects)
-		if err == nil {
-			err = ResumePhaseEffects(s, gd, &effects)
-		}
-	} else if choice.Kind == "space-discard" {
-		err = ResolveSpaceEffect(s, gd, a, &effects)
 		if err == nil {
 			err = ResumePhaseEffects(s, gd, &effects)
 		}

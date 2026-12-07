@@ -268,3 +268,7 @@ Delivery note: attached-card phase effects (Selective Disclosure, Rootkit, Elect
 ## Effect-op registry pawn-phase surface hook (T-DATA-018)
 
 Delivery note: Gynoid's native beginning theft now resolves through the effect-op registry in both mirrors, with no coverage change. The `steal-random-card` pawn phase effect is an op in `spec/engine/ops.json` that opens and answers its own `steal-card` decision, and the pending-choice reducer reaches registry-answered decisions before its other handlers. Behaviour, messages, randomness, `golden/gynoid.json` and the frozen fixture are byte-identical. No rule, component or mode status changes. The protocol stays source-v21.
+
+## Effect-op registry space-effect surface hook (T-DATA-019)
+
+Delivery note: Antro's stop effect now resolves through the effect-op registry in both mirrors, with no coverage change. The `discard-attachment` space effect is the op `space-discard-attachment` in `spec/engine/ops.json`, which opens and answers its own `space-discard` decision; the pending-choice reducer and the available-actions query reach that decision through the registry instead of hand-written branches. Behaviour, messages, `golden/antro.json` and the frozen fixture are byte-identical. No rule, component or mode status changes; official effect-space bundles stay gated under T-RULES-027. The protocol stays source-v21.

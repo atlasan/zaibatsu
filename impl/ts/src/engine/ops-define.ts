@@ -1,7 +1,7 @@
 // Effect-op types and defineOp (ADR-0027). A leaf module: type-only imports, so every
 // op-*.ts can call defineOp at module top level whatever module is imported first.
 // Mirror: impl/go/internal/engine/ops_registry.go.
-import type {Block,BlockEffectDescriptor,CardEffect,EffectNode,EffectSelector,GameData,GameState,PendingChoice,PendingEffect} from "../domain/types.ts";
+import type {Block,BlockEffectDescriptor,CardEffect,EffectNode,EffectSelector,GameData,GameState,PendingChoice,PendingEffect,SpaceEffect} from "../domain/types.ts";
 import type {Coord} from "../domain/hex.ts";
 import type {Action,EngineEvent} from "./index.ts";
 import type {EffectResolution} from "./effects.ts";
@@ -11,9 +11,10 @@ import type {SpaceRef} from "./movement.ts";
  * A content surface whose effect discriminators dispatch through the op registry. "attach-phase" is an attached
  * card's beginning/end phase effect (card attach.phaseEffects), resolved by phase-effects.ts drain (T-DATA-017);
  * "pawn-phase" is a pawn's native beginning phase effect (pawn phaseEffects, Gynoid), resolved by the same drain
- * (T-DATA-018).
+ * (T-DATA-018); "space-effect" is a block space's stop effect (block spaces[].effect, Antro), resolved by
+ * space-effects.ts offerSpaceEffect (T-DATA-019).
  */
-export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase";
+export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect";
 /** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
 export type OpStatus="implemented"|"blocked";
 /** Mirrors the catalog `class`: a composer has no binding and is reached only as a vocabulary node (T-DATA-011). */
@@ -25,17 +26,26 @@ export type TypedBlockEffect=BlockEffectDescriptor;
 /** One data discriminator (surface, kind) bound to an op; validateDeclaredOps enforces triggers for block slots (T-DATA-009). */
 export interface OpBinding{readonly surface:OpSurface;readonly kind:string;readonly triggers:readonly string[];}
 /**
- * The authored effect. Exactly one of block, card and phase is set for a primitive; node is set as well when the
- * effect was authored as a vocabulary node (block/card is then the legacy descriptor nodeEffect built from
- * it), and alone for a composer. phase is the pending attach-phase effect (its authored descriptor plus the pawn
- * and card carrying it, T-DATA-017) or the pending pawn-phase effect (its native descriptor plus the source pawn,
- * T-DATA-018). Loaded data or the pending effect: never mutate.
+ * The space-effect surface's effect (T-DATA-019): the authored stop effect of the space a pawn stopped on, the
+ * stopping pawn and the space id. OpContext.sourceId is the block holding the space and OpContext.coord its
+ * coordinate. effect is absent only when an open choice's space no longer resolves; the op choice re-validates the
+ * stop before it acts. Mirror: OpSpaceStop in ops_registry.go.
+ */
+export interface OpSpaceStop{readonly effect?:SpaceEffect;readonly pawnId:string;readonly spaceId:string;}
+/**
+ * The authored effect. Exactly one of block, card, phase and space is set for a primitive; node is set as well
+ * when the effect was authored as a vocabulary node (block/card is then the legacy descriptor nodeEffect built
+ * from it), and alone for a composer. phase is the pending attach-phase effect (its authored descriptor plus the
+ * pawn and card carrying it, T-DATA-017) or the pending pawn-phase effect (its native descriptor plus the source
+ * pawn, T-DATA-018). space is the stop effect of the space a pawn stopped on (T-DATA-019). Loaded data or the
+ * pending effect: never mutate.
  */
 export type OpEffect=
-  |{readonly block:TypedBlockEffect;readonly card?:undefined;readonly node?:EffectNode;readonly phase?:undefined}
-  |{readonly card:CardEffect;readonly block?:undefined;readonly node?:EffectNode;readonly phase?:undefined}
-  |{readonly node:EffectNode;readonly block?:undefined;readonly card?:undefined;readonly phase?:undefined}
-  |{readonly phase:PendingEffect;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined};
+  |{readonly block:TypedBlockEffect;readonly card?:undefined;readonly node?:EffectNode;readonly phase?:undefined;readonly space?:undefined}
+  |{readonly card:CardEffect;readonly block?:undefined;readonly node?:EffectNode;readonly phase?:undefined;readonly space?:undefined}
+  |{readonly node:EffectNode;readonly block?:undefined;readonly card?:undefined;readonly phase?:undefined;readonly space?:undefined}
+  |{readonly phase:PendingEffect;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly space?:undefined}
+  |{readonly space:OpSpaceStop;readonly block?:undefined;readonly card?:undefined;readonly node?:undefined;readonly phase?:undefined};
 /** Everything a resolver may read or write. Randomness: ctx.state.rng only. */
 export interface OpContext{
   readonly state:GameState;readonly data:GameData;readonly surface:OpSurface;
@@ -65,8 +75,9 @@ export interface OpChoiceOutcome{
 }
 /**
  * Answers one PendingChoice kind that an op's resolve opens (surface hooks, T-DATA-017). The surface owns the
- * shell around it: resolvePhaseChoice (attach-phase) or resolvePawnTheft (pawn-phase, T-DATA-018) checks the choice
- * is current, runs resolve on the effect that opened it and retires that effect; the phase then resumes.
+ * shell around it: resolvePhaseChoice (attach-phase), resolvePawnTheft (pawn-phase, T-DATA-018) or
+ * resolveSpaceEffect (space-effect, T-DATA-019) checks the choice is current, runs resolve on the effect that opened
+ * it and retires that effect or choice; the phase then resumes.
  * applyActionWithEvents reaches the shell through resolveOpChoice before its legacy chain. Mirror: OpChoice in
  * ops_registry.go.
  */
@@ -75,7 +86,8 @@ export interface OpChoice{
   readonly targets?:(s:GameState,gd:GameData)=>SpaceRef[];
   /**
    * the legal responses to the open choice; when set, availableActions offers the choice with exactly these
-   * responses (steal-card, T-DATA-018); absent: none
+   * responses (steal-card, T-DATA-018; space-discard, T-DATA-019); throws when they cannot be listed, and
+   * availableActions then offers no option (as Go AvailableActions does on an error); absent: none
    */
   readonly responses?:(s:GameState,gd:GameData)=>Action[];
   /** applies the chooser's response a to the open choice; throws to reject it atomically */
@@ -116,7 +128,8 @@ export interface OpDef{
   readonly resolve:(ctx:OpContext,effect:OpEffect)=>EffectResolution|undefined;
   /**
    * answer the PendingChoice kinds resolve opens, keyed by kind (catalog `choice`). Only ops on a surface whose
-   * hook routes choices through the registry declare them (attach-phase, T-DATA-017; pawn-phase, T-DATA-018).
+   * hook routes choices through the registry declare them (attach-phase, T-DATA-017; pawn-phase, T-DATA-018;
+   * space-effect, T-DATA-019).
    */
   readonly choices?:Readonly<Record<string,OpChoice>>;
 }

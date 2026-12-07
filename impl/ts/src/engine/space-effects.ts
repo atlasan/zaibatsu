@@ -1,12 +1,18 @@
 import {blockById,playerById,type Block,type GameData,type GameState,type Space} from "../domain/types.ts";
+import type {Coord} from "../domain/hex.ts";
 import type {Action,EngineEvent} from "./index.ts";
 import type {SpaceRef} from "./movement.ts";
-import {discardPawnAttachment} from "./attachment-slots.ts";
+import type {OpContext} from "./ops-define.ts";
+import {boundOp,choiceOp} from "./ops-registry.ts";
 
+/**
+ * Rejects unsupported or malformed space stop effects. The kind must have an op bound on the space-effect surface
+ * (T-DATA-019); the other fields must match the space-discard-attachment catalog params.
+ */
 export function validateSpaceEffects(block:Block,strict=false):void {
  for(const space of block.spaces??[]) {
   const effect=space.effect;
-  if(effect && (space.type!=="effect" || effect.kind!=="discard-attachment" || !["add-on","gadget"].includes(effect.cardType) || effect.scope!=="cybernet" || effect.optional!==true)) throw new Error("unsupported or malformed optional space effect");
+  if(effect && (space.type!=="effect" || !boundOp("space-effect",effect.kind) || !["add-on","gadget"].includes(effect.cardType) || effect.scope!=="cybernet" || effect.optional!==true)) throw new Error("unsupported or malformed optional space effect");
   if(strict && (effect || space.type==="effect")) throw new Error("unresolved effect-space targeting or timing in official content");
  }
 }
@@ -49,15 +55,32 @@ export function offerSpaceEffect(s:GameState,gd:GameData,pawnId:string):void {
  const error=spaceStopError(s,gd,pawnId);if(error) throw new Error(error);
  const pawn=s.cybernet.pawnById(pawnId)!,block=blockById(gd,s.cybernet.at(pawn.coord)?.blockId??""),space=block?.spaces?.find(sp=>sp.id===pawn.spaceId);if(!space?.effect) return;
  if(s.pendingChoice || s.pendingBlockDiscards || !playerById(s,pawn.ownerId)) throw new Error("resolve pending work before offering a controlled space effect");
- s.decisionSerial=(s.decisionSerial??0)+1;const id=`space-${s.decisionSerial}`;
- s.pendingChoice={id,playerId:pawn.ownerId,kind:"space-discard",effectId:id,pawnId,cardId:"",blockId:block!.id,spaceId:pawn.spaceId,reference:{...pawn.coord}};
- spaceEffectResponses(s,gd); // Reject invalid physical identities within the atomic command boundary.
+ // Surface hook (T-DATA-019): the stop effect resolves through the op bound to its kind, which opens its choice
+ // (space-discard-attachment). validateSpaceEffects (via spaceStopError) already required the binding.
+ const op=boundOp("space-effect",space.effect.kind);if(!op) throw new Error("unsupported or malformed optional space effect");
+ // offerSpaceEffect has no event sink: a space-effect op emits nothing when it opens its choice.
+ op.resolve(spaceOpContext(s,gd,block!.id,pawn.ownerId,pawn.coord,[]),{space:{effect:space.effect,pawnId,spaceId:pawn.spaceId}});
 }
 
+/**
+ * The OpContext of a space stop effect (T-DATA-019): the block holding the space is the source, the stopping pawn's
+ * controller the actor and the block coordinate (copied) the coordinate. Mirror: spaceOpContext in space_effects.go.
+ */
+function spaceOpContext(s:GameState,gd:GameData,blockId:string,actor:string,coord:Coord|undefined,events:EngineEvent[]):OpContext {
+ return {state:s,data:gd,surface:"space-effect",trigger:"on-stop",sourceId:blockId,actor,...(coord?{coord:{...coord}}:{}),events};
+}
+
+/**
+ * The space-effect choice shell (T-DATA-019): checks the open choice is current and answered by an op bound on
+ * space-effect, runs that op's OpChoice (space-discard-attachment answers space-discard) and closes the choice.
+ * resolveOpChoice then resumes the phase. Mirror: ResolveSpaceEffect in space_effects.go.
+ */
 export function resolveSpaceEffect(s:GameState,gd:GameData,a:Action,events:EngineEvent[]=[]):void {
  const choice=s.pendingChoice;
- if(choice?.kind!=="space-discard" || a.choiceId!==choice.id || a.cardId || a.cardIds?.length || a.pawnId || a.targetIds?.length || a.coord || a.spaceId || a.path?.length || a.slotRef || a.joint || a.movementIndex || a.dir || a.rotation || a.extraSkulls || a.extraRollDice) throw new Error("choose only the current optional space response");
- const response=spaceEffectResponses(s,gd).find(r=>r.optionId===a.optionId && r.targetId===(a.targetId||undefined) && r.attachmentId===(a.attachmentId||undefined));if(!response) throw new Error("choose a current physical attachment or decline the space effect");
- if(response.optionId==="discard") {const target=s.cybernet.pawnById(response.targetId!)!,index=target.attachments!.findIndex(att=>att.instanceId===response.attachmentId);discardPawnAttachment(s,gd,target,index,events);}
+ if(!choice || a.choiceId!==choice.id) throw new Error("choose only the current optional space response");
+ const answered=choiceOp(choice.kind);
+ if(!answered || !answered.op.bindings.some(b=>b.surface==="space-effect")) throw new Error("choose only the current optional space response");
+ const effect=blockById(gd,choice.blockId??"")?.spaces?.find(sp=>sp.id===choice.spaceId)?.effect;
+ answered.choice.resolve(spaceOpContext(s,gd,choice.blockId??"",choice.playerId,choice.reference,events),{space:{...(effect?{effect}:{}),pawnId:choice.pawnId,spaceId:choice.spaceId??""}},choice,a);
  delete s.pendingChoice;
 }

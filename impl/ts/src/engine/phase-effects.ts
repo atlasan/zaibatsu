@@ -1,5 +1,5 @@
 import {pawnPhaseEffects,pawnPhaseSourceAvailable,resolvePawnTheft} from "./pawn-phase-effects.ts";
-import {offerSpaceEffect,spaceStopError} from "./space-effects.ts";
+import {offerSpaceEffect,resolveSpaceEffect,spaceStopError} from "./space-effects.ts";
 import {clearControlledUseMarkers} from "./use-markers.ts";
 import { discardPawnAttachment } from "./attachment-slots.ts";
 import {cloneGameState,type Action,type EngineEvent} from "./index.ts";
@@ -146,18 +146,20 @@ export function discardChosen(s: GameState, playerId: string, cardIds: string[],
 
 /**
  * Answers the open choice that registry op opened through the shell of the op's surface (T-DATA-018): the
- * pawn-phase shell resolvePawnTheft, after which the phase resumes, or the attach-phase shell resolvePhaseChoice,
- * which resumes it itself. Mirror: resolveOpChoice in phase_effects.go.
+ * pawn-phase shell resolvePawnTheft or the space-effect shell resolveSpaceEffect (T-DATA-019), after which the phase
+ * resumes, or the attach-phase shell resolvePhaseChoice, which resumes it itself. Mirror: resolveOpChoice in
+ * phase_effects.go.
  */
 export function resolveOpChoice(s: GameState, gd: GameData, op: OpDef, a: Action, events: EngineEvent[]): void {
   if (op.bindings.some(b=>b.surface==="pawn-phase")) {resolvePawnTheft(s,gd,a,events);resumePhaseEffects(s,gd,events);}
+  else if (op.bindings.some(b=>b.surface==="space-effect")) {resolveSpaceEffect(s,gd,a,events);resumePhaseEffects(s,gd,events);}
   else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,events);
 }
 
 /**
  * Answers the open attach-phase choice through the op that opened it (its OpChoice, T-DATA-017), then retires the
  * pending effect, offers a normal-movement stop its space effect and resumes. A choice answered by an op on another
- * surface (pawn-phase steal-card, T-DATA-018) is unsupported here.
+ * surface (pawn-phase steal-card, T-DATA-018; space-effect space-discard, T-DATA-019) is unsupported here.
  */
 export function resolvePhaseChoice(s: GameState, gd: GameData, choiceId: string|undefined, optionId: string|undefined, cardIds: string[] = [], coord?: Coord, spaceId?: string, events: EngineEvent[] = []): void {
   const choice=s.pendingChoice;

@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "8d3dddfc3f4263de9910c436aab76b954cfce14de1efd2790e9d045e75be3dc8"
+      "sha256": "e8937bce432e345a3d83c7d8bab3386818bd24064a9bdb4063c9a9bf0be935a4"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -115,7 +115,7 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-op": 8,
+      "implement-op": 7,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -125,10 +125,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 166
+      "speedrunners": 165
     },
     "byStatus": {
-      "blocked": 148,
+      "blocked": 147,
       "open": 156
     }
   },
@@ -13204,65 +13204,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "implement-op:space-discard-attachment",
-      "type": "implement-op",
-      "title": "Port space-effect discard-attachment onto effect op space-discard-attachment",
-      "game": "speedrunners",
-      "priority": 77,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-space-001-optional-attachment-discard-on-stopping",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "op": "space-discard-attachment",
-        "rule": "SR-SPACE-001"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.13, Effect space; pp.24–25, completing movement; pp.33/35, attachment discard and refunds."
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "the same pages. Printed instructions: both A4 block sheets p.2 tile1 (Antro)."
-        }
-      ],
-      "tasks": [
-        "T-DATA-019"
-      ],
-      "blockedBy": [
-        "surface-hook:space-effect"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_space_discard_attachment.go",
-        "impl/go/internal/engine/op_space_discard_attachment_test.go",
-        "impl/ts/src/engine/op-space-discard-attachment.ts",
-        "impl/ts/test/op-space-discard-attachment.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-space-discard-attachment.json",
-        "impl/go/internal/engine/space_effects.go",
-        "impl/ts/src/engine/space-effects.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:space-effect",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-discard-attachment.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceDiscardAttachment')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-discard-attachment.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "implement-op:space-defense",

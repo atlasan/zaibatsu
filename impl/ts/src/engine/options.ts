@@ -4,7 +4,6 @@ import {blockAttackResponses} from "./block-attacks.ts";
 import {effectChoiceResponses} from "./effect-choice.ts";
 import {rebootDestinations} from "./reboot-destinations.ts";
 import {blockSacrificeOptions} from "./block-sacrifices.ts";
-import {spaceEffectResponses} from "./space-effects.ts";
 import {blockDiscardChoice} from "./block-discards.ts";
 import {abilityUseSpent} from "./use-markers.ts";
 import {rolledMovementError,movementChoicePreview} from "./movement-choice.ts";
@@ -42,10 +41,10 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
   if(s.pendingChoice?.kind==="block-detach")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:blockDetachResponses(s,gd)}];
   if(s.pendingChoice?.kind==="block-attack")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:blockAttackResponses(s,gd)}];
   if(s.pendingChoice?.kind==="effect-choice")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:effectChoiceResponses(s,gd)}];
-  // a registry op's choice offers exactly its responses (steal-card, T-DATA-018)
+  // a registry op's choice offers exactly its responses (steal-card, T-DATA-018; space-discard, T-DATA-019),
+  // or nothing when they cannot be listed, as Go AvailableActions does
   const opResponses=s.pendingChoice ? choiceOp(s.pendingChoice.kind)?.choice.responses : undefined;
-  if(s.pendingChoice && opResponses)return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:opResponses(s,gd)}];
-  if(s.pendingChoice?.kind==="space-discard") return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:spaceEffectResponses(s,gd)}];
+  if(s.pendingChoice && opResponses) {let responses:Action[];try {responses=opResponses(s,gd);} catch {return [];}return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses}];}
   if(s.pendingChoice?.kind==="move-path") {const preview=movementChoicePreview(s,gd);return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id,optionId:"move"},...(preview.nextTargets.length?{targets:preview.nextTargets}:{}),...(preview.budget?{maxSteps:preview.budget}:{}),...(preview.canFinish?{responses:[{type:"resolve-choice",playerId:s.pendingChoice.playerId,choiceId:s.pendingChoice.id,optionId:"move"}]}:{})}];}
   // a registry op's choice publishes its targets (relocate-pawn, T-DATA-017)
   if (s.pendingChoice) {const targets=choiceOp(s.pendingChoice.kind)?.choice.targets;return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},...(targets ? {targets:targets(s,gd)} : {}),...(s.pendingChoice.kind === "place-block"?{responses:searchPlacementResponses(s,gd)}:{}),...(s.pendingChoice.kind === "prevent-elimination" ? {responses:preventionResponses(s,gd)} : {})}];}

@@ -28,6 +28,9 @@ const (
 	// OpSurfacePawnPhase is a pawn's native beginning phase effect (pawn phaseEffects, Gynoid):
 	// drainPhaseEffects resolves each pawn-sourced pending effect through its bound op (surface hook, T-DATA-018).
 	OpSurfacePawnPhase OpSurface = "pawn-phase"
+	// OpSurfaceSpaceEffect is a block space's stop effect (block spaces[].effect, Antro): OfferSpaceEffect
+	// resolves the effect of the space a pawn stopped on through its bound op (surface hook, T-DATA-019).
+	OpSurfaceSpaceEffect OpSurface = "space-effect"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -65,17 +68,29 @@ type OpBinding struct {
 	Triggers []string
 }
 
-// OpEffect is the authored effect. Exactly one of Block, Card and Phase is set for a primitive; Node is
-// set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
+// OpEffect is the authored effect. Exactly one of Block, Card, Phase and Space is set for a primitive;
+// Node is set as well when the effect was authored as a vocabulary node (Block/Card is then the legacy
 // descriptor nodeEffect built from it), and alone for a composer. Phase is the pending attach-phase
 // effect (its authored descriptor plus the pawn and card carrying it, T-DATA-017) or the pending
-// pawn-phase effect (its native descriptor plus the source pawn, T-DATA-018). Pointers are loaded
-// data or a copy of the pending effect: never mutate.
+// pawn-phase effect (its native descriptor plus the source pawn, T-DATA-018). Space is the stop effect of
+// the space a pawn stopped on (T-DATA-019). Pointers are loaded data or a copy of the pending effect:
+// never mutate.
 type OpEffect struct {
 	Block *domain.BlockEffect
 	Card  *domain.CardEffect
 	Node  *domain.EffectNode
 	Phase *domain.PendingEffect
+	Space *OpSpaceStop
+}
+
+// OpSpaceStop is the space-effect surface's effect (T-DATA-019): the authored stop effect of the space a
+// pawn stopped on, the stopping pawn and the space id. OpContext.SourceID is the block holding the space and
+// OpContext.Coord its coordinate. Effect is nil only when an open choice's space no longer resolves; the op
+// choice re-validates the stop before it acts. Mirror: OpSpaceStop in ops-define.ts.
+type OpSpaceStop struct {
+	Effect  *domain.SpaceEffect
+	PawnID  string
+	SpaceID string
 }
 
 // Target is the authored target of whichever effect is set.
@@ -117,16 +132,17 @@ type OpEligibility struct {
 }
 
 // OpChoice answers one PendingChoice kind that an op's Resolve opens (surface hooks, T-DATA-017). The
-// surface owns the shell around it: ResolvePhaseChoice (attach-phase) or ResolvePawnTheft (pawn-phase,
-// T-DATA-018) checks the choice is current, runs Resolve on the effect that opened it and retires that
-// effect; the phase then resumes. applyPendingChoice reaches the shell through resolveOpChoice before its
-// legacy chain. Mirror: OpChoice in ops-define.ts.
+// surface owns the shell around it: ResolvePhaseChoice (attach-phase), ResolvePawnTheft (pawn-phase,
+// T-DATA-018) or ResolveSpaceEffect (space-effect, T-DATA-019) checks the choice is current, runs Resolve
+// on the effect that opened it and retires that effect or choice; the phase then resumes. applyPendingChoice
+// reaches the shell through resolveOpChoice before its legacy chain. Mirror: OpChoice in ops-define.ts.
 type OpChoice struct {
 	// Targets lists the destination spaces offered with the open choice (AvailableActions); nil: none.
 	Targets func(s *domain.GameState, gd *domain.GameData) []SpaceRef
 	// Responses lists the legal responses to the open choice; when set, AvailableActions offers the choice
-	// with exactly these responses (steal-card, T-DATA-018); nil: none.
-	Responses func(s *domain.GameState, gd *domain.GameData) []Action
+	// with exactly these responses (steal-card, T-DATA-018; space-discard, T-DATA-019), or no options when
+	// it errors; nil: none.
+	Responses func(s *domain.GameState, gd *domain.GameData) ([]Action, error)
 	// Resolve applies the chooser's response a to the open choice; an error rejects the response atomically.
 	Resolve func(ctx *OpContext, e OpEffect, choice *domain.PendingChoice, a Action) (OpChoiceOutcome, error)
 }
@@ -163,7 +179,7 @@ type OpDef struct {
 	Resolve func(ctx *OpContext, e OpEffect) (*EffectResolution, error)
 	// Choices answer the PendingChoice kinds Resolve opens, keyed by kind (catalog `choice`). Only ops on a
 	// surface whose hook routes choices through the registry declare them (attach-phase, T-DATA-017;
-	// pawn-phase, T-DATA-018).
+	// pawn-phase, T-DATA-018; space-effect, T-DATA-019).
 	Choices map[string]OpChoice
 	file    string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
 }

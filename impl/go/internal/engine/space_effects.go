@@ -5,10 +5,13 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
+// ValidateSpaceEffects rejects unsupported or malformed space stop effects. The kind must have an op bound
+// on the space-effect surface (T-DATA-019); the other fields must match the space-discard-attachment
+// catalog params.
 func ValidateSpaceEffects(block *domain.Block, strict ...bool) error {
 	for _, space := range block.Spaces {
 		e := space.Effect
-		if e != nil && (space.Type != "effect" || e.Kind != "discard-attachment" || (e.CardType != "add-on" && e.CardType != "gadget") || e.Scope != "cybernet" || !e.Optional) {
+		if e != nil && (space.Type != "effect" || boundOp(OpSurfaceSpaceEffect, e.Kind) == nil || (e.CardType != "add-on" && e.CardType != "gadget") || e.Scope != "cybernet" || !e.Optional) {
 			return fmt.Errorf("unsupported or malformed optional space effect")
 		}
 		if len(strict) > 0 && strict[0] && (e != nil || space.Type == "effect") {
@@ -150,42 +153,48 @@ func OfferSpaceEffect(s *domain.GameState, gd *domain.GameData, pawnID string) e
 	if s.PendingChoice != nil || s.PendingBlockDiscards != nil || s.PlayerByID(pawn.OwnerID) == nil {
 		return fmt.Errorf("resolve pending work before offering a controlled space effect")
 	}
-	s.DecisionSerial++
-	id := fmt.Sprintf("space-%d", s.DecisionSerial)
-	coord := pawn.Coord
-	s.PendingChoice = &domain.PendingChoice{ID: id, PlayerID: pawn.OwnerID, Kind: "space-discard", EffectID: id, PawnID: pawnID, BlockID: block.ID, SpaceID: pawn.SpaceID, Reference: &coord}
-	_, err := SpaceEffectResponses(s, gd)
+	// Surface hook (T-DATA-019): the stop effect resolves through the op bound to its kind, which opens its
+	// choice (space-discard-attachment). ValidateSpaceEffects (via SpaceStopError) already required the binding.
+	op := boundOp(OpSurfaceSpaceEffect, space.Effect.Kind)
+	if op == nil {
+		return fmt.Errorf("unsupported or malformed optional space effect")
+	}
+	// OfferSpaceEffect has no event sink: a space-effect op emits nothing when it opens its choice.
+	_, err := op.Resolve(spaceOpContext(s, gd, block.ID, pawn.OwnerID, &pawn.Coord, &[]EngineEvent{}), OpEffect{Space: &OpSpaceStop{Effect: space.Effect, PawnID: pawnID, SpaceID: pawn.SpaceID}})
 	return err
 }
 
+// spaceOpContext is the OpContext of a space stop effect (T-DATA-019): the block holding the space is the
+// source, the stopping pawn's controller the actor and the block coordinate (copied) the coordinate.
+func spaceOpContext(s *domain.GameState, gd *domain.GameData, blockID, actor string, coord *domain.Coord, events *[]EngineEvent) *OpContext {
+	var at *domain.Coord
+	if coord != nil {
+		c := *coord
+		at = &c
+	}
+	return &OpContext{State: s, Data: gd, Surface: OpSurfaceSpaceEffect, Trigger: "on-stop", SourceID: blockID, Actor: actor, Coord: at, Events: events}
+}
+
+// ResolveSpaceEffect is the space-effect choice shell (T-DATA-019): it checks the open choice is current and
+// answered by an op bound on space-effect, runs that op's OpChoice (space-discard-attachment answers
+// space-discard) and closes the choice. resolveOpChoice then resumes the phase.
 func ResolveSpaceEffect(s *domain.GameState, gd *domain.GameData, a Action, events *[]EngineEvent) error {
 	choice := s.PendingChoice
-	if choice == nil || choice.Kind != "space-discard" || a.ChoiceID != choice.ID || a.CardID != "" || len(a.CardIDs) > 0 || a.PawnID != "" || len(a.TargetIDs) > 0 || a.Coord != nil || a.SpaceID != "" || len(a.Path) > 0 || a.SlotRef != "" || a.Joint || a.MovementIndex != 0 || a.Dir != 0 || a.Rotation != 0 || a.ExtraSkulls != 0 || a.ExtraRollDice != 0 {
+	if choice == nil || a.ChoiceID != choice.ID {
 		return fmt.Errorf("choose only the current optional space response")
 	}
-	responses, err := SpaceEffectResponses(s, gd)
-	if err != nil {
+	op, answer := choiceOp(choice.Kind)
+	if answer.Resolve == nil || opBindingKind(op, OpSurfaceSpaceEffect) == "" {
+		return fmt.Errorf("choose only the current optional space response")
+	}
+	stop := &OpSpaceStop{PawnID: choice.PawnID, SpaceID: choice.SpaceID}
+	if block, ok := gd.BlockByID(choice.BlockID); ok {
+		if space := block.Space(choice.SpaceID); space != nil {
+			stop.Effect = space.Effect
+		}
+	}
+	if _, err := answer.Resolve(spaceOpContext(s, gd, choice.BlockID, choice.PlayerID, choice.Reference, events), OpEffect{Space: stop}, choice, a); err != nil {
 		return err
-	}
-	var selected *Action
-	for i := range responses {
-		r := &responses[i]
-		if r.OptionID == a.OptionID && r.TargetID == a.TargetID && r.AttachmentID == a.AttachmentID {
-			selected = r
-			break
-		}
-	}
-	if selected == nil {
-		return fmt.Errorf("choose a current physical attachment or decline the space effect")
-	}
-	if selected.OptionID == "discard" {
-		target := s.Cybernet.PawnByID(selected.TargetID)
-		for i, a := range target.Attachments {
-			if a.InstanceID == selected.AttachmentID {
-				DiscardPawnAttachment(s, gd, target, i, events)
-				break
-			}
-		}
 	}
 	s.PendingChoice = nil
 	return nil

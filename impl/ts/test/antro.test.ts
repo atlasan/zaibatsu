@@ -2,7 +2,9 @@ import {test,expect} from "bun:test";
 import {readFileSync} from "node:fs";
 import {loadDefault} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
-import {newGame,applyActionWithEvents,availableActions,snapshot,advancePhase,playerAttachmentModifiers,effectiveIcebreakerModifier,icebreakBlock,icebreakPawn,discardPawnAttachment,cloneGameState,type Action} from "../src/engine/index.ts";
+import {newGame,applyActionWithEvents,availableActions,snapshot,advancePhase,playerAttachmentModifiers,effectiveIcebreakerModifier,icebreakBlock,icebreakPawn,discardPawnAttachment,cloneGameState,spaceEffectResponses,resolvePhaseChoice,type Action} from "../src/engine/index.ts";
+import {boundOp,choiceOp} from "../src/engine/ops-registry.ts";
+import {resolveSpaceEffect} from "../src/engine/space-effects.ts";
 
 function fixture(equip=true) {
  const gd=loadDefault("speedrunners"),s=newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42});s.phase="action";s.deck.push(...s.players.flatMap(p=>p.hand));for(const p of s.players)p.hand=[];
@@ -72,4 +74,45 @@ test("Antro: old slot-authored Add-ons and opposing Gadgets use the printed fami
 test("Phase-Loop: unsupported acting modifiers reject before setup and a Gadget does not grant Icebreaker",()=>{
  for(const modifier of [{rollDice:-1},{faces:[7]},{faces:[1,1]}]) {const gd=loadDefault("speedrunners");gd.cards.find(c=>c.id==="phase-loop")!.attach!.icebreakerModifier=modifier;expect(()=>newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/acting Icebreaker/);}
  const f=fixture();f.gd.pawns.find(p=>p.id===f.actor)!.abilities=[];expect(()=>icebreakBlock(f.s,f.gd,f.actor,{q:0,r:0})).toThrow(/cannot activate/);
+});
+
+test("Antro: space-effect stop and choice dispatch through the op registry",()=>{
+ // Mirrors TestSpaceEffectsDispatchThroughSpaceDiscardAttachmentOp (T-DATA-019): Antro's stop effect opens its choice
+ // through the op bound on space-effect, availableActions offers that op choice's responses (none when they cannot be
+ // listed), and the pending-choice reducer answers it through the registry ahead of its legacy chain. Construction and the stop check accept only a
+ // bound kind, the space-effect shell rejects a stale choice or one another surface's op answers, and the
+ // attach-phase shell does not answer space-discard.
+ const unbound=(gd:ReturnType<typeof loadDefault>)=>{gd.blocks.find(b=>b.id==="antro")!.spaces!.find(sp=>sp.id==="add-on")!.effect!.kind="unbound" as "discard-attachment";};
+ const gd=loadDefault("speedrunners");unbound(gd);
+ expect(()=>newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/^unsupported or malformed optional space effect$/);
+ const stale=fixture();start(stale);unbound(stale.gd);
+ let before=snapshot(stale.s);
+ const r=stale.command({type:"play-move",pawnId:stale.actor,cardId:"move-2",path:[{coord:{q:1,r:0},spaceId:"dance"},{coord:{q:1,r:0},spaceId:"add-on"}]});
+ expect(r.accepted).toBe(false);expect(r.error).toBe("unsupported or malformed optional space effect");expect(snapshot(stale.s)).toBe(before);
+
+ const f=fixture();start(f);arrive(f);
+ const c=f.s.pendingChoice!;
+ expect(c).toEqual({id:c.id,playerId:"p1",kind:"space-discard",effectId:c.id,pawnId:f.actor,cardId:"",blockId:"antro",spaceId:"add-on",reference:{q:1,r:0}});
+ expect(c.id).toBe(`space-${f.s.decisionSerial}`);
+ const answered=choiceOp("space-discard");
+ expect(answered?.op).toBe(boundOp("space-effect","discard-attachment")!);
+ expect(answered?.choice.responses).toBeDefined();expect(answered?.choice.targets).toBeUndefined();
+ const options=availableActions(f.s,f.gd);
+ expect(options.length).toBe(1);expect(options[0]!.responses).toEqual(spaceEffectResponses(f.s,f.gd));expect(options[0]!.responses!.length).toBe(3);
+ f.s.pendingChoice!.spaceId="dance"; // the pawn no longer stands on the choice's space: no responses can be listed
+ expect(()=>spaceEffectResponses(f.s,f.gd)).toThrow();expect(availableActions(f.s,f.gd)).toEqual([]);
+ f.s.pendingChoice!.spaceId="add-on";
+
+ before=snapshot(f.s);
+ expect(()=>resolvePhaseChoice(f.s,f.gd,c.id,"discard")).toThrow("unknown or stale phase choice");
+ const discard=spaceEffectResponses(f.s,f.gd)[1]!;
+ expect(()=>resolveSpaceEffect(f.s,f.gd,{...discard,choiceId:"stale"},[])).toThrow("choose only the current optional space response");
+ f.s.pendingChoice!.kind="discard-cards"; // answered by an attach-phase op, not a space-effect op
+ expect(()=>resolveSpaceEffect(f.s,f.gd,discard,[])).toThrow("choose only the current optional space response");
+ f.s.pendingChoice!.kind="space-discard";
+ expect(snapshot(f.s)).toBe(before);
+
+ const accepted=f.command(discard);if(!accepted.accepted)throw new Error(accepted.error);
+ const pawn=f.s.cybernet.pawnById(f.actor)!;
+ expect(pawn.attachments!.map(a=>a.cardId)).toEqual(["phase-loop"]);expect(f.s.pendingChoice).toBeUndefined();
 });
