@@ -187,6 +187,22 @@ canonical copy of the `vocab-*` definitions. `block.schema.json` and
 in the validation manifest. Neither engine reads any schema at runtime; each
 mirror's node decoder applies the same shape rules.
 
+`golden/loader-characterization.json` (T-DATA-030) is a shared, hand-reviewed
+record of what the public loaders return before the content-pack work touches
+them: per call, the id lists of every `GameData` collection (layouts included),
+the selected mode id and its `provisional` flag, the `modes` ids and
+`regressionFixture` for `LoadDefault`/`loadDefault("speedrunners")`,
+`LoadMode`/`loadMode("speedrunners", "speedrunners-quick-match")`,
+`LoadRegression`/`loadRegression("speedrunners")` with and without that mode,
+and `LoadThreats`/`loadThreats("shadowraiders")` canonical and frozen. TS writes
+it (`UPDATE_GOLDEN=1 bun test impl/ts/src/data/characterization.test.ts`); Go
+`TestLoaderCharacterization` and TS "loader characterization" assert it, and
+`TestLoaderCharacterizationBoundaries` / "loader characterization: today's
+boundaries" pin `loadThreats("shadowraiders") == [guard]`, the empty default
+threats and the regression marker. It is never refreshed during the
+content-pack migration (T-DATA-030…042): a diff means a loader changed
+behaviour.
+
 ## Determinism contract
 
 Same seed + same action sequence ⇒ identical resulting `GameState` on both

@@ -1,0 +1,352 @@
+{
+  "$comment": "Loader characterization (T-DATA-030). Written by UPDATE_GOLDEN=1 bun test impl/ts/src/data/characterization.test.ts; asserted by TestLoaderCharacterization (Go) and \"loader characterization\" (TS). Never refreshed during the content-pack migration (T-DATA-030..042): a diff means a loader changed behaviour.",
+  "calls": [
+    {
+      "fn": "loadDefault",
+      "args": [
+        "speedrunners"
+      ],
+      "result": {
+        "blocks": [
+          "central-core",
+          "data-haven",
+          "firewall-node",
+          "black-market",
+          "server-farm",
+          "idoru",
+          "hacktivism",
+          "chiba-city",
+          "antro",
+          "electromagnetic-pulse",
+          "copyleft",
+          "clandestine-broadcast",
+          "pink-district",
+          "yakuza",
+          "corporate-scandal",
+          "black-clinic",
+          "engineering-war",
+          "combat-prototypes",
+          "military-development",
+          "arms-industry",
+          "cleaner-b"
+        ],
+        "pawns": [
+          "speedrunner-blue",
+          "speedrunner-green",
+          "speedrunner-pink",
+          "speedrunner-orange",
+          "cracker",
+          "idoru",
+          "gynoid",
+          "drone-turret",
+          "merc-cyberninja",
+          "drone-mk-2",
+          "drone-probe",
+          "cleaner-b"
+        ],
+        "cards": [
+          "move-1",
+          "move-2",
+          "move-3",
+          "add-on-accelerator",
+          "weapon-gunhed",
+          "armor-brainchip",
+          "enemy-malware",
+          "octagon-dex",
+          "simstim-record",
+          "dj",
+          "accelerator-transgenic-therapy",
+          "hyper-accelerator",
+          "accela-accelerator",
+          "biochip",
+          "e-synapse-neural-interface",
+          "cracker",
+          "toxin",
+          "rootkit",
+          "selective-disclosure",
+          "electric-sheep",
+          "jetpack",
+          "insider-trading",
+          "dummy",
+          "worm",
+          "under-clocker",
+          "hijacker",
+          "ak-12km",
+          "servocanon",
+          "virus",
+          "lima-flag",
+          "trojan",
+          "phase-loop"
+        ],
+        "controlCards": [
+          "speedrunner-blue-control",
+          "speedrunner-green-control",
+          "speedrunner-pink-control",
+          "speedrunner-orange-control",
+          "idoru-control",
+          "gynoid-control",
+          "drone-mk-2-control",
+          "drone-probe-control",
+          "drone-turret-control",
+          "cleaner-b-control"
+        ],
+        "threats": [],
+        "missions": [],
+        "layouts": [
+          "standard-seven-zone-2-3-2-pointy"
+        ],
+        "mode": "speedrunners",
+        "modeProvisional": false,
+        "modes": [
+          "speedrunners-quick-match"
+        ],
+        "regressionFixture": ""
+      }
+    },
+    {
+      "fn": "loadMode",
+      "args": [
+        "speedrunners",
+        "speedrunners-quick-match"
+      ],
+      "result": {
+        "blocks": [
+          "central-core",
+          "data-haven",
+          "firewall-node",
+          "black-market",
+          "server-farm",
+          "idoru",
+          "hacktivism",
+          "chiba-city",
+          "antro",
+          "electromagnetic-pulse",
+          "copyleft",
+          "clandestine-broadcast",
+          "pink-district",
+          "yakuza",
+          "corporate-scandal",
+          "black-clinic",
+          "engineering-war",
+          "combat-prototypes",
+          "military-development",
+          "arms-industry",
+          "cleaner-b"
+        ],
+        "pawns": [
+          "speedrunner-blue",
+          "speedrunner-green",
+          "speedrunner-pink",
+          "speedrunner-orange",
+          "cracker",
+          "idoru",
+          "gynoid",
+          "drone-turret",
+          "merc-cyberninja",
+          "drone-mk-2",
+          "drone-probe",
+          "cleaner-b"
+        ],
+        "cards": [
+          "move-1",
+          "move-2",
+          "move-3",
+          "add-on-accelerator",
+          "weapon-gunhed",
+          "armor-brainchip",
+          "enemy-malware",
+          "octagon-dex",
+          "simstim-record",
+          "dj",
+          "accelerator-transgenic-therapy",
+          "hyper-accelerator",
+          "accela-accelerator",
+          "biochip",
+          "e-synapse-neural-interface",
+          "cracker",
+          "toxin",
+          "rootkit",
+          "selective-disclosure",
+          "electric-sheep",
+          "jetpack",
+          "insider-trading",
+          "dummy",
+          "worm",
+          "under-clocker",
+          "hijacker",
+          "ak-12km",
+          "servocanon",
+          "virus",
+          "lima-flag",
+          "trojan",
+          "phase-loop"
+        ],
+        "controlCards": [
+          "speedrunner-blue-control",
+          "speedrunner-green-control",
+          "speedrunner-pink-control",
+          "speedrunner-orange-control",
+          "idoru-control",
+          "gynoid-control",
+          "drone-mk-2-control",
+          "drone-probe-control",
+          "drone-turret-control",
+          "cleaner-b-control"
+        ],
+        "threats": [],
+        "missions": [],
+        "layouts": [
+          "standard-seven-zone-2-3-2-pointy"
+        ],
+        "mode": "speedrunners-quick-match",
+        "modeProvisional": true,
+        "modes": [
+          "speedrunners-quick-match"
+        ],
+        "regressionFixture": ""
+      }
+    },
+    {
+      "fn": "loadRegression",
+      "args": [
+        "speedrunners"
+      ],
+      "result": {
+        "blocks": [
+          "central-core",
+          "data-haven",
+          "firewall-node",
+          "black-market",
+          "server-farm",
+          "idoru",
+          "hacktivism",
+          "chiba-city"
+        ],
+        "pawns": [
+          "speedrunner-red",
+          "speedrunner-blue",
+          "speedrunner-green",
+          "speedrunner-yellow",
+          "cracker",
+          "idoru",
+          "gynoid",
+          "drone-turret",
+          "merc-cyberninja"
+        ],
+        "cards": [
+          "move-1",
+          "move-2",
+          "move-3",
+          "add-on-accelerator",
+          "weapon-gunhed",
+          "armor-brainchip",
+          "enemy-malware",
+          "octagon-dex",
+          "simstim-record",
+          "dj",
+          "accelerator-transgenic-therapy",
+          "hyper-accelerator",
+          "accela-accelerator",
+          "biochip",
+          "e-synapse-neural-interface",
+          "cracker"
+        ],
+        "controlCards": [],
+        "threats": [],
+        "missions": [],
+        "layouts": [
+          "standard-seven-zone-2-3-2-pointy"
+        ],
+        "mode": "speedrunners",
+        "modeProvisional": true,
+        "modes": [
+          "speedrunners-quick-match"
+        ],
+        "regressionFixture": "provisional-v1"
+      }
+    },
+    {
+      "fn": "loadRegression",
+      "args": [
+        "speedrunners",
+        "speedrunners-quick-match"
+      ],
+      "result": {
+        "blocks": [
+          "central-core",
+          "data-haven",
+          "firewall-node",
+          "black-market",
+          "server-farm",
+          "idoru",
+          "hacktivism",
+          "chiba-city"
+        ],
+        "pawns": [
+          "speedrunner-red",
+          "speedrunner-blue",
+          "speedrunner-green",
+          "speedrunner-yellow",
+          "cracker",
+          "idoru",
+          "gynoid",
+          "drone-turret",
+          "merc-cyberninja"
+        ],
+        "cards": [
+          "move-1",
+          "move-2",
+          "move-3",
+          "add-on-accelerator",
+          "weapon-gunhed",
+          "armor-brainchip",
+          "enemy-malware",
+          "octagon-dex",
+          "simstim-record",
+          "dj",
+          "accelerator-transgenic-therapy",
+          "hyper-accelerator",
+          "accela-accelerator",
+          "biochip",
+          "e-synapse-neural-interface",
+          "cracker"
+        ],
+        "controlCards": [],
+        "threats": [],
+        "missions": [],
+        "layouts": [
+          "standard-seven-zone-2-3-2-pointy"
+        ],
+        "mode": "speedrunners-quick-match",
+        "modeProvisional": true,
+        "modes": [
+          "speedrunners-quick-match"
+        ],
+        "regressionFixture": "provisional-v1"
+      }
+    },
+    {
+      "fn": "loadThreats",
+      "args": [
+        "shadowraiders"
+      ],
+      "result": {
+        "threats": [
+          "guard"
+        ]
+      }
+    },
+    {
+      "fn": "loadThreats",
+      "args": [
+        "shadowraiders",
+        true
+      ],
+      "result": {
+        "threats": [
+          "guard"
+        ]
+      }
+    }
+  ]
+}
