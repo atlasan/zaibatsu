@@ -1,7 +1,7 @@
 // Effect-op types and defineOp (ADR-0027). A leaf module: type-only imports, so every
 // op-*.ts can call defineOp at module top level whatever module is imported first.
 // Mirror: impl/go/internal/engine/ops_registry.go.
-import type {Block,BlockEffectDescriptor,CardEffect,EffectNode,EffectSelector,GameData,GameState,PendingChoice,PendingEffect,SpaceEffect} from "../domain/types.ts";
+import type {Block,BlockEffectDescriptor,CardEffect,DefenseDie,EffectNode,EffectSelector,GameData,GameState,PendingChoice,PendingEffect,SpaceEffect,SpaceModifier} from "../domain/types.ts";
 import type {Coord} from "../domain/hex.ts";
 import type {Action,EngineEvent} from "./index.ts";
 import type {EffectResolution} from "./effects.ts";
@@ -12,9 +12,11 @@ import type {SpaceRef} from "./movement.ts";
  * card's beginning/end phase effect (card attach.phaseEffects), resolved by phase-effects.ts drain (T-DATA-017);
  * "pawn-phase" is a pawn's native beginning phase effect (pawn phaseEffects, Gynoid), resolved by the same drain
  * (T-DATA-018); "space-effect" is a block space's stop effect (block spaces[].effect, Antro), resolved by
- * space-effects.ts offerSpaceEffect (T-DATA-019).
+ * space-effects.ts offerSpaceEffect (T-DATA-019); "space-modifier" is a block space's continuous modifier (block
+ * spaces[].modifier): the defense profile, hand size, attack skulls and Icebreaker ICE dice ask the op bound to the
+ * modifier's kind through querySpaceModifier (T-DATA-020). Its ops answer queries (OpDef.query) and resolve no effect.
  */
-export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect";
+export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect"|"space-modifier";
 /** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
 export type OpStatus="implemented"|"blocked";
 /** Mirrors the catalog `class`: a composer has no binding and is reached only as a vocabulary node (T-DATA-011). */
@@ -68,6 +70,32 @@ export interface OpContext{
 }
 /** Whether an op's effect may appear in official content for a use ("search"); T-DATA-006. */
 export interface OpEligibility{readonly use:"search";readonly block:Block;readonly effect:TypedBlockEffect;}
+/**
+ * A continuous query a space-modifier op may answer (T-DATA-020): the engine value the modifier of the space a pawn
+ * occupies feeds. "defense-profile": defenseProfile, the pawn's defense dice; "hand-size": handSizeProfile, the
+ * controller's space hand-size total; "attack-skulls": effectiveAttackSkulls, skulls added to the pawn's attack;
+ * "ice-dice": spaceIceModifierAmount, the target's ICE dice change. Mirror: OpQueryName in ops_registry.go.
+ */
+export type OpQueryName="defense-profile"|"hand-size"|"attack-skulls"|"ice-dice";
+/**
+ * Asks a space-modifier op one query about the modifier of the space a pawn occupies (T-DATA-020). modifier is
+ * loaded data: never mutate it. dice is set only for "defense-profile": the caller's working copy of the pawn's
+ * defense dice, which the answer may update in place and return. Mirror: OpQuery in ops_registry.go.
+ */
+export interface OpQuery{readonly name:OpQueryName;readonly modifier:SpaceModifier;readonly dice?:DefenseDie[];}
+/**
+ * Answers an OpQuery. answered is false (UNANSWERED) when the op does not answer the query; then the caller adds
+ * nothing. amount is the contribution of a hand-size, attack-skulls or ice-dice answer (0 otherwise); dice is the
+ * defense-profile answer. Mirror: OpQueryResult in ops_registry.go (Go's zero result is UNANSWERED).
+ */
+export interface OpQueryResult{readonly answered:boolean;readonly amount:number;readonly dice?:DefenseDie[];}
+/** The result of an op that does not answer the query asked. */
+export const UNANSWERED:OpQueryResult=Object.freeze({answered:false,amount:0});
+/**
+ * The resolve of every query op (space-modifier, T-DATA-020): a space modifier is a continuous query answered through
+ * OpDef.query, and no dispatcher resolves it as an effect. Mirror: resolveQueryOp in ops_registry.go.
+ */
+export function resolveQueryOp():undefined{throw new Error("a query op resolves no effect");}
 /** What the surface shell does after an OpChoice resolves. */
 export interface OpChoiceOutcome{
   /** a pawn that ended a normal move: its space effect is offered once the effect retires */
@@ -132,6 +160,12 @@ export interface OpDef{
    * space-effect, T-DATA-019).
    */
   readonly choices?:Readonly<Record<string,OpChoice>>;
+  /**
+   * answers the continuous queries of a space-modifier op (T-DATA-020); its resolve is resolveQueryOp. Exactly the ops
+   * bound on space-modifier declare it, and they are primitives that never suspend and open no choice (indexOps). It
+   * must not mutate state.
+   */
+  readonly query?:(q:OpQuery)=>OpQueryResult;
 }
 /** The authored target of whichever effect is set. */
 export const opTarget=(e:OpEffect):string|undefined=>(e.block??e.card)?.target;

@@ -1,7 +1,8 @@
 // Op registry parity with spec/engine/ops.json (ADR-0027). Mirrors impl/go/internal/engine/ops_catalog_test.go.
 // Imports ops-registry.ts first (before any engine module) to exercise the lazy, TDZ-safe registration.
-import {DELEGATED_OP_KINDS,boundOp,choiceOp,indexOps,indexPredicates,registeredOps,registeredPredicates} from "../src/engine/ops-registry.ts";
-import {defineOp,definePredicate,type OpDef,type PredicateDef} from "../src/engine/ops-define.ts";
+import {DELEGATED_OP_KINDS,boundOp,choiceOp,indexOps,indexPredicates,querySpaceModifier,registeredOps,registeredPredicates} from "../src/engine/ops-registry.ts";
+import {UNANSWERED,defineOp,definePredicate,resolveQueryOp,type OpContext,type OpDef,type OpQueryName,type PredicateDef} from "../src/engine/ops-define.ts";
+import type {SpaceModifier} from "../src/domain/types.ts";
 import {NODE_PARAM_FIELDS} from "../src/engine/effects.ts";
 import {expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
@@ -13,7 +14,7 @@ import {loadDefault} from "../src/data/index.ts";
 
 // The surfaces whose effects dispatch through the op registry. They must equal the catalog surfaces with dispatch
 // "registry": a Phase-5 surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-const REGISTRY_SURFACES=new Set(["block","card","attach-phase","pawn-phase","space-effect"]);
+const REGISTRY_SURFACES=new Set(["block","card","attach-phase","pawn-phase","space-effect","space-modifier"]);
 const bindingString=(surface:string,kind:string,op:string,triggers:readonly string[])=>`${surface}/${kind}->${op}@${triggers.join(",")}`;
 
 /** An op's catalog params property names other than trigger, sorted (OpDef.params). */
@@ -109,6 +110,46 @@ test("op index rejects incomplete, duplicate and rebinding ops",()=>{
   expect(indexOps([a,chooser]).choices.get("pick")).toBe(chooser);
   expect(()=>indexOps([chooser,{...chooser,id:"k",bindings:[{surface:"attach-phase",kind:"k",triggers:[]}]}])).toThrow(`op "k" reopens choice "pick"`);
   expect(()=>indexOps([{...chooser,choices:{other:{} as typeof answer}}])).toThrow(`op "j" choice "other" needs a kind and a resolver`);
+  // T-DATA-020: exactly the ops bound on space-modifier answer queries, as primitives that never suspend or choose.
+  const query=()=>UNANSWERED,asker=defineOp({...a,id:"m",bindings:[{surface:"space-modifier",kind:"m",triggers:[]}],resolve:resolveQueryOp,query});
+  expect(indexOps([a,asker]).bindings.get("space-modifier/m")).toBe(asker);
+  expect(()=>indexOps([{...a,id:"n",bindings:[{surface:"block",kind:"n",triggers:[]}],query}])).toThrow(`op "n" binds block/n: space-modifier kinds bind only query ops, and query ops bind only space-modifier kinds`);
+  expect(()=>indexOps([{...a,id:"o",bindings:[{surface:"space-modifier",kind:"o",triggers:[]}]}])).toThrow(`op "o" binds space-modifier/o: space-modifier kinds bind only query ops, and query ops bind only space-modifier kinds`);
+  expect(()=>indexOps([{...asker,id:"p",suspends:"pending-choice"}])).toThrow(`op "p" answers queries: it must be a primitive that never suspends and opens no choice`);
+  expect(()=>indexOps([{...asker,id:"q",choices:{ask:answer}}])).toThrow(`op "q" answers queries: it must be a primitive that never suspends and opens no choice`);
+});
+
+// The one query each space-modifier kind's op answers (T-DATA-020). Mirrors spaceModifierQueries in ops_catalog_test.go.
+const SPACE_MODIFIER_QUERIES:Readonly<Record<string,OpQueryName>>={attack:"attack-skulls",defense:"defense-profile","hand-size":"hand-size",ice:"ice-dice"};
+
+test("space-modifier query ops answer one query each",()=>{
+  // Mirrors TestSpaceModifierQueryOpsAnswerOneQuery: exactly the ops bound on space-modifier declare query; each catalog
+  // space-modifier kind's op resolves no effect and, asked through querySpaceModifier, answers its kind's one query and
+  // leaves the other three unanswered; a missing modifier or an unbound kind is never answered.
+  const problems:string[]=[];
+  for(const op of registeredOps()){
+    const bound=op.bindings.some(b=>b.surface==="space-modifier");
+    if(!!op.query!==bound)problems.push(`op ${op.id}: query declared ${!!op.query}, bound on space-modifier ${bound}`);
+  }
+  const kinds=readOpCatalog().bindings.filter(b=>b.surface==="space-modifier").map(b=>b.kind);
+  expect(kinds).toEqual(Object.keys(SPACE_MODIFIER_QUERIES).sort());
+  const names:OpQueryName[]=["defense-profile","hand-size","attack-skulls","ice-dice"];
+  for(const kind of kinds){
+    const op=boundOp("space-modifier",kind);
+    if(!op?.query){problems.push(`space-modifier kind ${kind} has no bound query op`);continue;}
+    expect(()=>op.resolve({} as OpContext,{node:{op:op.id}})).toThrow("a query op resolves no effect");
+    const modifier:SpaceModifier=kind==="defense"?{kind,dice:[{value:4,shielded:true},{value:1,shielded:false}]}:{kind:kind as SpaceModifier["kind"],amount:-2};
+    for(const name of names){
+      const got=querySpaceModifier(name,modifier,[{value:2,shielded:false},{value:1,shielded:true}]);
+      const want=name!==SPACE_MODIFIER_QUERIES[kind]?UNANSWERED:kind==="defense"?{answered:true,amount:0,dice:[{value:1,shielded:false},{value:2,shielded:false},{value:4,shielded:true}]}:{answered:true,amount:-2};
+      if(JSON.stringify(got)!==JSON.stringify(want))problems.push(`op ${op.id} asked ${name}: ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+    }
+  }
+  for(const modifier of [undefined,{kind:"unbound",amount:2} as unknown as SpaceModifier])for(const name of names){
+    const got=querySpaceModifier(name,modifier);
+    if(JSON.stringify(got)!==JSON.stringify(UNANSWERED))problems.push(`modifier ${JSON.stringify(modifier)} asked ${name}: ${JSON.stringify(got)}, want unanswered`);
+  }
+  expect(problems).toEqual([]);
 });
 
 test("op choices match the catalog choice",()=>{

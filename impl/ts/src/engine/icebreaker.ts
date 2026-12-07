@@ -2,6 +2,7 @@ import type {EngineEvent} from "./index.ts";
 import {effectiveIcebreakerModifier} from "./icebreaker-modifiers.ts";
 import {abilityUseSpent,spendAbilityUse} from "./use-markers.ts";
 import { gainPawnControl } from "./control-markers.ts";
+import {querySpaceModifier} from "./ops-registry.ts";
 // Icebreaker: gain control of a block or pawn that has an ICE value. Mirrors
 // impl/go/internal/engine/icebreaker.go. See DOCS/rules/speedrunners/pawns-abilities-and-cards.md
 // ("Icebreaker ability", "Black ICE"). Backlog: T-104.
@@ -89,12 +90,16 @@ function attachmentIceModifier(
   return { faces, black, deltaDice };
 }
 
-function spaceIceModifierAmount(gd: GameData, coord: Coord, spaceId: string, s: GameState): number {
+/**
+ * The ICE dice change of the space spaceId on the block at coord: its modifier answers the ice-dice query through its
+ * bound space-modifier op (space-ice-bonus, T-DATA-020).
+ */
+export function spaceIceModifierAmount(gd: GameData, coord: Coord, spaceId: string, s: GameState): number {
   const placed = s.cybernet.at(coord);
   if (!placed) return 0;
   const block = blockById(gd, placed.blockId);
   const space = block?.spaces?.find((candidate) => candidate.id === spaceId);
-  return space?.modifier?.kind === "ice" ? space.modifier.amount ?? 0 : 0;
+  return querySpaceModifier("ice-dice", space?.modifier).amount;
 }
 
 export interface IcebreakResult {

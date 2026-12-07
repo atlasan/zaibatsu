@@ -81,6 +81,9 @@ func AttackRoll(rng *domain.RNG, skulls int) []int {
 	return out
 }
 
+// EffectiveAttackSkulls adds the pawn's attachment and space skull modifiers to its base Delete strength (at
+// least 1); the modifier of its space answers the attack-skulls query through its bound space-modifier op
+// (space-attack-bonus, T-DATA-020).
 func EffectiveAttackSkulls(gd *domain.GameData, s *domain.GameState, pawnID string, base int) int {
 	p := s.Cybernet.PawnByID(pawnID)
 	skulls := base
@@ -101,8 +104,8 @@ func EffectiveAttackSkulls(gd *domain.GameData, s *domain.GameState, pawnID stri
 		b, ok := gd.BlockByID(pb.BlockID)
 		if ok {
 			for _, sp := range b.Spaces {
-				if sp.ID == p.SpaceID && sp.Modifier != nil && sp.Modifier.Kind == "attack" {
-					skulls += sp.Modifier.Amount
+				if sp.ID == p.SpaceID {
+					skulls += querySpaceModifier(OpQueryAttackSkulls, sp.Modifier, nil).Amount
 				}
 			}
 		}

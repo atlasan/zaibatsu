@@ -21,6 +21,10 @@ func ValidateHandSizeSpaces(block *domain.Block) error {
 	}
 	return nil
 }
+
+// HandSizeProfileFor sums the player's base, attachment and space hand-size contributions; the modifier of each
+// space a controlled pawn occupies answers the hand-size query through its bound space-modifier op
+// (space-hand-size, T-DATA-020).
 func HandSizeProfileFor(s *domain.GameState, gd *domain.GameData, playerID string) (HandSizeProfile, error) {
 	p := s.PlayerByID(playerID)
 	if p == nil {
@@ -42,11 +46,14 @@ func HandSizeProfileFor(s *domain.GameState, gd *domain.GameData, playerID strin
 				continue
 			}
 			for _, sp := range block.Spaces {
-				if sp.ID == pawn.SpaceID && sp.Modifier != nil && sp.Modifier.Kind == "hand-size" {
+				if sp.ID != pawn.SpaceID {
+					continue
+				}
+				if answer := querySpaceModifier(OpQueryHandSize, sp.Modifier, nil); answer.Answered {
 					if err := ValidateHandSizeSpaces(block); err != nil {
 						return profile, err
 					}
-					profile.Spaces += sp.Modifier.Amount
+					profile.Spaces += answer.Amount
 				}
 			}
 		}

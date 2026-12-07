@@ -2,7 +2,8 @@ import {test,expect} from "bun:test";
 import {readFileSync} from "node:fs";
 import {loadDefault,loadRegression} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
-import {newGame,defenseProfile,effectiveDefenseDice,applyActionWithEvents,snapshot,availableActions,type Action} from "../src/engine/index.ts";
+import {newGame,defenseProfile,effectiveDefenseDice,applyActionWithEvents,snapshot,availableActions,handSizeProfile,effectiveAttackSkulls,spaceIceModifierAmount,type Action} from "../src/engine/index.ts";
+import type {SpaceModifier} from "../src/domain/types.ts";
 
 function fixture(regression=false) {
  const gd=regression?loadRegression("speedrunners"):loadDefault("speedrunners"),s=newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42});s.phase="action";s.rng=newRng(79);
@@ -38,4 +39,27 @@ test("Defense spaces: numeric placeholders and malformed face records reject ato
   expect(()=>defenseProfile(f.s,f.gd,f.pawn)).toThrow();reject(f,{type:"delete",pawnId:f.actor,targetId:f.target});expect(f.command({type:"roll-delete",pawnId:f.actor}).accepted).toBe(true);expect(f.s.pendingAttack!.roll).toEqual([1]);reject(f,{type:"assign-delete",targetIds:[f.target]});expect(f.s.pendingAttack!.roll).toEqual([1]);
  }
  const f=fixture(true),base=effectiveDefenseDice(f.gd,f.pawn);expect(defenseProfile(f.s,f.gd,f.pawn)).toEqual(base);
+});
+
+test("Defense spaces: space modifiers answer through the space-modifier query ops",()=>{
+ // Mirrors TestSpaceModifiersAnswerThroughSpaceModifierOps (T-DATA-020): a pawn's space modifier feeds defenseProfile,
+ // handSizeProfile, effectiveAttackSkulls and spaceIceModifierAmount only through the space-modifier op bound to its
+ // kind, so each kind changes exactly its own value. Construction and defenseProfile reject a kind with no bound op.
+ const gd=loadDefault("speedrunners");gd.blocks.find(b=>b.id==="black-clinic")!.spaces!.find(sp=>sp.id==="hand")!.modifier!.kind="unbound" as SpaceModifier["kind"];
+ expect(()=>newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow('unsupported space modifier "unbound"');
+ const got:Record<string,{shielded:number[];handSize:number;skulls:number;ice:number}>={};
+ for(const modifier of [{kind:"defense",dice:[{value:3,shielded:true}]},{kind:"hand-size",amount:-1},{kind:"attack",amount:2},{kind:"ice",amount:2},{kind:"unbound",amount:2}] as SpaceModifier[]) {
+  const f=fixture();f.gd.blocks.find(b=>b.id==="fixture-defense-board")!.spaces!.find(sp=>sp.id==="shield")!.modifier=modifier;f.pawn.spaceId="shield";
+  let shielded:number[]=[];
+  if(modifier.kind===("unbound" as SpaceModifier["kind"])) expect(()=>defenseProfile(f.s,f.gd,f.pawn)).toThrow('unsupported space modifier "unbound"');
+  else shielded=defenseProfile(f.s,f.gd,f.pawn).filter(d=>d.shielded).map(d=>d.value);
+  got[modifier.kind]={shielded,handSize:handSizeProfile(f.s,f.gd,f.pawn.ownerId).spaces,skulls:effectiveAttackSkulls(f.gd,f.s,f.target,1),ice:spaceIceModifierAmount(f.gd,f.pawn.coord,f.pawn.spaceId,f.s)};
+ }
+ expect(got).toEqual({
+  defense:{shielded:[1,2,3],handSize:0,skulls:1,ice:0},
+  "hand-size":{shielded:[1,2],handSize:-1,skulls:1,ice:0},
+  attack:{shielded:[1,2],handSize:0,skulls:3,ice:0},
+  ice:{shielded:[1,2],handSize:0,skulls:1,ice:2},
+  unbound:{shielded:[],handSize:0,skulls:1,ice:0},
+ });
 });

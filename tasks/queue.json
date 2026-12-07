@@ -84,7 +84,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "e8937bce432e345a3d83c7d8bab3386818bd24064a9bdb4063c9a9bf0be935a4"
+      "sha256": "ccd028b748e0b5a7bb7d2c32529d23655cdffa9ccebeb48d85438c3c6ff56782"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -115,7 +115,7 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-op": 7,
+      "implement-op": 3,
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
@@ -125,10 +125,10 @@
     "byGame": {
       "shadowraiders": 130,
       "shared": 8,
-      "speedrunners": 165
+      "speedrunners": 161
     },
     "byStatus": {
-      "blocked": 147,
+      "blocked": 143,
       "open": 156
     }
   },
@@ -13204,242 +13204,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "implement-op:space-defense",
-      "type": "implement-op",
-      "title": "Port space-modifier defense onto effect op space-defense",
-      "game": "speedrunners",
-      "priority": 78,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-defense-001-printed-space-dice-change-face-shielding",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "space-defense",
-        "rule": "SR-DEFENSE-001"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp.13/21, defense spaces and illustrated before/after profiles; p.38, square defense versus rhombus pawn ICE symbols; p.36, armor replaces normal defense."
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "the same pages."
-        }
-      ],
-      "tasks": [
-        "T-DATA-020"
-      ],
-      "blockedBy": [
-        "surface-hook:space-modifier"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_space_defense.go",
-        "impl/go/internal/engine/op_space_defense_test.go",
-        "impl/ts/src/engine/op-space-defense.ts",
-        "impl/ts/test/op-space-defense.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-space-defense.json",
-        "impl/go/internal/engine/defense.go",
-        "impl/ts/src/engine/defense.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:space-modifier",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-defense.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceDefense')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-defense.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
-    },
-    {
-      "id": "implement-op:space-hand-size",
-      "type": "implement-op",
-      "title": "Port space-modifier hand-size onto effect op space-hand-size",
-      "game": "speedrunners",
-      "priority": 79,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-turn-008-current-space-hand-limits-at-recycling",
-        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
-        "op": "space-hand-size",
-        "rule": "SR-TURN-008"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp.8 (recycling), 13 (stopping on a hand-size space), 31 (cards/spaces alter the recycling maximum), 38 (signed hand symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "same pages"
-        },
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": ""
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "p.4 tile3 (Black Clinic)."
-        }
-      ],
-      "tasks": [
-        "T-DATA-020"
-      ],
-      "blockedBy": [
-        "surface-hook:space-modifier"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_space_hand_size.go",
-        "impl/go/internal/engine/op_space_hand_size_test.go",
-        "impl/ts/src/engine/op-space-hand-size.ts",
-        "impl/ts/test/op-space-hand-size.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-space-hand-size.json",
-        "impl/go/internal/engine/hand_size.go",
-        "impl/ts/src/engine/hand-size.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:space-modifier",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-hand-size.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceHandSize')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-hand-size.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
-    },
-    {
-      "id": "implement-op:space-attack-bonus",
-      "type": "implement-op",
-      "title": "Port space-modifier attack onto effect op space-attack-bonus",
-      "game": "speedrunners",
-      "priority": 80,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-card-003-counters-and-open-classes",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "space-attack-bonus",
-        "rule": "SR-CARD-003"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp. 4–9, counters and card symbology."
-        }
-      ],
-      "tasks": [
-        "T-DATA-020"
-      ],
-      "blockedBy": [
-        "surface-hook:space-modifier"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_space_attack_bonus.go",
-        "impl/go/internal/engine/op_space_attack_bonus_test.go",
-        "impl/ts/src/engine/op-space-attack-bonus.ts",
-        "impl/ts/test/op-space-attack-bonus.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-space-attack-bonus.json",
-        "impl/go/internal/engine/combat.go",
-        "impl/ts/src/engine/combat.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:space-modifier",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-attack-bonus.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceAttackBonus')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-attack-bonus.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
-    },
-    {
-      "id": "implement-op:space-ice-bonus",
-      "type": "implement-op",
-      "title": "Port space-modifier ice onto effect op space-ice-bonus",
-      "game": "speedrunners",
-      "priority": 81,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-ability-002-search-delete-reboot-and-icebreaker",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "op": "space-ice-bonus",
-        "rule": "SR-ABILITY-002"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp.27–29, Search, Delete, Icebreaker and Reboot; combat/control procedure pp.22–23. Source Search sequence is specified by SR-BOARD-005."
-        }
-      ],
-      "tasks": [
-        "T-DATA-020"
-      ],
-      "blockedBy": [
-        "surface-hook:space-modifier"
-      ],
-      "touches": [
-        "spec/engine/ops.json",
-        "impl/go/internal/engine/op_space_ice_bonus.go",
-        "impl/go/internal/engine/op_space_ice_bonus_test.go",
-        "impl/ts/src/engine/op-space-ice-bonus.ts",
-        "impl/ts/test/op-space-ice-bonus.test.ts",
-        "impl/ts/src/engine/ops-index.ts",
-        "golden/op-space-ice-bonus.json",
-        "impl/go/internal/engine/icebreaker.go",
-        "impl/ts/src/engine/icebreaker.ts",
-        "DOCS/parity.md",
-        "DOCS/domain-model.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "ops:space-modifier",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-space-ice-bonus.test.ts",
-        "(cd impl/go && go test ./internal/engine -run 'TestOpRegistryMatchesCatalog|TestOpCatalogVectors|TestBlockContentValidatorsCoverCatalog|TestOpSpaceIceBonus')",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck && bun run typecheck:tools)",
-        "bun tools/verify-regression.ts",
-        "git diff --exit-code $(git merge-base HEAD main) -- golden ':(exclude)golden/op-space-ice-bonus.json'",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-op"
     },
     {
       "id": "implement-op:prevent-by-discarding-self",

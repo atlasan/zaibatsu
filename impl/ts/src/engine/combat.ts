@@ -4,6 +4,7 @@ import {deleteActivationOptions,requireDeleteActivation} from "./delete-profile.
 import type { EngineEvent } from "./index.ts";
 import { offerEliminationPrevention } from "./prevention.ts";
 import { setPawnControl } from "./control.ts";
+import {querySpaceModifier} from "./ops-registry.ts";
 // Combat: attack rolls, the Delete ability, and pawn elimination. Mirrors
 // impl/go/internal/engine/combat.go. See DOCS/rules/speedrunners/pawns-abilities-and-cards.md ("SR-ABILITY-002
 // a pawn", "Delete ability", "Eliminating a pawn"). Backlog: T-104.
@@ -74,7 +75,10 @@ export function attackRoll(rng: Rng, skulls: number): number[] {
   return out;
 }
 
-/** Printed skull modifiers accumulate with the actor's base Delete strength. */
+/**
+ * Printed skull modifiers accumulate with the actor's base Delete strength: the modifier of the actor's space answers
+ * the attack-skulls query through its bound space-modifier op (space-attack-bonus, T-DATA-020).
+ */
 export function effectiveAttackSkulls(gd: GameData, s: GameState, pawnId: string, base: number): number {
   const placed = s.cybernet.pawnById(pawnId);
   if (!placed) return Math.max(1, base);
@@ -82,7 +86,7 @@ export function effectiveAttackSkulls(gd: GameData, s: GameState, pawnId: string
   for (const att of placed.attachments ?? []) skulls += gd.cards.find(c => c.id === att.cardId)?.attach?.attackModifier ?? 0;
   const blockId = s.cybernet.at(placed.coord)?.blockId;
   const modifier = gd.blocks.find(b => b.id === blockId)?.spaces?.find(sp => sp.id === placed.spaceId)?.modifier;
-  if (modifier?.kind === "attack") skulls += modifier.amount ?? 0;
+  skulls += querySpaceModifier("attack-skulls", modifier).amount;
   return Math.max(1, skulls);
 }
 

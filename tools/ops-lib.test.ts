@@ -190,6 +190,13 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
   expect(errorsAfter((catalog) => { at(catalog, "space-effect", "discard-attachment").disposition = "legacy"; })).toEqual(expect.arrayContaining([
     `${OPS_CATALOG_PATH}: binding space-effect/discard-attachment is legacy, but surface space-effect dispatches through the registry (its hook has landed); bind it to its op`,
   ]));
+  // space-modifier is the fourth hook (T-DATA-020): the same rules hold for its query ops.
+  expect(errorsAfter((catalog) => { surfaceOf(catalog, "space-modifier").legacyOwner = { go: "impl/go/internal/engine/defense.go", ts: "impl/ts/src/engine/defense.ts" }; })).toEqual([
+    `${OPS_CATALOG_PATH}: surface space-modifier dispatches through the registry and must not name a legacyOwner`,
+  ]);
+  expect(errorsAfter((catalog) => { at(catalog, "space-modifier", "ice").disposition = "legacy"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: binding space-modifier/ice is legacy, but surface space-modifier dispatches through the registry (its hook has landed); bind it to its op`,
+  ]));
   // Flipping the surface back to legacy while its bindings dispatch to ops is the surface-hook error.
   expect(errorsAfter((catalog) => { surfaceOf(catalog, "attach-phase").dispatch = "legacy"; surfaceOf(catalog, "attach-phase").legacyOwner = { go: "impl/go/internal/engine/phase_effects.go", ts: "impl/ts/src/engine/phase-effects.ts" }; })).toContain(
     `${OPS_CATALOG_PATH}: binding attach-phase/discard-hand dispatches to an op, but surface attach-phase has no registry hook yet (dispatch legacy, surface-hook:attach-phase)`,
@@ -199,21 +206,23 @@ test("ops catalog: a registry surface keeps no legacy dispatcher or binding (T-D
 test("ops catalog: planned ports must cover their bindings and name existing legacy files (T-DATA-010)", () => {
   type Port = { surface: string; kinds: string[]; legacy: { go: string[]; ts: string[] }; order: number };
   const port = (catalog: Catalog, id: string) => op(catalog, id).port as Port;
-  expect(errorsAfter((catalog) => { port(catalog, "space-defense").kinds = ["defense", "attack"]; })).toEqual([
-    `${OPS_CATALOG_PATH}: op space-defense port kind space-modifier/attack has no binding naming the op`,
+  // The space-modifier ports landed with their hook (T-DATA-020); the still-planned ports serve here.
+  expect(errorsAfter((catalog) => { port(catalog, "prevent-by-discarding-self").kinds = ["discard-self", "place-on-control-card"]; })).toEqual([
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port kind elimination-prevention/place-on-control-card has no binding naming the op`,
   ]);
-  expect(errorsAfter((catalog) => { at(catalog, "space-modifier", "attack").op = "space-defense"; })).toEqual([
-    `${OPS_CATALOG_PATH}: op space-attack-bonus port kind space-modifier/attack has no binding naming the op`,
-    `${OPS_CATALOG_PATH}: op space-defense binding space-modifier/attack names the op but is not in its port`,
+  // (idoru's control marker effect now also mismatches the renamed op's params and data list.)
+  expect(errorsAfter((catalog) => { at(catalog, "control-marker", "place-on-control-card").op = "prevent-by-discarding-self"; })).toEqual(expect.arrayContaining([
+    `${OPS_CATALOG_PATH}: op place-on-control-card port kind control-marker/place-on-control-card has no binding naming the op`,
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self binding control-marker/place-on-control-card names the op but is not in its port`,
+  ]));
+  expect(errorsAfter((catalog) => { port(catalog, "prevent-by-discarding-self").surface = "nowhere"; })).toEqual([
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port names unknown surface nowhere`,
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port kind nowhere/discard-self has no binding naming the op`,
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self binding elimination-prevention/discard-self names the op but is not in its port`,
   ]);
-  expect(errorsAfter((catalog) => { port(catalog, "space-defense").surface = "nowhere"; })).toEqual([
-    `${OPS_CATALOG_PATH}: op space-defense port names unknown surface nowhere`,
-    `${OPS_CATALOG_PATH}: op space-defense port kind nowhere/defense has no binding naming the op`,
-    `${OPS_CATALOG_PATH}: op space-defense binding space-modifier/defense names the op but is not in its port`,
-  ]);
-  expect(errorsAfter((catalog) => { port(catalog, "space-defense").order = port(catalog, "space-ice-bonus").order; })).toEqual([
-    `${OPS_CATALOG_PATH}: op space-defense port order 11 is not unique`,
-    `${OPS_CATALOG_PATH}: op space-ice-bonus port order 11 is not unique`,
+  expect(errorsAfter((catalog) => { port(catalog, "prevent-by-discarding-self").order = port(catalog, "place-on-control-card").order; })).toEqual([
+    `${OPS_CATALOG_PATH}: op place-on-control-card port order 13 is not unique`,
+    `${OPS_CATALOG_PATH}: op prevent-by-discarding-self port order 13 is not unique`,
   ]);
 });
 

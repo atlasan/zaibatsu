@@ -2,8 +2,8 @@
 // engine executes is bound to one op from its own op-<id>.ts file, listed in ops-index.ts. The
 // registry must equal spec/engine/ops.json (impl/ts/test/ops-catalog.test.ts); the engine never
 // reads that catalog at runtime. Mirror: impl/go/internal/engine/ops_registry.go.
-import type {EffectCondition,EffectNode,GameData} from "../domain/types.ts";
-import type {OpChoice,OpContext,OpDef,OpSurface,PredicateDef} from "./ops-define.ts";
+import type {DefenseDie,EffectCondition,EffectNode,GameData,SpaceModifier} from "../domain/types.ts";
+import {UNANSWERED,type OpChoice,type OpContext,type OpDef,type OpQueryName,type OpQueryResult,type OpSurface,type PredicateDef} from "./ops-define.ts";
 import {builtinOps,builtinPredicates} from "./ops-index.ts";
 import {BLOCK_CONTENT_VALIDATORS} from "./block-validation.ts";
 import {composerSteps,nodeEffect} from "./effects.ts";
@@ -24,8 +24,12 @@ export function indexOps(list:readonly OpDef[]):OpIndex{
     if(op.class==="composer" && (op.bindings.length || !op.nodeParams?.length)) throw new Error(`op "${op.id}" is a composer: it takes node params and no bindings`);
     if(op.class==="primitive" && op.nodeParams?.length) throw new Error(`op "${op.id}" is a primitive and cannot take node params`);
     if(op.class==="primitive" && op.selectors?.length) throw new Error(`op "${op.id}" is a primitive and cannot take target selectors`);
+    if(op.query && (op.class!=="primitive" || op.suspends!=="never" || Object.keys(op.choices??{}).length)) throw new Error(`op "${op.id}" answers queries: it must be a primitive that never suspends and opens no choice`);
     if(ops.has(op.id)) throw new Error(`duplicate op "${op.id}"`);
-    for(const b of op.bindings) if(bindings.has(bindingKey(b.surface,b.kind))) throw new Error(`op "${op.id}" rebinds ${b.surface}/${b.kind}`);
+    for(const b of op.bindings){
+      if((b.surface==="space-modifier")!==!!op.query) throw new Error(`op "${op.id}" binds ${b.surface}/${b.kind}: space-modifier kinds bind only query ops, and query ops bind only space-modifier kinds`);
+      if(bindings.has(bindingKey(b.surface,b.kind))) throw new Error(`op "${op.id}" rebinds ${b.surface}/${b.kind}`);
+    }
     const kinds=Object.keys(op.choices??{}).sort();
     for(const kind of kinds){
       if(!kind || !op.choices?.[kind]?.resolve) throw new Error(`op "${op.id}" choice "${kind}" needs a kind and a resolver`);
@@ -50,6 +54,16 @@ export const boundOp=(surface:OpSurface,kind:string):OpDef|undefined=>index().bi
 export function choiceOp(kind:string):{op:OpDef;choice:OpChoice}|undefined{
   const op=index().choices.get(kind),choice=op?.choices?.[kind];
   return op && choice ? {op,choice} : undefined;
+}
+/**
+ * Asks the op bound to modifier's kind on the space-modifier surface the query name (T-DATA-020), passing dice for
+ * "defense-profile". UNANSWERED means no modifier, a kind with no bound op, or an op that answers another query.
+ * Mirror: querySpaceModifier in ops_registry.go.
+ */
+export function querySpaceModifier(name:OpQueryName,modifier:SpaceModifier|undefined,dice?:DefenseDie[]):OpQueryResult{
+  if(!modifier)return UNANSWERED;
+  const op=boundOp("space-modifier",modifier.kind);
+  return op?.query ? op.query({name,modifier,...(dice?{dice}:{})}) : UNANSWERED;
 }
 /** The registered op with id, or undefined (vocabulary nodes name ops by id). */
 export const registeredOp=(id:string):OpDef|undefined=>index().ops.get(id);

@@ -31,6 +31,10 @@ const (
 	// OpSurfaceSpaceEffect is a block space's stop effect (block spaces[].effect, Antro): OfferSpaceEffect
 	// resolves the effect of the space a pawn stopped on through its bound op (surface hook, T-DATA-019).
 	OpSurfaceSpaceEffect OpSurface = "space-effect"
+	// OpSurfaceSpaceModifier is a block space's continuous modifier (block spaces[].modifier): the defense
+	// profile, hand size, attack skulls and Icebreaker ICE dice ask the op bound to the modifier's kind through
+	// querySpaceModifier (surface hook, T-DATA-020). Its ops answer queries (OpDef.Query) and resolve no effect.
+	OpSurfaceSpaceModifier OpSurface = "space-modifier"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.
@@ -131,6 +135,36 @@ type OpEligibility struct {
 	Effect *domain.BlockEffect
 }
 
+// OpQueryName names a continuous query a space-modifier op may answer (T-DATA-020): the engine value the
+// modifier of the space a pawn occupies feeds. Mirror: OpQueryName in ops-define.ts.
+type OpQueryName string
+
+const (
+	OpQueryDefenseProfile OpQueryName = "defense-profile" // DefenseProfile: the pawn's defense dice
+	OpQueryHandSize       OpQueryName = "hand-size"       // HandSizeProfileFor: the controller's space hand-size total
+	OpQueryAttackSkulls   OpQueryName = "attack-skulls"   // EffectiveAttackSkulls: skulls added to the pawn's attack
+	OpQueryIceDice        OpQueryName = "ice-dice"        // spaceIceModifierAmount: the target's ICE dice change
+)
+
+// OpQuery asks a space-modifier op one query about the modifier of the space a pawn occupies (T-DATA-020).
+// Modifier is loaded data and never nil: never mutate it. Dice is set only for OpQueryDefenseProfile: the
+// caller's working copy of the pawn's defense dice, which the answer may update in place and return.
+// Mirror: OpQuery in ops-define.ts.
+type OpQuery struct {
+	Name     OpQueryName
+	Modifier *domain.SpaceModifier
+	Dice     []domain.DefenseDie
+}
+
+// OpQueryResult answers an OpQuery. Answered is false (the zero result) when the op does not answer the
+// query; then the caller adds nothing. Amount is the contribution of a hand-size, attack-skulls or ice-dice
+// answer; Dice is the defense-profile answer. Mirror: OpQueryResult in ops-define.ts.
+type OpQueryResult struct {
+	Answered bool
+	Amount   int
+	Dice     []domain.DefenseDie
+}
+
 // OpChoice answers one PendingChoice kind that an op's Resolve opens (surface hooks, T-DATA-017). The
 // surface owns the shell around it: ResolvePhaseChoice (attach-phase), ResolvePawnTheft (pawn-phase,
 // T-DATA-018) or ResolveSpaceEffect (space-effect, T-DATA-019) checks the choice is current, runs Resolve
@@ -181,7 +215,11 @@ type OpDef struct {
 	// surface whose hook routes choices through the registry declare them (attach-phase, T-DATA-017;
 	// pawn-phase, T-DATA-018; space-effect, T-DATA-019).
 	Choices map[string]OpChoice
-	file    string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
+	// Query answers the continuous queries of a space-modifier op (T-DATA-020); its Resolve is resolveQueryOp.
+	// Exactly the ops bound on space-modifier declare it, and they are primitives that never suspend and open
+	// no choice (opIndex.add). It must not mutate state.
+	Query func(q OpQuery) OpQueryResult
+	file  string // basename of the registering file, checked by TestOpRegistryMatchesCatalog
 }
 
 type opBindingKey struct {
@@ -220,11 +258,16 @@ func (x *opIndex) add(def OpDef) error {
 		return fmt.Errorf("op %q is a primitive and cannot take node params", def.ID)
 	case def.Class == OpPrimitive && len(def.Selectors) > 0:
 		return fmt.Errorf("op %q is a primitive and cannot take target selectors", def.ID)
+	case def.Query != nil && (def.Class != OpPrimitive || def.Suspends != OpSuspendsNever || len(def.Choices) > 0):
+		return fmt.Errorf("op %q answers queries: it must be a primitive that never suspends and opens no choice", def.ID)
 	case x.ops[def.ID] != nil:
 		return fmt.Errorf("duplicate op %q", def.ID)
 	}
 	d := def
 	for _, b := range d.Bindings {
+		if (b.Surface == OpSurfaceSpaceModifier) != (d.Query != nil) {
+			return fmt.Errorf("op %q binds %s/%s: space-modifier kinds bind only query ops, and query ops bind only space-modifier kinds", d.ID, b.Surface, b.Kind)
+		}
 		if x.bindings[opBindingKey{b.Surface, b.Kind}] != nil {
 			return fmt.Errorf("op %q rebinds %s/%s", d.ID, b.Surface, b.Kind)
 		}
@@ -279,6 +322,27 @@ func choiceOp(kind string) (*OpDef, OpChoice) {
 		return nil, OpChoice{}
 	}
 	return op, op.Choices[kind]
+}
+
+// resolveQueryOp is the Resolve of every query op (space-modifier, T-DATA-020): a space modifier is a
+// continuous query answered through OpDef.Query, and no dispatcher resolves it as an effect.
+// Mirror: resolveQueryOp in ops-define.ts.
+func resolveQueryOp(*OpContext, OpEffect) (*EffectResolution, error) {
+	return nil, fmt.Errorf("a query op resolves no effect")
+}
+
+// querySpaceModifier asks the op bound to modifier's kind on the space-modifier surface the query name
+// (T-DATA-020), passing dice for OpQueryDefenseProfile. The zero result (not answered) means no modifier, a
+// kind with no bound op, or an op that answers another query. Mirror: querySpaceModifier in ops-registry.ts.
+func querySpaceModifier(name OpQueryName, modifier *domain.SpaceModifier, dice []domain.DefenseDie) OpQueryResult {
+	if modifier == nil {
+		return OpQueryResult{}
+	}
+	op := boundOp(OpSurfaceSpaceModifier, modifier.Kind)
+	if op == nil || op.Query == nil {
+		return OpQueryResult{}
+	}
+	return op.Query(OpQuery{Name: name, Modifier: modifier, Dice: dice})
 }
 
 // registeredOp returns the registered op with id, or nil (vocabulary nodes name ops by id).

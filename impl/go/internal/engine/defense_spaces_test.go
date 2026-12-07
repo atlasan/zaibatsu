@@ -194,3 +194,72 @@ func TestDefenseSpacesUnsupportedAndMalformedRejectAtomically(t *testing.T) {
 		t.Fatal("frozen defense changed")
 	}
 }
+
+// TestSpaceModifiersAnswerThroughSpaceModifierOps pins the space-modifier surface hook (T-DATA-020) at its four
+// query sites: a pawn's space modifier feeds DefenseProfile, HandSizeProfileFor, EffectiveAttackSkulls and
+// spaceIceModifierAmount only through the space-modifier op bound to its kind, so each kind changes exactly its own
+// value. Construction and DefenseProfile reject a modifier kind with no bound op. Mirrors "Defense spaces: space
+// modifiers answer through the space-modifier query ops" in impl/ts/test/defense-spaces.test.ts.
+func TestSpaceModifiersAnswerThroughSpaceModifierOps(t *testing.T) {
+	gd, err := data.LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	clinic, _ := gd.BlockByID("black-clinic")
+	clinic.Space("hand").Modifier.Kind = "unbound"
+	if _, err := NewGame(Config{Data: gd, AllowProvisional: true, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || err.Error() != `unsupported space modifier "unbound"` {
+		t.Fatalf("an unbound space modifier kind: %v", err)
+	}
+
+	type values struct {
+		Shielded []int
+		HandSize int
+		Skulls   int
+		Ice      int
+	}
+	got := map[string]values{}
+	for _, modifier := range []domain.SpaceModifier{
+		{Kind: "defense", Dice: []domain.DefenseDie{{Value: 3, Shielded: true}}},
+		{Kind: "hand-size", Amount: -1},
+		{Kind: "attack", Amount: 2},
+		{Kind: "ice", Amount: 2},
+		{Kind: "unbound", Amount: 2},
+	} {
+		f := defenseSpaceFixture(t)
+		b, _ := f.gd.BlockByID("fixture-defense-board")
+		b.Space("shield").Modifier = &modifier
+		pawn := f.s.Cybernet.PawnByID(f.target)
+		pawn.SpaceID = "shield"
+		v := values{Shielded: []int{}}
+		dice, err := DefenseProfile(f.s, f.gd, pawn)
+		switch {
+		case modifier.Kind == "unbound" && (err == nil || err.Error() != `unsupported space modifier "unbound"`):
+			t.Fatalf("an unbound modifier kind on the defending pawn's space: %v", err)
+		case modifier.Kind != "unbound" && err != nil:
+			t.Fatal(err)
+		}
+		for _, d := range dice {
+			if d.Shielded {
+				v.Shielded = append(v.Shielded, d.Value)
+			}
+		}
+		profile, err := HandSizeProfileFor(f.s, f.gd, pawn.OwnerID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		v.HandSize = profile.Spaces
+		v.Skulls = EffectiveAttackSkulls(f.gd, f.s, f.target, 1)
+		v.Ice = spaceIceModifierAmount(f.gd, f.s, pawn.Coord, pawn.SpaceID)
+		got[modifier.Kind] = v
+	}
+	want := map[string]values{
+		"defense":   {Shielded: []int{1, 2, 3}, HandSize: 0, Skulls: 1, Ice: 0},
+		"hand-size": {Shielded: []int{1, 2}, HandSize: -1, Skulls: 1, Ice: 0},
+		"attack":    {Shielded: []int{1, 2}, HandSize: 0, Skulls: 3, Ice: 0},
+		"ice":       {Shielded: []int{1, 2}, HandSize: 0, Skulls: 1, Ice: 2},
+		"unbound":   {Shielded: []int{}, HandSize: 0, Skulls: 1, Ice: 0},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("space modifier query values %+v, want %+v", got, want)
+	}
+}

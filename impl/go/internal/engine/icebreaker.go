@@ -116,6 +116,8 @@ func attachmentIceModifier(gd *domain.GameData, atts []domain.Attachment) ([]int
 	return faces, black, deltaDice
 }
 
+// spaceIceModifierAmount is the ICE dice change of the space spaceID on the block at coord: its modifier answers
+// the ice-dice query through its bound space-modifier op (space-ice-bonus, T-DATA-020).
 func spaceIceModifierAmount(gd *domain.GameData, s *domain.GameState, coord domain.Coord, spaceID string) int {
 	pb := s.Cybernet.At(coord)
 	if pb == nil {
@@ -125,8 +127,8 @@ func spaceIceModifierAmount(gd *domain.GameData, s *domain.GameState, coord doma
 	if !ok {
 		return 0
 	}
-	if space := block.Space(spaceID); space != nil && space.Modifier != nil && space.Modifier.Kind == "ice" {
-		return space.Modifier.Amount
+	if space := block.Space(spaceID); space != nil {
+		return querySpaceModifier(OpQueryIceDice, space.Modifier, nil).Amount
 	}
 	return 0
 }

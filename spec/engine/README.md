@@ -123,7 +123,9 @@ and it is not in `spec/validation/manifest.json`. Three checks hold it:
   surface to `registry` (`surface-hook:<surface>` in the work queue). A
   registry surface names no `legacyOwner` and keeps no `legacy` binding.
   `attach-phase` was the first hook (T-DATA-017), `pawn-phase` the second
-  (T-DATA-018) and `space-effect` the third (T-DATA-019). Each of their ops
+  (T-DATA-018), `space-effect` the third (T-DATA-019) and `space-modifier`
+  the fourth (T-DATA-020; its ops answer continuous queries through
+  `OpDef.Query` and resolve no effect). Each of their ops
   that opens a pending choice also answers it
   through `OpDef.Choices`, keyed by the op's catalog `choice`
   (`TestOpChoicesMatchCatalog` and its TS twin). A ported op keeps its `port`

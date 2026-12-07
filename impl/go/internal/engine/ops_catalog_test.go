@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -128,7 +129,7 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 // registrySurfaces are the surfaces whose effects dispatch through the op registry. They must equal the
 // catalog surfaces with dispatch "registry" (TestOpRegistrySurfacesMatchCatalogDispatch): a Phase-5
 // surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true}
+var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true, "space-modifier": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
 	return surface + "/" + kind + "->" + op + "@" + strings.Join(triggers, ",")
@@ -526,6 +527,100 @@ func TestOpIndexRejectsIncompleteDuplicateAndRebinding(t *testing.T) {
 	}
 	if len(x.choices) != 1 || x.ops["k"] != nil || x.ops["l"] != nil || x.bindings[opBindingKey{OpSurfaceAttachPhase, "k"}] != nil {
 		t.Errorf("rejected choice ops changed the index: %d choices", len(x.choices))
+	}
+	// T-DATA-020: exactly the ops bound on space-modifier answer queries, as primitives that never suspend or choose.
+	query := func(OpQuery) OpQueryResult { return OpQueryResult{} }
+	asker, misplacedAsker, unasked, suspendingAsker, choosingAsker := ok, ok, ok, ok, ok
+	asker.ID, asker.Bindings, asker.Resolve, asker.Query = "m", []OpBinding{{Surface: OpSurfaceSpaceModifier, Kind: "m"}}, resolveQueryOp, query
+	misplacedAsker.ID, misplacedAsker.Bindings, misplacedAsker.Query = "n", []OpBinding{{Surface: OpSurfaceBlock, Kind: "n"}}, query
+	unasked.ID, unasked.Bindings = "o", []OpBinding{{Surface: OpSurfaceSpaceModifier, Kind: "o"}}
+	suspendingAsker.ID, suspendingAsker.Bindings, suspendingAsker.Query, suspendingAsker.Suspends = "p", []OpBinding{{Surface: OpSurfaceSpaceModifier, Kind: "p"}}, query, OpSuspendsPendingChoice
+	choosingAsker.ID, choosingAsker.Bindings, choosingAsker.Query, choosingAsker.Choices = "q", []OpBinding{{Surface: OpSurfaceSpaceModifier, Kind: "q"}}, query, map[string]OpChoice{"ask": answer}
+	if err := x.add(asker); err != nil || x.bindings[opBindingKey{OpSurfaceSpaceModifier, "m"}] == nil {
+		t.Fatalf("a query op bound on space-modifier must register: %v", err)
+	}
+	for _, bad := range []struct {
+		def  OpDef
+		want string
+	}{
+		{misplacedAsker, `op "n" binds block/n: space-modifier kinds bind only query ops, and query ops bind only space-modifier kinds`},
+		{unasked, `op "o" binds space-modifier/o: space-modifier kinds bind only query ops, and query ops bind only space-modifier kinds`},
+		{suspendingAsker, `op "p" answers queries: it must be a primitive that never suspends and opens no choice`},
+		{choosingAsker, `op "q" answers queries: it must be a primitive that never suspends and opens no choice`},
+	} {
+		if err := x.add(bad.def); err == nil || err.Error() != bad.want {
+			t.Errorf("op %s: %v, want %q", bad.def.ID, err, bad.want)
+		}
+	}
+	if len(x.choices) != 1 || x.ops["n"] != nil || x.ops["o"] != nil || x.ops["p"] != nil || x.ops["q"] != nil {
+		t.Errorf("rejected query ops changed the index: %d choices", len(x.choices))
+	}
+}
+
+// spaceModifierQueries is the one query each space-modifier kind's op answers (T-DATA-020). Mirrors
+// SPACE_MODIFIER_QUERIES in impl/ts/test/ops-catalog.test.ts.
+var spaceModifierQueries = map[string]OpQueryName{"attack": OpQueryAttackSkulls, "defense": OpQueryDefenseProfile, "hand-size": OpQueryHandSize, "ice": OpQueryIceDice}
+
+// TestSpaceModifierQueryOpsAnswerOneQuery pins the space-modifier surface hook (T-DATA-020): exactly the ops bound
+// on space-modifier declare Query; each catalog space-modifier kind's op resolves no effect and, asked through
+// querySpaceModifier, answers its kind's one query (spaceModifierQueries) and leaves the other three unanswered; a
+// missing modifier or an unbound kind is never answered. Mirrors "space-modifier query ops answer one query each" in
+// impl/ts/test/ops-catalog.test.ts.
+func TestSpaceModifierQueryOpsAnswerOneQuery(t *testing.T) {
+	cat, _ := readOpCatalog(t)
+	for _, op := range registeredOps() {
+		if (op.Query != nil) != (opBindingKind(op, OpSurfaceSpaceModifier) != "") {
+			t.Errorf("op %s: Query declared %v, bound on space-modifier %v", op.ID, op.Query != nil, opBindingKind(op, OpSurfaceSpaceModifier) != "")
+		}
+	}
+	var kinds, tableKinds []string
+	for _, b := range cat.Bindings {
+		if b.Surface == string(OpSurfaceSpaceModifier) {
+			kinds = append(kinds, b.Kind)
+		}
+	}
+	for kind := range spaceModifierQueries {
+		tableKinds = append(tableKinds, kind)
+	}
+	slices.Sort(tableKinds)
+	if !slices.Equal(kinds, tableKinds) {
+		t.Fatalf("catalog space-modifier kinds %v, query table kinds %v", kinds, tableKinds)
+	}
+	names := []OpQueryName{OpQueryDefenseProfile, OpQueryHandSize, OpQueryAttackSkulls, OpQueryIceDice}
+	for _, kind := range kinds {
+		op := boundOp(OpSurfaceSpaceModifier, kind)
+		if op == nil || op.Query == nil {
+			t.Errorf("space-modifier kind %s has no bound query op", kind)
+			continue
+		}
+		if _, err := op.Resolve(&OpContext{Surface: OpSurfaceSpaceModifier}, OpEffect{}); err == nil || err.Error() != "a query op resolves no effect" {
+			t.Errorf("op %s Resolve: %v", op.ID, err)
+		}
+		modifier := &domain.SpaceModifier{Kind: kind, Amount: -2}
+		if kind == "defense" {
+			modifier = &domain.SpaceModifier{Kind: kind, Dice: []domain.DefenseDie{{Value: 4, Shielded: true}, {Value: 1}}}
+		}
+		for _, name := range names {
+			got := querySpaceModifier(name, modifier, []domain.DefenseDie{{Value: 2}, {Value: 1, Shielded: true}})
+			want := OpQueryResult{}
+			switch {
+			case name != spaceModifierQueries[kind]:
+			case kind == "defense":
+				want = OpQueryResult{Answered: true, Dice: []domain.DefenseDie{{Value: 1}, {Value: 2}, {Value: 4, Shielded: true}}}
+			default:
+				want = OpQueryResult{Answered: true, Amount: -2}
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("op %s asked %s: %+v, want %+v", op.ID, name, got, want)
+			}
+		}
+	}
+	for _, modifier := range []*domain.SpaceModifier{nil, {Kind: "unbound", Amount: 2}} {
+		for _, name := range names {
+			if got := querySpaceModifier(name, modifier, nil); !reflect.DeepEqual(got, OpQueryResult{}) {
+				t.Errorf("modifier %+v asked %s: %+v, want unanswered", modifier, name, got)
+			}
+		}
 	}
 }
 

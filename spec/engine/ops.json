@@ -92,7 +92,7 @@
     },
     {
       "id": "space-modifier",
-      "dispatch": "legacy",
+      "dispatch": "registry",
       "triggers": [
         "continuous"
       ],
@@ -100,11 +100,7 @@
         "spec/schema/block.schema.json#/$defs/space/properties/modifier/properties/kind/enum"
       ],
       "actor": "controller of the pawn occupying the space",
-      "coord": "coordinate of the block holding the space",
-      "legacyOwner": {
-        "go": "impl/go/internal/engine/defense.go",
-        "ts": "impl/ts/src/engine/defense.ts"
-      }
+      "coord": "coordinate of the block holding the space"
     },
     {
       "id": "elimination-prevention",
@@ -2844,7 +2840,7 @@
     {
       "id": "space-attack-bonus",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "An attack amount on a space adds skulls to attacks by a pawn occupying it (attack query).",
       "params": {
         "type": "object",
@@ -2874,7 +2870,10 @@
         "SR-CARD-003"
       ],
       "data": [],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_space_attack_bonus.go",
+        "ts": "impl/ts/src/engine/op-space-attack-bonus.ts"
+      },
       "tests": {
         "go": [
           {
@@ -2891,9 +2890,6 @@
       },
       "goldens": [],
       "vectors": [],
-      "gaps": [
-        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "space-modifier",
         "kinds": [
@@ -2913,7 +2909,7 @@
     {
       "id": "space-defense",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "Printed defense dice on a space set the shielding of the named faces for a pawn occupying it (defense profile query).",
       "params": {
         "type": "object",
@@ -2977,7 +2973,10 @@
         "idoru",
         "yakuza"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_space_defense.go",
+        "ts": "impl/ts/src/engine/op-space-defense.ts"
+      },
       "tests": {
         "go": [
           {
@@ -2996,9 +2995,6 @@
         "golden/defense-spaces.json"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "space-modifier",
         "kinds": [
@@ -3110,7 +3106,7 @@
     {
       "id": "space-hand-size",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "A signed hand-size amount applies to the controller of a pawn stopped on the space at recycling (hand-size query).",
       "params": {
         "type": "object",
@@ -3145,7 +3141,10 @@
         "cleaner-b",
         "military-development"
       ],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_space_hand_size.go",
+        "ts": "impl/ts/src/engine/op-space-hand-size.ts"
+      },
       "tests": {
         "go": [
           {
@@ -3164,9 +3163,6 @@
         "golden/black-clinic.json"
       ],
       "vectors": [],
-      "gaps": [
-        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "space-modifier",
         "kinds": [
@@ -3186,7 +3182,7 @@
     {
       "id": "space-ice-bonus",
       "class": "primitive",
-      "status": "planned",
+      "status": "implemented",
       "summary": "An ICE amount on a space changes the effective ICE dice of a target pawn occupying it (Icebreaker query).",
       "params": {
         "type": "object",
@@ -3216,7 +3212,10 @@
         "SR-ABILITY-002"
       ],
       "data": [],
-      "handlers": null,
+      "handlers": {
+        "go": "impl/go/internal/engine/op_space_ice_bonus.go",
+        "ts": "impl/ts/src/engine/op-space-ice-bonus.ts"
+      },
       "tests": {
         "go": [
           {
@@ -3233,9 +3232,6 @@
       },
       "goldens": [],
       "vectors": [],
-      "gaps": [
-        "T-DATA-020: port from the legacy space-modifier dispatcher; the port re-derives events, rng and vectors from the moved hunk and keeps every listed golden byte-identical"
-      ],
       "port": {
         "surface": "space-modifier",
         "kinds": [
@@ -3780,12 +3776,8 @@
       "triggers": [
         "continuous"
       ],
-      "disposition": "legacy",
-      "op": "space-attack-bonus",
-      "owner": {
-        "go": "impl/go/internal/engine/combat.go",
-        "ts": "impl/ts/src/engine/combat.ts"
-      }
+      "disposition": "op",
+      "op": "space-attack-bonus"
     },
     {
       "surface": "space-modifier",
@@ -3793,12 +3785,8 @@
       "triggers": [
         "continuous"
       ],
-      "disposition": "legacy",
-      "op": "space-defense",
-      "owner": {
-        "go": "impl/go/internal/engine/defense.go",
-        "ts": "impl/ts/src/engine/defense.ts"
-      }
+      "disposition": "op",
+      "op": "space-defense"
     },
     {
       "surface": "space-modifier",
@@ -3806,12 +3794,8 @@
       "triggers": [
         "continuous"
       ],
-      "disposition": "legacy",
-      "op": "space-hand-size",
-      "owner": {
-        "go": "impl/go/internal/engine/hand_size.go",
-        "ts": "impl/ts/src/engine/hand-size.ts"
-      }
+      "disposition": "op",
+      "op": "space-hand-size"
     },
     {
       "surface": "space-modifier",
@@ -3819,12 +3803,8 @@
       "triggers": [
         "continuous"
       ],
-      "disposition": "legacy",
-      "op": "space-ice-bonus",
-      "owner": {
-        "go": "impl/go/internal/engine/icebreaker.go",
-        "ts": "impl/ts/src/engine/icebreaker.ts"
-      }
+      "disposition": "op",
+      "op": "space-ice-bonus"
     }
   ],
   "predicates": [
