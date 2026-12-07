@@ -8,11 +8,13 @@ It contains no executable game behavior.
 | `schema/` | JSON Schema definitions for individual content records |
 | `schema/effect.schema.json` | Effect vocabulary node (T-DATA-011): the canonical `vocab-*` definitions, copied byte-identically into `block.schema.json` and `action-card.schema.json` (checked by `tools/ops-lib.ts`); not in the validation manifest itself |
 | `engine/ops.json` | Effect-op catalog (ADR-0027): a contract both mirrors' op registries must equal; read by tests and `tools/ops-lib.ts`, never by the engines ([workflow](engine/README.md)) |
-| `data/<expansion>/` | Shared mode and game-content JSON |
+| `data/<pack>/` | Shared mode and game-content JSON of one content pack (ADR-0028) |
+| `data/<pack>/pack.json` | Pack descriptor: id (= directory), kind, `dependsOn`, data files by collection with their schemas, extend patches and rule docs. Read by `tools/pack-lib.ts` (validate-spec); the loaders adopt it in T-DATA-035. See [content packs](../DOCS/content-packs.md) |
 | `data/shared/behaviours.json` | Behaviours library (T-DATA-012): named reusable effects that block slots and card effects may reference as `{"use": id, "with": {...}}`; both loaders expand references before typed decode, and the file is in both validation-manifest entries. No canonical record uses one yet |
+| `schema/pack.schema.json` | Shape of a pack descriptor; each declared file's `schema` is pinned by const, and `tools/pack-lib.ts` checks the rules the schema subset cannot express |
 | `schema/behaviour.schema.json` | Shape of one behaviour; `tools/ops-lib.ts` (`behaviourErrors`) checks its `with` schemas, `$with` names, examples and every use site |
 | `validation/manifest.json` | Generated checksum gate proving `tools/validate-spec.ts` last approved the executable data bundle |
-| `provenance/<expansion>.json` | Source evidence for canonical transcriptions |
+| `provenance/<pack>.json` | Source evidence for canonical transcriptions; required for base, expansion and promo packs, whose `files` keys must equal the declared data files |
 
 ## Content workflow
 

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zaibatsu/spec/schema/pack.schema.json",
+  "title": "Content pack",
+  "description": "spec/data/<id>/pack.json: identity, kind, dependencies, data files, extend patches and rule docs of one content pack. Loaders combine the dependency closure; the selected mode's expansions decide which packs' records are in play. See DOCS/content-packs.md and ADR-0028.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["packVersion", "id", "name", "kind", "dependsOn", "files"],
+  "properties": {
+    "$schema": { "const": "../../schema/pack.schema.json" },
+    "$comment": { "type": "string" },
+    "packVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/packId", "description": "Must equal the directory name." },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["base", "expansion", "promo", "homebrew", "library"] },
+    "dependsOn": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/packId" }, "description": "Direct dependencies in load order; the closure is computed." },
+    "products": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "$ref": "#/$defs/recordId" }, "description": "spec/inventory.json product ids whose game is this pack. Required for base, expansion and promo; forbidden for homebrew and library." },
+    "defaultMode": { "$ref": "#/$defs/recordId", "description": "A mode this pack declares. Required for base, expansion and homebrew; optional for promo; forbidden for library." },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Data files by collection, in canonical collection order. Each path is a file directly in the pack directory.",
+      "properties": {
+        "behaviours":   { "$ref": "#/$defs/behavioursFile" },
+        "blocks":       { "$ref": "#/$defs/blocksFile" },
+        "pawns":        { "$ref": "#/$defs/pawnsFile" },
+        "cards":        { "$ref": "#/$defs/cardsFile" },
+        "mode":         { "$ref": "#/$defs/modeFile" },
+        "controlCards": { "$ref": "#/$defs/controlCardsFile" },
+        "threats":      { "$ref": "#/$defs/threatsFile" },
+        "missions":     { "$ref": "#/$defs/missionsFile" },
+        "modes":        { "$ref": "#/$defs/modesFile" }
+      }
+    },
+    "patches": { "type": "array", "items": { "$ref": "#/$defs/extendPatch" } },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prefix", "transcripts"],
+      "description": "Rule docs: landing DOCS/rules/<id>.md and modules DOCS/rules/<id>/ by convention.",
+      "properties": {
+        "prefix": { "type": "string", "pattern": "^[A-Z]{2,4}$" },
+        "transcripts": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^DOCS/rules/transcripts/[a-z0-9-]+-(rulebook|components)\\.(en|es)\\.md$" } }
+      }
+    }
+  },
+  "$defs": {
+    "packId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "recordId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "fileName": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$" },
+    "behavioursFile":   { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/behaviour.schema.json" } } },
+    "blocksFile":       { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/block.schema.json" } } },
+    "pawnsFile":        { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/pawn.schema.json" } } },
+    "cardsFile":        { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/action-card.schema.json" } } },
+    "modeFile":         { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/mode.schema.json" } } },
+    "controlCardsFile": { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/control-card.schema.json" } } },
+    "threatsFile":      { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/threat.schema.json" } } },
+    "missionsFile":     { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/mission-card.schema.json" } } },
+    "modesFile":        { "type": "object", "additionalProperties": false, "required": ["path", "schema"], "properties": { "path": { "$ref": "#/$defs/fileName" }, "schema": { "const": "spec/schema/mode.schema.json" } } },
+    "extendPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "collection", "target", "id", "set"],
+      "properties": {
+        "op": { "const": "extend" },
+        "collection": { "enum": ["blocks", "pawns", "cards", "controlCards", "threats", "missions"] },
+        "target": { "$ref": "#/$defs/recordId", "description": "A file record of a pack in this pack's closure (not an extend result)." },
+        "id": { "$ref": "#/$defs/recordId", "description": "Id of the new record; provenance key <kind>/<id>." },
+        "set": { "type": "object", "description": "RFC 7396 merge patch over a deep copy of the target: objects merge, null deletes, arrays replace. Must not contain id or expansion." },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

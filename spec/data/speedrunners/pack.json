@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "$comment": "Zaibatsu Speedrunners base game. mode.json is the official default; modes.json holds selectable local profiles (ADR-0005). See DOCS/content-packs.md.",
+  "packVersion": 1,
+  "id": "speedrunners",
+  "name": "Speedrunners",
+  "kind": "base",
+  "dependsOn": ["shared"],
+  "products": ["speedrunners-2017-en"],
+  "defaultMode": "speedrunners",
+  "files": {
+    "blocks":       { "path": "blocks.json",        "schema": "spec/schema/block.schema.json" },
+    "pawns":        { "path": "pawns.json",         "schema": "spec/schema/pawn.schema.json" },
+    "cards":        { "path": "action-cards.json",  "schema": "spec/schema/action-card.schema.json" },
+    "mode":         { "path": "mode.json",          "schema": "spec/schema/mode.schema.json" },
+    "controlCards": { "path": "control-cards.json", "schema": "spec/schema/control-card.schema.json" },
+    "modes":        { "path": "modes.json",         "schema": "spec/schema/mode.schema.json" }
+  },
+  "rules": {
+    "prefix": "SR",
+    "transcripts": [
+      "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+      "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+      "DOCS/rules/transcripts/speedrunners-components.en.md",
+      "DOCS/rules/transcripts/speedrunners-components.es.md"
+    ]
+  }
+}

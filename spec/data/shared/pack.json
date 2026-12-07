@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "$comment": "Library pack: reusable effect behaviours (ADR-0027) and the source-catalog game for the printable backs both products share. Never a load root; no playable records or modes. See DOCS/content-packs.md.",
+  "packVersion": 1,
+  "id": "shared",
+  "name": "Shared repository concepts",
+  "kind": "library",
+  "dependsOn": [],
+  "files": {
+    "behaviours": { "path": "behaviours.json", "schema": "spec/schema/behaviour.schema.json" }
+  }
+}

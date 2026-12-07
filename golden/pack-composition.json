@@ -1,0 +1,53 @@
+{
+  "$comment": "Content-pack composition vectors (ADR-0028). Hand-authored, never regenerated. Each case decodes its packs (directory = id), then computes the load order of root: depth-first post-order over dependsOn in declared order, each pack once, root last. T-DATA-031 holds the order cases; T-DATA-033 adds the composition cases (play sets, duplicates, modes, extend). Asserted by TestPackCompositionVectors (Go) and \"pack composition vectors\" (TS) with identical order lists and error strings.",
+  "cases": [
+    {
+      "name": "canonical-shaped closure order",
+      "packs": [
+        { "packVersion": 1, "id": "shadowraiders", "name": "Shadowraiders", "kind": "expansion", "dependsOn": ["speedrunners"], "files": {} },
+        { "packVersion": 1, "id": "shared", "name": "Shared repository concepts", "kind": "library", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "speedrunners", "name": "Speedrunners", "kind": "base", "dependsOn": ["shared"], "files": {} }
+      ],
+      "root": "shadowraiders",
+      "expect": { "order": ["shared", "speedrunners", "shadowraiders"] }
+    },
+    {
+      "name": "diamond keeps the first visit",
+      "packs": [
+        { "packVersion": 1, "id": "a", "name": "A", "kind": "library", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "b", "name": "B", "kind": "base", "dependsOn": ["a"], "files": {} },
+        { "packVersion": 1, "id": "c", "name": "C", "kind": "base", "dependsOn": ["a"], "files": {} },
+        { "packVersion": 1, "id": "d", "name": "D", "kind": "expansion", "dependsOn": ["c", "b"], "files": {} }
+      ],
+      "root": "d",
+      "expect": { "order": ["a", "c", "b", "d"] }
+    },
+    {
+      "name": "two-cycle reported from the first repeated pack",
+      "packs": [
+        { "packVersion": 1, "id": "root", "name": "Root", "kind": "expansion", "dependsOn": ["a"], "files": {} },
+        { "packVersion": 1, "id": "a", "name": "A", "kind": "base", "dependsOn": ["b"], "files": {} },
+        { "packVersion": 1, "id": "b", "name": "B", "kind": "base", "dependsOn": ["a"], "files": {} }
+      ],
+      "root": "root",
+      "expect": { "error": "pack dependency cycle: a -> b -> a" }
+    },
+    {
+      "name": "self-cycle",
+      "packs": [
+        { "packVersion": 1, "id": "a", "name": "A", "kind": "base", "dependsOn": ["a"], "files": {} }
+      ],
+      "root": "a",
+      "expect": { "error": "pack dependency cycle: a -> a" }
+    },
+    {
+      "name": "unknown dependency",
+      "packs": [
+        { "packVersion": 1, "id": "a", "name": "A", "kind": "base", "dependsOn": ["shared", "ghost"], "files": {} },
+        { "packVersion": 1, "id": "shared", "name": "Shared", "kind": "library", "dependsOn": [], "files": {} }
+      ],
+      "root": "a",
+      "expect": { "error": "pack a depends on unknown pack ghost" }
+    }
+  ]
+}

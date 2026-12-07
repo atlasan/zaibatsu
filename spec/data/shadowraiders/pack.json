@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "$comment": "Zaibatsu Shadowraiders expansion, partially transcribed (T-PLAY-002). Each mode's expansions decides which packs are in play: shadowraiders plays [shadowraiders] and declares no blocks yet, so Load fails explicitly; Outbreak and the other cross-game modes play both packs. Central Core 02 will land as a transcribed block record. See spec/data/shadowraiders/README.md.",
+  "packVersion": 1,
+  "id": "shadowraiders",
+  "name": "Shadowraiders",
+  "kind": "expansion",
+  "dependsOn": ["speedrunners"],
+  "products": ["shadowraiders-2017-en"],
+  "defaultMode": "shadowraiders",
+  "files": {
+    "controlCards": { "path": "control-cards.json", "schema": "spec/schema/control-card.schema.json" },
+    "threats":      { "path": "threats.json",       "schema": "spec/schema/threat.schema.json" },
+    "missions":     { "path": "missions.json",      "schema": "spec/schema/mission-card.schema.json" },
+    "modes":        { "path": "modes.json",         "schema": "spec/schema/mode.schema.json" }
+  },
+  "rules": {
+    "prefix": "SH",
+    "transcripts": [
+      "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+      "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+      "DOCS/rules/transcripts/shadowraiders-components.en.md",
+      "DOCS/rules/transcripts/shadowraiders-components.es.md"
+    ]
+  }
+}

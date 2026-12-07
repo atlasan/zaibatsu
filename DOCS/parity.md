@@ -158,6 +158,14 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Attach-phase ops | `op_discard_phase_source.go`, `op_discard_hand.go`, `op_sacrifice_and_draw.go`, `op_discard_or_sacrifice.go`, `op_discard_cards.go`, `op_discard_and_relocate.go`; shared helpers `discardPhaseSource`, `sacrificePhasePawn`, `openPhaseChoice`, `discardChosen`, `threatening`, `PhaseChoiceTargets` stay in `phase_effects.go` | `op-discard-phase-source.ts`, `op-discard-hand.ts`, `op-sacrifice-and-draw.ts`, `op-discard-or-sacrifice.ts`, `op-discard-cards.ts`, `op-discard-and-relocate.ts`; helpers `discardSource`, `sacrifice`, `openPhaseChoice`, `discardChosen`, `threatening`, `phaseChoiceTargets` stay in `phase-effects.ts` (`index.ts` re-exports only its previous public functions) |
 | Behaviours library | internal `loadBehaviours(specDataDir)` / `parseBehaviours(raw)` (`internal/data/behaviours.go`; strict decoder with `DisallowUnknownFields`; missing file → empty library) | `loadBehaviours(specDataDir)` / `parseBehaviours(raw)` (`src/data/behaviours.ts`; the same key and type checks, Go's `json: unknown field "<key>"` text) |
 | Behaviour expansion | internal `expandBehaviourRefs(tree, lib)` / `expandBehaviourEntry(entry, lib, surface, path)`, applied by `readExpandedJSON` in `Load` to blocks.json and action-cards.json (fast path: a file holding neither `"use"` nor a `\u` escape decodes directly; otherwise a `UseNumber` raw tree is expanded, re-marshalled and decoded) | `expandBehaviourRefs(tree, lib)` / `expandBehaviourEntry(entry, lib, surface, path)` (exported for tools and the block-editor sandbox), applied by `loadGameData` before the cast — same order of checks, same messages (verbatim `"<key>"` quoting, code-point key order; a library syntax error reads `parse <path>` in both) |
+| Content pack descriptor | `data.Pack` (`internal/data/packs.go`; `$schema`/`$comment` kept as `SchemaRef`/`Comment`, unexported `legacy` flag for T-DATA-035) | `Pack` (`src/data/packs.ts`; `legacy?`) |
+| Pack kind | `data.PackKind` (`PackKindBase`, `PackKindExpansion`, `PackKindPromo`, `PackKindHomebrew`, `PackKindLibrary`) | `PackKind` (string union) |
+| Pack data file | `data.PackFile{Path, Schema}` | `PackFile{path, schema}` |
+| Pack files by collection | `data.PackFiles` (one pointer field per collection; `Get(collection)`) | `Pack.files` (`Partial<Record<PackCollection, PackFile>>`) |
+| Pack extend patch / rules | `data.PackPatch{Op, Collection, Target, ID, Set json.RawMessage, Note}`, `data.PackRules{Prefix, Transcripts}` | `PackPatch`, `Pack.rules` |
+| Canonical collection order | `data.PackCollections` | `PACK_COLLECTIONS` (`PackCollection`) |
+| Strict pack decode | `data.DecodePack(dir, raw)` (raw tree with `UseNumber`, exact-key shape walk in code-point order, then id, packVersion, kind, file names, patch ops) | `decodePack(dir, raw)` — same checks in the same order, same messages |
+| Pack load order | `data.PackLoadOrder(root, lookup)` (depth-first post-order over `dependsOn`, explicit visiting stack) | `packLoadOrder(root, lookup)` (generic over `{id, dependsOn}`; also used by `tools/pack-lib.ts`) |
 
 ¹ **Naming exception:** `delete` is a reserved word in JavaScript, so the TS
 export is `deleteAbility`. This is the only intentional name divergence; behavior
@@ -202,6 +210,17 @@ boundaries" pin `loadThreats("shadowraiders") == [guard]`, the empty default
 threats and the regression marker. It is never refreshed during the
 content-pack migration (T-DATA-030…042): a diff means a loader changed
 behaviour.
+
+Content packs (ADR-0028, T-DATA-031) are shared: `spec/schema/pack.schema.json`
+and the pack descriptors `spec/data/{shared,speedrunners,shadowraiders}/pack.json`
+are single edits read by both mirrors' `DecodePack`/`decodePack` and by
+`tools/pack-lib.ts`, which imports the TS decode and load order and runs the
+registry and structure checks from validate-spec. The loaders do not read
+pack.json yet and the descriptors are not in the validation manifest
+(T-DATA-035/036). `golden/pack-composition.json` holds hand-authored vectors
+(never regenerated): T-DATA-031 has the five load-order cases (canonical-shaped
+closure, diamond, two-cycle, self-cycle, unknown dependency); T-DATA-033 adds the
+composition cases.
 
 ## Determinism contract
 
@@ -907,3 +926,15 @@ Tests:
 - The pinned evidence passes unchanged: every `TestMalwareVirus*` test (including the shared-evidence test) and their TS twins, the Idoru Virus marker journal and the characterization tables.
 
 Every golden is byte-identical, including `malware-control-movement.json` and `idoru-control-markers.json`. The 22 frozen fixture files and the validation manifest are also unchanged, and `rulesVersion` stays `source-v21`. The temporary gaps T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.
+
+## Content packs, descriptors and structural checks (T-DATA-031)
+
+The first content-pack slice (ADR-0028) adds pack descriptors and their pure core; no loader reads them yet:
+- **Descriptors.** `spec/schema/pack.schema.json` and `spec/data/{shared,speedrunners,shadowraiders}/pack.json`: `shared` is a library (behaviours only), `speedrunners` a base depending on `shared`, `shadowraiders` an expansion depending on `speedrunners`. Each declared file pins its schema by const.
+- **Decode.** Go `DecodePack` and TS `decodePack` decode strictly with identical messages. The raw tree is walked against an exact-key shape (top level, `files`, each file entry, `rules`, each patch): keys in code-point order, each key's children before the next key, null as absent. This rejects unknown keys (including Go's case-insensitive matches, which a plain `DisallowUnknownFields` decode would accept) and wrongly typed values (`field "<path>" has the wrong type`). Then: id equals the directory, `packVersion` is 1, the kind is known, each file path is a lowercase `*.json` name other than `pack.json` (canonical collection order), each patch op is `extend` (declared order). Invalid JSON keeps the prefix `pack <dir>: invalid JSON:` (the native parser text after it differs per mirror).
+- **Load order.** `PackLoadOrder` / `packLoadOrder`: depth-first post-order over `dependsOn` in declared order with an explicit visiting stack; `pack <parent> depends on unknown pack <id>`, `pack dependency cycle: a -> b -> a` (from the first repeated pack in stack order), `unknown pack <root>`.
+- **Tools.** `tools/pack-lib.ts` reads every `spec/data/<dir>/` (each needs a pack.json; only `block-layouts.json` and the editor-only `block-layout-overrides.json` may sit at the top level), decodes with the TS core, checks pack.schema.json, and runs the structure phase: dependencies, kind rules, own `defaultMode`, declared files exist and every JSON file is declared, unique rule prefixes with landing and transcripts, the `game:<id>` taxonomy tag, catalog and recipe identity, and provenance `files`/`records` against the declaration. validate-spec runs it after the recipe check. task-lib `dataFiles` skips pack.json, so the descriptors are not queue inputs yet (T-DATA-037).
+
+Tests: `TestPackCompositionVectors` (load-order cases), `TestDecodePackRejectsUnknownFields` (20 shared cases plus invalid JSON), `TestDecodePackReadsEveryField`, `TestPackCollectionsMatchPackSchema` and `TestCanonicalPackClosures` (`internal/data/packs_test.go`), with the TS twins "pack composition vectors", "decodePack rejects unknown fields and bad values", "decodePack reads every field", "pack collections match the pack schema" and "canonical pack closures" (`src/data/packs.test.ts`). `tools/pack-lib.test.ts` covers every structure rule on fixture repositories, the canonical registry, and that the collection schema paths equal the pack schema consts and ops-lib's `BEHAVIOUR_SCHEMA_PATH`.
+
+Every golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical, the validation manifest is unchanged, and `rulesVersion` stays `source-v21`. Generated diffs: knowledge gains only the `doc/docs/content-packs.md` catalog entry (`spec/knowledge/relations.json` is unchanged); `tasks/queue.json` changes only the `DOCS/registry.json` input hash. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.

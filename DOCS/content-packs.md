@@ -1,0 +1,198 @@
+# Content packs
+
+Game content ships as **packs** ([ADR-0028](adr/0028-content-packs.md)). A pack
+is a directory `spec/data/<id>/` with a `pack.json` descriptor validated by
+[`spec/schema/pack.schema.json`](../spec/schema/pack.schema.json). This guide is
+the authoring reference: what a pack declares, how packs combine, and what each
+check reports.
+
+## Delivery status
+
+The content-pack wave lands in slices (T-DATA-031…042 in
+[the backlog](../tasks/BACKLOG.md)). Today:
+
+- **Landed (T-DATA-031):** the schema, the three canonical pack.json files, the
+  pure descriptor decode and load order in both mirrors (Go
+  `DecodePack`/`PackLoadOrder`, TS `decodePack`/`packLoadOrder`), and
+  `tools/pack-lib.ts`, whose registry and structure checks run in
+  `bun tools/validate-spec.ts`.
+- **Not yet:** the loaders do not read pack.json and the validation manifest is
+  still v1 (T-DATA-035, T-DATA-036). Play sets, `extend` patches and the record
+  checks are specified below but not enforced yet (T-DATA-033, T-DATA-034).
+  Knowledge, docs and queue tools still hard-code the two games (T-DATA-037).
+  `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
+
+## The canonical packs
+
+| Pack | Kind | `dependsOn` | Closure (load order) | Files |
+|---|---|---|---|---|
+| `shared` | library | — | shared | `behaviours` |
+| `speedrunners` | base | shared | shared, speedrunners | `blocks`, `pawns`, `cards`, `mode`, `controlCards`, `modes` |
+| `shadowraiders` | expansion | speedrunners | shared, speedrunners, shadowraiders | `controlCards`, `threats`, `missions`, `modes` |
+
+Shadowraiders depends on Speedrunners because SH-SETUP-001 says the expansion
+extends the base game. It declares no blocks yet (T-PLAY-002).
+
+## What a pack.json declares
+
+| Field | Meaning |
+|---|---|
+| `packVersion` | Always `1`. |
+| `id` | Lowercase pack id (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`); must equal the directory name. |
+| `name`, `description` | Display name (the knowledge `game/<id>` title) and optional summary. |
+| `kind` | `base`, `expansion`, `promo`, `homebrew` or `library` (rules below). |
+| `dependsOn` | Direct dependencies in load order; the closure is computed. |
+| `products` | `spec/inventory.json` product ids of this pack. |
+| `defaultMode` | A mode declared by this pack's own `mode` or `modes` file. |
+| `files` | Data files by collection: `{path, schema}`; `path` is a file directly in the pack directory, `schema` is pinned by const. |
+| `patches` | `extend` patches (below). |
+| `rules` | `prefix` (2-4 capitals, unique) and tracked `transcripts`; the landing page is `DOCS/rules/<id>.md`. |
+
+pack.json never has a top-level key named after a collection (`blocks`,
+`modes`, …), because the record walks treat such keys as record lists.
+
+### Collections
+
+In canonical order (Go `PackCollections`, TS `PACK_COLLECTIONS`, and the
+property order of `files` in the schema):
+
+| Collection | Default file | Schema | Record kind |
+|---|---|---|---|
+| `behaviours` | `behaviours.json` | `behaviour.schema.json` | `behaviour` |
+| `blocks` | `blocks.json` | `block.schema.json` | `block` |
+| `pawns` | `pawns.json` | `pawn.schema.json` | `pawn` |
+| `cards` | `action-cards.json` | `action-card.schema.json` | `action-card` |
+| `mode` | `mode.json` | `mode.schema.json` (one record) | `mode` |
+| `controlCards` | `control-cards.json` | `control-card.schema.json` | `control-card` |
+| `threats` | `threats.json` | `threat.schema.json` | `threat` |
+| `missions` | `missions.json` | `mission-card.schema.json` | `mission` |
+| `modes` | `modes.json` | `mode.schema.json` | `mode` |
+
+### Kinds
+
+| Kind | Rules |
+|---|---|
+| `library` | Depends only on libraries; declares only `behaviours`; no `defaultMode`, `patches`, `products` or `rules`; never a load root or in a play set. |
+| `base` | Depends only on libraries; declares `blocks`, `pawns` and `cards`; needs `defaultMode` and `products`. |
+| `expansion` | Its closure holds a base and no homebrew; needs `defaultMode` and `products`. |
+| `promo` | Like an expansion, but `defaultMode` is optional. |
+| `homebrew` | Its closure holds a base; needs `defaultMode`; no `products`, `rules` or ingest recipe, and not a source-catalog game. Its records, extends and modes carry the `<id>-` prefix and are `provisional: true`. |
+
+Base, expansion, promo and library packs are source-catalog games with an
+ingest recipe. Base, expansion and promo packs need `spec/provenance/<id>.json`,
+whose `files` keys equal `data/<id>/<path>` of the declared files and whose
+`records` keys name records the pack owns.
+
+## How packs combine
+
+- **Load order.** Depth-first post-order over `dependsOn` in declared order,
+  each pack once, root last. A diamond keeps the first visit.
+- **Availability vs play.** The `dependsOn` closure decides what is loaded,
+  hash-checked and referenceable (including behaviours). The selected mode's
+  `expansions` decides which packs' records reach `GameData`; when absent it is
+  the mode's own pack. An official mode can only list packs in its closure, so a
+  loaded homebrew pack never changes official play.
+- **Ids.** Unique per collection across the loaded closure; mode ids share one
+  space across `mode` and `modes` files.
+- **Extend patches.** `{op: "extend", collection, target, id, set, note?}`
+  builds a new record from a file record of a pack in the patcher's closure by
+  an RFC 7396 merge on the raw JSON (objects merge, `null` deletes, arrays
+  replace). `set` may not contain `id` or `expansion`; the loader sets `id`, and
+  sets `expansion` to the patching pack when the target has that key. The new
+  record belongs to the patching pack and is in play only when that pack is.
+  Replacing an effect through `set` must null every target key it does not
+  restate, and a `{use}` reference is valid only where the loaders expand one.
+- **Central core.** "Exactly one central core" holds per load; modes with
+  `setup` steps (Outbreak, Total War, …) wait for T-PLAY-002.
+
+## Error catalogue
+
+### Descriptor decode (both mirrors, identical text)
+
+| Message | Fix |
+|---|---|
+| `pack <dir>: invalid JSON: …` | Repair the JSON. |
+| `pack <dir>: pack.json must be a JSON object` | The file must hold one object. |
+| `pack <dir>: unknown field "<k>"` | Remove or rename the key (top level, `files`, a file entry, `rules` or a patch). Keys are checked in code-point order, so the first unknown key in that order is named. |
+| `pack <dir>: field "<path>" has the wrong type` | Give the field its schema type (`files.blocks.path`, `dependsOn[1]`, `patches[0]`, …). |
+| `pack.json in directory <dir> declares id "<id>"` | Make `id` equal the directory name. |
+| `pack <id>: unsupported packVersion <n>` | Use `"packVersion": 1`. |
+| `pack <id>: unknown kind "<k>"` | Use one of the five kinds. |
+| `pack <id>: file path "<p>" must be a file name inside the pack directory` | Use a lowercase `*.json` name in the pack directory, never `pack.json`. |
+| `pack <id> patch <pid>: unsupported op "<op>"` | Only `extend` exists (T-DATA-043 adds more). |
+
+### Load order (both mirrors, identical text)
+
+| Message | Fix |
+|---|---|
+| `pack <parent> depends on unknown pack <id>` | Add the pack or fix `dependsOn`. |
+| `pack dependency cycle: a -> b -> a` | Break the cycle; the path starts at the first repeated pack. |
+| `unknown pack <id>` | The requested root has no pack.json. |
+
+### Structure checks (`tools/pack-lib.ts`, from validate-spec)
+
+Every message starts with the file to change and ends with the fix.
+
+- `spec/data/<dir>/ has no pack.json; …` and `spec/data/<file> is not inside a pack; …`:
+  every directory is a pack; only `block-layouts.json` and the editor-only
+  `block-layout-overrides.json` may sit directly in `spec/data/`.
+- `spec/data/<id>/pack.json: <decode message>` and
+  `spec/data/<id>/pack.json: $.<path> <schema message> (spec/schema/pack.schema.json)`.
+- Dependencies: `pack <id> depends on unknown pack <dep>; fix dependsOn` names only the
+  pack.json that declares the missing dependency, never the packs that depend on it.
+  A cycle is reported once, on the pack.json of its member with the lowest id, as
+  `pack dependency cycle: <lowest> -> … -> <lowest>; fix dependsOn`. A pack whose
+  closure fails only because of one of these errors gets no closure-based kind
+  errors until it is fixed.
+- Kind rules: `<kind> pack <id> may depend only on library packs, …`,
+  `… must declare a <collection> file under files`, `… must declare defaultMode, …`,
+  `… must list its spec/inventory.json product ids in products`,
+  `… may not declare <field>; remove it`, `… must have a base pack in its dependsOn closure; …`,
+  `… may not depend on a homebrew pack; …`, `… may declare only a behaviours file, …`.
+- `defaultMode "<m>" is not a mode of pack <id>; …`.
+- `declared <collection> file spec/data/<id>/<path> does not exist; …` and
+  `spec/data/<id>/<file> is not declared in spec/data/<id>/pack.json; …`
+  (`README.md` and other non-JSON files are allowed).
+- Rules: `rules.prefix <P> is already used by pack <other>; …`,
+  `rules landing DOCS/rules/<id>.md is missing; …`,
+  `rules transcript <t> must be named DOCS/rules/transcripts/<id>-<rulebook|components>.<lang>.md`,
+  `rules transcript <t> does not exist; …`.
+- Identity: `spec/knowledge/taxonomy.json has no game:<id> tag; add it`,
+  `… is not a game in DOCS/artifacts/source-catalog.json; …`, `… has no ingest recipe; …`,
+  `DOCS/artifacts/source-catalog.json: game <g> is not a pack; …`,
+  `spec/ingest/<file>: game <g> is not a pack; …`, and the homebrew opposites.
+- Provenance: `provenance spec/provenance/<id>.json is missing or not valid JSON; …`,
+  `spec/provenance/<id>.json: files lists <key>, which … does not declare; …`,
+  `… files has no entry for declared <key>; …`,
+  `… records key <kind>/<rid> is not a record of pack <id>; …`.
+
+## Adding a pack
+
+1. Create `spec/data/<id>/pack.json` with `"$schema": "../../schema/pack.schema.json"`
+   and the fields above (`bun tools/scaffold.ts pack <id>` will do this once
+   T-DATA-039 lands). Use the default file names.
+2. Add the data files and declare each under `files`.
+3. Add the `game:<id>` tag to `spec/knowledge/taxonomy.json`.
+4. For an official pack: catalog its sources (`DOCS/artifacts/source-catalog.json`),
+   add `spec/ingest/<id>.recipe.json`, `spec/provenance/<id>.json` and its
+   products in `spec/inventory.json`. With rules: `DOCS/rules/<id>.md`
+   (registered) and the transcripts.
+5. Run `bun tools/validate-spec.ts`, then `bun tools/build-knowledge.ts` and
+   `bun tools/work-queue.ts`, and update [the domain model](domain-model.md).
+
+### Homebrew checklist
+
+- `kind: "homebrew"`, a base in the closure, a `defaultMode` of its own.
+- Every record, extend id, behaviour and mode id starts with `<id>-` and is
+  `provisional: true`.
+- No `products`, `rules`, ingest recipe or source-catalog entry; provenance is
+  optional.
+- Its modes list only packs in its closure; official modes never list it.
+- A pack composes the existing effect vocabulary. A new mechanic needs an
+  `implement-op` item ([work queue](work-queue.md)), not a pack.
+
+## Related
+
+- [ADR-0028](adr/0028-content-packs.md) and [domain model](domain-model.md#content-packs-and-play-sets)
+- [Parity contract](parity.md) for the mirrored pack symbols
+- [`MEMORIES/content-packs.md`](../MEMORIES/content-packs.md)

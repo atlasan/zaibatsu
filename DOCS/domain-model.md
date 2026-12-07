@@ -285,6 +285,49 @@ catalog gives humans and tools a reusable index over the same canonical facts.
 
 See [the knowledge index](knowledge/INDEX.md) for scope and source policy.
 
+## Content packs and play sets
+
+ADR-0028 (T-DATA-031…042). Game content ships as **packs**: a directory
+`spec/data/<id>/` declared by a `pack.json` (schema `spec/schema/pack.schema.json`;
+authoring guide and error catalogue in [content packs](content-packs.md)). The
+pack id is the directory name and the value records write in `expansion`.
+- **Kinds**: `base` | `expansion` | `promo` | `homebrew` | `library`. Kinds
+  affect validation only; a library holds only behaviours and is never a load
+  root or in a play set.
+- **Fields**: `packVersion` (1), `id`, `name`, `description?`, `kind`,
+  `dependsOn` (direct dependencies in load order), `products?` (inventory ids),
+  `defaultMode?` (a mode of the pack itself), `files` (collection → `{path,
+  schema}`), `patches?` (`extend` only) and `rules?` (`prefix`, `transcripts`).
+- **Collections**, in canonical order (Go `PackCollections`, TS
+  `PACK_COLLECTIONS`): `behaviours`, `blocks`, `pawns`, `cards`, `mode` (one
+  record), `controlCards`, `threats`, `missions`, `modes`. Each maps to one
+  schema, pinned by const in the descriptor.
+- **Closure order**: depth-first post-order over `dependsOn` in declared order,
+  each pack once, root last (`PackLoadOrder` / `packLoadOrder`). Canonical
+  closures: speedrunners = [shared, speedrunners]; shadowraiders = [shared,
+  speedrunners, shadowraiders].
+- **Availability vs play set**: the closure decides what is loaded,
+  hash-checked and referenceable, including the behaviour library; the selected
+  mode's `expansions` (default: the mode's own pack) decides which packs'
+  records reach `GameData`. `GameData` depends only on the selected mode, so a
+  loaded homebrew pack never changes an official mode.
+- **Ids**: unique per collection across the closure (mode ids across `mode`
+  and `modes`); homebrew ids carry the `<packId>-` prefix.
+- **Extend**: a patch builds a new record from a target record in the
+  patcher's closure by an RFC 7396 merge on the raw JSON, before typed decode
+  and behaviour expansion; the loader sets `id` and, when the target has one,
+  `expansion`. The record belongs to the patching pack.
+- **Central core**: "exactly one central core" holds per load. Modes with
+  `setup` steps (Outbreak, Total War, …) stay non-executable until T-PLAY-002.
+- **Shadowraiders**: an expansion depending on Speedrunners (SH-SETUP-001). Its
+  `shadowraiders` mode plays only its own pack, which declares no blocks yet;
+  the cross-game modes play both packs.
+
+**Delivery status.** T-DATA-031 landed the descriptors, the strict decode and
+load order in both mirrors, and the structure checks in validate-spec. The
+loaders do not read pack.json yet (T-DATA-035), and `GameData` and `Mode` gain
+no field in this wave.
+
 ## Tabletop and threat combat state
 
 `Pawn.artwork` is a source sheet window (asset id, sheet dimensions, crop and

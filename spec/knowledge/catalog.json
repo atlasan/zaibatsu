@@ -8864,6 +8864,30 @@
       }
     },
     {
+      "entryId": "doc/docs/content-packs.md",
+      "kind": "doc",
+      "localId": "docs/content-packs.md",
+      "title": "Content packs",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/content-packs.md"
+        ],
+        "docPaths": [
+          "DOCS/content-packs.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "doc/docs/domain-model.md",
       "kind": "doc",
       "localId": "docs/domain-model.md",

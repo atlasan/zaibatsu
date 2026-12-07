@@ -97,6 +97,21 @@
       ]
     },
     {
+      "id": "content-packs",
+      "path": "DOCS/content-packs.md",
+      "title": "Content packs",
+      "class": "contract",
+      "canonical": true,
+      "owner": "engine",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "spec/schema/pack.schema.json",
+        "spec/data",
+        "DOCS/domain-model.md",
+        "DOCS/parity.md"
+      ]
+    },
+    {
       "id": "rulebook-compatibility-matrix",
       "path": "DOCS/rulebook-compatibility-matrix.md",
       "title": "Rulebook compatibility matrix",

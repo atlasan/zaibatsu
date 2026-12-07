@@ -22,6 +22,7 @@ copying status into a second document.
 | Documentation policy | documentation | [governance.md](governance.md) | classes, authority, ownership, and required updates |
 | Architecture | engine | [architecture.md](architecture.md) | layers and dependency direction |
 | Domain | engine | [domain-model.md](domain-model.md), [glossary.md](glossary.md) | shared engine language and model |
+| Content packs | engine | [content-packs.md](content-packs.md) | pack descriptors, kinds, closures and play sets, authoring and error catalogue |
 | Rules | rules | [rules/](rules/) | sourced, topic-based implementable rules |
 | Mirror contract | engine | [parity.md](parity.md) | Go/TypeScript structural and behavioral parity |
 | Delivery | delivery | [roadmap.md](roadmap.md), [../tasks/BACKLOG.md](../tasks/BACKLOG.md) | phase outcomes and ordered live work |

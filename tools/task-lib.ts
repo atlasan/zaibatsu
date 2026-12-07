@@ -385,12 +385,13 @@ export function linkRecords(ctx: ProducerContext): QueueItem[] {
   });
 }
 
-/** Tracked data files under spec/data/<game>/, sorted. */
+/** Tracked data files under spec/data/<game>/, sorted. A pack's pack.json descriptor (ADR-0028) holds no records
+ *  and is not a queue input until the queue reads packs (T-DATA-037). */
 function dataFiles(ctx: ProducerContext): string[] {
   const dir = join(ctx.root, "spec/data");
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compare)
-    .flatMap((game) => readdirSync(join(dir, game)).filter((name) => name.endsWith(".json")).sort(compare).map((name) => `spec/data/${game}/${name}`));
+    .flatMap((game) => readdirSync(join(dir, game)).filter((name) => name.endsWith(".json") && name !== "pack.json").sort(compare).map((name) => `spec/data/${game}/${name}`));
 }
 
 export function verifyRecords(ctx: ProducerContext): QueueItem[] {

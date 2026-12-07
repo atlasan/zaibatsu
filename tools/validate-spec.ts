@@ -10,6 +10,7 @@ import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks} from "./
 import {parseBehaviours,type Behaviour} from "../impl/ts/src/data/behaviours.ts";
 import { allowComment, collectionSchema, schemaErrors, type Schema } from "./schema-lib.ts";
 import { loadRecipes, recipeErrors } from "./ingest-lib.ts";
+import { packStructureErrors } from "./pack-lib.ts";
 import { BEHAVIOUR_SCHEMA_PATH, BEHAVIOURS_PATH, behaviourErrors, opsCatalogErrors, repoReader } from "./ops-lib.ts";
 
 type Json = Record<string, unknown>;
@@ -90,6 +91,8 @@ for (const path of transcriptPaths) {
   if (!existsSync(join(root, path))) fail(`missing tracked transcript ${path}`);
 }
 for (const message of recipeErrors(root)) fail(`ingest recipe: ${message}`);
+// Content packs (ADR-0028): every spec/data/<id>/ directory is a pack; registry and structure checks (T-DATA-031).
+for (const message of packStructureErrors(root)) fail(message);
 const blockLayoutData = readJson(join(root, "spec/data/block-layouts.json"));
 validateFileAgainstSchema(join(root, "spec/data/block-layouts.json"), allowComment(readJson(join(root, "spec/schema/block-layout.schema.json"))), "block-layouts.json");
 // Layout registry: every block layout is self-consistent data the engines read directly.
