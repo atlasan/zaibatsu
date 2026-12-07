@@ -4,8 +4,10 @@
 // (T-DATA-035), and tools/pack-lib.ts imports it so the tools decode packs exactly as the loaders will.
 // Mirrors impl/go/internal/data/packs.go, with the same error messages.
 
-/** A pack id: the directory name under spec/data/. */
-export type PackId=string;
+/** A pack id: the directory name under spec/data/. Owned by the domain (`Expansion = PackId`, T-DATA-032) so the
+ *  domain layer never imports the data layer. */
+import type {PackId} from "../domain/types.ts";
+export type {PackId};
 
 /** A pack's role. Kinds affect validation only; the loader treats every kind alike, except that a library cannot be a load root. */
 export type PackKind="base"|"expansion"|"promo"|"homebrew"|"library";

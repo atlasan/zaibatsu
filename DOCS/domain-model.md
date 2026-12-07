@@ -18,7 +18,7 @@ the engine.
 
 ## Enumerations
 
-- **Expansion**: `speedrunners` | `shadowraiders`
+- **Expansion**: a content pack id (open; the directory of a `spec/data/<id>/pack.json`, pattern `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`). The official packs today are `speedrunners` and `shadowraiders`; the engine never branches on the value (T-DATA-032)
 - **Phase**: `beginning` | `action` | `recycle` | `end`
 - **Ability**: `search` | `delete` | `reboot` | `icebreaker`
 - **Activation**: `card` (played via action card) | `once-per-turn` (free) | `none` (cannot activate)
@@ -52,7 +52,7 @@ the engine.
 
 ### Block (information block / hex tile) _(slice: id/name/ice/spaces/core; effects partially live)_
 A hexagonal tile forming the Cybernet.
-- `id`, `name`, `expansion`
+- `id`, `name`, `expansion` (the owning pack: the pack whose pack.json declares the record)
 - `isCentralCore: bool` — the Central Core (and Shadowraiders' Central Core 02)
 - `iceValue: IceValue` — defense vs Icebreaker; `none` means uncontrollable
 - `iceFaces?: int[]` — the specific 1–6 die faces a successful Icebreak must match. When present the engine uses these instead of deriving from `iceValue`.
@@ -96,7 +96,7 @@ A cell on a block.
 `double` remains readable only for legacy saves. Newly authored canonical data expresses a two-capacity location as a normal/effect space selecting zones with explicit capacity `2`; physical zone geometry never silently creates an engine movement rule.
 ### Pawn _(slice: identity/defense/movement/abilities/class/slots; effects planned)_
 An agent, represented by a piece (position) + control card (attributes).
-- `id`, `name`, `expansion`, `class: Class[]`
+- `id`, `name`, `expansion` (owning pack), `class: Class[]`
 - `defense: DefenseDie[]`
 - `movement: { type: MovementType, steps?: int, activation: Activation }`
 - `abilities: { ability: Ability, activation: Activation, skulls?: int, modifiers?: … }[]`
@@ -308,9 +308,14 @@ pack id is the directory name and the value records write in `expansion`.
   speedrunners, shadowraiders].
 - **Availability vs play set**: the closure decides what is loaded,
   hash-checked and referenceable, including the behaviour library; the selected
-  mode's `expansions` (default: the mode's own pack) decides which packs'
+  mode's `expansions` (the **play set**; default: the mode's own pack, and only
+  that pack or non-library packs in its closure) decides which packs'
   records reach `GameData`. `GameData` depends only on the selected mode, so a
   loaded homebrew pack never changes an official mode.
+- **Record ownership**: Block, Pawn and ControlCard `expansion` is the owning
+  pack, the pack whose pack.json declares the record (an extend result: the
+  patching pack). The schemas constrain it to the pack-id pattern and
+  `tools/pack-lib.ts` checks it against the declaring pack (T-DATA-032).
 - **Ids**: unique per collection across the closure (mode ids across `mode`
   and `modes`); homebrew ids carry the `<packId>-` prefix.
 - **Extend**: a patch builds a new record from a target record in the
@@ -324,7 +329,12 @@ pack id is the directory name and the value records write in `expansion`.
   the cross-game modes play both packs.
 
 **Delivery status.** T-DATA-031 landed the descriptors, the strict decode and
-load order in both mirrors, and the structure checks in validate-spec. The
+load order in both mirrors, and the structure checks in validate-spec.
+T-DATA-032 opened the closed game enums: `Expansion` (Go string newtype, TS
+`Expansion = PackId`), record `expansion`, mode `expansions`, knowledge and
+work-queue games and component-review `game` accept any pack id, and rule-id
+patterns accept any `[A-Z]{2,4}` prefix; pack-lib's record phase replaces the
+enums with the ownership and play-set checks above. The
 loaders do not read pack.json yet (T-DATA-035), and `GameData` and `Mode` gain
 no field in this wave.
 

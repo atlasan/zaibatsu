@@ -3,8 +3,10 @@
 // (impl/ts/src/data/packs.ts) plus a schema-lib check, and reports the structural rules the schema subset cannot
 // express. Pure apart from reading files under `root`, so tests run it on fixture repositories.
 //
-// T-DATA-031 lands the registry and the "structure" phase; the record and materialization phases follow in
-// T-DATA-034. Every message names the file to change and how to fix it.
+// T-DATA-031 lands the registry and the "structure" phase. T-DATA-032 opens the closed game enums and starts the
+// "records" phase with the pack-identity rules that replace them (record `expansion` is the owning pack; mode
+// `expansions` name packs in the owner's closure); T-DATA-034 completes the record phase and adds materialization.
+// Every message names the file to change and how to fix it.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { decodePack, PACK_COLLECTIONS, packLoadOrder, type Pack, type PackCollection, type PackKind } from "../impl/ts/src/data/packs.ts";
@@ -135,22 +137,64 @@ export function packContext(root: string): PackContext {
 
 /** The ids of the records a pack's declared file holds (`mode` is a single record). Missing or unreadable files hold none. */
 function fileRecordIds(root: string, pack: Pack, collection: PackCollection): string[] {
+  return fileRecords(root, pack, collection).map((record) => record.id).filter((id): id is string => typeof id === "string");
+}
+
+/** A declared file's records (`mode` is a single record); a missing or unreadable file holds none. */
+function fileRecords(root: string, pack: Pack, collection: PackCollection): Record<string, unknown>[] {
   const file = pack.files[collection];
   if (!file) return [];
   const content = readJsonAt(root, `spec/data/${pack.id}/${file.path}`);
   if (!isObject(content)) return [];
-  if (collection === "mode") return typeof content.id === "string" ? [content.id] : [];
+  if (collection === "mode") return [content];
   const records = content[collection];
-  return Array.isArray(records) ? records.filter(isObject).map((record) => record.id).filter((id): id is string => typeof id === "string") : [];
+  return Array.isArray(records) ? records.filter(isObject) : [];
 }
 
-/** Pack check phases: "structure" (T-DATA-031). The record and materialization phases land in T-DATA-034. */
-export type PackPhase = "structure";
+/** Pack check phases: "structure" (T-DATA-031) and "records" (pack identity of records, T-DATA-032; completed in
+ *  T-DATA-034, which also adds materialization). */
+export type PackPhase = "structure" | "records";
 
 /** Every violation of the pack rules for `phase`, sorted by pack id. */
 export function packErrors(root: string, registry: PackRegistry, ctx: PackContext, phase: PackPhase = "structure"): string[] {
-  if (phase !== "structure") return [];
-  return structureErrors(root, registry, ctx);
+  return phase === "records" ? recordErrors(root, registry) : structureErrors(root, registry, ctx);
+}
+
+/** Pack identity of every declared record, the data-driven replacement for the closed game enums (T-DATA-032):
+ *  a record's `expansion` names the pack that declares it, and a mode's `expansions` (its play set) names only the
+ *  owning pack or non-library packs in its dependsOn closure. Schema, id and reference rules stay in validate-spec
+ *  until T-DATA-034 moves them here. */
+function recordErrors(root: string, registry: PackRegistry): string[] {
+  const errors: string[] = [];
+  for (const pack of [...registry.packs.values()].sort((a, b) => compare(a.id, b.id))) {
+    let closure: ReadonlySet<string> | undefined;
+    try { closure = new Set(packClosure(registry, pack.id).map((member) => member.id)); }
+    catch { closure = undefined; } // reported by the structure phase
+    for (const collection of PACK_COLLECTIONS) {
+      const file = pack.files[collection];
+      if (!file || collection === "behaviours") continue;
+      const where = `spec/data/${pack.id}/${file.path}`;
+      const kind = COLLECTION_KIND[collection];
+      for (const record of fileRecords(root, pack, collection)) {
+        const id = typeof record.id === "string" ? record.id : "(no id)";
+        if (typeof record.expansion === "string" && record.expansion !== pack.id) {
+          errors.push(registry.packs.has(record.expansion)
+            ? `${where}: ${kind} ${id} has expansion "${record.expansion}", but pack ${pack.id} declares it; set expansion to "${pack.id}" or move the record to pack ${record.expansion}`
+            : `${where}: ${kind} ${id} has expansion "${record.expansion}", which is not a pack; set expansion to "${pack.id}", the pack that declares it`);
+        }
+        if ((collection === "mode" || collection === "modes") && Array.isArray(record.expansions)) {
+          for (const played of record.expansions) {
+            if (typeof played !== "string") continue; // the mode schema reports it
+            const target = registry.packs.get(played);
+            if (target === undefined) errors.push(`${where}: mode ${id} plays "${played}", which is not a pack; list packs from spec/data/*/pack.json in expansions`);
+            else if (target.kind === "library") errors.push(`${where}: mode ${id} plays library pack ${played}; a library is never in a play set, remove it from expansions`);
+            else if (closure !== undefined && !closure.has(played)) errors.push(`${where}: mode ${id} plays pack ${played}, which is outside the dependsOn closure of pack ${pack.id}; add it to dependsOn in spec/data/${pack.id}/pack.json or remove it from expansions`);
+          }
+        }
+      }
+    }
+  }
+  return errors;
 }
 
 /** The first dependency cycle reachable from `id`, ignoring unknown dependencies, rotated to start at its member
@@ -301,4 +345,10 @@ function structureErrors(root: string, registry: PackRegistry, ctx: PackContext)
 export function packStructureErrors(root: string): string[] {
   const registry = readPackRegistry(root);
   return [...registry.errors, ...packErrors(root, registry, packContext(root), "structure")];
+}
+
+/** The ids of the packs under `root`/spec/data that decode (the open game set: work-queue `game`, knowledge
+ *  `expansion`, record `expansion`). */
+export function packIds(root: string): ReadonlySet<string> {
+  return new Set(readPackRegistry(root).packs.keys());
 }

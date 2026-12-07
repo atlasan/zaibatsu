@@ -287,3 +287,55 @@ func TestCanonicalPackClosures(t *testing.T) {
 		t.Fatalf("unknown root error = %v", err)
 	}
 }
+
+// TestExpansionFieldsArePackIDs: the record expansion fields and mode expansions are open pack ids (T-DATA-032):
+// each is a string constrained by pack.schema.json's packId pattern, with no closed enum of games. Mirrors
+// "expansion fields are open pack ids".
+func TestExpansionFieldsArePackIDs(t *testing.T) {
+	schemaDir := filepath.Join(repoRootForTests(t), "spec", "schema")
+	read := func(name string) map[string]any {
+		t.Helper()
+		raw, err := os.ReadFile(filepath.Join(schemaDir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var value map[string]any
+		if err := json.Unmarshal(raw, &value); err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	field := func(value map[string]any, path ...string) map[string]any {
+		t.Helper()
+		for _, key := range path {
+			next, ok := value[key].(map[string]any)
+			if !ok {
+				t.Fatalf("schema has no object at %s", strings.Join(path, "."))
+			}
+			value = next
+		}
+		return value
+	}
+	packID, _ := field(read("pack.schema.json"), "$defs", "packId")["pattern"].(string)
+	if packID == "" {
+		t.Fatal("pack.schema.json $defs.packId has no pattern")
+	}
+	sites := []struct {
+		schema string
+		path   []string
+	}{
+		{"block.schema.json", []string{"properties", "expansion"}},
+		{"pawn.schema.json", []string{"properties", "expansion"}},
+		{"control-card.schema.json", []string{"properties", "expansion"}},
+		{"mode.schema.json", []string{"properties", "expansions", "items"}},
+	}
+	for _, site := range sites {
+		got := field(read(site.schema), site.path...)
+		if got["type"] != "string" || got["pattern"] != packID {
+			t.Errorf("%s %s = %v, want type string and pattern %q", site.schema, strings.Join(site.path, "."), got, packID)
+		}
+		if _, closed := got["enum"]; closed {
+			t.Errorf("%s %s still has a closed enum", site.schema, strings.Join(site.path, "."))
+		}
+	}
+}

@@ -22,12 +22,10 @@
     "expansions": {
       "type": "array",
       "items": {
-        "enum": [
-          "speedrunners",
-          "shadowraiders"
-        ]
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
       },
-      "description": "Which component sets this mode draws from."
+      "description": "Packs whose records are in play; default [owning pack]. Each is the owning pack or a pack in its dependsOn closure (ADR-0028)."
     },
     "players": {
       "type": "object",

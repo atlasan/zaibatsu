@@ -5,7 +5,13 @@ import type { Rng } from "./rng.ts";
 import type { Cybernet } from "./hex.ts";
 import type { BlockLayout } from "./layout.ts";
 
-export type Expansion = "speedrunners" | "shadowraiders";
+/** A content pack id: the directory name of spec/data/<id>/, declared by its pack.json (ADR-0028). Open: any
+ *  id matching pack.schema.json's packId pattern, not a closed list of games. Mirrors Go `domain.Expansion`. */
+export type PackId = string;
+
+/** The pack that owns a record (`Block`, `Pawn`, `ControlCard` `expansion`), or a pack a mode plays
+ *  (`Mode.expansions`, the play set). An open pack id (T-DATA-032). */
+export type Expansion = PackId;
 
 export type Phase = "beginning" | "action" | "recycle" | "end";
 

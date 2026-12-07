@@ -46,7 +46,7 @@
           "enum": ["interpretation-gate", "implement-rule", "implement-mode", "close-gap", "import-record", "link-record", "verify-record", "review-component", "implement-op", "review-candidate", "fix-drift"]
         },
         "title": { "type": "string", "minLength": 1 },
-        "game": { "enum": ["speedrunners", "shadowraiders", "shared"] },
+        "game": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "Content pack id (spec/data/<pack>/pack.json); work-queue --check also requires the pack to exist." },
         "priority": { "type": "integer", "minimum": 0, "description": "Lower is sooner." },
         "status": { "enum": ["open", "blocked"] },
         "refs": {
@@ -54,7 +54,7 @@
           "additionalProperties": false,
           "properties": {
             "coverage": { "type": "string", "pattern": "^(asset|rule|mode)/\\S+$" },
-            "rule": { "type": "string", "pattern": "^(SR|SH)-[A-Z]+-\\d+$" },
+            "rule": { "type": "string", "pattern": "^[A-Z]{2,4}-[A-Z]+-\\d+$" },
             "record": { "type": "string", "pattern": "^[a-z-]+/[a-z0-9-]+$" },
             "asset": { "type": "string", "minLength": 1 },
             "artifact": { "type": "string", "minLength": 1 },

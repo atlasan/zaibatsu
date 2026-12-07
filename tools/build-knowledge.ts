@@ -15,7 +15,8 @@ interface CatalogEntry {
   localId: string;
   title: string;
   status: Status;
-  expansion?: "speedrunners" | "shadowraiders" | "shared";
+  /** Owning content pack id (open since T-DATA-032; spec/schema/knowledge-catalog.schema.json). */
+  expansion?: string;
   tags: string[];
   summary?: string;
   refs: {
@@ -70,10 +71,17 @@ const sourceCatalog = readJson<Json>(join(root, "DOCS/artifacts/source-catalog.j
 const assetManifest = readJson<Json>(join(root, "spec/assets/manifest.json"));
 const provenanceSpeedrunners = readJson<Json>(join(root, "spec/provenance/speedrunners.json"));
 const provenanceShadowraiders = readJson<Json>(join(root, "spec/provenance/shadowraiders.json"));
-const provenances = {
+const provenances: Record<string, Json> = {
   speedrunners: provenanceSpeedrunners,
   shadowraiders: provenanceShadowraiders,
 };
+
+/** The provenance ledger of an official pack; a pack without one is a tool error until T-DATA-037 makes it optional. */
+function provenanceOf(expansion: string): Json {
+  const provenance = provenances[expansion];
+  if (provenance === undefined) throw new Error(`no provenance ledger for pack ${expansion}; add spec/provenance/${expansion}.json`);
+  return provenance;
+}
 
 const entries = new Map<string, CatalogEntry>();
 const relations = new Map<string, Relation>();
@@ -142,7 +150,7 @@ function sourceDocs(artifactId: string, role: string): string[] {
   return [...docs, ...transcriptDocsForSource(artifactId, role)];
 }
 
-function contentDocs(kind: string, expansion: "speedrunners" | "shadowraiders" | "shared"): string[] {
+function contentDocs(kind: string, expansion: string): string[] {
   const docs = ["README.md", "DOCS/knowledge/INDEX.md", "DOCS/knowledge/catalog.md", "DOCS/domain-model.md"];
   if (expansion === "speedrunners") docs.push("DOCS/rules/speedrunners.md", ...ruleDocs.speedrunners);
   if (expansion === "shadowraiders") docs.push("DOCS/rules/shadowraiders.md", ...ruleDocs.shadowraiders);
@@ -156,7 +164,7 @@ function statusTags(status: Status): string[] {
   return [assertTag(`status:${status}`)];
 }
 
-function gameTag(expansion: "speedrunners" | "shadowraiders" | "shared"): string {
+function gameTag(expansion: string): string {
   return assertTag(`game:${expansion}`);
 }
 
@@ -222,7 +230,7 @@ for (const [id, title, docs, workflowTag] of [
 
 for (const asset of (sourceCatalog.assets as Json[] | undefined) ?? []) {
   const artifactId = String(asset.id);
-  const expansion = (asset.game === "speedrunners" || asset.game === "shadowraiders") ? asset.game as "speedrunners" | "shadowraiders" : "shared";
+  const expansion = (asset.game === "speedrunners" || asset.game === "shadowraiders") ? String(asset.game) : "shared";
   const docRefs = sourceDocs(artifactId, String(asset.role));
   addEntry({
     entryId: entryId("source", artifactId),
@@ -247,7 +255,7 @@ for (const asset of (sourceCatalog.assets as Json[] | undefined) ?? []) {
 
 for (const product of (inventory.products as Json[] | undefined) ?? []) {
   const productId = String(product.id);
-  const expansion = String(product.game) as "speedrunners" | "shadowraiders";
+  const expansion = String(product.game);
   const title = `${String(product.game)} ${String(product.edition)} ${String(product.canonicalLanguage)}`;
   addEntry({
     entryId: entryId("product", productId),
@@ -293,19 +301,19 @@ for (const mode of (inventory.modes as Json[] | undefined) ?? []) {
   if (evidence?.artifactId) addRelation({ type: "evidenced-by-source", from: entryId("mode", modeId), to: entryId("source", String(evidence.artifactId)), locator: String(evidence.locator) });
 }
 
-function fileStatus(expansion: "speedrunners" | "shadowraiders"): Status {
-  const status = String(provenances[expansion].status ?? "cataloged");
+function fileStatus(expansion: string): Status {
+  const status = String(provenanceOf(expansion).status ?? "cataloged");
   if (status === "verified") return "verified";
   if (status === "provisional") return "provisional";
   return "cataloged";
 }
 
-function provenanceFileEntry(expansion: "speedrunners" | "shadowraiders", dataPath: string): Json | undefined {
-  return (provenances[expansion].files as Json | undefined)?.[dataPath] as Json | undefined;
+function provenanceFileEntry(expansion: string, dataPath: string): Json | undefined {
+  return (provenanceOf(expansion).files as Json | undefined)?.[dataPath] as Json | undefined;
 }
 
-function provenanceRecordEntry(expansion: "speedrunners" | "shadowraiders", kind: string, localId: string): Json | undefined {
-  return (provenances[expansion].records as Json | undefined)?.[`${kind}/${localId}`] as Json | undefined;
+function provenanceRecordEntry(expansion: string, kind: string, localId: string): Json | undefined {
+  return (provenanceOf(expansion).records as Json | undefined)?.[`${kind}/${localId}`] as Json | undefined;
 }
 
 function mechanicTags(kind: string, record: Json): string[] {
@@ -319,7 +327,7 @@ function mechanicTags(kind: string, record: Json): string[] {
   return tags.map(assertTag);
 }
 
-function addRecordEntry(kind: string, localId: string, title: string, expansion: "speedrunners" | "shadowraiders", dataPath: string, record: Json): void {
+function addRecordEntry(kind: string, localId: string, title: string, expansion: string, dataPath: string, record: Json): void {
   const provRecord = provenanceRecordEntry(expansion, kind, localId);
   const provFile = provenanceFileEntry(expansion, dataPath);
   const status: Status = provRecord ? "verified" : (record.provisional === true ? "provisional" : fileStatus(expansion));
@@ -378,7 +386,7 @@ function addRecordEntry(kind: string, localId: string, title: string, expansion:
   }
 }
 
-function addDataFile(path: string, expansion: "speedrunners" | "shadowraiders"): void {
+function addDataFile(path: string, expansion: string): void {
   const data = readJson<Json>(join(root, "spec", path));
   if (Array.isArray(data.blocks)) {
     for (const block of data.blocks as Json[]) addRecordEntry("block", String(block.id), String(block.name), expansion, path, block);

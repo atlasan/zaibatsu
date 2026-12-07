@@ -122,7 +122,7 @@
         "events": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "callerEvents": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "rng": { "type": "boolean" },
-        "rules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^(SR|SH)-[A-Z]+-\\d{3}$" } },
+        "rules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]{2,4}-[A-Z]+-\\d{3}$" } },
         "provenance": { "type": "string" },
         "data": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
         "handlers": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/mirrorPaths" }] },

@@ -286,3 +286,56 @@ describe("pack-lib: structure", () => {
     })).toEqual([]);
   });
 });
+
+describe("pack-lib: records (pack identity, T-DATA-032)", () => {
+  const recordErrorsOf = (edit: (files: Files) => void): string[] => {
+    const root = fixture(edit);
+    return packErrors(root, readPackRegistry(root), packContext(root), "records");
+  };
+  /** The fixture with every record carrying its owning pack and a mode playing [base, exp]. */
+  const owned = (files: Files): void => {
+    files["spec/data/base/blocks.json"] = { blocks: [{ id: "core", expansion: "base" }] };
+    files["spec/data/base/pawns.json"] = { pawns: [{ id: "runner", expansion: "base" }] };
+    files["spec/data/base/mode.json"] = { id: "base", name: "Base", expansions: ["base"] };
+    files["spec/data/exp/modes.json"] = { modes: [{ id: "exp-run", expansions: ["base", "exp"] }] };
+  };
+
+  test("canonical records name their owning pack and play packs in their closure", () => {
+    expect(packErrors(repoRoot, readPackRegistry(repoRoot), packContext(repoRoot), "records")).toEqual([]);
+  });
+
+  test("the owned fixture is valid; a record without expansion is not checked", () => {
+    expect(recordErrorsOf(owned)).toEqual([]);
+    expect(recordErrorsOf(() => {})).toEqual([]);
+  });
+
+  test("a record's expansion must be the pack that declares it", () => {
+    expect(recordErrorsOf((files) => {
+      owned(files);
+      files["spec/data/base/pawns.json"] = { pawns: [{ id: "runner", expansion: "exp" }] };
+      files["spec/data/base/mode.json"] = { id: "base", name: "Base", expansion: "lib" };
+    })).toEqual([
+      'spec/data/base/pawns.json: pawn runner has expansion "exp", but pack base declares it; set expansion to "base" or move the record to pack exp',
+      'spec/data/base/mode.json: mode base has expansion "lib", but pack base declares it; set expansion to "base" or move the record to pack lib',
+    ]);
+  });
+
+  test("an expansion that is not a pack is an unknown game", () => {
+    expect(recordErrorsOf((files) => {
+      owned(files);
+      files["spec/data/base/blocks.json"] = { blocks: [{ id: "core", expansion: "ghost" }] };
+    })).toEqual(['spec/data/base/blocks.json: block core has expansion "ghost", which is not a pack; set expansion to "base", the pack that declares it']);
+  });
+
+  test("mode expansions name non-library packs in the owner's closure", () => {
+    expect(recordErrorsOf((files) => {
+      owned(files);
+      files["spec/data/base/mode.json"] = { id: "base", name: "Base", expansions: ["base", "exp"] };
+      files["spec/data/exp/modes.json"] = { modes: [{ id: "exp-run", expansions: ["exp", "ghost", "lib"] }] };
+    })).toEqual([
+      "spec/data/base/mode.json: mode base plays pack exp, which is outside the dependsOn closure of pack base; add it to dependsOn in spec/data/base/pack.json or remove it from expansions",
+      'spec/data/exp/modes.json: mode exp-run plays "ghost", which is not a pack; list packs from spec/data/*/pack.json in expansions',
+      "spec/data/exp/modes.json: mode exp-run plays library pack lib; a library is never in a play set, remove it from expansions",
+    ]);
+  });
+});

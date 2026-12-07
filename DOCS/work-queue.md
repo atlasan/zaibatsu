@@ -45,6 +45,7 @@ bun tools/scaffold.ts op <op-id> [--force]
 `check-task` runs the item's distinct `acceptance` commands with `bash` from
 the repository root, in order. It streams their output, prints PASS or FAIL for
 each, and exits 1 if any fail. An unknown id exits 2 and lists the closest ids.
+`--check` also rejects an item whose `game` is not a content pack (T-DATA-032).
 `list` and `next` reject a `--type` that no producer registers or a `--status`
 other than `open` or `blocked` (exit 2), and warn when no item has the
 `--game`. `check-task` looks the id up in `tasks/queue.json`, then in the live producers (with
@@ -58,6 +59,7 @@ an item that your change completed, after the regenerated queue dropped it.
 |---|---|
 | `id` | `<type>:<subject>`, stable across regenerations |
 | `type` | one of the sections below; `guide` links to that section |
+| `game` | the content pack the item belongs to: any pack id with a `spec/data/<pack>/pack.json` ([content packs](content-packs.md)); `shared` for repository-wide work. The schema checks only the id's shape, and `--check` rejects a game that is not a pack |
 | `priority`, `status` | lower priority is sooner; `blocked` when `blockedBy` is not empty |
 | `refs` | `coverage`, `rule`, `record`, `asset`, `artifact`, `module`, `anchor`, `code`, `op` |
 | `sources` | `{artifactId, locator}` evidence to read first: the claim's `sources` in `spec/knowledge/implementation.json`, else the Source text split into one entry per backticked artifact id; a verify-record item without provenance falls back to its coverage entries. An empty list means no ledger names a source yet, so identify the printed component first |

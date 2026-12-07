@@ -16,9 +16,19 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   `DecodePack`/`PackLoadOrder`, TS `decodePack`/`packLoadOrder`), and
   `tools/pack-lib.ts`, whose registry and structure checks run in
   `bun tools/validate-spec.ts`.
+- **Landed (T-DATA-032):** game ids are open. The schemas accept any pack id in
+  block, pawn and control-card `expansion`, mode `expansions`, knowledge
+  `expansion`, work-queue `game` and component-review `game`, and any
+  `[A-Z]{2,4}` prefix in rule ids (work-queue `refs.rule`, behaviour and
+  ops-catalog `rules`). The data-driven replacement for the old enums runs from
+  validate-spec: pack-lib's record phase (ownership and play-set membership,
+  below), the knowledge `expansion` check against the registry, and
+  `bun tools/work-queue.ts --check`, which requires every item `game` to be a
+  pack.
 - **Not yet:** the loaders do not read pack.json and the validation manifest is
-  still v1 (T-DATA-035, T-DATA-036). Play sets, `extend` patches and the record
-  checks are specified below but not enforced yet (T-DATA-033, T-DATA-034).
+  still v1 (T-DATA-035, T-DATA-036). `extend` patches and the remaining record
+  and materialization checks are specified below but not enforced yet
+  (T-DATA-033, T-DATA-034).
   Knowledge, docs and queue tools still hard-code the two games (T-DATA-037).
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 
@@ -165,6 +175,21 @@ Every message starts with the file to change and ends with the fix.
   `spec/provenance/<id>.json: files lists <key>, which … does not declare; …`,
   `… files has no entry for declared <key>; …`,
   `… records key <kind>/<rid> is not a record of pack <id>; …`.
+
+### Record checks (`tools/pack-lib.ts` phase "records", from validate-spec)
+
+T-DATA-032 starts the record phase with the pack-identity rules that replace the
+closed game enums; T-DATA-034 adds the schema, id and reference rules.
+
+- `spec/data/<id>/<file>: <kind> <rid> has expansion "<x>", but pack <id> declares it; set expansion to "<id>" or move the record to pack <x>`.
+- `spec/data/<id>/<file>: <kind> <rid> has expansion "<x>", which is not a pack; set expansion to "<id>", the pack that declares it`.
+- Mode play sets (`mode` and `modes` files): `mode <m> plays "<p>", which is not a pack; …`,
+  `mode <m> plays library pack <p>; a library is never in a play set, …` and
+  `mode <m> plays pack <p>, which is outside the dependsOn closure of pack <id>; add it to dependsOn … or remove it from expansions`.
+
+Elsewhere: validate-spec reports `knowledge entry <e> has invalid expansion <x>; it must be a pack id under spec/data/`,
+and `bun tools/work-queue.ts --check` reports
+`tasks/queue.json: $.items[<i>] (<item id>) has game <g>, which is not a content pack; …`.
 
 ## Adding a pack
 

@@ -110,3 +110,28 @@ test("canonical pack closures",()=>{
   }
   expect(()=>packLoadOrder("homebrew",id=>packs.get(id))).toThrow(new Error("unknown pack homebrew"));
 });
+
+test("expansion fields are open pack ids",()=>{
+  // Mirrors TestExpansionFieldsArePackIDs: record expansion fields and mode expansions are strings constrained by
+  // pack.schema.json's packId pattern, with no closed enum of games (T-DATA-032).
+  type Node=Record<string,unknown>;
+  const field=(value:Node,path:string[]):Node=>path.reduce<Node>((node,key)=>{
+    const next=node[key];
+    if(typeof next!=="object"||next===null||Array.isArray(next))throw new Error(`schema has no object at ${path.join(".")}`);
+    return next as Node;
+  },value);
+  const read=(name:string)=>JSON.parse(readRepo(`spec/schema/${name}`)) as Node;
+  const packId=field(read("pack.schema.json"),["$defs","packId"]).pattern;
+  expect(typeof packId).toBe("string");
+  const sites:Array<[string,string[]]>=[
+    ["block.schema.json",["properties","expansion"]],
+    ["pawn.schema.json",["properties","expansion"]],
+    ["control-card.schema.json",["properties","expansion"]],
+    ["mode.schema.json",["properties","expansions","items"]],
+  ];
+  for(const [schema,path] of sites){
+    const got=field(read(schema),path);
+    expect([schema,got.type,got.pattern]).toEqual([schema,"string",packId]);
+    expect([schema,"enum" in got]).toEqual([schema,false]);
+  }
+});

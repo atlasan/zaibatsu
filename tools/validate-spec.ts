@@ -10,7 +10,7 @@ import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks} from "./
 import {parseBehaviours,type Behaviour} from "../impl/ts/src/data/behaviours.ts";
 import { allowComment, collectionSchema, schemaErrors, type Schema } from "./schema-lib.ts";
 import { loadRecipes, recipeErrors } from "./ingest-lib.ts";
-import { packStructureErrors } from "./pack-lib.ts";
+import { packContext, packErrors, readPackRegistry } from "./pack-lib.ts";
 import { BEHAVIOUR_SCHEMA_PATH, BEHAVIOURS_PATH, behaviourErrors, opsCatalogErrors, repoReader } from "./ops-lib.ts";
 
 type Json = Record<string, unknown>;
@@ -91,8 +91,11 @@ for (const path of transcriptPaths) {
   if (!existsSync(join(root, path))) fail(`missing tracked transcript ${path}`);
 }
 for (const message of recipeErrors(root)) fail(`ingest recipe: ${message}`);
-// Content packs (ADR-0028): every spec/data/<id>/ directory is a pack; registry and structure checks (T-DATA-031).
-for (const message of packStructureErrors(root)) fail(message);
+// Content packs (ADR-0028): every spec/data/<id>/ directory is a pack; registry and structure checks (T-DATA-031),
+// then the record pack-identity rules that replace the closed game enums (T-DATA-032).
+const packRegistry = readPackRegistry(root);
+const packCtx = packContext(root);
+for (const message of [...packRegistry.errors, ...packErrors(root, packRegistry, packCtx, "structure"), ...packErrors(root, packRegistry, packCtx, "records")]) fail(message);
 const blockLayoutData = readJson(join(root, "spec/data/block-layouts.json"));
 validateFileAgainstSchema(join(root, "spec/data/block-layouts.json"), allowComment(readJson(join(root, "spec/schema/block-layout.schema.json"))), "block-layouts.json");
 // Layout registry: every block layout is self-consistent data the engines read directly.
@@ -308,7 +311,7 @@ for (const entry of (knowledgeCatalog.entries as Json[] | undefined) ?? []) {
   if (typeof entry.localId !== "string" || !/^[a-z0-9./-]+$/.test(entry.localId)) fail(`invalid knowledge localId for ${entry.entryId}`);
   if (typeof entry.title !== "string" || !entry.title.trim()) fail(`knowledge entry ${entry.entryId} needs a title`);
   if (!["provisional", "cataloged", "verified", "implemented"].includes(String(entry.status))) fail(`knowledge entry ${entry.entryId} has invalid status ${String(entry.status)}`);
-  if (entry.expansion !== undefined && !["speedrunners", "shadowraiders", "shared"].includes(String(entry.expansion))) fail(`knowledge entry ${entry.entryId} has invalid expansion ${String(entry.expansion)}`);
+  if (entry.expansion !== undefined && !packRegistry.packs.has(String(entry.expansion))) fail(`knowledge entry ${entry.entryId} has invalid expansion ${String(entry.expansion)}; it must be a pack id under spec/data/`);
   const tags = entry.tags as Json[] | undefined;
   if (!Array.isArray(tags) || tags.length === 0) fail(`knowledge entry ${entry.entryId} must declare tags`);
   const tagSet = new Set<string>();

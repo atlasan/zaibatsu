@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import opsCatalog from "../../spec/engine/ops.json";
 import { surfaceKinds } from "../ops-lib.ts";
 
-export type Expansion = "speedrunners" | "shadowraiders";
+/** An open content pack id (T-DATA-032); the asset prefix guesses below are replaced by pack data in T-DATA-040. */
+export type Expansion = string;
 export type ResourceType = "block" | "action-card";
 export type EdgeList = [boolean, boolean, boolean, boolean, boolean, boolean];
 export type BoundarySpaces = [string[], string[], string[], string[], string[], string[]];

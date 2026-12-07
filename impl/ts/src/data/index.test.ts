@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -59,4 +60,32 @@ test("validated Shadowraiders sidecar loads the printed Guard combat faces", () 
  const guard = loadThreats("shadowraiders").find(t => t.id === "guard")!;
  expect(guard.attackDie).toBe(5);
  expect(guard.defense?.filter(d => d.shielded).map(d => d.value)).toEqual([1,2,3,4]);
+});
+
+test("the loader keeps an open pack id in expansion", () => {
+  // Mirrors TestLoadKeepsOpenPackIDInExpansion: Expansion is an open pack id (T-DATA-032). A validated bundle whose
+  // first block, pawn and control card name a pack other than the two official ones loads unchanged.
+  const packId = "neon-heist";
+  const canonical = loadDefault("speedrunners");
+  for (const [path, collection] of [
+    ["spec/data/speedrunners/blocks.json", "blocks"],
+    ["spec/data/speedrunners/pawns.json", "pawns"],
+    ["spec/data/speedrunners/control-cards.json", "controlCards"],
+  ] as const) {
+    const tempRoot = createTempRepo("speedrunners");
+    const target = join(tempRoot, ...path.split("/"));
+    const value = JSON.parse(readFileSync(target, "utf8")) as Record<string, Array<Record<string, unknown>>>;
+    value[collection]![0]!.expansion = packId;
+    const content = `${JSON.stringify(value, null, 2)}\n`;
+    writeFileSync(target, content);
+    const manifestPath = join(tempRoot, "spec", "validation", "manifest.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { entries: Array<{ files: Array<{ path: string; sha256: string }> }> };
+    for (const entry of manifest.entries) for (const file of entry.files) if (file.path === path) file.sha256 = createHash("sha256").update(content).digest("hex");
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    const got = loadGameData(join(tempRoot, "spec", "data"), "speedrunners");
+    const records = got[collection] as Array<{ expansion: string }>;
+    expect(records[0]!.expansion).toBe(packId);
+    records[0]!.expansion = (canonical[collection] as Array<{ expansion: string }>)[0]!.expansion;
+    expect(records).toEqual(canonical[collection] as Array<{ expansion: string }>);
+  }
 });

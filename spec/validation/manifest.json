@@ -43,7 +43,7 @@
         },
         {
           "path": "spec/schema/behaviour.schema.json",
-          "sha256": "b64597bea38a6d5e1500c370558b2b63901e922c663fd7f3b69b22bfb96c086e"
+          "sha256": "76b7ebc81f5e02f33a837f06047974d5dd58dcb848663e0b7ef423d1dab293da"
         },
         {
           "path": "spec/schema/block-layout.schema.json",
@@ -51,19 +51,19 @@
         },
         {
           "path": "spec/schema/block.schema.json",
-          "sha256": "a585f35497e32b10578e3cb7712c6c81c56ef8e907023faefb6b0404fe6037cb"
+          "sha256": "e38aa5a6de9edef275c690ffca7558ca28df1671c76cc83a715505b56454006a"
         },
         {
           "path": "spec/schema/control-card.schema.json",
-          "sha256": "80912860efd02f480e015f9964e6fb6076aa9e8f7c2a3e2aafabd2b8b77b1d16"
+          "sha256": "611f1b17d6950f7787d98569afae4d6876e5b26ebd2a10dc837e91b45e0a3333"
         },
         {
           "path": "spec/schema/mode.schema.json",
-          "sha256": "5eb3df9a533a7fa48f1fe62fb66b23c5c85a42439539770d7197694cdf58073c"
+          "sha256": "fcf421ee32a7077e6bbe0587da87fbd9a39e72aac624fe3c86ef7dee53993024"
         },
         {
           "path": "spec/schema/pawn.schema.json",
-          "sha256": "565d48f0de8e4b865847704dd09059781b6f88962881690f23f20fae31c4949e"
+          "sha256": "8326b816bcafa58cd2ffabcb441ee928c1fc3ee629f9bdde99d7470406cb7bdb"
         }
       ]
     },
@@ -92,11 +92,11 @@
         },
         {
           "path": "spec/schema/behaviour.schema.json",
-          "sha256": "b64597bea38a6d5e1500c370558b2b63901e922c663fd7f3b69b22bfb96c086e"
+          "sha256": "76b7ebc81f5e02f33a837f06047974d5dd58dcb848663e0b7ef423d1dab293da"
         },
         {
           "path": "spec/schema/control-card.schema.json",
-          "sha256": "80912860efd02f480e015f9964e6fb6076aa9e8f7c2a3e2aafabd2b8b77b1d16"
+          "sha256": "611f1b17d6950f7787d98569afae4d6876e5b26ebd2a10dc837e91b45e0a3333"
         },
         {
           "path": "spec/schema/mission-card.schema.json",
@@ -104,7 +104,7 @@
         },
         {
           "path": "spec/schema/mode.schema.json",
-          "sha256": "5eb3df9a533a7fa48f1fe62fb66b23c5c85a42439539770d7197694cdf58073c"
+          "sha256": "fcf421ee32a7077e6bbe0587da87fbd9a39e72aac624fe3c86ef7dee53993024"
         },
         {
           "path": "spec/schema/threat.schema.json",

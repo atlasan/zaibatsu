@@ -88,6 +88,12 @@ export function makeFixture(prefix = "zaibatsu-queue-"): string {
     rule("SR-TEST-004", "planned", ["Only inherited T-RULES-900 is cited."]),
     { ...rule("SR-TEST-001", "planned", []), id: "mode/speedrunners", title: "Speedrunners", kind: "mode" },
   ] });
+  // Content packs (ADR-0028): queue games must be packs (work-queue --check, T-DATA-032).
+  write(root, "spec/data/shared/pack.json", { packVersion: 1, id: "shared", name: "Shared repository concepts", kind: "library", dependsOn: [], files: {} });
+  write(root, "spec/data/speedrunners/pack.json", { packVersion: 1, id: "speedrunners", name: "Speedrunners", kind: "base", dependsOn: ["shared"], files: {
+    blocks: { path: "blocks.json", schema: "spec/schema/block.schema.json" },
+    pawns: { path: "pawns.json", schema: "spec/schema/pawn.schema.json" },
+  } });
   write(root, "spec/data/speedrunners/blocks.json", { blocks: [
     { ...centralCore, id: "alpha", provisional: true, assetRefs: [`${BLOCKS}-p01-c01`] },
     { ...centralCore, id: "beta", assetRefs: [`${BLOCKS}-p01-c03`] },

@@ -19,10 +19,9 @@
       "type": "string"
     },
     "expansion": {
-      "enum": [
-        "speedrunners",
-        "shadowraiders"
-      ]
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Owning content pack id: the spec/data/<pack>/ directory whose pack.json declares this record (ADR-0028)."
     },
     "layoutId": {
       "type": "string",

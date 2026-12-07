@@ -12,13 +12,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { repoRoot } from "./ingest-lib.ts";
+import { packIds } from "./pack-lib.ts";
 import { schemaErrors, type Schema } from "./schema-lib.ts";
 import {
   PRODUCERS, QUEUE_PATH, QUEUE_SCHEMA_PATH, buildQueue, filterItems, loadItems, missingGuides, nextItem, serializeQueue, suggestIds,
   type QueueItem, type WorkQueue,
 } from "./task-lib.ts";
 
-/** Problems with the tracked queue file: schema violations, staleness and missing guide anchors. */
+/** Problems with the tracked queue file: schema violations, games that are not packs, staleness and missing guide anchors. */
 export function checkQueue(root = repoRoot): string[] {
   const path = join(root, QUEUE_PATH);
   if (!existsSync(path)) return [`${QUEUE_PATH} is missing; run bun tools/work-queue.ts`];
@@ -27,6 +28,11 @@ export function checkQueue(root = repoRoot): string[] {
   try { current = JSON.parse(text) as WorkQueue; } catch (error) { return [`${QUEUE_PATH} cannot be parsed: ${(error as Error).message}`]; }
   const schema = JSON.parse(readFileSync(join(root, QUEUE_SCHEMA_PATH), "utf8")) as Schema;
   const problems = schemaErrors(current, schema).map((message) => `${QUEUE_PATH}: ${message}`);
+  // The schema only constrains the shape of `game` (T-DATA-032); the open set is the content packs.
+  const games = packIds(root);
+  for (const [index, entry] of (Array.isArray(current.items) ? current.items : []).entries()) {
+    if (typeof entry?.game === "string" && !games.has(entry.game)) problems.push(`${QUEUE_PATH}: $.items[${index}] (${String(entry.id)}) has game ${entry.game}, which is not a content pack; every game is a spec/data/<pack>/ directory with a pack.json`);
+  }
   const fresh = buildQueue(root);
   if (serializeQueue(fresh) !== text) {
     const before = new Map((current.inputs ?? []).map((input) => [input.path, input.sha256]));

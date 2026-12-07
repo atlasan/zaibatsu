@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -131,6 +132,57 @@ func TestLoadGuardThreatSidecar(t *testing.T) {
 	for i, d := range threats[0].Defense {
 		if d.Value != i+1 || d.Shielded != (i < 4) {
 			t.Fatal(threats)
+		}
+	}
+}
+
+// TestLoadKeepsOpenPackIDInExpansion: Expansion is an open pack id (T-DATA-032). A validated bundle whose first
+// block, pawn and control card name a pack other than the two official ones loads unchanged: the loaders never
+// enumerate games, and every other field matches the canonical record. Mirrors "the loader keeps an open pack id
+// in expansion".
+func TestLoadKeepsOpenPackIDInExpansion(t *testing.T) {
+	const packID = "neon-heist"
+	canonical, err := LoadDefault("speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ path, collection string }{
+		{"spec/data/speedrunners/blocks.json", "blocks"},
+		{"spec/data/speedrunners/pawns.json", "pawns"},
+		{"spec/data/speedrunners/control-cards.json", "controlCards"},
+	} {
+		dir := rewrittenBundle(t, tc.path, func(value map[string]any) {
+			value[tc.collection].([]any)[0].(map[string]any)["expansion"] = packID
+		})
+		got, err := Load(dir, "speedrunners")
+		if err != nil {
+			t.Fatalf("%s: %v", tc.collection, err)
+		}
+		switch tc.collection {
+		case "blocks":
+			if got.Blocks[0].Expansion != packID {
+				t.Fatalf("blocks[0].Expansion = %q, want %q", got.Blocks[0].Expansion, packID)
+			}
+			got.Blocks[0].Expansion = canonical.Blocks[0].Expansion
+			if !reflect.DeepEqual(got.Blocks, canonical.Blocks) {
+				t.Fatal("blocks differ beyond the rewritten expansion")
+			}
+		case "pawns":
+			if got.Pawns[0].Expansion != packID {
+				t.Fatalf("pawns[0].Expansion = %q, want %q", got.Pawns[0].Expansion, packID)
+			}
+			got.Pawns[0].Expansion = canonical.Pawns[0].Expansion
+			if !reflect.DeepEqual(got.Pawns, canonical.Pawns) {
+				t.Fatal("pawns differ beyond the rewritten expansion")
+			}
+		case "controlCards":
+			if got.ControlCards[0].Expansion != packID {
+				t.Fatalf("controlCards[0].Expansion = %q, want %q", got.ControlCards[0].Expansion, packID)
+			}
+			got.ControlCards[0].Expansion = canonical.ControlCards[0].Expansion
+			if !reflect.DeepEqual(got.ControlCards, canonical.ControlCards) {
+				t.Fatal("control cards differ beyond the rewritten expansion")
+			}
 		}
 	}
 }

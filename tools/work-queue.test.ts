@@ -49,6 +49,25 @@ describe("generation", () => {
     expect(checkQueue(root).join("\n")).toContain('$.items[0].status must be one of "open", "blocked"');
   });
 
+  test("--check requires every item game to be a content pack", () => {
+    // T-DATA-032: the schema accepts any pack-id-shaped game; the open set is spec/data/*/pack.json.
+    run([]);
+    const queue = read(root, QUEUE_PATH);
+    const id = queue.items[0].id;
+    queue.items[0].game = "neon-heist";
+    queue.items[0].refs.rule = "NHX-HEIST-001"; // rule prefixes are open too: [A-Z]{2,4}
+    write(root, QUEUE_PATH, queue);
+    const problems = checkQueue(root);
+    expect(problems.join("\n")).not.toContain("$.items[0].refs.rule");
+    expect(problems).toContain(`${QUEUE_PATH}: $.items[0] (${id}) has game neon-heist, which is not a content pack; every game is a spec/data/<pack>/ directory with a pack.json`);
+    expect(problems.join("\n")).not.toContain("$.items[0].game");
+    write(root, "spec/data/neon-heist/pack.json", { packVersion: 1, id: "neon-heist", name: "Neon Heist", kind: "homebrew", dependsOn: ["speedrunners"], files: {} });
+    expect(checkQueue(root).join("\n")).not.toContain("which is not a content pack");
+    queue.items[0].game = "Neon Heist";
+    write(root, QUEUE_PATH, queue);
+    expect(checkQueue(root).join("\n")).toContain("$.items[0].game");
+  });
+
   test("the tracked queue never contains live items", () => {
     addVision(root);
     expect(buildQueue(root).items.some((item) => item.type === "review-candidate" || item.type === "fix-drift")).toBe(false);

@@ -9,7 +9,10 @@ import (
 	"fmt"
 )
 
-// Expansion identifies which component set an entity belongs to.
+// Expansion is a content pack id (ADR-0028): the spec/data/<id>/ directory whose pack.json declares a record
+// (Block, Pawn, ControlCard Expansion), or a pack a mode plays (Mode.Expansions, the play set). It is open: any id
+// matching pack.schema.json's packId pattern, not a closed list of games (T-DATA-032). The constants name the two
+// official packs that ship today; nothing in the engine branches on them. Mirrors TS `Expansion = PackId`.
 type Expansion string
 
 const (

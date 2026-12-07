@@ -20,7 +20,7 @@
       "required": ["assetId", "game", "kind", "name", "reviewStatus", "provisional", "source", "image", "transcription", "description", "details", "actions", "inheritedRules", "specificInstructions", "parts", "unresolved", "symbolKeys", "existingGameplayRef", "canonicalPromotion"],
       "properties": {
         "assetId": {"type": "string", "pattern": "^[a-z0-9-]+$"},
-        "game": {"enum": ["speedrunners", "shadowraiders", "shared"]},
+        "game": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"},
         "kind": {"type": "string", "minLength": 1},
         "name": {"type": "string", "minLength": 1},
         "reviewStatus": {"const": "visual-reviewed"},
