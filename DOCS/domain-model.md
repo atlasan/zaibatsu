@@ -321,7 +321,15 @@ pack id is the directory name and the value records write in `expansion`.
 - **Extend**: a patch builds a new record from a target record in the
   patcher's closure by an RFC 7396 merge on the raw JSON, before typed decode
   and behaviour expansion; the loader sets `id` and, when the target has one,
-  `expansion`. The record belongs to the patching pack.
+  `expansion`. The record belongs to the patching pack. Precisely
+  (`ComposePacks` / `composePacks`, T-DATA-033): the collection is one of
+  `blocks`, `pawns`, `cards`, `controlCards`, `threats`, `missions`; the target
+  is a *file* record (never another extend result) of a pack in the patcher's
+  own closure, the patcher included; `set` is an object without `id` or
+  `expansion`; the result is `mergePatch(deepClone(target), set)` (objects
+  merge, `null` deletes, arrays replace) and joins the closure's id space even
+  when its pack is not in play. It is emitted only when the patching pack is in
+  play, after that pack's file records, in patch order.
 - **Central core**: "exactly one central core" holds per load. Modes with
   `setup` steps (Outbreak, Total War, …) stay non-executable until T-PLAY-002.
 - **Shadowraiders**: an expansion depending on Speedrunners (SH-SETUP-001). Its
@@ -334,9 +342,12 @@ T-DATA-032 opened the closed game enums: `Expansion` (Go string newtype, TS
 `Expansion = PackId`), record `expansion`, mode `expansions`, knowledge and
 work-queue games and component-review `game` accept any pack id, and rule-id
 patterns accept any `[A-Z]{2,4}` prefix; pack-lib's record phase replaces the
-enums with the ownership and play-set checks above. The
-loaders do not read pack.json yet (T-DATA-035), and `GameData` and `Mode` gain
-no field in this wave.
+enums with the ownership and play-set checks above. T-DATA-033 added the pure
+composition core (`ComposePacks` / `composePacks`, `mergePatch`): availability
+index and duplicate ids, extends, mode selection, play set and emit, proved by
+the shared vectors in `golden/pack-composition.json`. The
+loaders do not read pack.json or compose yet (T-DATA-035), and `GameData` and
+`Mode` gain no field in this wave.
 
 ## Tabletop and threat combat state
 

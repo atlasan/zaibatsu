@@ -1,5 +1,5 @@
 {
-  "$comment": "Content-pack composition vectors (ADR-0028). Hand-authored, never regenerated. Each case decodes its packs (directory = id), then computes the load order of root: depth-first post-order over dependsOn in declared order, each pack once, root last. T-DATA-031 holds the order cases; T-DATA-033 adds the composition cases (play sets, duplicates, modes, extend). Asserted by TestPackCompositionVectors (Go) and \"pack composition vectors\" (TS) with identical order lists and error strings.",
+  "$comment": "Content-pack composition vectors (ADR-0028). Hand-authored, never regenerated. Each case decodes its packs (directory = id), then computes the load order of root: depth-first post-order over dependsOn in declared order, each pack once, root last. A case without records is a load-order case (T-DATA-031). A case with records (T-DATA-033) also composes them with ComposePacks/composePacks: records are raw trees per pack and collection (mode holds the one mode-file tree), mode is the requested mode id (absent: the default), and legacy marks the root as the synthesized v1 descriptor. Expected compositions list the order, the play packs (absent: empty), the selected mode id (required), the emitted ids per play collection (absent ids or an absent collection: empty), the modes and behaviours ids (absent: empty) and, optionally, whole emitted trees by id. Asserted by TestPackCompositionVectors (Go) and \"pack composition vectors\" (TS) with identical lists, trees and error strings. Numbers are integers only.",
   "cases": [
     {
       "name": "canonical-shaped closure order",
@@ -48,6 +48,510 @@
       ],
       "root": "a",
       "expect": { "error": "pack a depends on unknown pack ghost" }
+    },
+    {
+      "name": "cross-pack duplicate block id",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "ex", "name": "EX", "kind": "expansion", "dependsOn": ["sr"], "files": {} }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "core" }] },
+        "ex": { "blocks": [{ "id": "vault" }, { "id": "core" }] }
+      },
+      "root": "ex",
+      "expect": { "error": "duplicate blocks id \"core\" in packs sr and ex" }
+    },
+    {
+      "name": "duplicate block id within one pack",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }, { "id": "b" }, { "id": "a" }] }
+      },
+      "root": "sr",
+      "expect": { "error": "duplicate blocks id \"a\" in pack sr" }
+    },
+    {
+      "name": "cross-pack duplicate behaviour id",
+      "packs": [
+        { "packVersion": 1, "id": "lib", "name": "Lib", "kind": "library", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": ["lib"], "files": {} },
+        { "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {} }
+      ],
+      "records": {
+        "lib": { "behaviours": [{ "id": "steal" }] },
+        "hb": { "behaviours": [{ "id": "steal" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "duplicate behaviours id \"steal\" in packs lib and hb" }
+    },
+    {
+      "name": "duplicate mode id between a mode file and modes",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "ex", "name": "EX", "kind": "expansion", "dependsOn": ["sr"], "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "classic" }] },
+        "ex": { "modes": [{ "id": "classic" }] }
+      },
+      "root": "ex",
+      "expect": { "error": "duplicate modes id \"classic\" in packs sr and ex" }
+    },
+    {
+      "name": "record without an id",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} }
+      ],
+      "records": {
+        "sr": { "pawns": [{ "id": "runner" }, { "name": "Nameless" }] }
+      },
+      "root": "sr",
+      "expect": { "error": "pack sr pawns record 1 has no id" }
+    },
+    {
+      "name": "default mode",
+      "packs": [
+        { "packVersion": 1, "id": "lib", "name": "Lib", "kind": "library", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": ["lib"], "defaultMode": "sr-main", "files": {} }
+      ],
+      "records": {
+        "lib": { "behaviours": [{ "id": "steal" }] },
+        "sr": {
+          "blocks": [{ "id": "a" }, { "id": "b" }],
+          "pawns": [{ "id": "runner" }],
+          "cards": [{ "id": "hack" }],
+          "mode": [{ "id": "sr-main", "expansions": ["sr"] }],
+          "controlCards": [{ "id": "boss" }],
+          "modes": [{ "id": "sr-quick" }]
+        }
+      },
+      "root": "sr",
+      "expect": {
+        "order": ["lib", "sr"],
+        "playPacks": ["sr"],
+        "mode": "sr-main",
+        "ids": { "blocks": ["a", "b"], "pawns": ["runner"], "cards": ["hack"], "controlCards": ["boss"] },
+        "modes": ["sr-quick"],
+        "behaviours": ["steal"]
+      }
+    },
+    {
+      "name": "explicit mode plays its expansions in load order",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        { "packVersion": 1, "id": "ex", "name": "EX", "kind": "expansion", "dependsOn": ["sr"], "defaultMode": "ex-solo", "files": {} }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }], "pawns": [{ "id": "runner" }], "mode": [{ "id": "sr-main" }] },
+        "ex": {
+          "blocks": [{ "id": "vault" }],
+          "threats": [{ "id": "guard" }],
+          "modes": [{ "id": "ex-solo" }, { "id": "ex-cross", "expansions": ["ex", "sr", "ex"] }]
+        }
+      },
+      "root": "ex",
+      "mode": "ex-cross",
+      "expect": {
+        "order": ["sr", "ex"],
+        "playPacks": ["sr", "ex"],
+        "mode": "ex-cross",
+        "ids": { "blocks": ["a", "vault"], "pawns": ["runner"], "threats": ["guard"] },
+        "modes": ["ex-solo", "ex-cross"]
+      }
+    },
+    {
+      "name": "unknown mode",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-main" }] }
+      },
+      "root": "sr",
+      "mode": "sr-ghost",
+      "expect": { "error": "unknown mode \"sr-ghost\"" }
+    },
+    {
+      "name": "unknown default mode",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-ghost", "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-main" }] }
+      },
+      "root": "sr",
+      "expect": { "error": "unknown mode \"sr-ghost\"" }
+    },
+    {
+      "name": "no default mode",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        { "packVersion": 1, "id": "pr", "name": "PR", "kind": "promo", "dependsOn": ["sr"], "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-main" }] },
+        "pr": { "blocks": [{ "id": "promo-block" }] }
+      },
+      "root": "pr",
+      "expect": { "error": "pack pr declares no default mode" }
+    },
+    {
+      "name": "mode without expansions plays its owning pack",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        { "packVersion": 1, "id": "ex", "name": "EX", "kind": "expansion", "dependsOn": ["sr"], "defaultMode": "ex-solo", "files": {} }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }], "mode": [{ "id": "sr-main" }] },
+        "ex": { "blocks": [{ "id": "vault" }], "threats": [{ "id": "guard" }], "modes": [{ "id": "ex-solo" }] }
+      },
+      "root": "ex",
+      "expect": {
+        "order": ["sr", "ex"],
+        "playPacks": ["ex"],
+        "mode": "ex-solo",
+        "ids": { "blocks": ["vault"], "threats": ["guard"] },
+        "modes": ["ex-solo"]
+      }
+    },
+    {
+      "name": "play set excludes a loaded but unplayed pack's records",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        { "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "defaultMode": "hb-run", "files": {} }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }, { "id": "b" }], "cards": [{ "id": "hack" }], "mode": [{ "id": "sr-main", "expansions": ["sr"] }] },
+        "hb": { "blocks": [{ "id": "hb-x" }], "cards": [{ "id": "hb-trick" }], "modes": [{ "id": "hb-run", "expansions": ["sr", "hb"] }] }
+      },
+      "root": "hb",
+      "mode": "sr-main",
+      "expect": {
+        "order": ["sr", "hb"],
+        "playPacks": ["sr"],
+        "mode": "sr-main",
+        "ids": { "blocks": ["a", "b"], "cards": ["hack"] },
+        "modes": ["hb-run"]
+      }
+    },
+    {
+      "name": "play set outside the closure",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-bad", "files": {} },
+        { "packVersion": 1, "id": "ex", "name": "EX", "kind": "expansion", "dependsOn": ["sr"], "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-bad", "expansions": ["sr", "ex"] }] }
+      },
+      "root": "sr",
+      "expect": { "error": "mode \"sr-bad\" plays pack ex outside the loaded packs" }
+    },
+    {
+      "name": "library in a play set",
+      "packs": [
+        { "packVersion": 1, "id": "lib", "name": "Lib", "kind": "library", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": ["lib"], "defaultMode": "sr-lib", "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-lib", "expansions": ["lib", "sr"] }] }
+      },
+      "root": "sr",
+      "expect": { "error": "mode \"sr-lib\" plays library pack lib" }
+    },
+    {
+      "name": "expansions that are not a list of pack ids",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-main", "expansions": "sr" }] }
+      },
+      "root": "sr",
+      "expect": { "error": "mode \"sr-main\" expansions must be a list of pack ids" }
+    },
+    {
+      "name": "legacy root ignores expansions",
+      "packs": [
+        { "packVersion": 1, "id": "old", "name": "old", "kind": "base", "dependsOn": [], "files": {} }
+      ],
+      "legacy": true,
+      "records": {
+        "old": {
+          "blocks": [{ "id": "a" }],
+          "pawns": [{ "id": "runner" }],
+          "cards": [{ "id": "hack" }],
+          "mode": [{ "id": "old-main", "expansions": ["elsewhere"] }],
+          "modes": [{ "id": "old-quick", "expansions": ["nowhere"] }]
+        }
+      },
+      "root": "old",
+      "expect": {
+        "order": ["old"],
+        "playPacks": ["old"],
+        "mode": "old-main",
+        "ids": { "blocks": ["a"], "pawns": ["runner"], "cards": ["hack"] },
+        "modes": ["old-quick"]
+      }
+    },
+    {
+      "name": "legacy root with an explicit mode",
+      "packs": [
+        { "packVersion": 1, "id": "old", "name": "old", "kind": "base", "dependsOn": [], "files": {} }
+      ],
+      "legacy": true,
+      "records": {
+        "old": {
+          "blocks": [{ "id": "a" }],
+          "mode": [{ "id": "old-main" }],
+          "modes": [{ "id": "old-quick", "expansions": ["nowhere"] }]
+        }
+      },
+      "root": "old",
+      "mode": "old-quick",
+      "expect": {
+        "order": ["old"],
+        "playPacks": ["old"],
+        "mode": "old-quick",
+        "ids": { "blocks": ["a"] },
+        "modes": ["old-quick"]
+      }
+    },
+    {
+      "name": "legacy root without a mode file",
+      "packs": [
+        { "packVersion": 1, "id": "old", "name": "old", "kind": "base", "dependsOn": [], "files": {} }
+      ],
+      "legacy": true,
+      "records": {
+        "old": { "threats": [{ "id": "guard" }] }
+      },
+      "root": "old",
+      "expect": { "error": "pack old declares no default mode" }
+    },
+    {
+      "name": "extend merges, sets id and expansion, and emits after the pack's file records",
+      "packs": [
+        { "packVersion": 1, "id": "lib", "name": "Lib", "kind": "library", "dependsOn": [], "files": {} },
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": ["lib"], "defaultMode": "sr-main", "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "defaultMode": "hb-run", "files": {},
+          "patches": [
+            {
+              "op": "extend", "collection": "blocks", "target": "a", "id": "hb-a",
+              "set": { "name": "HB A", "tags": ["z"], "art": { "back": null, "side": "s" }, "assetRefs": null, "extra": { "nested": { "keep": 1, "drop": null } }, "spaces": [{ "kind": "lab" }] },
+              "note": "objects merge, null deletes, arrays replace"
+            },
+            { "op": "extend", "collection": "pawns", "target": "runner", "id": "hb-runner", "set": { "name": "HB Runner", "speed": 3 } },
+            { "op": "extend", "collection": "blocks", "target": "hb-own", "id": "hb-own-2", "set": {} }
+          ]
+        }
+      ],
+      "records": {
+        "lib": { "behaviours": [{ "id": "steal" }] },
+        "sr": {
+          "blocks": [
+            { "id": "a", "expansion": "sr", "name": "A", "tags": ["x", "y"], "art": { "front": "f", "back": "b" }, "spaces": [{ "kind": "data" }, { "kind": "port" }] },
+            { "id": "b", "expansion": "sr", "name": "B" }
+          ],
+          "pawns": [{ "id": "runner", "name": "Runner", "speed": 2 }],
+          "mode": [{ "id": "sr-main" }]
+        },
+        "hb": {
+          "blocks": [{ "id": "hb-own", "expansion": "hb", "name": "Own" }],
+          "modes": [{ "id": "hb-run", "expansions": ["sr", "hb"] }]
+        }
+      },
+      "root": "hb",
+      "expect": {
+        "order": ["lib", "sr", "hb"],
+        "playPacks": ["sr", "hb"],
+        "mode": "hb-run",
+        "ids": { "blocks": ["a", "b", "hb-own", "hb-a", "hb-own-2"], "pawns": ["runner", "hb-runner"] },
+        "records": {
+          "blocks": {
+            "a": { "id": "a", "expansion": "sr", "name": "A", "tags": ["x", "y"], "art": { "front": "f", "back": "b" }, "spaces": [{ "kind": "data" }, { "kind": "port" }] },
+            "hb-a": { "id": "hb-a", "expansion": "hb", "name": "HB A", "tags": ["z"], "art": { "front": "f", "side": "s" }, "extra": { "nested": { "keep": 1 } }, "spaces": [{ "kind": "lab" }] },
+            "hb-own-2": { "id": "hb-own-2", "expansion": "hb", "name": "Own" }
+          },
+          "pawns": {
+            "hb-runner": { "id": "hb-runner", "name": "HB Runner", "speed": 3 }
+          }
+        },
+        "modes": ["hb-run"],
+        "behaviours": ["steal"]
+      }
+    },
+    {
+      "name": "extend target outside the patcher's closure",
+      "packs": [
+        { "packVersion": 1, "id": "p1", "name": "P1", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "p2", "name": "P2", "kind": "base", "dependsOn": [], "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "p1-block", "id": "p2-block", "set": {} }]
+        },
+        { "packVersion": 1, "id": "x", "name": "X", "kind": "expansion", "dependsOn": ["p1", "p2"], "defaultMode": "x-run", "files": {} }
+      ],
+      "records": {
+        "p1": { "blocks": [{ "id": "p1-block" }] },
+        "x": { "modes": [{ "id": "x-run", "expansions": ["p1", "p2", "x"] }] }
+      },
+      "root": "x",
+      "expect": { "error": "pack p2 patch p2-block: blocks target \"p1-block\" is not available" }
+    },
+    {
+      "name": "extend cannot target an extend result",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {},
+          "patches": [
+            { "op": "extend", "collection": "cards", "target": "hack", "id": "hb-hack", "set": {} },
+            { "op": "extend", "collection": "cards", "target": "hb-hack", "id": "hb-hack-2", "set": {} }
+          ]
+        }
+      ],
+      "records": {
+        "sr": { "cards": [{ "id": "hack" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "pack hb patch hb-hack-2: cards target \"hb-hack\" is not available" }
+    },
+    {
+      "name": "extend of an unsupported collection",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {},
+          "patches": [{ "op": "extend", "collection": "modes", "target": "sr-main", "id": "hb-main", "set": {} }]
+        }
+      ],
+      "records": {
+        "sr": { "modes": [{ "id": "sr-main" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "pack hb patch hb-main: unsupported collection \"modes\"" }
+    },
+    {
+      "name": "extend set that is not an object",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "a", "id": "hb-a", "set": ["name"] }]
+        }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "pack hb patch hb-a: set must be an object" }
+    },
+    {
+      "name": "extend set with id",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "a", "id": "hb-a", "set": { "id": "hb-other", "name": "HB A" } }]
+        }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a", "expansion": "sr" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "pack hb patch hb-a: set may not change id or expansion" }
+    },
+    {
+      "name": "extend set deleting expansion",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "a", "id": "hb-a", "set": { "expansion": null } }]
+        }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a", "expansion": "sr" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "pack hb patch hb-a: set may not change id or expansion" }
+    },
+    {
+      "name": "extend id collision",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "a", "id": "b", "set": {} }]
+        }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }, { "id": "b" }] }
+      },
+      "root": "hb",
+      "expect": { "error": "duplicate blocks id \"b\" in packs sr and hb" }
+    },
+    {
+      "name": "extend from an unplayed pack is not emitted",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "defaultMode": "hb-run", "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "a", "id": "hb-a", "set": { "name": "HB A" } }]
+        }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a", "name": "A" }], "mode": [{ "id": "sr-main" }] },
+        "hb": { "modes": [{ "id": "hb-run", "expansions": ["sr", "hb"] }] }
+      },
+      "root": "hb",
+      "mode": "sr-main",
+      "expect": {
+        "order": ["sr", "hb"],
+        "playPacks": ["sr"],
+        "mode": "sr-main",
+        "ids": { "blocks": ["a"] },
+        "modes": ["hb-run"]
+      }
+    },
+    {
+      "name": "extend from an unplayed pack is still duplicate-checked",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        {
+          "packVersion": 1, "id": "hb", "name": "HB", "kind": "homebrew", "dependsOn": ["sr"], "defaultMode": "hb-run", "files": {},
+          "patches": [{ "op": "extend", "collection": "blocks", "target": "a", "id": "hb-a", "set": {} }]
+        }
+      ],
+      "records": {
+        "sr": { "blocks": [{ "id": "a" }], "mode": [{ "id": "sr-main" }] },
+        "hb": { "blocks": [{ "id": "hb-a" }], "modes": [{ "id": "hb-run", "expansions": ["sr", "hb"] }] }
+      },
+      "root": "hb",
+      "mode": "sr-main",
+      "expect": { "error": "duplicate blocks id \"hb-a\" in pack hb" }
+    },
+    {
+      "name": "modes excludes mode files",
+      "packs": [
+        { "packVersion": 1, "id": "sr", "name": "SR", "kind": "base", "dependsOn": [], "defaultMode": "sr-main", "files": {} },
+        { "packVersion": 1, "id": "ex", "name": "EX", "kind": "expansion", "dependsOn": ["sr"], "defaultMode": "ex-main", "files": {} }
+      ],
+      "records": {
+        "sr": { "mode": [{ "id": "sr-main" }], "modes": [{ "id": "sr-quick" }, { "id": "sr-long" }] },
+        "ex": { "mode": [{ "id": "ex-main", "expansions": ["sr", "ex"] }], "modes": [{ "id": "ex-cross" }] }
+      },
+      "root": "ex",
+      "expect": {
+        "order": ["sr", "ex"],
+        "playPacks": ["sr", "ex"],
+        "mode": "ex-main",
+        "ids": {},
+        "modes": ["sr-quick", "sr-long", "ex-cross"]
+      }
     }
   ]
 }

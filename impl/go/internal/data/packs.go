@@ -2,12 +2,14 @@ package data
 
 // Content packs (ADR-0028, T-DATA-031). A pack is a directory spec/data/<id>/ with a pack.json descriptor:
 // identity, kind, dependencies, data files by collection, extend patches and rule docs. This file is the
-// pure core: strict descriptor decode and the dependency load order. It reads no files; the loaders do not
-// read pack.json yet (T-DATA-035). Mirrors impl/ts/src/data/packs.ts, with the same error messages.
+// pure core: strict descriptor decode, the dependency load order and the composition of a closure's raw
+// records into one play set (T-DATA-033). It reads no files; the loaders do not read pack.json or call
+// ComposePacks yet (T-DATA-035). Mirrors impl/ts/src/data/packs.ts, with the same error messages.
 
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"regexp"
@@ -411,4 +413,301 @@ func PackLoadOrder(root string, lookup func(id string) (Pack, bool)) ([]Pack, er
 		return nil, err
 	}
 	return order, nil
+}
+
+// PackRecords holds one pack's raw record trees by collection, in file order: JSON decoded with UseNumber, as
+// the loaders read them. The "mode" collection holds the single tree of the pack's mode file (a one-element
+// list). Collections outside PackCollections are ignored.
+type PackRecords map[string][]any
+
+// Composition is the result of ComposePacks: what one mode of one load root puts in play.
+type Composition struct {
+	// Order is the load order (the root's dependency closure, root last).
+	Order []string
+	// PlayPacks are the packs whose records are in play, in load order.
+	PlayPacks []string
+	// Mode is the selected mode's raw tree.
+	Mode any
+	// Modes are the "modes"-collection records of every closure pack in load order; mode files are excluded.
+	Modes []any
+	// Collections holds the in-play records of blocks, pawns, cards, controlCards, threats and missions: for each
+	// play pack in load order, its file records in file order, then its extend results in patch order.
+	Collections map[string][]any
+	// Behaviours are the behaviour records of every closure pack in load order (the library is availability).
+	Behaviours []any
+}
+
+// PackPlayCollections are the collections whose records reach GameData through the play set; they are also the
+// collections an extend patch may target.
+var PackPlayCollections = []string{"blocks", "pawns", "cards", "controlCards", "threats", "missions"}
+
+type packIndexEntry struct {
+	owner  int // position in the load order
+	tree   any
+	extend bool
+}
+
+// packRecordID returns a record's id: a non-empty string under "id".
+func packRecordID(tree any) (string, bool) {
+	object, ok := tree.(map[string]any)
+	if !ok {
+		return "", false
+	}
+	id, ok := object["id"].(string)
+	return id, ok && id != ""
+}
+
+// packIndexCollection is the id space a collection's records share: mode files and modes records are one space.
+func packIndexCollection(collection string) string {
+	if collection == "mode" {
+		return "modes"
+	}
+	return collection
+}
+
+// ComposePacks composes the raw records of a closure into the play set of one mode. order is the load order
+// (PackLoadOrder of the root, root last) and records the raw trees per pack id. modeID selects the mode; when it
+// is empty, a legacy root uses its mode file and any other root its defaultMode. Steps, each failing with the
+// first error in a deterministic order:
+//  1. index every file record of every closure pack (load order, canonical collection order, file order); ids
+//     are unique per collection across the closure, and mode files share the "modes" id space;
+//  2. build each pack's extend results (load order, patch order) by an RFC 7396 merge over a deep copy of a
+//     file record of a pack in the patcher's own closure; the result gets the patch id, and the patching pack
+//     as expansion when the target has that key; it joins the index under the same duplicate rule;
+//  3. select the mode;
+//  4. compute the play set: [root] for a legacy root, otherwise the mode's expansions (default: its owning
+//     pack), which must be non-library packs of the closure, ordered by load order;
+//  5. emit, per play collection, each play pack's file records and then its extend results.
+//
+// Records are returned by reference; extend results are fresh trees. Inputs are not modified.
+func ComposePacks(order []Pack, records map[string]PackRecords, modeID string) (Composition, error) {
+	if len(order) == 0 {
+		return Composition{}, errors.New("compose packs: empty load order")
+	}
+	root := order[len(order)-1]
+	position := map[string]int{}
+	for at, pack := range order {
+		position[pack.ID] = at
+	}
+	index := map[string]map[string]packIndexEntry{}
+	add := func(collection, id string, owner int, tree any, extend bool) error {
+		entries := index[collection]
+		if entries == nil {
+			entries = map[string]packIndexEntry{}
+			index[collection] = entries
+		}
+		if prior, ok := entries[id]; ok {
+			if prior.owner == owner {
+				return fmt.Errorf("duplicate %s id \"%s\" in pack %s", collection, id, order[owner].ID)
+			}
+			first, second := min(prior.owner, owner), max(prior.owner, owner)
+			return fmt.Errorf("duplicate %s id \"%s\" in packs %s and %s", collection, id, order[first].ID, order[second].ID)
+		}
+		entries[id] = packIndexEntry{owner: owner, tree: tree, extend: extend}
+		return nil
+	}
+
+	// 1. Availability index over the file records of the closure.
+	for at, pack := range order {
+		for _, collection := range PackCollections {
+			for item, tree := range records[pack.ID][collection] {
+				id, ok := packRecordID(tree)
+				if !ok {
+					return Composition{}, fmt.Errorf("pack %s %s record %d has no id", pack.ID, collection, item)
+				}
+				if err := add(packIndexCollection(collection), id, at, tree, false); err != nil {
+					return Composition{}, err
+				}
+			}
+		}
+	}
+
+	// 2. Extend results, owned by the patching pack.
+	extended := make([]map[string][]any, len(order))
+	lookup := func(id string) (Pack, bool) {
+		at, ok := position[id]
+		if !ok {
+			return Pack{}, false
+		}
+		return order[at], true
+	}
+	for at, pack := range order {
+		if len(pack.Patches) == 0 {
+			continue
+		}
+		closure, err := PackLoadOrder(pack.ID, lookup)
+		if err != nil {
+			return Composition{}, err
+		}
+		inClosure := map[int]bool{}
+		for _, member := range closure {
+			inClosure[position[member.ID]] = true
+		}
+		extended[at] = map[string][]any{}
+		for _, patch := range pack.Patches {
+			where := fmt.Sprintf("pack %s patch %s", pack.ID, patch.ID)
+			if !slices.Contains(PackPlayCollections, patch.Collection) {
+				return Composition{}, fmt.Errorf("%s: unsupported collection \"%s\"", where, patch.Collection)
+			}
+			target, ok := index[patch.Collection][patch.Target]
+			if !ok || target.extend || !inClosure[target.owner] {
+				return Composition{}, fmt.Errorf("%s: %s target \"%s\" is not available", where, patch.Collection, patch.Target)
+			}
+			set, ok := decodePatchSet(patch.Set)
+			if !ok {
+				return Composition{}, fmt.Errorf("%s: set must be an object", where)
+			}
+			_, setsID := set["id"]
+			_, setsExpansion := set["expansion"]
+			if setsID || setsExpansion {
+				return Composition{}, fmt.Errorf("%s: set may not change id or expansion", where)
+			}
+			built := mergePatch(cloneTree(target.tree), set).(map[string]any)
+			built["id"] = patch.ID
+			if _, ok := target.tree.(map[string]any)["expansion"]; ok {
+				built["expansion"] = pack.ID
+			}
+			if err := add(patch.Collection, patch.ID, at, built, true); err != nil {
+				return Composition{}, err
+			}
+			extended[at][patch.Collection] = append(extended[at][patch.Collection], built)
+		}
+	}
+
+	// 3. Mode.
+	if modeID == "" {
+		if root.legacy {
+			if files := records[root.ID]["mode"]; len(files) > 0 {
+				modeID, _ = packRecordID(files[0])
+			}
+		} else {
+			modeID = root.DefaultMode
+		}
+		if modeID == "" {
+			return Composition{}, fmt.Errorf("pack %s declares no default mode", root.ID)
+		}
+	}
+	mode, ok := index["modes"][modeID]
+	if !ok {
+		return Composition{}, fmt.Errorf("unknown mode \"%s\"", modeID)
+	}
+
+	// 4. Play set.
+	var play []int
+	if root.legacy {
+		play = []int{len(order) - 1}
+	} else {
+		expansions, declared := mode.tree.(map[string]any)["expansions"]
+		if !declared || expansions == nil {
+			play = []int{mode.owner}
+		} else {
+			list, ok := expansions.([]any)
+			if !ok {
+				return Composition{}, fmt.Errorf("mode \"%s\" expansions must be a list of pack ids", modeID)
+			}
+			for _, entry := range list {
+				id, ok := entry.(string)
+				if !ok {
+					return Composition{}, fmt.Errorf("mode \"%s\" expansions must be a list of pack ids", modeID)
+				}
+				at, ok := position[id]
+				if !ok {
+					return Composition{}, fmt.Errorf("mode \"%s\" plays pack %s outside the loaded packs", modeID, id)
+				}
+				if order[at].Kind == PackKindLibrary {
+					return Composition{}, fmt.Errorf("mode \"%s\" plays library pack %s", modeID, id)
+				}
+				if !slices.Contains(play, at) {
+					play = append(play, at)
+				}
+			}
+			slices.Sort(play)
+		}
+	}
+
+	// 5. Emit.
+	composition := Composition{
+		Order:       make([]string, 0, len(order)),
+		PlayPacks:   make([]string, 0, len(play)),
+		Mode:        mode.tree,
+		Modes:       []any{},
+		Collections: map[string][]any{},
+		Behaviours:  []any{},
+	}
+	for _, pack := range order {
+		composition.Order = append(composition.Order, pack.ID)
+		composition.Modes = append(composition.Modes, records[pack.ID]["modes"]...)
+		composition.Behaviours = append(composition.Behaviours, records[pack.ID]["behaviours"]...)
+	}
+	for _, at := range play {
+		composition.PlayPacks = append(composition.PlayPacks, order[at].ID)
+	}
+	for _, collection := range PackPlayCollections {
+		emitted := []any{}
+		for _, at := range play {
+			emitted = append(emitted, records[order[at].ID][collection]...)
+			emitted = append(emitted, extended[at][collection]...)
+		}
+		composition.Collections[collection] = emitted
+	}
+	return composition, nil
+}
+
+// decodePatchSet decodes an extend patch's set (UseNumber); ok is false unless it is a JSON object.
+func decodePatchSet(raw json.RawMessage) (map[string]any, bool) {
+	if len(raw) == 0 {
+		return nil, false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var tree any
+	if err := decodeWhole(decoder, &tree); err != nil {
+		return nil, false
+	}
+	set, ok := tree.(map[string]any)
+	return set, ok
+}
+
+// cloneTree deep-copies a raw JSON tree (objects and arrays; scalars are immutable).
+func cloneTree(tree any) any {
+	switch value := tree.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(value))
+		for key, item := range value {
+			out[key] = cloneTree(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(value))
+		for at, item := range value {
+			out[at] = cloneTree(item)
+		}
+		return out
+	}
+	return tree
+}
+
+// mergePatch applies an RFC 7396 JSON merge patch to target and returns the result: a patch that is not an
+// object replaces the target; otherwise the result starts from a copy of the target (or {} when the target is not
+// an object) and, per patch key, null deletes and any other value is merged recursively, so objects merge and
+// arrays replace. Neither input is modified.
+func mergePatch(target, patch any) any {
+	object, ok := patch.(map[string]any)
+	if !ok {
+		return cloneTree(patch)
+	}
+	result := map[string]any{}
+	if base, ok := target.(map[string]any); ok {
+		for key, value := range base {
+			result[key] = value
+		}
+	}
+	for key, value := range object {
+		if value == nil {
+			delete(result, key)
+			continue
+		}
+		result[key] = mergePatch(result[key], value)
+	}
+	return result
 }

@@ -166,6 +166,10 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Canonical collection order | `data.PackCollections` | `PACK_COLLECTIONS` (`PackCollection`) |
 | Strict pack decode | `data.DecodePack(dir, raw)` (raw tree with `UseNumber`, exact-key shape walk in code-point order, then id, packVersion, kind, file names, patch ops) | `decodePack(dir, raw)` — same checks in the same order, same messages |
 | Pack load order | `data.PackLoadOrder(root, lookup)` (depth-first post-order over `dependsOn`, explicit visiting stack) | `packLoadOrder(root, lookup)` (generic over `{id, dependsOn}`; also used by `tools/pack-lib.ts`) |
+| Pack composition | `data.ComposePacks(order, records, modeID)` (pure; availability index over the closure's file records, extends, mode selection, play set, emit; T-DATA-033, not wired until T-DATA-035) | `composePacks(order, records, modeId?)` — same steps in the same order, same messages |
+| Composition result / raw records | `data.Composition{Order, PlayPacks, Mode, Modes, Collections, Behaviours}`, `data.PackRecords` (`map[string][]any`, trees decoded with `UseNumber`; `mode` is a one-element list) | `Composition{order, playPacks, mode, modes, collections, behaviours}`, `PackRecords` (`Partial<Record<PackCollection, unknown[]>>`) |
+| Play / extendable collections | `data.PackPlayCollections` | `PACK_PLAY_COLLECTIONS` (`PackPlayCollection`) |
+| RFC 7396 merge patch | `mergePatch(target, patch)` (unexported; clones, never mutates) | `mergePatch(target, patch)` (exported; own-property writes, so a `"__proto__"` key stays data) |
 | Pack id / record owner (open) | `domain.Expansion` (string newtype documented as an open pack id; `ExpSpeedrunners`/`ExpShadowraiders` name the two official packs and nothing branches on them); `Block`/`Pawn`/`ControlCard.Expansion` is the owning pack, `Mode.Expansions` the play set (T-DATA-032) | `Expansion = PackId` (`PackId = string` in `src/domain/types.ts`, re-exported by `src/data/packs.ts` so the domain never imports the data layer); the same fields |
 
 ¹ **Naming exception:** `delete` is a reserved word in JavaScript, so the TS
@@ -220,8 +224,10 @@ registry and structure checks from validate-spec. The loaders do not read
 pack.json yet and the descriptors are not in the validation manifest
 (T-DATA-035/036). `golden/pack-composition.json` holds hand-authored vectors
 (never regenerated): T-DATA-031 has the five load-order cases (canonical-shaped
-closure, diamond, two-cycle, self-cycle, unknown dependency); T-DATA-033 adds the
-composition cases.
+closure, diamond, two-cycle, self-cycle, unknown dependency); T-DATA-033 adds 29
+composition cases (duplicates across and within packs, records without an id,
+default, explicit and unknown modes, play sets, the legacy root, and `extend`),
+asserted with identical id lists, whole trees and error strings.
 
 ## Determinism contract
 
@@ -950,3 +956,14 @@ The second content-pack slice opens every closed game list to pack ids; it chang
 Tests: `TestExpansionFieldsArePackIDs` (`internal/data/packs_test.go`) and `TestLoadKeepsOpenPackIDInExpansion` (`internal/data/content_test.go`), with the TS twins "expansion fields are open pack ids" (`src/data/packs.test.ts`) and "the loader keeps an open pack id in expansion" (`src/data/index.test.ts`): the schema sites carry the packId pattern and no enum, and a validated bundle whose first block, pawn and control card name `neon-heist` loads unchanged in both mirrors. `tools/pack-lib.test.ts` covers the record phase (canonical data, wrong owner, unknown pack, mode play sets) and `tools/work-queue.test.ts` the `--check` game rule and an open rule prefix.
 
 Every golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical; the frozen fixture schemas are untouched, and `rulesVersion` stays `source-v21`. Generated diffs: `spec/validation/manifest.json` changes only the sha256 of the block, pawn, control-card, mode and behaviour schemas (control-card, mode and behaviour in both entries). Knowledge and queue are byte-identical. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.
+
+## Pure pack composition core (T-DATA-033)
+
+The third content-pack slice adds the composition step that the loaders will run (T-DATA-035); nothing calls it yet, so no loader, tool, engine or data behaviour changes:
+- **`ComposePacks` / `composePacks(order, records, modeId)`.** Pure, no file access. Inputs: the load order (root last) and each pack's raw record trees by collection (`mode` holds the one mode-file tree). Steps, each failing with the first error in a fixed order: (1) index every file record of every closure pack, in load order, canonical collection order and file order, with ids unique per collection across the closure and mode files sharing the `modes` id space: `duplicate <collection> id "<id>" in packs <a> and <b>` (load order) or `… in pack <a>` for a duplicate within one pack, and `pack <p> <collection> record <i> has no id`; (2) build each pack's extend results in patch order: the collection must be extendable (`unsupported collection "<c>"`), the target a file record (not an extend result) of a pack in the patcher's own closure (`<collection> target "<t>" is not available`), `set` an object without `id` or `expansion`, then `mergePatch(deepClone(target), set)` with the patch `id` and, when the target has the key, `expansion` = the patching pack; results join the index under the same duplicate rule, played or not; (3) select the mode: the requested id, else the legacy root's mode file or the root's `defaultMode` (`pack <root> declares no default mode`, `unknown mode "<id>"`); (4) the play set: `[root]` for a legacy root, otherwise the mode's `expansions` (absent or null: the owning pack), each a non-library pack of the closure, deduplicated and in load order (`mode "<m>" plays pack <p> outside the loaded packs`, `… plays library pack <p>`, `… expansions must be a list of pack ids`); (5) emit, per play collection, each play pack's file records and then its extend results. `Modes` are the closure's `modes` records (mode files excluded) and `Behaviours` the closure's behaviour records, both in load order. File records are returned by reference; extend results are fresh trees; inputs are never modified.
+- **`mergePatch`.** RFC 7396 on raw trees: a non-object patch replaces the target; otherwise objects merge, `null` deletes and arrays replace. Go decodes trees with `UseNumber`; the shared vectors use integers only.
+- **Messages beyond the plan.** `pack <p> <collection> record <i> has no id`, `pack <P> patch <id>: unsupported collection "<c>"`, `… set must be an object`, `mode "<m>" expansions must be a list of pack ids` and `compose packs: empty load order` make the pure core fail closed on input that the schemas reject; both mirrors use the same text.
+
+Tests: `TestPackCompositionVectors` (all 34 cases of `golden/pack-composition.json`: 5 load-order and 29 composition cases), `TestMergePatchFollowsRFC7396` (RFC 7396 Appendix A, inputs unmodified) and `TestComposePacksLeavesInputsUnchanged` (`internal/data/packs_test.go`), with the TS twins "pack composition vectors", "mergePatch follows RFC 7396" (plus a `"__proto__"` key staying data) and "composePacks leaves its inputs unchanged" (`src/data/packs.test.ts`).
+
+Only `golden/pack-composition.json` grows; every other golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical, and the validation manifest, knowledge and queue are unchanged. `rulesVersion` stays `source-v21`. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.

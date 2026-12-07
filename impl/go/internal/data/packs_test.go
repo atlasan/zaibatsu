@@ -6,21 +6,32 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// Content-pack descriptor and load-order tests (ADR-0028, T-DATA-031). Mirrors impl/ts/src/data/packs.test.ts.
+// Content-pack descriptor, load-order and composition tests (ADR-0028, T-DATA-031, T-DATA-033). Mirrors
+// impl/ts/src/data/packs.test.ts.
 
 type packCompositionGolden struct {
 	Comment string `json:"$comment"`
 	Cases   []struct {
-		Name   string            `json:"name"`
-		Packs  []json.RawMessage `json:"packs"`
-		Root   string            `json:"root"`
-		Expect struct {
-			Order []string `json:"order"`
-			Error string   `json:"error"`
+		Name    string            `json:"name"`
+		Packs   []json.RawMessage `json:"packs"`
+		Legacy  bool              `json:"legacy"`
+		Records json.RawMessage   `json:"records"`
+		Root    string            `json:"root"`
+		Mode    string            `json:"mode"`
+		Expect  struct {
+			Order      []string                              `json:"order"`
+			PlayPacks  []string                              `json:"playPacks"`
+			Mode       string                                `json:"mode"`
+			IDs        map[string][]string                   `json:"ids"`
+			Records    map[string]map[string]json.RawMessage `json:"records"`
+			Modes      []string                              `json:"modes"`
+			Behaviours []string                              `json:"behaviours"`
+			Error      string                                `json:"error"`
 		} `json:"expect"`
 	} `json:"cases"`
 }
@@ -46,8 +57,41 @@ func packIDs(packs []Pack) []string {
 	return ids
 }
 
+// decodeTree decodes raw JSON with UseNumber, as the loaders read records.
+func decodeTree(t *testing.T, raw []byte, v any) {
+	t.Helper()
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	if err := decodeWhole(decoder, v); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// treeIDs lists the ids of raw record trees.
+func treeIDs(t *testing.T, trees []any) []string {
+	t.Helper()
+	ids := make([]string, 0, len(trees))
+	for _, tree := range trees {
+		id, ok := packRecordID(tree)
+		if !ok {
+			t.Fatalf("emitted record without an id: %v", tree)
+		}
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+// orEmpty treats an absent expected id list as empty.
+func orEmpty(ids []string) []string {
+	if ids == nil {
+		return []string{}
+	}
+	return ids
+}
+
 func TestPackCompositionVectors(t *testing.T) {
-	// Mirrors "pack composition vectors". T-DATA-031 holds the load-order cases only.
+	// Mirrors "pack composition vectors". A case without records checks the load order only (T-DATA-031); a case
+	// with records also composes them (T-DATA-033).
 	raw, err := os.ReadFile(filepath.Join(repoRootForTests(t), "golden", "pack-composition.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -73,12 +117,27 @@ func TestPackCompositionVectors(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				if vector.Legacy && pack.ID == vector.Root {
+					pack.legacy = true
+				}
 				packs[pack.ID] = pack
 			}
 			order, err := PackLoadOrder(vector.Root, func(id string) (Pack, bool) {
 				pack, ok := packs[id]
 				return pack, ok
 			})
+			if err == nil && vector.Records != nil {
+				var records map[string]PackRecords
+				decodeTree(t, vector.Records, &records)
+				var composition Composition
+				composition, err = ComposePacks(order, records, vector.Mode)
+				if err == nil && vector.Expect.Error == "" {
+					if !reflect.DeepEqual(composition.Order, vector.Expect.Order) {
+						t.Fatalf("composition order = %v, want %v", composition.Order, vector.Expect.Order)
+					}
+					checkComposition(t, composition, vector.Expect.PlayPacks, vector.Expect.Mode, vector.Expect.IDs, vector.Expect.Records, vector.Expect.Modes, vector.Expect.Behaviours)
+				}
+			}
 			if vector.Expect.Error != "" {
 				if err == nil || err.Error() != vector.Expect.Error {
 					t.Fatalf("error = %v, want %q", err, vector.Expect.Error)
@@ -92,6 +151,131 @@ func TestPackCompositionVectors(t *testing.T) {
 				t.Fatalf("order = %v, want %v", got, vector.Expect.Order)
 			}
 		})
+	}
+}
+
+func checkComposition(t *testing.T, composition Composition, playPacks []string, mode string, ids map[string][]string, trees map[string]map[string]json.RawMessage, modes, behaviours []string) {
+	t.Helper()
+	if !reflect.DeepEqual(composition.PlayPacks, orEmpty(playPacks)) {
+		t.Fatalf("playPacks = %v, want %v", composition.PlayPacks, playPacks)
+	}
+	if got, _ := packRecordID(composition.Mode); got != mode {
+		t.Fatalf("mode = %q, want %q", got, mode)
+	}
+	for collection := range ids {
+		if !slices.Contains(PackPlayCollections, collection) {
+			t.Fatalf("expected ids name %q, which is not a play collection", collection)
+		}
+	}
+	if len(composition.Collections) != len(PackPlayCollections) {
+		t.Fatalf("collections = %v, want exactly %v", composition.Collections, PackPlayCollections)
+	}
+	emitted := map[string]map[string]any{}
+	for _, collection := range PackPlayCollections {
+		got := treeIDs(t, composition.Collections[collection])
+		if !reflect.DeepEqual(got, orEmpty(ids[collection])) {
+			t.Fatalf("%s ids = %v, want %v", collection, got, orEmpty(ids[collection]))
+		}
+		emitted[collection] = map[string]any{}
+		for _, tree := range composition.Collections[collection] {
+			id, _ := packRecordID(tree)
+			emitted[collection][id] = tree
+		}
+	}
+	for collection, byID := range trees {
+		for id, rawTree := range byID {
+			var want any
+			decodeTree(t, rawTree, &want)
+			if got := emitted[collection][id]; !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s %s = %#v, want %#v", collection, id, got, want)
+			}
+		}
+	}
+	if got := treeIDs(t, composition.Modes); !reflect.DeepEqual(got, orEmpty(modes)) {
+		t.Fatalf("modes = %v, want %v", got, orEmpty(modes))
+	}
+	if got := treeIDs(t, composition.Behaviours); !reflect.DeepEqual(got, orEmpty(behaviours)) {
+		t.Fatalf("behaviours = %v, want %v", got, orEmpty(behaviours))
+	}
+}
+
+// mergePatchCases are RFC 7396 Appendix A, shared verbatim with the TS mirror ("mergePatch follows RFC 7396"):
+// target, patch, result.
+var mergePatchCases = [][3]string{
+	{`{"a":"b"}`, `{"a":"c"}`, `{"a":"c"}`},
+	{`{"a":"b"}`, `{"b":"c"}`, `{"a":"b","b":"c"}`},
+	{`{"a":"b"}`, `{"a":null}`, `{}`},
+	{`{"a":"b","b":"c"}`, `{"a":null}`, `{"b":"c"}`},
+	{`{"a":["b"]}`, `{"a":"c"}`, `{"a":"c"}`},
+	{`{"a":"c"}`, `{"a":["b"]}`, `{"a":["b"]}`},
+	{`{"a":{"b":"c"}}`, `{"a":{"b":"d","c":null}}`, `{"a":{"b":"d"}}`},
+	{`{"a":[{"b":"c"}]}`, `{"a":[1]}`, `{"a":[1]}`},
+	{`["a","b"]`, `["c","d"]`, `["c","d"]`},
+	{`{"a":"b"}`, `["c"]`, `["c"]`},
+	{`{"a":"foo"}`, `null`, `null`},
+	{`{"a":"foo"}`, `"bar"`, `"bar"`},
+	{`{"e":null}`, `{"a":1}`, `{"e":null,"a":1}`},
+	{`[1,2]`, `{"a":"b","c":null}`, `{"a":"b"}`},
+	{`{}`, `{"a":{"bb":{"ccc":null}}}`, `{"a":{"bb":{}}}`},
+}
+
+func TestMergePatchFollowsRFC7396(t *testing.T) {
+	// Mirrors "mergePatch follows RFC 7396". Neither input is modified.
+	for _, tc := range mergePatchCases {
+		var target, patch, want any
+		decodeTree(t, []byte(tc[0]), &target)
+		decodeTree(t, []byte(tc[1]), &patch)
+		decodeTree(t, []byte(tc[2]), &want)
+		got := mergePatch(target, patch)
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("mergePatch(%s, %s) = %#v, want %s", tc[0], tc[1], got, tc[2])
+		}
+		var targetAgain, patchAgain any
+		decodeTree(t, []byte(tc[0]), &targetAgain)
+		decodeTree(t, []byte(tc[1]), &patchAgain)
+		if !reflect.DeepEqual(target, targetAgain) || !reflect.DeepEqual(patch, patchAgain) {
+			t.Errorf("mergePatch(%s, %s) modified an input", tc[0], tc[1])
+		}
+	}
+}
+
+func TestComposePacksLeavesInputsUnchanged(t *testing.T) {
+	// Mirrors "composePacks leaves its inputs unchanged": an extend result is a fresh tree, so editing it touches
+	// neither the target record nor the patch, and file records are emitted as given.
+	sr, err := DecodePack("sr", []byte(`{"packVersion":1,"id":"sr","name":"SR","kind":"base","dependsOn":[],"defaultMode":"sr-main","files":{}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hb, err := DecodePack("hb", []byte(`{"packVersion":1,"id":"hb","name":"HB","kind":"homebrew","dependsOn":["sr"],"defaultMode":"hb-run","files":{},"patches":[{"op":"extend","collection":"blocks","target":"a","id":"hb-a","set":{"art":{"side":"s"},"tags":["z"]}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records map[string]PackRecords
+	const recordsRaw = `{"sr":{"blocks":[{"id":"a","expansion":"sr","art":{"front":"f"},"tags":["x"]}],"mode":[{"id":"sr-main"}]},"hb":{"modes":[{"id":"hb-run","expansions":["sr","hb"]}]}}`
+	decodeTree(t, []byte(recordsRaw), &records)
+	setBefore := slices.Clone(hb.Patches[0].Set)
+	composition, err := ComposePacks([]Pack{sr, hb}, records, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocks := composition.Collections["blocks"]
+	if len(blocks) != 2 || !reflect.DeepEqual(blocks[0], records["sr"]["blocks"][0]) {
+		t.Fatalf("blocks = %v", blocks)
+	}
+	// File records are emitted by reference (TS: toBe), not copied.
+	if reflect.ValueOf(blocks[0]).UnsafePointer() != reflect.ValueOf(records["sr"]["blocks"][0]).UnsafePointer() {
+		t.Fatal("file record was copied, want the input tree itself")
+	}
+	built := blocks[1].(map[string]any)
+	built["art"].(map[string]any)["front"] = "changed"
+	built["tags"].([]any)[0] = "changed"
+	var recordsAgain map[string]PackRecords
+	decodeTree(t, []byte(recordsRaw), &recordsAgain)
+	if !reflect.DeepEqual(records, recordsAgain) || !bytes.Equal(hb.Patches[0].Set, setBefore) {
+		t.Fatalf("ComposePacks shares trees with its inputs: records %v, set %s", records, hb.Patches[0].Set)
+	}
+	if _, err := ComposePacks(nil, nil, ""); err == nil || err.Error() != "compose packs: empty load order" {
+		t.Fatalf("empty order error = %v", err)
 	}
 }
 

@@ -25,10 +25,14 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   below), the knowledge `expansion` check against the registry, and
   `bun tools/work-queue.ts --check`, which requires every item `game` to be a
   pack.
-- **Not yet:** the loaders do not read pack.json and the validation manifest is
-  still v1 (T-DATA-035, T-DATA-036). `extend` patches and the remaining record
-  and materialization checks are specified below but not enforced yet
-  (T-DATA-033, T-DATA-034).
+- **Landed (T-DATA-033):** the pure composition core in both mirrors (Go
+  `ComposePacks`, TS `composePacks`, and the RFC 7396 `mergePatch`): duplicate
+  ids, `extend`, mode selection and the play set, with the messages below and
+  the shared vectors in `golden/pack-composition.json`. Nothing calls it yet.
+- **Not yet:** the loaders do not read pack.json or compose packs, and the
+  validation manifest is still v1 (T-DATA-035, T-DATA-036). The remaining
+  record and materialization checks are specified below but not enforced yet
+  (T-DATA-034).
   Knowledge, docs and queue tools still hard-code the two games (T-DATA-037).
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 
@@ -138,6 +142,26 @@ whose `files` keys equal `data/<id>/<path>` of the declared files and whose
 | `pack <parent> depends on unknown pack <id>` | Add the pack or fix `dependsOn`. |
 | `pack dependency cycle: a -> b -> a` | Break the cycle; the path starts at the first repeated pack. |
 | `unknown pack <id>` | The requested root has no pack.json. |
+
+### Composition (both mirrors, identical text)
+
+`ComposePacks` / `composePacks` (T-DATA-033; the loaders run it from T-DATA-035)
+reports the first error in this order: file-record index, extends, mode, play set.
+
+| Message | Fix |
+|---|---|
+| `duplicate <collection> id "<id>" in packs <a> and <b>` | Two packs of the closure (named in load order) declare the same id; rename one. Mode files and `modes` share the `modes` id space, and extend results count even when their pack is not in play. |
+| `duplicate <collection> id "<id>" in pack <a>` | One pack declares the id twice (in a file, or a file record and an extend); rename one. |
+| `pack <p> <collection> record <i> has no id` | Give the record a non-empty string `id`. |
+| `pack <P> patch <id>: unsupported collection "<c>"` | Extend only `blocks`, `pawns`, `cards`, `controlCards`, `threats` or `missions`. |
+| `pack <P> patch <id>: <collection> target "<t>" is not available` | Target a file record of a pack in P's own closure (P included); an extend result cannot be a target. Add the owning pack to `dependsOn` or fix `target`. |
+| `pack <P> patch <id>: set must be an object` | Write `set` as a JSON object (an RFC 7396 merge patch). |
+| `pack <P> patch <id>: set may not change id or expansion` | Remove `id` and `expansion` from `set` (even as `null`); the loader sets both. |
+| `pack <root> declares no default mode` | Give the root a `defaultMode`, or request a mode explicitly. |
+| `unknown mode "<id>"` | Request (or default to) a mode declared in the closure. |
+| `mode "<m>" plays pack <p> outside the loaded packs` | List only packs in the root's closure in `expansions`. |
+| `mode "<m>" plays library pack <p>` | Remove the library from `expansions`; a library is never played. |
+| `mode "<m>" expansions must be a list of pack ids` | Write `expansions` as an array of pack-id strings. |
 
 ### Structure checks (`tools/pack-lib.ts`, from validate-spec)
 

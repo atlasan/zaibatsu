@@ -1,7 +1,8 @@
-// Content-pack descriptor and load-order tests (ADR-0028, T-DATA-031). Mirrors impl/go/internal/data/packs_test.go.
+// Content-pack descriptor, load-order and composition tests (ADR-0028, T-DATA-031, T-DATA-033). Mirrors
+// impl/go/internal/data/packs_test.go.
 import {describe,expect,test} from "bun:test";
 import {readFileSync,readdirSync} from "node:fs";
-import {decodePack,PACK_COLLECTIONS,packLoadOrder,type Pack} from "./packs.ts";
+import {composePacks,decodePack,mergePatch,PACK_COLLECTIONS,PACK_PLAY_COLLECTIONS,packLoadOrder,type Composition,type Pack,type PackRecords} from "./packs.ts";
 
 const repo=new URL("../../../../",import.meta.url);
 const readRepo=(path:string)=>readFileSync(new URL(path,repo),"utf8");
@@ -19,10 +20,36 @@ const COLLECTION_SCHEMAS:Record<string,string>={
   modes:"spec/schema/mode.schema.json",
 };
 
-interface CompositionCase{name:string;packs:{id:string}[];root:string;expect:{order:string[]}|{error:string}}
+interface ComposedExpect{order:string[];playPacks?:string[];mode:string;ids?:Record<string,string[]>;records?:Record<string,Record<string,unknown>>;modes?:string[];behaviours?:string[]}
+interface CompositionCase{
+  name:string;packs:{id:string}[];legacy?:boolean;records?:Record<string,PackRecords>;root:string;mode?:string;
+  expect:{order:string[]}|ComposedExpect|{error:string};
+}
+
+const idOf=(tree:unknown):string=>{
+  const id=(tree as {id?:unknown}|null)?.id;
+  if(typeof id!=="string")throw new Error(`emitted record without an id: ${JSON.stringify(tree)}`);
+  return id;
+};
+
+function checkComposition(composition:Composition,want:ComposedExpect):void{
+  expect(composition.order).toEqual(want.order);
+  expect(composition.playPacks).toEqual(want.playPacks??[]);
+  expect(idOf(composition.mode)).toBe(want.mode);
+  for(const collection of Object.keys(want.ids??{}))expect(PACK_PLAY_COLLECTIONS as readonly string[]).toContain(collection);
+  expect(Object.keys(composition.collections)).toEqual([...PACK_PLAY_COLLECTIONS]);
+  for(const collection of PACK_PLAY_COLLECTIONS)expect([collection,composition.collections[collection].map(idOf)]).toEqual([collection,want.ids?.[collection]??[]]);
+  for(const [collection,byId] of Object.entries(want.records??{})){
+    const emitted=new Map(composition.collections[collection as keyof Composition["collections"]].map(tree=>[idOf(tree),tree] as const));
+    for(const [id,tree] of Object.entries(byId))expect([collection,id,emitted.get(id)]).toEqual([collection,id,tree]);
+  }
+  expect(composition.modes.map(idOf)).toEqual(want.modes??[]);
+  expect(composition.behaviours.map(idOf)).toEqual(want.behaviours??[]);
+}
 
 describe("pack composition vectors",()=>{
-  // Mirrors TestPackCompositionVectors. T-DATA-031 holds the load-order cases only.
+  // Mirrors TestPackCompositionVectors. A case without records checks the load order only (T-DATA-031); a case with
+  // records also composes them (T-DATA-033).
   const golden=JSON.parse(readRepo("golden/pack-composition.json")) as {$comment:string;cases:CompositionCase[]};
   test("golden has a comment and cases",()=>{
     expect(golden.$comment.length).toBeGreaterThan(0);
@@ -30,12 +57,74 @@ describe("pack composition vectors",()=>{
   });
   for(const vector of golden.cases){
     test(vector.name,()=>{
-      const packs=new Map(vector.packs.map(raw=>{const pack=decodePack(raw.id,JSON.stringify(raw));return [pack.id,pack] as const;}));
-      const run=()=>packLoadOrder(vector.root,id=>packs.get(id)).map(pack=>pack.id);
-      if("error" in vector.expect)expect(run).toThrow(new Error(vector.expect.error));
-      else expect(run()).toEqual(vector.expect.order);
+      const packs=new Map(vector.packs.map(raw=>{
+        const pack=decodePack(raw.id,JSON.stringify(raw));
+        if(vector.legacy && pack.id===vector.root)pack.legacy=true;
+        return [pack.id,pack] as const;
+      }));
+      const run=()=>{
+        const order=packLoadOrder(vector.root,id=>packs.get(id));
+        const composition=vector.records===undefined?undefined:composePacks(order,new Map(Object.entries(vector.records)),vector.mode);
+        return {order:order.map(pack=>pack.id),composition};
+      };
+      if("error" in vector.expect){expect(run).toThrow(new Error(vector.expect.error));return;}
+      const {order,composition}=run();
+      expect(order).toEqual(vector.expect.order);
+      if(composition)checkComposition(composition,vector.expect as ComposedExpect);
     });
   }
+});
+
+/** RFC 7396 Appendix A, shared verbatim with TestMergePatchFollowsRFC7396 (Go): target, patch, result. */
+const MERGE_PATCH_CASES:[target:string,patch:string,result:string][]=[
+  [`{"a":"b"}`,`{"a":"c"}`,`{"a":"c"}`],
+  [`{"a":"b"}`,`{"b":"c"}`,`{"a":"b","b":"c"}`],
+  [`{"a":"b"}`,`{"a":null}`,`{}`],
+  [`{"a":"b","b":"c"}`,`{"a":null}`,`{"b":"c"}`],
+  [`{"a":["b"]}`,`{"a":"c"}`,`{"a":"c"}`],
+  [`{"a":"c"}`,`{"a":["b"]}`,`{"a":["b"]}`],
+  [`{"a":{"b":"c"}}`,`{"a":{"b":"d","c":null}}`,`{"a":{"b":"d"}}`],
+  [`{"a":[{"b":"c"}]}`,`{"a":[1]}`,`{"a":[1]}`],
+  [`["a","b"]`,`["c","d"]`,`["c","d"]`],
+  [`{"a":"b"}`,`["c"]`,`["c"]`],
+  [`{"a":"foo"}`,`null`,`null`],
+  [`{"a":"foo"}`,`"bar"`,`"bar"`],
+  [`{"e":null}`,`{"a":1}`,`{"e":null,"a":1}`],
+  [`[1,2]`,`{"a":"b","c":null}`,`{"a":"b"}`],
+  [`{}`,`{"a":{"bb":{"ccc":null}}}`,`{"a":{"bb":{}}}`],
+];
+
+test("mergePatch follows RFC 7396",()=>{
+  // Mirrors TestMergePatchFollowsRFC7396. Neither input is modified.
+  for(const [target,patch,result] of MERGE_PATCH_CASES){
+    const t=JSON.parse(target) as unknown,p=JSON.parse(patch) as unknown;
+    expect([target,patch,mergePatch(t,p)]).toEqual([target,patch,JSON.parse(result)]);
+    expect([t,p]).toEqual([JSON.parse(target),JSON.parse(patch)]);
+  }
+  // A "__proto__" key stays data rather than changing the prototype.
+  const merged=mergePatch({},JSON.parse(`{"__proto__":{"polluted":true}}`)) as Record<string,unknown>;
+  expect(Object.getPrototypeOf(merged)).toBe(Object.prototype);
+  expect(Object.keys(merged)).toEqual(["__proto__"]);
+});
+
+test("composePacks leaves its inputs unchanged",()=>{
+  // Mirrors TestComposePacksLeavesInputsUnchanged: an extend result is a fresh tree, so editing it touches neither the
+  // target record nor the patch, and file records are emitted as given.
+  const sr=decodePack("sr",`{"packVersion":1,"id":"sr","name":"SR","kind":"base","dependsOn":[],"defaultMode":"sr-main","files":{}}`);
+  const hb=decodePack("hb",`{"packVersion":1,"id":"hb","name":"HB","kind":"homebrew","dependsOn":["sr"],"defaultMode":"hb-run","files":{},"patches":[{"op":"extend","collection":"blocks","target":"a","id":"hb-a","set":{"art":{"side":"s"},"tags":["z"]}}]}`);
+  const recordsRaw=`{"sr":{"blocks":[{"id":"a","expansion":"sr","art":{"front":"f"},"tags":["x"]}],"mode":[{"id":"sr-main"}]},"hb":{"modes":[{"id":"hb-run","expansions":["sr","hb"]}]}}`;
+  const records=JSON.parse(recordsRaw) as Record<string,PackRecords>;
+  const setBefore=JSON.stringify(hb.patches![0]!.set);
+  const composition=composePacks([sr,hb],new Map(Object.entries(records)),"");
+  const blocks=composition.collections.blocks;
+  expect(blocks.length).toBe(2);
+  expect(blocks[0]).toBe(records.sr!.blocks![0]);
+  const built=blocks[1] as {art:Record<string,unknown>;tags:unknown[]};
+  built.art.front="changed";
+  built.tags[0]="changed";
+  expect(records).toEqual(JSON.parse(recordsRaw));
+  expect(JSON.stringify(hb.patches![0]!.set)).toBe(setBefore);
+  expect(()=>composePacks([],new Map())).toThrow(new Error("compose packs: empty load order"));
 });
 
 /** Shared verbatim with TestDecodePackRejectsUnknownFields (Go). */
