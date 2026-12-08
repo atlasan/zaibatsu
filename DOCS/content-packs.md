@@ -100,6 +100,14 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   reads targets through `declaredTarget`. `bun tools/packs.ts list | closure |
   where | check` inspects the packs, and `tools/pack-smoke.test.ts` rehearses
   the Phase 6 homebrew pack on a temporary copy.
+- **Landed (T-DATA-040):** the block editor reads the packs.
+  `GET /api/packs` lists them in load order with their block and action-card
+  targets (the declared file, or the recipe target with `declared: false`);
+  every served asset carries its source-catalog `game` (no `sh-` prefix
+  fallback; an uncatalogued artifact fails); both UIs group sources and build
+  the Expansion select from the packs; exports and the per-pack deck export
+  write to those targets and note an undeclared one. `play.ts` keeps its
+  literal checksum lists, guarded by `tools/block-editor/play-files.test.ts`.
 
 ## The canonical packs
 

@@ -195,3 +195,15 @@ test("Cleaner B controlled pawn target persists through editor save and load",as
 test("Arms Industry physical counter effect pair survives editor save and load",async({page})=>{
  const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));let saved:any;page.on("request",r=>{if(r.url().endsWith("/api/sessions") && r.method()==="POST")saved=r.postDataJSON().session;});await page.goto("/");await page.locator('[data-asset="sp-en-blocks-a4-p06-c01"]').click();await page.getByRole("button",{name:"Create draft",exact:true}).click();await page.locator("#in-cybernet-kind").selectOption("place-block-bonus");await page.locator("#in-cybernet-amount").fill("1");await page.locator("#under-control-kind").selectOption("collect-block-bonus");await page.locator("#session-name").fill("arms-industry-review");await page.getByRole("button",{name:"Save session",exact:true}).click();await expect(page.getByText("Session saved",{exact:true})).toBeVisible();expect(saved.documents.find((d:any)=>d.source.assetId==="sp-en-blocks-a4-p06-c01").block.effects).toEqual({inCybernet:{kind:"place-block-bonus",amount:1},underControl:{kind:"collect-block-bonus"}});await page.getByRole("button",{name:"Load session",exact:true}).click();await page.locator('[data-asset="sp-en-blocks-a4-p06-c01"]').click();await expect(page.locator("#in-cybernet-kind")).toHaveValue("place-block-bonus");await expect(page.locator("#under-control-kind")).toHaveValue("collect-block-bonus");await page.locator("#under-control-kind").scrollIntoViewIfNeeded();await page.screenshot({path:"../../tmp/arms-industry-editor-desktop.png",fullPage:true});expect(errors).toEqual([]);
 });
+
+test("both editors group sources and offer expansions from the content packs (T-DATA-040)",async({page})=>{
+ const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
+ const packs=(await (await page.request.get("/api/packs")).json()).packs;expect(packs.map((p:any)=>p.id)).toEqual(["shared","speedrunners","shadowraiders"]);
+ await page.goto("/");await expect(page.locator(".asset-group h3")).toHaveText(["Speedrunners24","Shadowraiders24"]);
+ await page.locator('[data-asset="sh-en-blocks-a4-p01-c02"]').click();await page.getByRole("button",{name:"Create draft",exact:true}).click();
+ const blockExpansion=page.locator('select[name="expansion"]');await expect(blockExpansion).toHaveValue("shadowraiders");await expect(blockExpansion.locator("option")).toHaveText(["Speedrunners","Shadowraiders"]);
+ await page.goto("/action-cards/");await expect(page.locator(".asset-group h3")).toHaveText(["Speedrunners54","Shadowraiders54"]);
+ await page.locator('[data-asset="sh-en-action-cards-p01-c02"]').click();await page.getByRole("button",{name:"Create card",exact:true}).click();
+ const cardExpansion=page.locator('select[name="expansion"]');await expect(cardExpansion).toHaveValue("shadowraiders");await expect(cardExpansion.locator("option")).toHaveText(["Speedrunners","Shadowraiders"]);
+ expect(errors).toEqual([]);
+});

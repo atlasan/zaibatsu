@@ -112,6 +112,18 @@ Export operations must include `baseDataSha256` and reject a changed target
 bundle. This prevents a stale editor session from overwriting a newer
 transcription.
 
+The target bundle comes from the content packs (T-DATA-040, ADR-0028): the
+file the owning pack declares for the collection in
+`spec/data/<pack>/pack.json`, or its ingest recipe target while the pack has
+not declared it (the export then carries a note, and `tools/promote.ts apply`
+refuses it until `bun tools/scaffold.ts pack-file <pack> <collection>`). An
+asset's pack is its artifact's source-catalog game; the editor never infers a
+game from an asset-id prefix. `GET /api/packs` gives the UIs the pack names,
+kinds, rule prefixes and targets for source groups and Expansion selects. The
+deck export writes one patch per pack with an action-card target. `/play/`
+trace checksums keep literal file lists (`play-files.test.ts` guards them;
+T-DATA-048 derives them from packs). See `tools/block-editor/README.md`.
+
 ## Acceptance criteria for the block MVP
 
 - Loads the 48 individually cut English block assets: 24 Speedrunners and 24

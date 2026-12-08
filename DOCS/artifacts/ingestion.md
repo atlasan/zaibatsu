@@ -77,8 +77,11 @@ for non-provisional records and for invalid candidate documents.
 
 ## Promotion
 
-The block editor exports `tools/block-editor/exports/<name>.patch.json`, using
-the recipe target as `targetPath`. Apply a reviewed patch with:
+The block editor exports `tools/block-editor/exports/<name>.patch.json`. Its
+`targetPath` is the file the owning pack declares for the collection, or the
+recipe target while the pack has not declared it yet; such an export carries a
+`pack-file` note, because `apply` refuses it (T-DATA-040). Apply a reviewed
+patch with:
 
 ```bash
 bun tools/promote.ts apply tools/block-editor/exports/<name>.patch.json --dry-run

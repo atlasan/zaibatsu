@@ -23,11 +23,18 @@ const state = {
   visions: {},
   copyGroupCandidates: {},
   coverage: null,
+  packs: [],
 };
 
 const escape = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
-const expansionFor = (asset) => asset.assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners";
-const displayExpansion = (value) => value === "shadowraiders" ? "Shadowraiders" : "Speedrunners";
+// Content packs come from GET /api/packs and each asset's pack from its catalog game (T-DATA-040); no asset-id prefix guesses.
+const expansionFor = (asset) => asset.game;
+const displayExpansion = (value) => state.packs.find((pack) => pack.id === value)?.name ?? value;
+const expansionOptions = (current) => {
+  const ids = state.packs.filter((pack) => pack.targets.actionCard).map((pack) => pack.id);
+  if (current && !ids.includes(current)) ids.push(current);
+  return ids.map((id) => `<option value="${escape(id)}" ${current === id ? "selected" : ""}>${escape(displayExpansion(id))}</option>`).join("");
+};
 const titleFor = (asset) => `${displayExpansion(expansionFor(asset))} / page ${asset.page} / ${asset.assetId.split("-").at(-1)}`;
 const selectedAsset = () => state.assets.find((asset) => asset.assetId === state.selectedAssetId) ?? state.assets[0];
 const selectedDraft = () => state.drafts.find((draft) => draft.actionCard.assetRefs.includes(state.selectedAssetId));
@@ -196,9 +203,9 @@ function rejectVisionField(draft, field) {
 }
 
 function assetGroups() {
-  return ["speedrunners", "shadowraiders"].map((expansion) => {
+  return state.packs.filter((pack) => pack.targets.actionCard || state.assets.some((asset) => expansionFor(asset) === pack.id)).map(({ id: expansion }) => {
     const assets = state.assets.filter((asset) => expansionFor(asset) === expansion);
-    return `<section class="asset-group"><h3>${displayExpansion(expansion)}<span>${assets.length}</span></h3>${assets.map((asset) => `<button class="asset ${asset.assetId === state.selectedAssetId ? "selected" : ""}" data-asset="${asset.assetId}"><span class="minihex"></span><span>${escape(asset.assetId.split("-").slice(-2).join(" / "))}</span><small>p${asset.page}</small></button>`).join("")}</section>`;
+    return `<section class="asset-group"><h3>${escape(displayExpansion(expansion))}<span>${assets.length}</span></h3>${assets.map((asset) => `<button class="asset ${asset.assetId === state.selectedAssetId ? "selected" : ""}" data-asset="${asset.assetId}"><span class="minihex"></span><span>${escape(asset.assetId.split("-").slice(-2).join(" / "))}</span><small>p${asset.page}</small></button>`).join("")}</section>`;
   }).join("");
 }
 
@@ -321,7 +328,7 @@ function renderInspector(draft) {
       <div class="form-grid">
         <label>Card id<input name="card-id" value="${escape(card.id)}"></label>
         <label>Name<input name="card-name" value="${escape(card.name)}"></label>
-        <label>Expansion<select name="expansion"><option value="speedrunners" ${card.expansion === "speedrunners" ? "selected" : ""}>Speedrunners</option><option value="shadowraiders" ${card.expansion === "shadowraiders" ? "selected" : ""}>Shadowraiders</option></select></label>
+        <label>Expansion<select name="expansion">${expansionOptions(card.expansion)}</select></label>
         <label>Status<select name="status"><option value="draft" ${draft.status === "draft" ? "selected" : ""}>draft</option><option value="review" ${draft.status === "review" ? "selected" : ""}>review</option><option value="verified" ${draft.status === "verified" ? "selected" : ""}>verified</option></select></label>
         <label>Card type<select name="card-type"><option value="">none</option>${CARD_TYPES.map((value) => `<option value="${value}" ${card.type === value ? "selected" : ""}>${value}</option>`).join("")}</select></label>
         <label>Card classes<input name="card-class" value="${escape((card.class ?? []).join(", "))}" placeholder="comma separated"></label>
@@ -636,7 +643,7 @@ async function exportPatch() {
   if (!await validate()) return;
   try {
     const data = await api("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${state.sessionName}-${draft.actionCard.id}`, document: draft }) });
-    state.notice = `Exported ${data.patch}`;
+    state.notice = data.note ? `Exported ${data.patch}; ${data.note}` : `Exported ${data.patch}`;
   } catch (error) {
     state.notice = error.message;
   }
@@ -647,7 +654,8 @@ async function exportDeck() {
   try {
     readDraft();
     const data = await api("/api/action-card-deck/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: state.sessionName, documents: state.drafts }) });
-    state.notice = `Exported ${data.outputs.length} expansion deck review patch${data.outputs.length === 1 ? "" : "es"}`;
+    const notes = data.outputs.flatMap((output) => output.note ? [output.note] : []);
+    state.notice = `Exported ${data.outputs.length} expansion deck review patch${data.outputs.length === 1 ? "" : "es"}${notes.length ? `; ${notes.join("; ")}` : ""}`;
     state.deckValidation = [];
   } catch (error) {
     state.notice = error.message;
@@ -777,7 +785,8 @@ function bind() {
 
 async function start() {
   try {
-    const [data, catalog, coverage, kinds] = await Promise.all([api("/api/action-card-assets"), api("/api/action-card-visions"), api("/api/coverage"), api("/api/effect-kinds")]);
+    const [data, catalog, coverage, kinds, packs] = await Promise.all([api("/api/action-card-assets"), api("/api/action-card-visions"), api("/api/coverage"), api("/api/effect-kinds"), api("/api/packs")]);
+    state.packs = packs.packs;
     CARD_EFFECT_KINDS.push(...kinds.card);
     PHASE_EFFECT_KINDS.push(...kinds.attachPhase);
     state.assets = data.assets;

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import opsCatalog from "../../spec/engine/ops.json";
 import { surfaceKinds } from "../ops-lib.ts";
 
-/** An open content pack id (T-DATA-032); the asset prefix guesses below are replaced by pack data in T-DATA-040. */
+/** An open content pack id (T-DATA-032): spec/data/<pack>/pack.json. Drafts take it from the asset's catalog game (T-DATA-040). */
 export type Expansion = string;
 export type ResourceType = "block" | "action-card";
 export type EdgeList = [boolean, boolean, boolean, boolean, boolean, boolean];
@@ -13,7 +13,9 @@ export const LEGACY_BLOCK_LAYOUT_ID = "standard-seven-small-hex-grid" as const;
 export const STANDARD_ZONE_IDS: ZoneId[] = ["h1", "h2", "h3", "h4", "h5", "h6", "h7"];
 const legacyCellToZone: Record<string, ZoneId> = { "0,0": "h1", "0,-1": "h2", "1,-1": "h3", "1,0": "h4", "0,1": "h5", "-1,1": "h6", "-1,0": "h7" };
 
-export interface AssetRecord { assetId: string; artifactId: string; page: number; kind: string; outputs?: { png?: string; webp?: string }; }
+/** A spec/assets/manifest.json record. `game` is the content pack of its artifact in the source catalog; the editor
+ * server sets it on every asset it serves (T-DATA-040) and the manifest itself does not carry it. */
+export interface AssetRecord { assetId: string; artifactId: string; page: number; kind: string; game?: Expansion; outputs?: { png?: string; webp?: string }; }
 export type EditorSpaceType = "normal" | "special" | "pawn" | "effect";
 export type SpaceCapacity = number | "unlimited";
 /** Source-facing rendering only; gameplay is always defined by zoneIds and capacity. */
@@ -197,13 +199,19 @@ export function clearBlockContent(document: BlockDocument, layout: BlockLayout):
   return { ...document, block: { ...block, boundarySpaces: deriveBoundarySpaces(block, layout) } };
 }
 
+/** The content pack of a source asset: the source-catalog game the editor server sets on every asset (T-DATA-040).
+ *  There is no asset-id prefix guess; an asset without one cannot start a draft. */
+export function assetPack(asset: AssetRecord): Expansion {
+  if (typeof asset.game !== "string" || !asset.game) throw new Error(`Asset ${asset.assetId} carries no content pack; the editor server sets game from the source catalog (DOCS/artifacts/source-catalog.json).`);
+  return asset.game;
+}
 export function draftForAsset(asset: AssetRecord): BlockDocument {
-  const expansion: Expansion = asset.assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners";
-  return { id: `${asset.assetId}-draft`, resourceType: "block", title: `${expansion === "speedrunners" ? "Speedrunners" : "Shadowraiders"} ${asset.assetId.split("-").slice(-2).join(" ")}`, status: "draft", source: { assetId: asset.assetId }, block: { id: `${expansion}-draft-${asset.assetId.split("-").slice(-2).join("-")}`, name: "Untranscribed block", expansion, layoutId: STANDARD_BLOCK_LAYOUT_ID, iceValue: "none", iceFaces: [], blackIce: false, bonusFragments: 0, bonusCorners: [false, false, false, false, false, false], edges: [false, false, false, false, false, false], boundarySpaces: [[], [], [], [], [], []], spaces: [], assetRefs: [asset.assetId], provisional: true }, provenance: { primaryArtifactId: asset.artifactId, page: asset.page, locator: `cut block ${asset.assetId.split("-").at(-1)}` }, annotations: [] };
+  const expansion = assetPack(asset);
+  return { id: `${asset.assetId}-draft`, resourceType: "block", title: `${expansion} ${asset.assetId.split("-").slice(-2).join(" ")}`, status: "draft", source: { assetId: asset.assetId }, block: { id: `${expansion}-draft-${asset.assetId.split("-").slice(-2).join("-")}`, name: "Untranscribed block", expansion, layoutId: STANDARD_BLOCK_LAYOUT_ID, iceValue: "none", iceFaces: [], blackIce: false, bonusFragments: 0, bonusCorners: [false, false, false, false, false, false], edges: [false, false, false, false, false, false], boundarySpaces: [[], [], [], [], [], []], spaces: [], assetRefs: [asset.assetId], provisional: true }, provenance: { primaryArtifactId: asset.artifactId, page: asset.page, locator: `cut block ${asset.assetId.split("-").at(-1)}` }, annotations: [] };
 }
 export function actionCardDraftForAsset(asset: AssetRecord, vision?: { confidence: number; reviewRequired: boolean; reasons: string[]; printedTextCandidate?: string }): ActionCardDocument {
-  const expansion: Expansion = asset.assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners";
-  return { id: `${asset.assetId}-draft`, resourceType: "action-card", title: `${expansion === "speedrunners" ? "Speedrunners" : "Shadowraiders"} ${asset.assetId.split("-").slice(-2).join(" ")}`, status: "draft", source: { assetId: asset.assetId }, actionCard: { id: `${expansion}-card-${asset.assetId.split("-").slice(-2).join("-")}`, name: "Untranscribed action card", expansion, copies: 1, assetRefs: [asset.assetId], provisional: true }, transcription: { printedText: vision?.printedTextCandidate ?? "", reviewerConfirmed: false, duplicateGroupConfirmed: false, vision }, provenance: { primaryArtifactId: asset.artifactId, page: asset.page, locator: `cut action card ${asset.assetId.split("-").at(-1)}` }, annotations: [] };
+  const expansion = assetPack(asset);
+  return { id: `${asset.assetId}-draft`, resourceType: "action-card", title: `${expansion} ${asset.assetId.split("-").slice(-2).join(" ")}`, status: "draft", source: { assetId: asset.assetId }, actionCard: { id: `${expansion}-card-${asset.assetId.split("-").slice(-2).join("-")}`, name: "Untranscribed action card", expansion, copies: 1, assetRefs: [asset.assetId], provisional: true }, transcription: { printedText: vision?.printedTextCandidate ?? "", reviewerConfirmed: false, duplicateGroupConfirmed: false, vision }, provenance: { primaryArtifactId: asset.artifactId, page: asset.page, locator: `cut action card ${asset.assetId.split("-").at(-1)}` }, annotations: [] };
 }
 export function documentForAsset(asset: AssetRecord, vision?: { confidence: number; reviewRequired: boolean; reasons: string[]; printedTextCandidate?: string }): EditorDocument { return asset.kind === "action-card" ? actionCardDraftForAsset(asset, vision) : draftForAsset(asset); }
 
@@ -341,7 +349,7 @@ export function validateActionDeck(documents: ActionCardDocument[], assets: Asse
   for (const document of documents) {
     for (const error of validateDocument(document, assets)) errors.push(`${document.source.assetId}: ${error}`);
     const card = document.actionCard, prior = cardIds.get(card.id); if (prior) errors.push(`Card id '${card.id}' is duplicated by ${prior} and ${document.source.assetId}.`); else cardIds.set(card.id, document.source.assetId);
-    for (const assetId of card.assetRefs) { const owner = assetOwners.get(assetId); if (owner) errors.push(`Source asset ${assetId} belongs to both ${owner} and ${document.source.assetId}.`); else assetOwners.set(assetId, document.source.assetId); if ((assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners") !== card.expansion) errors.push(`Source asset ${assetId} cannot be grouped into a ${card.expansion} deck.`); }
+    for (const assetId of card.assetRefs) { const owner = assetOwners.get(assetId); if (owner) errors.push(`Source asset ${assetId} belongs to both ${owner} and ${document.source.assetId}.`); else assetOwners.set(assetId, document.source.assetId); const game = assets.find((asset) => asset.assetId === assetId)?.game; if (game !== card.expansion) errors.push(`Source asset ${assetId} cannot be grouped into a ${card.expansion} deck${game ? `: it belongs to pack ${game}` : ""}.`); }
     if (card.assetRefs.length > 1 && !document.transcription.duplicateGroupConfirmed) errors.push(`${document.source.assetId}: multi-copy group requires confirmation.`);
   }
   return [...new Set(errors)];
@@ -367,8 +375,10 @@ const normalizedBlock = { ...document.block, layoutId: STANDARD_BLOCK_LAYOUT_ID,
 
 export function sessionFromDocuments(documents: EditorDocument[], prior?: EditorSession): EditorSession { return { sessionVersion: 4, projectId: "zaibatsu-data-editor", assetManifestPath: "spec/assets/manifest.json", documents, history: [...(prior?.history ?? []), { at: new Date().toISOString(), operation: "update", documentId: documents.at(-1)?.id ?? "none", summary: "Saved from editor" }] }; }
 export function sha256(value: string | Uint8Array): string { return createHash("sha256").update(value).digest("hex"); }
-export function buildPatch(document: BlockDocument, baseDataSha256: string, targetPath = `spec/data/${document.block.expansion}/blocks.json`) { return { format: "zaibatsu-editor-patch/v4", resourceType: "block", targetPath, baseDataSha256, operations: [{ op: "add", path: "/blocks/-", value: document.block, sourceAssetId: document.source.assetId, provenance: document.provenance, ...(document.knowledge ? { knowledge: document.knowledge } : {}) }] }; }
-export function buildActionCardPatch(document: ActionCardDocument, baseDataSha256: string | null, targetPath = `spec/data/${document.actionCard.expansion}/action-cards.json`) { return { format: "zaibatsu-editor-patch/v2", resourceType: "action-card", targetPath, baseDataSha256, targetAbsent: baseDataSha256 === null, operations: [{ op: "add", path: "/cards/-", value: document.actionCard, sourceAssetId: document.source.assetId, provenance: document.provenance, ...(document.knowledge ? { knowledge: document.knowledge } : {}) }] }; }
+/** `targetPath` is the promotion target the editor server resolves from the owning pack (T-DATA-040): its declared
+ * blocks file, or the recipe target while the pack has not declared it yet. There is no path convention guess. */
+export function buildPatch(document: BlockDocument, baseDataSha256: string, targetPath: string) { return { format: "zaibatsu-editor-patch/v4", resourceType: "block", targetPath, baseDataSha256, operations: [{ op: "add", path: "/blocks/-", value: document.block, sourceAssetId: document.source.assetId, provenance: document.provenance, ...(document.knowledge ? { knowledge: document.knowledge } : {}) }] }; }
+export function buildActionCardPatch(document: ActionCardDocument, baseDataSha256: string | null, targetPath: string) { return { format: "zaibatsu-editor-patch/v2", resourceType: "action-card", targetPath, baseDataSha256, targetAbsent: baseDataSha256 === null, operations: [{ op: "add", path: "/cards/-", value: document.actionCard, sourceAssetId: document.source.assetId, provenance: document.provenance, ...(document.knowledge ? { knowledge: document.knowledge } : {}) }] }; }
 export function migrateSession(raw: EditorSession, layout?: BlockLayout): EditorSession {
   const migrated = { ...raw, sessionVersion: 4 as const, projectId: "zaibatsu-data-editor" };
   if (!layout) return migrated;

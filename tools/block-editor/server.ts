@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join, resolve, sep } from "node:path";
 import { editorCoverageCatalog } from "./coverage.ts";
-import { loadCatalog, targetFor, visionCandidatePaths } from "../ingest-lib.ts";
+import { visionCandidatePaths } from "../ingest-lib.ts";
+import { readPackRegistry } from "../pack-lib.ts";
+import { assetGame, catalogGames as readCatalogGames, editorPacks, promotionTarget, undeclaredTargetNote, type EditorResource, type EditorTarget } from "./packs.ts";
 import { buildActionCardPatch, buildPatch, effectKindCatalog, migrateSession, sha256, validateActionDeck, validateDocument, type ActionCardDocument, type AssetRecord, type BlockLayout, type EditorDocument, type EditorSession, type HexVisionTile } from "./model";
 import { createPlayScenario, createPlaySession, exportPlayTrace, getMovementOptions, getPlaySession, getPlayPlayerView, importPlayTrace, listPlayScenarios, resetPlaySession, submitPlayCommand, undoPlayCommand, type PlayCommand, type PlaySetup, type PlayTrace } from "./play";
 
@@ -17,7 +19,8 @@ const json = (value: unknown, status = 200) => Response.json(value, { status, he
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 const safeName = (value: unknown) => typeof value === "string" && /^[a-z0-9-]+$/.test(value) ? value : null;
 const manifest = () => readJson<{ assets: AssetRecord[] }>(join(repoRoot, "spec/assets/manifest.json"));
-const assetRecords = () => manifest().assets.filter((asset) => asset.kind === "block" || asset.kind === "action-card");
+/** Block and action-card assets, each with `game`: its content pack from the source catalog (T-DATA-040). */
+const assetRecords = (): AssetRecord[] => { const packIds = new Set(readPackRegistry(repoRoot).packs.keys()); return manifest().assets.filter((asset) => asset.kind === "block" || asset.kind === "action-card").map((asset) => ({ ...asset, game: expansionForAsset(asset, packIds) })); };
 const blockAssets = () => assetRecords().filter((asset) => asset.kind === "block");
 const actionCardAssets = () => assetRecords().filter((asset) => asset.kind === "action-card");
 const layoutFile = join(repoRoot, "spec/data/block-layouts.json");
@@ -91,22 +94,25 @@ function hamming(left: string, right: string) { return left.length === right.len
  * deliberately conservative: a matching OCR title and a near-identical visual
  * hash suggest a group; they never merge authored records. */
 function actionCardVisionCatalog() {
-  const visions = Object.fromEntries(actionCardAssets().flatMap((asset) => { const vision = actionCardVisionFor(asset); return vision ? [[asset.assetId, vision]] : []; })) as Record<string, any>;
+  const assets = actionCardAssets();
+  const visions = Object.fromEntries(assets.flatMap((asset) => { const vision = actionCardVisionFor(asset); return vision ? [[asset.assetId, vision]] : []; })) as Record<string, any>;
   const copyGroupCandidates: Record<string, string[]> = {};
-  for (const asset of actionCardAssets()) {
+  for (const asset of assets) {
     const vision = visions[asset.assetId]; const title = String(vision?.proposals?.titleCandidate ?? vision?.proposals?.nameCandidate ?? "").trim().toLowerCase();
     if (!vision?.perceptualHash || !title) continue;
-    copyGroupCandidates[asset.assetId] = actionCardAssets().filter((other) => {
+    copyGroupCandidates[asset.assetId] = assets.filter((other) => {
       const candidate = visions[other.assetId]; const otherTitle = String(candidate?.proposals?.titleCandidate ?? candidate?.proposals?.nameCandidate ?? "").trim().toLowerCase();
-      return other.assetId !== asset.assetId && expansionForAsset(other) === expansionForAsset(asset) && title === otherTitle && typeof candidate?.perceptualHash === "string" && hamming(vision.perceptualHash, candidate.perceptualHash) <= 8;
+      return other.assetId !== asset.assetId && other.game === asset.game && title === otherTitle && typeof candidate?.perceptualHash === "string" && hamming(vision.perceptualHash, candidate.perceptualHash) <= 8;
     }).map((other) => other.assetId);
   }
   return { visions, copyGroupCandidates };
 }
-const catalogGames = new Map(loadCatalog(repoRoot).map((item) => [item.id, item.game]));
-function expansionForAsset(asset: AssetRecord) { return catalogGames.get(asset.artifactId) ?? (asset.assetId.startsWith("sh-") ? "shadowraiders" : "speedrunners"); }
-/** Promotion target from the ingest recipe (spec/ingest/<game>.recipe.json); tools/promote.ts applies the exported patch. */
-function recipeTarget(expansion: string, kind: "block" | "action-card") { const target = targetFor(expansion, kind); if (!target) throw new Error(`No ${kind} promotion target for ${expansion} in spec/ingest/${expansion}.recipe.json.`); return target.path; }
+const catalogGames = readCatalogGames(repoRoot);
+/** The asset's content pack: its artifact's source-catalog game. No asset-id prefix fallback; an uncatalogued artifact throws. */
+function expansionForAsset(asset: AssetRecord, packIds: ReadonlySet<string>) { return assetGame(asset, catalogGames, packIds); }
+/** Promotion target of a pack (tools/block-editor/packs.ts): the file the pack declares, or the recipe target while
+ *  the pack has not declared it; tools/promote.ts applies the exported patch only to a declared file. */
+function recipeTarget(expansion: string, kind: EditorResource): EditorTarget { const target = promotionTarget(repoRoot, expansion, kind); if (!target) throw new Error(`No ${kind} promotion target for ${expansion}: spec/data/${expansion}/pack.json declares no ${kind === "block" ? "blocks" : "cards"} file and spec/ingest/${expansion}.recipe.json names no ${kind} target.`); return target; }
 
 const server = Bun.serve({
   port: Number(process.env.BLOCK_EDITOR_PORT ?? 4173),
@@ -117,6 +123,7 @@ const server = Bun.serve({
       if (url.pathname === "/api/assets") return json({ assets: assetRecords() });
       if (url.pathname === "/api/coverage") return json(editorCoverageCatalog());
       if (url.pathname === "/api/effect-kinds") return json(effectKindCatalog());
+      if (url.pathname === "/api/packs" && request.method === "GET") return json({ packs: editorPacks(repoRoot) });
       // Play sessions are intentionally in-memory. These routes never write
       // canonical spec data or editor drafts.
       if (url.pathname === "/api/play/sessions" && request.method === "POST") {
@@ -175,22 +182,24 @@ const server = Bun.serve({
         if (!name) return json({ error: "Export name must use lowercase letters, digits, and hyphens." }, 400);
         const documents = Array.isArray(payload.documents) ? payload.documents.filter((document): document is ActionCardDocument => document?.resourceType === "action-card") : [];
         const errors = validateActionDeck(documents, assetRecords()); if (errors.length) return json({ errors }, 400);
-        const outputs = [] as Array<{ expansion: string; patch: string; report: string }>;
-        for (const expansion of ["speedrunners", "shadowraiders"] as const) {
+        const outputs = [] as Array<{ expansion: string; patch: string; report: string; note?: string }>;
+        const deckPacks = editorPacks(repoRoot).filter((pack) => pack.targets.actionCard); const unknown = [...new Set(documents.map((document) => document.actionCard.expansion))].filter((expansion) => !deckPacks.some((pack) => pack.id === expansion));
+        if (unknown.length) return json({ errors: unknown.map((expansion) => `No action-card promotion target for ${expansion}: it is not a content pack declaring cards or with a recipe action-card target.`) }, 400);
+        for (const { id: expansion, targets } of deckPacks) {
           const cards = documents.filter((document) => document.actionCard.expansion === expansion); if (!cards.length) continue;
-          const targetPath = recipeTarget(expansion, "action-card"); const target = join(repoRoot, targetPath); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
+          const targetPath = targets.actionCard!.path; const note = undeclaredTargetNote(expansion, "action-card", targets.actionCard!); const target = join(repoRoot, targetPath); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
           const patch = { format: "zaibatsu-editor-patch/v2", resourceType: "action-card", targetPath, baseDataSha256: base, targetAbsent: base === null, operations: cards.map((document) => ({ op: "add", path: "/cards/-", value: document.actionCard, sourceAssetId: document.source.assetId, provenance: document.provenance })) };
           const report = { format: "zaibatsu-action-deck-review/v1", generatedAt: new Date().toISOString(), expansion, validation: { errors: [] }, cards: cards.map((document) => ({ assetIds: document.actionCard.assetRefs, cardId: document.actionCard.id, acceptedVisionFields: document.transcription.vision?.acceptedFields ?? [], rejectedVisionFields: document.transcription.vision?.rejectedFields ?? [], unresolvedVisionFields: (document.transcription.vision?.proposals?.candidates as Array<{ field?: string }> | undefined)?.map((candidate) => candidate.field).filter((field) => field && !document.transcription.vision?.acceptedFields?.includes(field) && !document.transcription.vision?.rejectedFields?.includes(field)) ?? [], copyGroupConfirmed: document.transcription.duplicateGroupConfirmed })) };
-          const suffix = `${name}-${expansion}`; await Bun.write(join(exportsRoot, `${suffix}.patch.json`), `${JSON.stringify(patch, null, 2)}\n`); await Bun.write(join(exportsRoot, `${suffix}.report.json`), `${JSON.stringify(report, null, 2)}\n`); outputs.push({ expansion, patch: `tools/block-editor/exports/${suffix}.patch.json`, report: `tools/block-editor/exports/${suffix}.report.json` });
+          const suffix = `${name}-${expansion}`; await Bun.write(join(exportsRoot, `${suffix}.patch.json`), `${JSON.stringify(patch, null, 2)}\n`); await Bun.write(join(exportsRoot, `${suffix}.report.json`), `${JSON.stringify(report, null, 2)}\n`); outputs.push({ expansion, patch: `tools/block-editor/exports/${suffix}.patch.json`, report: `tools/block-editor/exports/${suffix}.report.json`, ...(note ? { note } : {}) });
         }
         return json({ ok: true, outputs });
       }
       if (url.pathname === "/api/export" && request.method === "POST") {
         const payload = await body<{ name: string; document: EditorDocument }>(request); const name = safeName(payload.name); if (!name) return json({ error: "Export name must use lowercase letters, digits, and hyphens." }, 400);
         const errors = validateDocument(payload.document, assetRecords(), blockLayouts().layouts[0]); if (errors.length) return json({ errors }, 400);
-        const isBlock = payload.document.resourceType === "block"; const expansion = isBlock ? payload.document.block.expansion : payload.document.actionCard.expansion; const targetPath = recipeTarget(expansion, isBlock ? "block" : "action-card"); const target = join(repoRoot, targetPath); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
+        const isBlock = payload.document.resourceType === "block"; const expansion = isBlock ? payload.document.block.expansion : payload.document.actionCard.expansion; const resource = isBlock ? "block" : "action-card"; const promotion = recipeTarget(expansion, resource); const targetPath = promotion.path; const note = undeclaredTargetNote(expansion, resource, promotion); const target = join(repoRoot, targetPath); const base = existsSync(target) ? sha256(readFileSync(target)) : null;
         const patch = isBlock ? buildPatch(payload.document, base ?? "", targetPath) : buildActionCardPatch(payload.document, base, targetPath); const report = { format: "zaibatsu-editor-report/v2", generatedAt: new Date().toISOString(), documentId: payload.document.id, assetId: payload.document.source.assetId, knowledge: payload.document.knowledge ?? null, vision: visionFor(assetRecords().find((item) => item.assetId === payload.document.source.assetId)!), validation: { errors }, patchSha256: sha256(JSON.stringify(patch)) };
-        await Bun.write(join(exportsRoot, `${name}.patch.json`), `${JSON.stringify(patch, null, 2)}\n`); await Bun.write(join(exportsRoot, `${name}.report.json`), `${JSON.stringify(report, null, 2)}\n`); return json({ ok: true, patch: `tools/block-editor/exports/${name}.patch.json`, report: `tools/block-editor/exports/${name}.report.json` });
+        await Bun.write(join(exportsRoot, `${name}.patch.json`), `${JSON.stringify(patch, null, 2)}\n`); await Bun.write(join(exportsRoot, `${name}.report.json`), `${JSON.stringify(report, null, 2)}\n`); return json({ ok: true, patch: `tools/block-editor/exports/${name}.patch.json`, report: `tools/block-editor/exports/${name}.report.json`, ...(note ? { note } : {}) });
       }
       if (url.pathname.startsWith("/api/artifact/")) { const assetId = decodeURIComponent(url.pathname.slice("/api/artifact/".length)); const asset = manifest().assets.find((record) => record.assetId === assetId); const output = asset?.outputs?.png ? resolve(repoRoot, asset.outputs.png) : null; if (!asset || !output || !output.startsWith(`${repoRoot}${sep}`) || !existsSync(output)) return json({ error: "Local extracted image is unavailable. Run the artifact refresh first." }, 404); return new Response(Bun.file(output), { headers: { "Content-Type": contentType(output), "Cache-Control": "no-store" } }); }
       const requested = url.pathname === "/" ? "index.html" : url.pathname === "/action-cards" || url.pathname === "/action-cards/" ? "action-cards/index.html" : url.pathname === "/play" || url.pathname === "/play/" ? "play/index.html" : url.pathname.slice(1); const file = resolve(publicRoot, requested); if (!file.startsWith(publicRoot) || !existsSync(file)) return new Response("Not found", { status: 404 }); return new Response(Bun.file(file), { headers: { "Content-Type": contentType(file) } });

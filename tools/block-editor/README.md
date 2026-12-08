@@ -108,7 +108,8 @@ bun run test:play
   does not already exist and reports skipped/unavailable assets.
 
 The editor never writes `spec/data` itself. Each patch targets the data file
-the ingest recipe declares (`spec/ingest/<game>.recipe.json`). Apply a reviewed
+the owning content pack declares in `spec/data/<pack>/pack.json` (see
+**Content packs** below). Apply a reviewed
 patch with `bun tools/promote.ts apply <patch.json>` (try `--dry-run` first).
 It rejects stale, undeclared or schema-invalid patches and records provenance;
 see `DOCS/artifacts/ingestion.md`. Canonical status, source links,
@@ -116,11 +117,58 @@ asset links, and doc relations are finalized when reviewed changes land in
 `spec/data/`, `spec/provenance/`, `spec/assets/manifest.json`, and the
 generated `spec/knowledge/` outputs.
 
+## Content packs
+
+The editor reads the content packs (ADR-0028, `DOCS/content-packs.md`) instead
+of guessing a game from an asset-id prefix or a path convention (T-DATA-040).
+`tools/block-editor/packs.ts` holds the logic; the server serves it.
+
+- `GET /api/packs` returns `{packs: [{id, name, kind, rulesPrefix, targets:
+  {block?, actionCard?}}]}` in dependency load order (today `shared`,
+  `speedrunners`, `shadowraiders`). A target is `{path, declared}`: the file
+  the pack declares for `blocks` or `cards`, or, while the pack has not
+  declared that collection yet, the target its ingest recipe names
+  (`declared: false`). A recipe target that disagrees with a declared file is
+  an error. A pack registry error fails the request; run
+  `bun tools/packs.ts check`.
+- Every served asset (`/api/assets`, `/api/block-assets`,
+  `/api/action-card-assets`) carries `game`: its artifact's game in
+  `DOCS/artifacts/source-catalog.json`, which must be a pack. There is no
+  `sh-` prefix fallback; an uncatalogued artifact fails the request with the
+  asset and artifact named.
+- Both UIs group the source list by pack name and build the **Expansion**
+  select from the packs with a block (or action-card) target. A new draft
+  takes its expansion from the asset's `game`.
+- Single exports and the deck export write each pack's patch to its target.
+  The deck export runs over the packs with an action-card target and rejects a
+  card whose expansion is none of them. An export to an undeclared target
+  still succeeds for review, and its response carries a `note`, shown in the
+  status line, naming `bun tools/scaffold.ts pack-file <pack> <collection>`
+  (queue item `pack-file:<pack>/<collection>`): `tools/promote.ts apply`
+  refuses the patch until the pack declares the file. Today that is every
+  Shadowraiders block and card export.
+- Deck validation compares each grouped source asset's `game` with the card's
+  expansion (`Source asset … cannot be grouped into a <pack> deck: it belongs
+  to pack <game>.`).
+- Effect kinds stay global (`/api/effect-kinds`, from `spec/engine/ops.json`):
+  a pack composes the existing vocabulary and cannot add kinds.
+- `play.ts` is deliberately unchanged: its trace checksums hash literal file
+  lists. `play-files.test.ts` fails if the canonical list stops being exactly
+  the six Speedrunners files `spec/data/speedrunners/pack.json` declares, or the
+  frozen list stops being exactly the six provisional-v1 files the legacy
+  loader reads. Deriving the lists from packs is T-DATA-048, with a trace-format
+  bump.
+
 ## Tests
 
 ```powershell
 bun test
 ```
+
+`model.test.ts`, `packs.test.ts` (pack listing, targets, asset games) and
+`play-files.test.ts` (the checksum-list guard) run under `bun test`;
+`bun run test:play` runs the Playwright suite, including the pack-driven
+source groups and Expansion selects.
 
 See [the editor plan](../../DOCS/block-editor-plan.md) for the next phases,
 including richer space topology and resource-type plug-ins.
@@ -140,8 +188,10 @@ draft. Perceptual/OCR similarity can suggest physical copy groups, but only an
 author confirmation derives `copies` from source asset IDs. Deck checks catch
 duplicate IDs, cross-game groups, duplicate source ownership, missing
 provenance, unresolved review data, and unconfirmed groups before the editor
-exports one review patch/report per expansion. Shadowraiders retains explicit
-`targetAbsent` handling until its canonical target exists. Existing v1 block
+exports one review patch/report per expansion pack. Shadowraiders retains explicit
+`targetAbsent` handling until its canonical target exists; its pack does not
+declare `cards` yet, so each Shadowraiders deck output carries the `pack-file`
+note and promote refuses it until then. Existing v1 block
 sessions are accepted and saved as v4 data-editor sessions.
 The action-card editor also shows the shared coverage map so the authored
 `ActionCardRecord` contract and the current `/play/` runtime subset are visible
@@ -158,7 +208,8 @@ bun tools/block-editor/server.ts
 - Block layout editor: `http://localhost:4173/`
 - Action-card editor: `http://localhost:4173/action-cards/`
 
-The block editor receives only `kind: "block"` manifest entries and retains the
+The block editor receives only `kind: "block"` manifest entries, each with its
+catalog `game`, and retains the
 2-3-2 seven-hex placement tools. The action-card editor receives only
 `kind: "action-card"` entries. It records a physical-copy group as explicit
 asset IDs, derives `copies` from that group, stores source transcription only
