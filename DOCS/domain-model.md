@@ -271,6 +271,17 @@ eligibility for that descriptor (T-DATA-006). The reserve a placement must fund
 is that op's bonus demand. Shared vectors in `spec/engine/ops.json` pin both
 answers for both mirrors. See "Effect operation catalog" below.
 
+The spec gate verifies content through the pack declarations (T-DATA-034,
+ADR-0028): each declared file against the schema its pack declares, and each
+mode of each playable pack on its **play set**, composed as the loaders will
+compose it. Per mode and play set it runs the block and control-card source
+rules (block `{use}` references expanded in the closure library), closes
+references (control-card subjects, space `threatId`, mission reward `pawnId`)
+within the play set, and, for a mode without `setup` steps, requires blocks,
+pawns and cards in play, exactly one central core and a starter pawn. Engine
+constraints that hold per `GameData` are checked per play set too. The
+validation manifest is derived from the declarations.
+
 Cross-cutting metadata does **not** belong in the runtime model by default.
 Source links, asset links, status labels, documentation links, and relation
 graphs now live in `spec/knowledge/`, which joins:

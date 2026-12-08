@@ -3,11 +3,15 @@
 // with it by their parity tests, and this module (called from
 // tools/validate-spec.ts) keeps it consistent with the schemas, spec/data, the
 // rule modules and the files it cites. Every check is pure over a file reader,
-// so tests can overlay edited files on the real repository.
+// so tests can overlay edited files on the real repository. spec/data is walked
+// through the content packs (ADR-0028, T-DATA-034): every pack-declared file plus
+// every extend result, each {use} resolved in the library of its pack's closure,
+// and the cross-record engine constraints checked per composed play set.
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts";
 import { expandBehaviourEntry, parseBehaviours, type Behaviour, type BehaviourLibrary, type BehaviourSurface } from "../impl/ts/src/data/behaviours.ts";
+import { materializeAllModes, packFiles, readPackData, readPackRegistry, type PackData, type PackRegistry } from "./pack-lib.ts";
 
 export const OPS_CATALOG_PATH = "spec/engine/ops.json";
 export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
@@ -21,12 +25,19 @@ export const VOCABULARY_EMBEDDINGS = [
 /** The ordered whole-block constructor validator lists each mirror runs for every block (T-DATA-007); both follow the catalog blockValidatorOrder (T-DATA-008). */
 export const BLOCK_VALIDATION_PATHS = { go: "impl/go/internal/engine/block_validation.go", ts: "impl/ts/src/engine/block-validation.ts" } as const;
 
-/** The shared behaviours library (T-DATA-012), expanded by both loaders, and the schema of one behaviour. */
+/** The shared pack's behaviours library (T-DATA-012), expanded by both loaders, and the schema of one behaviour.
+ *  Every pack may declare a behaviours file; this is the shared library pack's (tests use it). */
 export const BEHAVIOURS_PATH = "spec/data/shared/behaviours.json";
 export const BEHAVIOUR_SCHEMA_PATH = "spec/schema/behaviour.schema.json";
 
 /** Returns a repository file's text, or undefined when it does not exist. */
 export type FileReader = (path: string) => string | undefined;
+
+/** The repository this module lives in: the default pack registry when a caller passes none (tests overlay files
+ *  on it through a reader; the pack.json descriptors themselves come from disk). */
+const REPO_ROOT = resolve(import.meta.dir, "..");
+/** Pack kinds whose records the official op data lists name (ADR-0028). */
+const OFFICIAL_PACK_KINDS: ReadonlySet<string> = new Set(["base", "expansion", "promo"]);
 
 export function repoReader(root: string): FileReader {
   return (path) => {
@@ -87,7 +98,7 @@ function registeredRuleIds(read: FileReader): Set<string> {
   if (registry === undefined) return ids;
   for (const document of (JSON.parse(registry) as { documents?: Array<{ path: string; class: string }> }).documents ?? []) {
     if (document.class !== "rule-module") continue;
-    for (const match of (read(document.path) ?? "").matchAll(/^## ((?:SR|SH)-[A-Z]+-\d{3})\s+—/gm)) ids.add(match[1]!);
+    for (const match of (read(document.path) ?? "").matchAll(/^## ([A-Z]{2,4}-[A-Z]+-\d{3})\s+—/gm)) ids.add(match[1]!);
   }
   return ids;
 }
@@ -184,39 +195,61 @@ function portErrors(read: FileReader, op: CatalogOp, catalog: Catalog, surfaces:
   return errors;
 }
 
+/** One spec/data record the op checks walk: a file record of a pack-declared file, or an extend result. `label`
+ *  starts each message (the file path, or `spec/data/<pack>/pack.json patches[<k>]`); `dataId` is the id an op's data
+ *  list must name, undefined when the record is exempt (ADR-0028: official packs' file records are listed by their
+ *  own id and an extend of an official record by its target id; homebrew file records, and extends of them, are
+ *  exempt). */
+interface DataRecord { pack: string; tree: Json; label: string; dataId: string | undefined }
+
+/** The records of one collection: each declared file's records in pack id order, then each pack's extend results. */
+function dataRecords(registry: PackRegistry, data: PackData, collection: "blocks" | "cards" | "pawns"): DataRecord[] {
+  const records: DataRecord[] = [];
+  for (const file of packFiles(registry, collection)) {
+    const official = OFFICIAL_PACK_KINDS.has(registry.packs.get(file.pack)!.kind);
+    for (const tree of data.records.get(file.pack)?.[collection] ?? []) if (isObject(tree)) records.push({ pack: file.pack, tree, label: file.path, dataId: official ? String(tree.id) : undefined });
+  }
+  for (const id of [...registry.packs.keys()].sort(compare)) {
+    for (const result of data.extends.get(id) ?? []) {
+      if (result.collection !== collection) continue;
+      // The target's owner decides: an extend of an official record is listed by the target id, an extend of a
+      // homebrew record (the patcher's own or another homebrew pack's) is exempt like the record it extends.
+      const owner = registry.packs.get(data.origins.get(result.target)?.pack ?? "");
+      const official = owner !== undefined && OFFICIAL_PACK_KINDS.has(owner.kind);
+      records.push({ pack: id, tree: result.tree, label: `spec/data/${id}/pack.json patches[${result.index}]`, dataId: official ? result.patch.target : undefined });
+    }
+  }
+  return records;
+}
+
 /** One effect authored on a legacy (Phase-5) surface in spec/data, with its kind removed. */
-interface SurfaceInstance { surface: string; kind: string; trigger?: string; record: string; where: string; params: Json }
+interface SurfaceInstance { surface: string; kind: string; trigger?: string; dataId: string | undefined; where: string; params: Json }
 
 /** The effects spec/data authors on the Phase-5 surfaces (T-DATA-010), so their bindings and planned ops can be checked like block and card effects. */
-function surfaceInstances(read: FileReader): SurfaceInstance[] {
+function surfaceInstances(registry: PackRegistry, data: PackData): SurfaceInstance[] {
   const instances: SurfaceInstance[] = [];
-  const add = (surface: string, effect: unknown, record: unknown, where: string): void => {
+  const add = (surface: string, effect: unknown, record: DataRecord, where: string): void => {
     if (!isObject(effect)) return;
     const { kind, ...params } = effect;
-    instances.push({ surface, kind: String(kind), trigger: typeof effect.trigger === "string" ? effect.trigger : undefined, record: String(record), where, params });
+    instances.push({ surface, kind: String(kind), trigger: typeof effect.trigger === "string" ? effect.trigger : undefined, dataId: record.dataId, where, params });
   };
-  const collection = (path: string, key: string): Json[] => {
-    const text = read(path);
-    const value = text === undefined ? undefined : (JSON.parse(text) as Json)[key];
-    return Array.isArray(value) ? value.filter(isObject) : [];
-  };
-  for (const expansion of ["speedrunners", "shadowraiders"]) {
-    const cards = `spec/data/${expansion}/action-cards.json`, pawns = `spec/data/${expansion}/pawns.json`, blocks = `spec/data/${expansion}/blocks.json`;
-    for (const card of collection(cards, "cards")) {
-      const attach = isObject(card.attach) ? card.attach : {};
-      (Array.isArray(attach.phaseEffects) ? attach.phaseEffects : []).forEach((effect, index) => add("attach-phase", effect, card.id, `${cards} card ${String(card.id)} attach.phaseEffects ${index}`));
-      add("elimination-prevention", attach.eliminationPrevention, card.id, `${cards} card ${String(card.id)} attach.eliminationPrevention`);
-      (Array.isArray(card.effects) ? card.effects : []).forEach((effect, index) => { if (isObject(effect) && effect.kind === "gain-target-control") add("card-attach", effect, card.id, `${cards} card ${String(card.id)} effect ${index}`); });
-    }
-    for (const pawn of collection(pawns, "pawns")) {
-      (Array.isArray(pawn.phaseEffects) ? pawn.phaseEffects : []).forEach((effect, index) => add("pawn-phase", effect, pawn.id, `${pawns} pawn ${String(pawn.id)} phaseEffects ${index}`));
-      add("control-marker", pawn.controlMarkerEffect, pawn.id, `${pawns} pawn ${String(pawn.id)} controlMarkerEffect`);
-    }
-    for (const block of collection(blocks, "blocks")) {
-      for (const space of Array.isArray(block.spaces) ? block.spaces.filter(isObject) : []) {
-        add("space-effect", space.effect, block.id, `${blocks} block ${String(block.id)} space ${String(space.id)} effect`);
-        add("space-modifier", space.modifier, block.id, `${blocks} block ${String(block.id)} space ${String(space.id)} modifier`);
-      }
+  for (const record of dataRecords(registry, data, "cards")) {
+    const card = record.tree, at = `${record.label} card ${String(card.id)}`;
+    const attach = isObject(card.attach) ? card.attach : {};
+    (Array.isArray(attach.phaseEffects) ? attach.phaseEffects : []).forEach((effect, index) => add("attach-phase", effect, record, `${at} attach.phaseEffects ${index}`));
+    add("elimination-prevention", attach.eliminationPrevention, record, `${at} attach.eliminationPrevention`);
+    (Array.isArray(card.effects) ? card.effects : []).forEach((effect, index) => { if (isObject(effect) && effect.kind === "gain-target-control") add("card-attach", effect, record, `${at} effect ${index}`); });
+  }
+  for (const record of dataRecords(registry, data, "pawns")) {
+    const pawn = record.tree, at = `${record.label} pawn ${String(pawn.id)}`;
+    (Array.isArray(pawn.phaseEffects) ? pawn.phaseEffects : []).forEach((effect, index) => add("pawn-phase", effect, record, `${at} phaseEffects ${index}`));
+    add("control-marker", pawn.controlMarkerEffect, record, `${at} controlMarkerEffect`);
+  }
+  for (const record of dataRecords(registry, data, "blocks")) {
+    const block = record.tree, at = `${record.label} block ${String(block.id)}`;
+    for (const space of Array.isArray(block.spaces) ? block.spaces.filter(isObject) : []) {
+      add("space-effect", space.effect, record, `${at} space ${String(space.id)} effect`);
+      add("space-modifier", space.modifier, record, `${at} space ${String(space.id)} modifier`);
     }
   }
   return instances;
@@ -267,7 +300,11 @@ function effectNodeShapeErrors(read: FileReader, node: Json): string[] {
 }
 
 /** Context for checking the vocabulary nodes spec/data authors (T-DATA-011). */
-interface NodeContext { read: FileReader; catalog: Catalog; ops: Map<string, CatalogOp>; surface: string; trigger: string | undefined; record: string; where: string }
+interface NodeContext {
+  read: FileReader; catalog: Catalog; ops: Map<string, CatalogOp>; surface: string; trigger: string | undefined;
+  /** The id the op's data list must name; undefined for a record the data lists exempt (ADR-0028: homebrew). */
+  record: string | undefined; where: string;
+}
 
 /**
  * Problems with one authored vocabulary node and its composer steps (T-DATA-011), as the engines'
@@ -278,7 +315,7 @@ interface NodeContext { read: FileReader; catalog: Catalog; ops: Map<string, Cat
  * schema (no 0/false/""), no trigger on a block slot node or a composer step, composer steps that never suspend
  * and, under a composer with selectors (for-each), are actor-scoped, an effect choice (`choice`, `optional`) on a
  * block only in the underControl slot (T-DATA-014), no primitive owned by a whole-block validator, and the op's
- * data list names the record.
+ * data list names the record (unless the record is exempt, ADR-0028).
  */
 export function nodeErrors(context: NodeContext, node: unknown, parent?: CatalogOp): string[] {
   const { read, catalog, ops, surface, trigger, record, where } = context;
@@ -316,7 +353,7 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
   if (op.class === "composer" && op.suspends === "pending-choice" && surface === "block" && trigger !== "underControl") errors.push(`${where} composer ${id} asks the source block's controller, so it belongs in the underControl slot`);
   for (const path of zeroValuePaths(params, "params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
   for (const error of schemaErrors(params, op.params)) errors.push(`${where} does not match op ${id} params: ${error}`);
-  if (!op.data.includes(record)) errors.push(`${where} uses op ${id}, whose data list omits ${record}`);
+  if (record !== undefined && !op.data.includes(record)) errors.push(`${where} uses op ${id}, whose data list omits ${record}`);
   if (op.class === "composer") {
     for (const name of op.nodeParams ?? []) {
       const steps = params[name];
@@ -332,13 +369,6 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
   for (const name of Object.keys(params)) if (!fields.has(name)) errors.push(`${where} op ${id} param ${name} is not a ${surface} descriptor field`);
   if (op.validator) errors.push(`${where} op ${id} is policed by a whole-block validator and cannot be authored as an effect node yet`);
   return errors;
-}
-
-/** The behaviours library through `read`; undefined when it is missing or malformed (behaviourErrors reports it). */
-function readBehaviours(read: FileReader): Map<string, Behaviour> | undefined {
-  const text = read(BEHAVIOURS_PATH);
-  if (text === undefined) return undefined;
-  try { return parseBehaviours(JSON.parse(text)); } catch { return undefined; }
 }
 
 /**
@@ -382,22 +412,28 @@ function sortedJson(value: unknown): unknown {
 }
 
 /**
- * Problems with the shared behaviours library (T-DATA-012), beyond its schema (validate-spec binds
- * behaviour.schema.json): the loaders' strict parse (unknown fields, unique ids); each with schema stays in the
- * schema-lib subset, is an object schema with additionalProperties false and requires only declared properties;
- * every {"$with"} names a declared with property and is the only key of its object; rules exist in a registered rule
- * module; and every example's with matches the with schema and expands, on each surface, to its `expands`, which
- * is a valid effect for that surface. Use sites in spec/data are checked by checkOpsCatalog.
+ * Problems with every pack's behaviours library (T-DATA-012; each pack-declared behaviours file, ADR-0028), beyond
+ * its schema (pack-lib's records phase binds the declared behaviour.schema.json): the loaders' strict parse (unknown
+ * fields, unique ids); each with schema stays in the schema-lib subset, is an object schema with additionalProperties
+ * false and requires only declared properties; every {"$with"} names a declared with property and is the only key of
+ * its object; rules exist in a registered rule module; and every example's with matches the with schema and expands,
+ * on each surface, to its `expands`, which is a valid effect for that surface. Ids unique across a closure and the
+ * homebrew rules are pack-lib's; use sites in spec/data are checked by checkOpsCatalog.
  */
-export function behaviourErrors(read: FileReader): string[] {
-  const text = read(BEHAVIOURS_PATH);
-  if (text === undefined) return [`missing ${BEHAVIOURS_PATH}`];
-  let library: Map<string, Behaviour>;
-  try { library = parseBehaviours(JSON.parse(text)); } catch (error) { return [`${BEHAVIOURS_PATH}: ${(error as Error).message}`]; }
-  const errors: string[] = [];
+export function behaviourErrors(read: FileReader, registry: PackRegistry = readPackRegistry(REPO_ROOT)): string[] {
   const ruleIds = registeredRuleIds(read);
+  return packFiles(registry, "behaviours").flatMap((file) => libraryErrors(read, file.path, ruleIds));
+}
+
+/** behaviourErrors for one behaviours file. */
+function libraryErrors(read: FileReader, path: string, ruleIds: ReadonlySet<string>): string[] {
+  const text = read(path);
+  if (text === undefined) return [`missing ${path}`];
+  let library: Map<string, Behaviour>;
+  try { library = parseBehaviours(JSON.parse(text)); } catch (error) { return [`${path}: ${(error as Error).message}`]; }
+  const errors: string[] = [];
   for (const behaviour of library.values()) {
-    const where = `${BEHAVIOURS_PATH}: behaviour ${behaviour.id}`;
+    const where = `${path}: behaviour ${behaviour.id}`;
     const schema = isObject(behaviour.with) ? behaviour.with : {};
     for (const error of subsetKeywordErrors(schema, "with")) errors.push(`${where} ${error}`);
     if (schema.type !== "object" || schema.additionalProperties !== false) errors.push(`${where} with must be an object schema with additionalProperties false`);
@@ -430,8 +466,10 @@ export function surfaceKinds(catalog: { bindings: Array<{ surface: string; kind:
   return catalog.bindings.filter((binding) => binding.surface === surface).map((binding) => binding.kind);
 }
 
-/** Every problem with the catalog as seen through `read`; empty when it is consistent. */
-export function checkOpsCatalog(read: FileReader): string[] {
+/** Every problem with the catalog as seen through `read`; empty when it is consistent. spec/data is walked through
+ *  `registry`, the pack descriptors (default: this repository's), with each declared file read through `read`, so
+ *  tests overlay edited data files on the real repository. */
+export function checkOpsCatalog(read: FileReader, registry: PackRegistry = readPackRegistry(REPO_ROOT)): string[] {
   const text = read(OPS_CATALOG_PATH);
   if (text === undefined) return [`missing ${OPS_CATALOG_PATH}`];
   let raw: unknown;
@@ -587,99 +625,107 @@ export function checkOpsCatalog(read: FileReader): string[] {
     }
   }
 
-  // {use} references in spec/data are expanded as the loaders expand them, then checked like authored effects.
-  const behaviours = readBehaviours(read) ?? new Map<string, Behaviour>();
+  // {use} references in spec/data are expanded as the loaders expand them, each in the behaviour library of the
+  // dependency closure of the record's pack (ADR-0028), then checked like authored effects. spec/data is every
+  // pack-declared file plus every extend result (T-DATA-034).
+  const data = readPackData(read, registry);
+  const libraryOf = (pack: string): BehaviourLibrary => data.libraries.get(pack) ?? new Map<string, Behaviour>();
+  const omits = (record: DataRecord, op: CatalogOp): boolean => record.dataId !== undefined && !op.data.includes(record.dataId);
 
   // Every block effect in spec/data is typed (the engines reject string-form ids outside the
   // provisional-v1 fixture, T-DATA-009), bound on its slot and matches its op's params.
   const bindings = new Map(catalog.bindings.map((binding) => [bindingKey(binding), binding]));
-  // Block underControl nodes that suspend and card effects on on-icebreak: both engines reject the pair (T-DATA-014),
-  // checked once every block and card file is read.
-  const suspendingUnderControl: Array<{ where: string; op: CatalogOp }> = [];
-  const onIcebreak: string[] = [];
-  for (const expansion of ["speedrunners", "shadowraiders"]) {
-    const path = `spec/data/${expansion}/blocks.json`;
-    const blocksText = read(path);
-    if (blocksText === undefined) continue;
-    for (const block of ((JSON.parse(blocksText) as { blocks?: Json[] }).blocks ?? [])) {
-      const effects = isObject(block.effects) ? block.effects : {};
-      for (const [trigger, authored] of Object.entries(effects)) {
-        const where = `${path} block ${String(block.id)} ${trigger}`;
-        if (typeof authored === "string") { fail(`${where} is a legacy string-form effect id, rejected outside the provisional-v1 fixture`); continue; }
-        const site = useSite(behaviours, authored, "block", where);
-        for (const error of site.errors) fail(error);
-        const effect = site.effect;
-        if (!isObject(effect)) continue;
-        if ("op" in effect) {
-          const op = ops.get(String(effect.op));
-          if (op && op.suspends !== "never" && trigger === "underControl") suspendingUnderControl.push({ where, op });
-          for (const error of nodeErrors({ read, catalog, ops, surface: "block", trigger, record: String(block.id), where }, effect)) fail(error);
-          continue;
-        }
-        const binding = bindings.get(`block/${String(effect.kind)}`);
-        if (!binding) { fail(`${where} effect kind ${String(effect.kind)} has no block binding`); continue; }
-        if (!binding.triggers.includes(trigger)) fail(`${where} effect kind ${binding.kind} is not bound on ${trigger}`);
-        const op = binding.disposition === "op" && binding.op ? ops.get(binding.op) : undefined;
-        if (!op) { fail(`${where} effect kind ${binding.kind} is ${binding.disposition}, not dispatched to an op`); continue; }
-        const { kind: _kind, ...params } = effect;
-        for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
-        if (!op.data.includes(String(block.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(block.id)}`);
+  // Block underControl nodes that suspend and card effects on on-icebreak: both engines reject the pair (T-DATA-014)
+  // within one GameData, so the pair is checked per composed play set once every block and card is read.
+  const suspendingUnderControl: Array<{ pack: string; where: string; op: CatalogOp }> = [];
+  const onIcebreak: Array<{ pack: string; card: string }> = [];
+  for (const record of dataRecords(registry, data, "blocks")) {
+    const block = record.tree;
+    const effects = isObject(block.effects) ? block.effects : {};
+    for (const [trigger, authored] of Object.entries(effects)) {
+      const where = `${record.label} block ${String(block.id)} ${trigger}`;
+      if (typeof authored === "string") { fail(`${where} is a legacy string-form effect id, rejected outside the provisional-v1 fixture`); continue; }
+      const site = useSite(libraryOf(record.pack), authored, "block", where);
+      for (const error of site.errors) fail(error);
+      const effect = site.effect;
+      if (!isObject(effect)) continue;
+      if ("op" in effect) {
+        const op = ops.get(String(effect.op));
+        if (op && op.suspends !== "never" && trigger === "underControl") suspendingUnderControl.push({ pack: record.pack, where, op });
+        for (const error of nodeErrors({ read, catalog, ops, surface: "block", trigger, record: record.dataId, where }, effect)) fail(error);
+        continue;
       }
+      const binding = bindings.get(`block/${String(effect.kind)}`);
+      if (!binding) { fail(`${where} effect kind ${String(effect.kind)} has no block binding`); continue; }
+      if (!binding.triggers.includes(trigger)) fail(`${where} effect kind ${binding.kind} is not bound on ${trigger}`);
+      const op = binding.disposition === "op" && binding.op ? ops.get(binding.op) : undefined;
+      if (!op) { fail(`${where} effect kind ${binding.kind} is ${binding.disposition}, not dispatched to an op`); continue; }
+      const { kind: _kind, ...params } = effect;
+      for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
+      if (omits(record, op)) fail(`${where} uses op ${op.id}, whose data list omits ${String(record.dataId)}`);
     }
   }
 
   // Every card effect in spec/data is bound on its trigger (absent: the surface default) and is
   // either delegated to its owning engine path or matches its op's params.
   const cardSurface = surfaces.get("card");
-  for (const expansion of ["speedrunners", "shadowraiders"]) {
-    const path = `spec/data/${expansion}/action-cards.json`;
-    const cardsText = cardSurface ? read(path) : undefined;
-    if (cardsText === undefined) continue;
-    for (const card of ((JSON.parse(cardsText) as { cards?: Json[] }).cards ?? [])) {
-      // Each effect's trigger, and the suspending node ops: a suspending node (an effect choice, T-DATA-014) must be
-      // its trigger's last effect, as both engines enforce (no continuation stack yet, T-DATA-024).
-      const triggers: Array<string | undefined> = [];
-      const suspending: Array<{ index: number; where: string; op: CatalogOp; trigger: string | undefined }> = [];
-      for (const [index, authored] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
-        const where = `${path} card ${String(card.id)} effect ${index}`;
-        const site = useSite(behaviours, authored, "card", where);
-        for (const error of site.errors) fail(error);
-        const effect = site.effect;
-        if (!isObject(effect)) continue;
-        triggers[index] = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
-        if (triggers[index] === "on-icebreak") onIcebreak.push(String(card.id));
-        if ("op" in effect) {
-          const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
-          const op = ops.get(String(effect.op));
-          if (op && op.suspends !== "never") suspending.push({ index, where, op, trigger });
-          for (const error of nodeErrors({ read, catalog, ops, surface: "card", trigger, record: String(card.id), where }, effect)) fail(error);
-          continue;
-        }
-        const binding = bindings.get(`card/${String(effect.kind)}`);
-        if (!binding) { fail(`${where} kind ${String(effect.kind)} has no card binding`); continue; }
+  for (const record of cardSurface ? dataRecords(registry, data, "cards") : []) {
+    const card = record.tree;
+    // Each effect's trigger, and the suspending node ops: a suspending node (an effect choice, T-DATA-014) must be
+    // its trigger's last effect, as both engines enforce (no continuation stack yet, T-DATA-024).
+    const triggers: Array<string | undefined> = [];
+    const suspending: Array<{ index: number; where: string; op: CatalogOp; trigger: string | undefined }> = [];
+    for (const [index, authored] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
+      const where = `${record.label} card ${String(card.id)} effect ${index}`;
+      const site = useSite(libraryOf(record.pack), authored, "card", where);
+      for (const error of site.errors) fail(error);
+      const effect = site.effect;
+      if (!isObject(effect)) continue;
+      triggers[index] = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
+      if (triggers[index] === "on-icebreak") onIcebreak.push({ pack: record.pack, card: String(card.id) });
+      if ("op" in effect) {
         const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
-        if (trigger === undefined || !binding.triggers.includes(trigger)) fail(`${where} kind ${binding.kind} is not bound on ${String(trigger)}`);
-        if (binding.disposition === "delegated") continue;
-        const op = binding.disposition === "op" && binding.op ? ops.get(binding.op) : undefined;
-        if (!op) { fail(`${where} kind ${binding.kind} is ${binding.disposition}, not dispatched to an op`); continue; }
-        const { kind: _kind, ...params } = effect;
-        for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
-        if (!op.data.includes(String(card.id))) fail(`${where} uses op ${op.id}, whose data list omits ${String(card.id)}`);
+        const op = ops.get(String(effect.op));
+        if (op && op.suspends !== "never") suspending.push({ index, where, op, trigger });
+        for (const error of nodeErrors({ read, catalog, ops, surface: "card", trigger, record: record.dataId, where }, effect)) fail(error);
+        continue;
       }
-      for (const { index, where, op, trigger } of suspending) {
-        if (triggers.slice(index + 1).includes(trigger)) fail(`${where} op ${op.id} suspends (${op.suspends}), so it must be the last effect for trigger ${String(trigger)} (no continuation stack yet, T-DATA-024)`);
-      }
+      const binding = bindings.get(`card/${String(effect.kind)}`);
+      if (!binding) { fail(`${where} kind ${String(effect.kind)} has no card binding`); continue; }
+      const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
+      if (trigger === undefined || !binding.triggers.includes(trigger)) fail(`${where} kind ${binding.kind} is not bound on ${String(trigger)}`);
+      if (binding.disposition === "delegated") continue;
+      const op = binding.disposition === "op" && binding.op ? ops.get(binding.op) : undefined;
+      if (!op) { fail(`${where} kind ${binding.kind} is ${binding.disposition}, not dispatched to an op`); continue; }
+      const { kind: _kind, ...params } = effect;
+      for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
+      if (omits(record, op)) fail(`${where} uses op ${op.id}, whose data list omits ${String(record.dataId)}`);
+    }
+    for (const { index, where, op, trigger } of suspending) {
+      if (triggers.slice(index + 1).includes(trigger)) fail(`${where} op ${op.id} suspends (${op.suspends}), so it must be the last effect for trigger ${String(trigger)} (no continuation stack yet, T-DATA-024)`);
     }
   }
   // A successful Icebreak resolves the block's underControl effect before the card's on-icebreak effects, so a
-  // suspending underControl node cannot coexist with any on-icebreak card effect (no continuation stack yet, T-DATA-024).
-  for (const { where, op } of suspendingUnderControl) {
-    if (onIcebreak.length) fail(`${where} op ${op.id} suspends (${op.suspends}), so no card may have an on-icebreak effect (card ${onIcebreak[0]} resolves one after it; no continuation stack yet, T-DATA-024)`);
+  // suspending underControl node cannot coexist with any on-icebreak card effect in one play set (no continuation
+  // stack yet, T-DATA-024). Every record of a play pack is in play, so membership is the record's pack; a mode that
+  // does not compose is reported by pack-lib's materialization phase.
+  if (suspendingUnderControl.length && onIcebreak.length) {
+    const reported = new Set<string>();
+    for (const { composition } of [...materializeAllModes(data, registry).modes.values()]) {
+      const playing = new Set(composition.playPacks);
+      const card = onIcebreak.find((entry) => playing.has(entry.pack));
+      if (!card) continue;
+      for (const { pack, where, op } of suspendingUnderControl) {
+        if (!playing.has(pack)) continue;
+        const message = `${where} op ${op.id} suspends (${op.suspends}), so no card may have an on-icebreak effect (card ${card.card} resolves one after it; no continuation stack yet, T-DATA-024)`;
+        if (!reported.has(message)) { reported.add(message); fail(message); }
+      }
+    }
   }
 
   // Every spec/data effect on a catalogued Phase-5 surface is bound (on its authored trigger, when it has one)
   // and, when its binding names an op (planned for a legacy port), matches that op's params and data list.
-  for (const instance of surfaceInstances(read)) {
+  for (const instance of surfaceInstances(registry, data)) {
     if (!surfaces.has(instance.surface)) continue;
     const binding = bindings.get(`${instance.surface}/${instance.kind}`);
     if (!binding) { fail(`${instance.where} kind ${instance.kind} has no ${instance.surface} binding`); continue; }
@@ -687,13 +733,13 @@ export function checkOpsCatalog(read: FileReader): string[] {
     const op = binding.op === undefined ? undefined : ops.get(binding.op);
     if (!op) continue;
     for (const error of schemaErrors(instance.params, op.params)) fail(`${instance.where} does not match op ${op.id} params: ${error}`);
-    if (!op.data.includes(instance.record)) fail(`${instance.where} uses op ${op.id}, whose data list omits ${instance.record}`);
+    if (instance.dataId !== undefined && !op.data.includes(instance.dataId)) fail(`${instance.where} uses op ${op.id}, whose data list omits ${instance.dataId}`);
   }
   return errors;
 }
 
 /** The catalog problems in the repository at `root` (tools/validate-spec.ts). */
-export function opsCatalogErrors(root: string): string[] {
+export function opsCatalogErrors(root: string, registry: PackRegistry = readPackRegistry(root)): string[] {
   const read = repoReader(root);
-  return [...checkOpsCatalog(read), ...vocabularyErrors(read)];
+  return [...checkOpsCatalog(read, registry), ...vocabularyErrors(read)];
 }

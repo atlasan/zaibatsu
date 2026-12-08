@@ -28,11 +28,18 @@ The content-pack wave lands in slices (T-DATA-031…042 in
 - **Landed (T-DATA-033):** the pure composition core in both mirrors (Go
   `ComposePacks`, TS `composePacks`, and the RFC 7396 `mergePatch`): duplicate
   ids, `extend`, mode selection and the play set, with the messages below and
-  the shared vectors in `golden/pack-composition.json`. Nothing calls it yet.
+  the shared vectors in `golden/pack-composition.json`. The loaders do not call
+  it yet; pack-lib's materialization phase does (T-DATA-034).
+- **Landed (T-DATA-034):** validate-spec and ops-lib are pack-driven. Every
+  declared file is checked against its declared schema, and every mode of every
+  playable pack is composed and checked on its play set (record and
+  materialization checks below). ops-lib walks every declared file plus every
+  extend result, resolving each `{use}` in the library of the record's pack
+  closure. The validation manifest is derived from the pack declarations
+  (`manifestEntries(…, 1)` reproduces the v1 manifest byte-for-byte), and a
+  recipe target must be the file its pack declares.
 - **Not yet:** the loaders do not read pack.json or compose packs, and the
-  validation manifest is still v1 (T-DATA-035, T-DATA-036). The remaining
-  record and materialization checks are specified below but not enforced yet
-  (T-DATA-034).
+  validation manifest is still v1 (T-DATA-035, T-DATA-036).
   Knowledge, docs and queue tools still hard-code the two games (T-DATA-037).
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 
@@ -115,7 +122,19 @@ whose `files` keys equal `data/<id>/<path>` of the declared files and whose
   sets `expansion` to the patching pack when the target has that key. The new
   record belongs to the patching pack and is in play only when that pack is.
   Replacing an effect through `set` must null every target key it does not
-  restate, and a `{use}` reference is valid only where the loaders expand one.
+  restate, and a `{use}` reference is valid only where the loaders expand one
+  (block slots and card effects). Arrays replace whole, so changing one step of
+  a composer's `params.steps` or one entry of `cards[].effects` restates the
+  whole array; this also changes the paths effect choices use to address
+  composer children (T-DATA-014), which matters only for homebrew traces.
+- **Effect vocabulary and op data lists.** `spec/engine/ops.json` is official
+  and global: a pack composes the existing ops, bindings, predicates and
+  surfaces but cannot add any. Each op's `data` list names the official records
+  that use it: a file record of a base, expansion or promo pack by its own id,
+  and an extend of such a record by its **target** id. Homebrew file records,
+  and extends of them (by their own pack or another homebrew pack), are exempt
+  from the data list and get every other node, binding and parameter check; the
+  owner of the target decides, not the patching pack.
 - **Central core.** "Exactly one central core" holds per load; modes with
   `setup` steps (Outbreak, Total War, …) wait for T-PLAY-002.
 
@@ -203,7 +222,32 @@ Every message starts with the file to change and ends with the fix.
 ### Record checks (`tools/pack-lib.ts` phase "records", from validate-spec)
 
 T-DATA-032 starts the record phase with the pack-identity rules that replace the
-closed game enums; T-DATA-034 adds the schema, id and reference rules.
+closed game enums; T-DATA-034 adds the schema, id, homebrew, inventory and card
+rules (the id, layout and card messages keep validate-spec's former
+`<pack>/<file>` labels).
+
+- `<id>/<file>: <schema message>` against the schema the file declares
+  (`spec/data/<id>/<file>: declared schema <s> is missing or not valid JSON; …`
+  when it cannot be read; `… cannot parse: …; fix the JSON` for a broken file).
+- `<id>/<file> has invalid or duplicate record id <rid>` and
+  `<id>/<file> block <rid> must use a layout declared in spec/data/block-layouts.json`.
+- `spec/data/<id>/<file>: <kind> <rid> is also declared in <other file>; official ids are unique per collection across packs (ADR-0028), rename one`
+  (extend ids count, as `spec/data/<id>/pack.json patch <pid>`), and
+  `mode <m> is also declared in <other file>; mode ids are unique across all packs, rename one`.
+- Homebrew: `<kind> <rid> must start with "<id>-"; …`, `<kind> <rid> must set "provisional": true; …`,
+  `behaviour <b> may not cite rules; …`, `patch <pid> must start with "<id>-"; …`.
+- Inventory: `mode <m> has sourceId "<s>", which is not a mode in spec/inventory.json; fix sourceId`,
+  `spec/inventory.json: mode <m> is played by no pack mode; …` / `… is claimed by several pack modes (…); …`,
+  `spec/data/<id>/pack.json: product <p> is not a product in spec/inventory.json; …` /
+  `… belongs to game <g> in spec/inventory.json, not pack <id>; …`, and
+  `spec/inventory.json: product <p> has game <g>, which is not a pack; …`.
+- Cards, with `{use}` references expanded in the closure library (moved from
+  validate-spec unchanged): `<id>/<file> card <c> target-class restrictions require a pawn or enemy attachment`,
+  `… has incompatible printed Delete fields`, `… hand visibility requires a pawn attachment`,
+  `… movement restrictions require a pawn attachment`,
+  `… has unsupported attachment control timing/target/cost`.
+- Block slots: `<id>/<file>: <block>: unknown behaviour "<b>" at blocks[<i>].effects.<slot>` (and the
+  other expansion messages of ADR-0027).
 
 - `spec/data/<id>/<file>: <kind> <rid> has expansion "<x>", but pack <id> declares it; set expansion to "<id>" or move the record to pack <x>`.
 - `spec/data/<id>/<file>: <kind> <rid> has expansion "<x>", which is not a pack; set expansion to "<id>", the pack that declares it`.
@@ -211,7 +255,63 @@ closed game enums; T-DATA-034 adds the schema, id and reference rules.
   `mode <m> plays library pack <p>; a library is never in a play set, …` and
   `mode <m> plays pack <p>, which is outside the dependsOn closure of pack <id>; add it to dependsOn … or remove it from expansions`.
 
-Elsewhere: validate-spec reports `knowledge entry <e> has invalid expansion <x>; it must be a pack id under spec/data/`,
+### Materialization checks (`tools/pack-lib.ts` phase "materialization", from validate-spec)
+
+Every mode of every non-library pack is composed with `composePacks`, its owning
+pack as load root (`materializeAllModes`; a pack without modes is composed only
+to surface its patch errors). Packs are composed in registry-wide dependency
+order. Each message is reported once, however many modes reach it; a dangling
+reference names every mode that reaches it. While a mode does not compose, its
+play-set checks (source rules, references, executable-mode rules and ops-lib's
+icebreak constraint) are skipped; the composition error stands in for them.
+
+- `spec/data/<id>/pack.json: mode <m> does not compose: <composition message>; …`
+  (`pack does not compose: …` for a pack without modes). The message is reported
+  by the lowest pack that reaches it, against the pack.json of the pack it blames
+  (the patching pack, or the pack holding a record without an id or a duplicate
+  id); when that is not the load root it reads `mode <m> of pack <root> does not compose: …`.
+- Every extend result, built as the composer builds it: `pack <P> patch <pid> builds <kind> <pid> where <schema message> (<schema>); fix set`,
+  `… without "provisional": true; …` (homebrew),
+  `pack <P> patch <pid>: set at <site> must null <keys> to replace the effect`,
+  `pack <P> patch <pid>: set has a {use} behaviour reference at <path>; …`,
+  behaviour expansion errors at `patches[<k>].set.…`, the layout rule and the card rules
+  (labelled `<P>/pack.json`).
+- On each play set, with block `{use}` references expanded: the block and control-card
+  source rules (`tools/validate-blocks.ts`; formerly Speedrunners only), and closed
+  references: `control card <c> subject <kind> <id> is not in the play set of mode <m> (packs …); …`
+  (`… is not in the play sets of modes <m> (packs …), <m2> (packs …); …` when several modes reach it),
+  `block <b> space <s> threatId <t> is not in …`, `mission <m> reward pawnId <p> is not in …`.
+- A mode without `setup` steps is executable: `mode <m> (packs …) has no setup steps, so it must be executable, but no played pack declares <collection>; …`,
+  `… must put exactly one isCentralCore block in play, not <n>; …` and
+  `… needs a starter pawn (isStarter) in play; …`.
+
+### Op catalog checks over packs (`tools/ops-lib.ts`, from validate-spec)
+
+ops-lib checks the effects of every declared `blocks`, `pawns` and `cards` file
+and every extend result. Labels are the file path, or
+`spec/data/<P>/pack.json patches[<k>]` for an extend result. Each `{use}` resolves
+in the behaviour library of the record's pack closure. The "suspending
+underControl node vs any on-icebreak card" constraint is checked per composed
+play set, because the engines reject the pair per `GameData`. `behaviourErrors`
+checks every pack's behaviours file under its own path.
+
+### Validation manifest and recipe targets (validate-spec)
+
+- `manifestEntries(root, registry, 1)` writes the v1 manifest: one `expansion`
+  entry per non-library pack with its own declared files and schemas, the files
+  of the library packs in its closure, and `spec/data/block-layouts.json` with its
+  schema when the pack declares blocks. An entry is written only when every file
+  it lists exists. Version 2 (closures keyed by `pack`) is written from T-DATA-036.
+- Recipe targets (`recipeTargetErrors`; each distinct target once, however many
+  profiles name it; a recipe game that is not a pack and an undeclared target that
+  does not exist yet are skipped):
+  `spec/ingest/<g>.recipe.json target <path> (<schema>) differs from the <collection> file pack <g> declares, …; make the recipe target and spec/data/<g>/pack.json agree`,
+  and `spec/ingest/<g>.recipe.json target <path> exists but pack <g> does not declare its <collection> file; declare it in spec/data/<g>/pack.json before importing records …`
+  (validate-spec still schema-checks such a file).
+
+### Elsewhere
+
+validate-spec reports `knowledge entry <e> has invalid expansion <x>; it must be a pack id under spec/data/`,
 and `bun tools/work-queue.ts --check` reports
 `tasks/queue.json: $.items[<i>] (<item id>) has game <g>, which is not a content pack; …`.
 

@@ -229,6 +229,18 @@ composition cases (duplicates across and within packs, records without an id,
 default, explicit and unknown modes, play sets, the legacy root, and `extend`),
 asserted with identical id lists, whole trees and error strings.
 
+Validation is pack-driven (T-DATA-034) and shared, not mirrored: `tools/pack-lib.ts`
+runs the record phase (every declared file against its declared schema, ids,
+layouts, homebrew prefixes and provisional flags, mode sources, products, card
+attach rules) and the materialization phase (every mode of every playable pack
+composed with the TS `composePacks`, then the source rules, closed references and
+executable-mode rules on its play set, and every extend result checked like a
+record); `tools/ops-lib.ts` walks every declared file and extend result, resolving
+each `{use}` in the library of the record's pack closure and checking the
+per-`GameData` engine constraints per play set. validate-spec derives the v1
+validation manifest from the declarations (`manifestEntries(…, 1)`), byte-identical
+to the hand-written list it replaces. No mirror reads any of it at runtime.
+
 ## Determinism contract
 
 Same seed + same action sequence ⇒ identical resulting `GameState` on both
@@ -967,3 +979,15 @@ The third content-pack slice adds the composition step that the loaders will run
 Tests: `TestPackCompositionVectors` (all 34 cases of `golden/pack-composition.json`: 5 load-order and 29 composition cases), `TestMergePatchFollowsRFC7396` (RFC 7396 Appendix A, inputs unmodified) and `TestComposePacksLeavesInputsUnchanged` (`internal/data/packs_test.go`), with the TS twins "pack composition vectors", "mergePatch follows RFC 7396" (plus a `"__proto__"` key staying data) and "composePacks leaves its inputs unchanged" (`src/data/packs.test.ts`).
 
 Only `golden/pack-composition.json` grows; every other golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical, and the validation manifest, knowledge and queue are unchanged. `rulesVersion` stays `source-v21`. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.
+
+## Pack-driven validation (T-DATA-034)
+
+The fourth content-pack slice moves the spec gate onto the pack declarations; it changes no loader, engine, data or generated file:
+- **validate-spec.** The hard-coded transcript list, the Speedrunners-only bonus loop, the id/layout/card loop over `spec/data/{speedrunners,shadowraiders}/*.json`, the behaviours id loop, the per-file schema bindings and the Speedrunners-only source checks are gone. In their place run pack-lib's "records" and "materialization" phases, the bonus check over every pack's `mode` and `modes` files, ops-lib and `behaviourErrors` over the registry, `manifestEntries(root, registry, 1)` for the manifest, and a recipe-target rule (pack-lib `recipeTargetErrors`): a target must equal the file its pack declares for that collection (an existing undeclared target asks to be declared in pack.json), each distinct target checked once.
+- **pack-lib records.** Declared schema per file (`collectionSchema`, `allowComment` for `mode`); id and layout rules and the card attach rules moved from validate-spec with their messages, the card rules now on `{use}`-expanded effects; registry-wide unique official ids per collection (extend ids included) and mode ids across all packs; homebrew `<id>-` prefixes, `provisional: true` and behaviours without `rules`; mode `sourceId` in the inventory and every inventory mode claimed by exactly one pack mode; products in the inventory with their game equal to the pack, and every product game a pack.
+- **pack-lib materialization.** `materialize`/`materializeAllModes` compose every mode of every non-library pack with its owner as root (a mode-less pack only for its patch errors) and report composition failures once. Every extend result is schema-checked, homebrew results must be provisional, a `set` that replaces an effect object must null the target keys it does not restate, and a `{use}` outside block slots and card effects is rejected. On each play set: `blockSourceErrors` (blocks expanded in the root's closure library) and `controlCardSourceErrors`, closed control-card subjects, space `threatId` and mission reward `pawnId`, and, for a mode without `setup` steps, blocks/pawns/cards in play, exactly one central core and a starter pawn. Messages are deduplicated.
+- **ops-lib.** `checkOpsCatalog(read, registry?)`, `behaviourErrors(read, registry?)` and `opsCatalogErrors(root, registry?)` take the pack registry (default: the repository's); data files are still read through the reader, so test overlays keep working. The three data walks (block slots, card effects, Phase-5 surfaces) iterate the declared files and extend results (label `spec/data/<P>/pack.json patches[<k>]`). Op `data` lists apply to official packs' file records by id and to extends of official records by target id; homebrew file records and extends of them are exempt (ADR-0028 point 14). The suspending-underControl / on-icebreak constraint is evaluated per composed play set. `registeredRuleIds` accepts any `[A-Z]{2,4}` rule prefix.
+
+Tests: `tools/pack-lib.test.ts` covers every new record and materialization rule on fixture repositories, the canonical registry (records and materialization clean, nine composed modes), `materialize`, `modeOwner`, composition-failure attribution, merged reference messages, `recipeTargetErrors`, and `manifestEntries` v1 (equal to the canonical manifest entries) and v2 (shared 4, speedrunners 18, shadowraiders 25 files; no effect schema, ops catalog or overrides file). `tools/ops-lib.test.ts` "spec/data is walked through the content packs" covers the homebrew data-list exemption, extends checked by target id (official targets) or exempt (homebrew targets), closure-scoped `{use}` resolution, per-pack behaviours files and the per-play-set icebreak constraint. `tools/validate-blocks.test.ts` is unchanged.
+
+The validation manifest, knowledge and queue are byte-identical; every golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are unchanged, and `rulesVersion` stays `source-v21`. Tools only, so no mirror test changes and no temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.

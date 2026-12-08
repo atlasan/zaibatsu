@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { BEHAVIOURS_PATH, behaviourErrors, BLOCK_VALIDATION_PATHS, checkOpsCatalog, EFFECT_SCHEMA_PATH, OPS_CATALOG_PATH, opsCatalogErrors, overlayReader, repoReader, subsetKeywordErrors, surfaceKinds, vocabularyErrors, zeroValuePaths } from "./ops-lib.ts";
+import { COLLECTION_SCHEMA, readPackRegistry, type PackRegistry } from "./pack-lib.ts";
+import type { Pack } from "../impl/ts/src/data/packs.ts";
 
 const root = resolve(import.meta.dir, "..");
 const base = repoReader(root);
@@ -507,5 +509,91 @@ test("ops catalog: spec/data {use} references expand like the loaders and are ch
   cards.cards.find((entry) => entry.id === "move-1")!.effects = [{ use: "controlled-pawn-arrives", with: { pawn: "cracker" } }];
   expect(errorsAfter(() => {}, { [cardsPath]: canonical(cards) })).toEqual([
     `${OPS_CATALOG_PATH}: behaviour "controlled-pawn-arrives" at ${cardsPath} card move-1 effect 0 does not apply to card effects`,
+  ]);
+});
+
+test("ops catalog: spec/data is walked through the content packs (T-DATA-034)", () => {
+  const blocksPath = "spec/data/speedrunners/blocks.json", cardsPath = "spec/data/speedrunners/action-cards.json";
+  /** The canonical registry plus homebrew pack brew (depending on speedrunners) with behaviours, cards and modes files. */
+  const withBrew = (): PackRegistry => {
+    const registry = readPackRegistry(root);
+    const file = (collection: "behaviours" | "cards" | "modes", path: string) => ({ path, schema: COLLECTION_SCHEMA[collection] });
+    registry.packs.set("brew", { packVersion: 1, id: "brew", name: "Brew", kind: "homebrew", dependsOn: ["speedrunners"], defaultMode: "brew-run", files: { behaviours: file("behaviours", "behaviours.json"), cards: file("cards", "action-cards.json"), modes: file("modes", "modes.json") } } satisfies Pack);
+    return registry;
+  };
+  const boost = { id: "brew-boost", summary: "Gain bonus counters.", surfaces: ["card"], with: { type: "object", additionalProperties: false, required: ["amount"], properties: { amount: { type: "integer", minimum: 1 } } }, effect: { kind: "gain-bonus", amount: { $with: "amount" } }, examples: [{ with: { amount: 2 }, expands: { kind: "gain-bonus", amount: 2 } }], provisional: true };
+  const brewFiles = (cards: unknown[], expansions: string[] = ["speedrunners", "brew"]): Record<string, string> => ({
+    "spec/data/brew/behaviours.json": canonical({ behaviours: [boost] }),
+    "spec/data/brew/action-cards.json": canonical({ cards }),
+    "spec/data/brew/modes.json": canonical({ modes: [{ id: "brew-run", expansions, provisional: true }] }),
+  });
+  const run = (registry: PackRegistry, files: Record<string, string>, edit: (catalog: Catalog) => void = () => {}): string[] => {
+    const catalog = JSON.parse(catalogText) as Catalog;
+    edit(catalog);
+    return checkOpsCatalog(overlayReader(base, { [OPS_CATALOG_PATH]: canonical(catalog), ...files }), registry);
+  };
+  const withCardEffects = (effects: unknown[]): Record<string, string> => {
+    const cards = JSON.parse(base(cardsPath)!) as { cards: Array<{ id: string; effects?: unknown[] }> };
+    cards.cards.find((entry) => entry.id === "move-1")!.effects = effects;
+    return { [cardsPath]: canonical(cards) };
+  };
+  const place = { op: "place-pawn", params: { target: "cracker" } };
+
+  // The canonical registry walks the canonical files exactly as before.
+  expect(checkOpsCatalog(base, readPackRegistry(root))).toEqual([]);
+
+  // Op data lists name official records only: a homebrew record is exempt, but every other check still applies.
+  expect(run(readPackRegistry(root), withCardEffects([place]))).toEqual([`${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 uses op place-pawn, whose data list omits move-1`]);
+  expect(run(withBrew(), brewFiles([{ id: "brew-drop", effects: [place] }]))).toEqual([]);
+  expect(run(withBrew(), brewFiles([{ id: "brew-drop", effects: [{ op: "place-pawn", params: { target: "cracker", amount: 0 } }] }]))).toEqual([
+    `${OPS_CATALOG_PATH}: spec/data/brew/action-cards.json card brew-drop effect 0 op place-pawn params.amount is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`,
+    `${OPS_CATALOG_PATH}: spec/data/brew/action-cards.json card brew-drop effect 0 does not match op place-pawn params: $.amount is not allowed`,
+  ]);
+
+  // An extend result is walked like a file record and named in data lists by its target id.
+  const extending = (set: Record<string, unknown>): PackRegistry => {
+    const registry = readPackRegistry(root);
+    registry.packs.get("speedrunners")!.patches = [{ op: "extend", collection: "blocks", target: "electromagnetic-pulse", id: "emp-mk2", set }];
+    return registry;
+  };
+  expect(run(extending({ name: "EMP Mk II" }), {})).toEqual([]);
+  expect(run(extending({ effects: { inCybernet: { kind: "gain-bonus-all-players", amount: 1, minimumControlledPawns: null } } }), {})).toEqual([
+    `${OPS_CATALOG_PATH}: spec/data/speedrunners/pack.json patches[0] block emp-mk2 inCybernet uses op gain-bonus-all-players, whose data list omits electromagnetic-pulse`,
+  ]);
+  // The target's owner decides: a homebrew extend of a homebrew record is exempt like the record it extends, while a
+  // homebrew extend of an official record is still named by its target id.
+  const brewExtending = (collection: "cards", target: string): PackRegistry => {
+    const registry = withBrew();
+    registry.packs.get("brew")!.patches = [{ op: "extend", collection, target, id: "brew-drop-2", set: { name: "Drop II" } }];
+    return registry;
+  };
+  expect(run(brewExtending("cards", "brew-drop"), brewFiles([{ id: "brew-drop", effects: [place] }]))).toEqual([]);
+  expect(run(brewExtending("cards", "move-1"), { ...brewFiles([]), ...withCardEffects([place]) })).toEqual([
+    `${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 uses op place-pawn, whose data list omits move-1`,
+    `${OPS_CATALOG_PATH}: spec/data/brew/pack.json patches[0] card brew-drop-2 effect 0 uses op place-pawn, whose data list omits move-1`,
+  ]);
+
+  // {use} resolves in the library of the record's pack closure: brew's behaviour is not available to Speedrunners.
+  expect(run(withBrew(), brewFiles([{ id: "brew-boosted", effects: [{ use: "brew-boost", with: { amount: 2 } }] }]))).toEqual([]);
+  expect(run(withBrew(), { ...brewFiles([]), ...withCardEffects([{ use: "brew-boost", with: { amount: 2 } }]) })).toEqual([
+    `${OPS_CATALOG_PATH}: unknown behaviour "brew-boost" at ${cardsPath} card move-1 effect 0`,
+  ]);
+  // Every pack's behaviours file is checked, under its own path.
+  const read = overlayReader(base, brewFiles([]));
+  expect(behaviourErrors(read, withBrew())).toEqual([]);
+  expect(behaviourErrors(overlayReader(read, { "spec/data/brew/behaviours.json": canonical({ behaviours: [{ ...boost, examples: [{ with: { amount: 2 }, expands: { kind: "gain-bonus", amount: 3 } }] }] }) }), withBrew())).toEqual([
+    'spec/data/brew/behaviours.json: behaviour brew-boost example 0 expands on card to {"amount":2,"kind":"gain-bonus"}, not its expands',
+  ]);
+
+  // The suspending-underControl / on-icebreak pair is an engine constraint of one GameData, so it is checked per
+  // composed play set: a homebrew on-icebreak card breaks only the modes that play it beside the block.
+  const choice = { op: "choice", params: { options: [place, { op: "area-attack" }] } };
+  const blocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
+  blocks.blocks.find((entry) => entry.id === "server-farm")!.effects = { underControl: choice };
+  const listData = (catalog: Catalog) => { for (const id of ["choice", "place-pawn", "area-attack"]) (op(catalog, id).data as string[]).push("server-farm"); };
+  const icebreak = [{ id: "brew-trap", effects: [{ kind: "gain-bonus", amount: 1, trigger: "on-icebreak" }] }];
+  expect(run(withBrew(), { [blocksPath]: canonical(blocks), ...brewFiles(icebreak, ["brew"]) }, listData)).toEqual([]);
+  expect(run(withBrew(), { [blocksPath]: canonical(blocks), ...brewFiles(icebreak) }, listData)).toEqual([
+    `${OPS_CATALOG_PATH}: ${blocksPath} block server-farm underControl op choice suspends (pending-choice), so no card may have an on-icebreak effect (card brew-trap resolves one after it; no continuation stack yet, T-DATA-024)`,
   ]);
 });

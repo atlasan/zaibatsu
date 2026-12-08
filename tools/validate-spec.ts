@@ -3,15 +3,12 @@ import {modeBonusSupplyErrors} from "./validate-bonus.ts";
 
 // Validates the tracked knowledge baseline without requiring ignored source PDFs.
 // Full source checksum verification remains tools/verify-artifacts.ts.
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks} from "./validate-blocks.ts";
-import {parseBehaviours,type Behaviour} from "../impl/ts/src/data/behaviours.ts";
 import { allowComment, collectionSchema, schemaErrors, type Schema } from "./schema-lib.ts";
-import { loadRecipes, recipeErrors } from "./ingest-lib.ts";
-import { packContext, packErrors, readPackRegistry } from "./pack-lib.ts";
-import { BEHAVIOUR_SCHEMA_PATH, BEHAVIOURS_PATH, behaviourErrors, opsCatalogErrors, repoReader } from "./ops-lib.ts";
+import { loadRecipes, recipeErrors, recipeFiles } from "./ingest-lib.ts";
+import { manifestEntries, packContext, packErrors, packFiles, readPackRegistry, recipeTargetErrors, type ManifestEntry } from "./pack-lib.ts";
+import { behaviourErrors, opsCatalogErrors, repoReader } from "./ops-lib.ts";
 
 type Json = Record<string, unknown>;
 const root = resolve(import.meta.dir, "..");
@@ -23,32 +20,17 @@ function readJson(path: string): Json {
   try { return JSON.parse(readFileSync(path, "utf8")) as Json; }
   catch (error) { fail(`cannot parse ${path}: ${(error as Error).message}`); return {}; }
 }
-function sha256File(path: string): string {
-  return createHash("sha256").update(readFileSync(path)).digest("hex");
-}
 function strings(value: unknown): string[] {
   return Array.isArray(value) && value.every((v) => typeof v === "string") ? value : [];
 }
 function validId(value: unknown): value is string { return typeof value === "string" && /^[a-z0-9-]+$/.test(value); }
-function isObject(value: unknown): value is Json { return typeof value === "object" && value !== null && !Array.isArray(value); }
 function rel(path: string): string { return relative(root, path).replaceAll("\\", "/"); }
-
-type ManifestEntry = { expansion: string; files: Array<{ path: string; sha256: string }> };
 
 const schemaValidated = new Set<string>();
 function validateFileAgainstSchema(path: string, schema: Schema, label: string): void {
   schemaValidated.add(rel(path));
   const data = readJson(path);
   for (const message of schemaErrors(data, schema)) fail(`${label}: ${message}`);
-}
-
-function buildValidationManifestEntry(expansion: string, files: string[]): ManifestEntry {
-  return {
-    expansion,
-    files: files
-      .map((path) => ({ path: rel(path), sha256: sha256File(path) }))
-      .sort((a, b) => a.path.localeCompare(b.path)),
-  };
 }
 
 function writeValidationManifest(entries: ManifestEntry[]): void {
@@ -67,35 +49,23 @@ const assetIds = new Set(strings((assetManifest.assets as Json[] | undefined)?.m
 const knowledgeTaxonomy = readJson(join(root, "spec/knowledge/taxonomy.json"));
 const knowledgeCatalog = readJson(join(root, "spec/knowledge/catalog.json"));
 const knowledgeRelations = readJson(join(root, "spec/knowledge/relations.json"));
-const blockSchema = readJson(join(root, "spec/schema/block.schema.json"));
-const pawnSchema = readJson(join(root, "spec/schema/pawn.schema.json"));
-const actionCardSchema = readJson(join(root, "spec/schema/action-card.schema.json"));
-const modeSchema = readJson(join(root, "spec/schema/mode.schema.json"));
-const controlCardSchema = readJson(join(root, "spec/schema/control-card.schema.json"));
-const threatSchema = readJson(join(root, "spec/schema/threat.schema.json"));
-const missionCardSchema = readJson(join(root, "spec/schema/mission-card.schema.json"));
-const behaviourSchema = readJson(join(root, BEHAVIOUR_SCHEMA_PATH));
 const inventory = readJson(join(root, "spec/inventory.json"));
-const transcriptPaths = [
-  "DOCS/rules/transcripts/README.md",
-  "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
-  "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
-  "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
-  "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
-  "DOCS/rules/transcripts/speedrunners-components.en.md",
-  "DOCS/rules/transcripts/speedrunners-components.es.md",
-  "DOCS/rules/transcripts/shadowraiders-components.en.md",
-  "DOCS/rules/transcripts/shadowraiders-components.es.md",
-];
-for (const path of transcriptPaths) {
-  if (!existsSync(join(root, path))) fail(`missing tracked transcript ${path}`);
-}
+// Each pack's rules.transcripts must exist (pack-lib structure phase); the transcripts README is tracked beside them.
+if (!existsSync(join(root, "DOCS/rules/transcripts/README.md"))) fail("missing tracked transcript DOCS/rules/transcripts/README.md");
 for (const message of recipeErrors(root)) fail(`ingest recipe: ${message}`);
-// Content packs (ADR-0028): every spec/data/<id>/ directory is a pack; registry and structure checks (T-DATA-031),
-// then the record pack-identity rules that replace the closed game enums (T-DATA-032).
+// Content packs (ADR-0028): every spec/data/<id>/ directory is a pack, and spec/data is validated through the pack
+// declarations (T-DATA-034): the registry and structure checks (T-DATA-031); the record phase (every declared file
+// against its declared schema, record ids and layouts, pack identity, homebrew rules, mode sources, products, card
+// attach rules); and the materialization phase (every mode of every playable pack composed, then the source rules,
+// references and executable-mode rules on its play set, and every extend result checked like a record).
 const packRegistry = readPackRegistry(root);
 const packCtx = packContext(root);
-for (const message of [...packRegistry.errors, ...packErrors(root, packRegistry, packCtx, "structure"), ...packErrors(root, packRegistry, packCtx, "records")]) fail(message);
+for (const message of [
+  ...packRegistry.errors,
+  ...packErrors(root, packRegistry, packCtx, "structure"),
+  ...packErrors(root, packRegistry, packCtx, "records"),
+  ...packErrors(root, packRegistry, packCtx, "materialization"),
+]) fail(message);
 const blockLayoutData = readJson(join(root, "spec/data/block-layouts.json"));
 validateFileAgainstSchema(join(root, "spec/data/block-layouts.json"), allowComment(readJson(join(root, "spec/schema/block-layout.schema.json"))), "block-layouts.json");
 // Layout registry: every block layout is self-consistent data the engines read directly.
@@ -156,7 +126,12 @@ for (const source of (externalCatalog.sources as Json[] | undefined) ?? []) {
   }
 
 }
-for(const file of ["spec/data/speedrunners/mode.json","spec/data/speedrunners/modes.json"]) {const loaded=readJson(join(root,file)),modes=(loaded.modes as Json[]|undefined)??[loaded];for(const mode of modes)for(const error of modeBonusSupplyErrors(mode,inventory.products as Json[]))fail(error);}
+// Bonus-counter supply against the sourced inventory, over every pack's mode and modes files.
+for (const file of [...packFiles(packRegistry, "mode"), ...packFiles(packRegistry, "modes")]) {
+  if (!existsSync(join(root, file.path))) continue; // the structure phase reports a missing declared file
+  const loaded = readJson(join(root, file.path)), modes = (loaded.modes as Json[] | undefined) ?? [loaded];
+  for (const mode of modes) for (const error of modeBonusSupplyErrors(mode, inventory.products as Json[])) fail(error);
+}
 if (inventory.inventoryVersion !== 1) fail("spec/inventory.json must declare inventoryVersion 1");
 const rights = inventory.rights as Json | undefined;
 const rightsEvidence = rights?.evidence as Json | undefined;
@@ -219,66 +194,9 @@ for (const document of (editorSession.documents as Json[] | undefined) ?? []) {
   if (typeof source?.assetId === "string" && !strings(block?.assetRefs).includes(source.assetId)) fail(`block editor document ${String(document.id)} must retain its selected asset reference`);
   if (!artifactIds.has(String(provenance?.primaryArtifactId)) || !Number.isInteger(provenance?.page) || typeof provenance?.locator !== "string") fail(`block editor document ${String(document.id)} lacks primary provenance`);
 }
-// Prevent the runtime seed from being misrepresented as source-verified content.
-for (const expansion of ["speedrunners", "shadowraiders"]) {
-  const dataDir = join(root, "spec/data", expansion);
-  if (!existsSync(dataDir)) { fail(`missing data directory for ${expansion}`); continue; }
-  for (const name of readdirSync(dataDir).filter((file) => file.endsWith(".json"))) {
-    const content = readJson(join(dataDir, name));
-    const groups = ["blocks", "pawns", "cards", "controlCards", "threats", "missions"];
-    for (const group of groups) {
-      const records = content[group];
-      if (!Array.isArray(records)) continue;
-      const ids = new Set<string>();
-      for (const record of records as Json[]) {
-        if (!validId(record.id) || ids.has(record.id)) fail(`${expansion}/${name} has invalid or duplicate record id ${String(record.id)}`);
-        if (group === "blocks" && !declaredLayoutIds.has(String(record.layoutId ?? "standard-seven-zone-2-3-2-pointy"))) fail(`${expansion}/${name} block ${String(record.id)} must use a layout declared in spec/data/block-layouts.json`);
-        if (group === "cards" && isObject(record.attach) && (record.attach.class !== undefined || record.attach.forbiddenClasses !== undefined) && !["pawn","enemy"].includes(String(record.attach.as))) fail(`${expansion}/${name} card ${String(record.id)} target-class restrictions require a pawn or enemy attachment`);
-        if(group==="cards" && isObject(record.attach) && record.attach.delete!==undefined) {
-          const attach=record.attach;
-          if(!["pawn","enemy"].includes(String(attach.as)) || strings(attach.grants).includes("delete") || (Array.isArray(attach.abilityUses) && attach.abilityUses.some(use=>isObject(use) && use.ability==="delete"))) fail(`${expansion}/${name} card ${String(record.id)} has incompatible printed Delete fields`);
-        }
-        if(group==="cards") {
-          const attach=isObject(record.attach)?record.attach:undefined;
-          if(attach?.controllerHand!==undefined && !["pawn","enemy"].includes(String(attach.as))) fail(`${expansion}/${name} card ${String(record.id)} hand visibility requires a pawn attachment`);
-          if(attach?.forbiddenDestinations!==undefined && !["pawn","enemy"].includes(String(attach.as))) fail(`${expansion}/${name} card ${String(record.id)} movement restrictions require a pawn attachment`);
-          const effects=Array.isArray(record.effects)?record.effects.filter(isObject):[];
-          if(effects.some(effect=>effect.kind==="gain-target-control") && (attach?.as!=="enemy" || (attach.cost!==undefined && attach.cost!==0) || effects.filter(effect=>effect.trigger==="on-attach").length!==1)) fail(`${expansion}/${name} card ${String(record.id)} has unsupported attachment control timing/target/cost`);
-        }
-        if (typeof record.id === "string") ids.add(record.id);
-      }
-    }
-  }
-}
-
-// The shared behaviours library (T-DATA-012) follows the same id rule as the expansion collections.
-{
-  const ids = new Set<string>();
-  for (const record of (readJson(join(root, BEHAVIOURS_PATH)).behaviours as Json[] | undefined) ?? []) {
-    if (!validId(record.id) || ids.has(record.id)) fail(`shared/behaviours.json has invalid or duplicate record id ${String(record.id)}`);
-    if (typeof record.id === "string") ids.add(record.id);
-  }
-}
-
-validateFileAgainstSchema(join(root, BEHAVIOURS_PATH), collectionSchema("behaviours", behaviourSchema), "shared/behaviours.json");
-validateFileAgainstSchema(join(root, "spec/data/speedrunners/blocks.json"), collectionSchema("blocks", blockSchema), "speedrunners/blocks.json");
-validateFileAgainstSchema(join(root, "spec/data/speedrunners/pawns.json"), collectionSchema("pawns", pawnSchema), "speedrunners/pawns.json");
-validateFileAgainstSchema(join(root, "spec/data/speedrunners/action-cards.json"), collectionSchema("cards", actionCardSchema), "speedrunners/action-cards.json");
-validateFileAgainstSchema(join(root, "spec/data/speedrunners/control-cards.json"), collectionSchema("controlCards", controlCardSchema), "speedrunners/control-cards.json");
-validateFileAgainstSchema(join(root, "spec/data/speedrunners/mode.json"), allowComment(modeSchema), "speedrunners/mode.json");
-validateFileAgainstSchema(join(root, "spec/data/speedrunners/modes.json"), collectionSchema("modes", modeSchema), "speedrunners/modes.json");
-validateFileAgainstSchema(join(root, "spec/data/shadowraiders/control-cards.json"), collectionSchema("controlCards", controlCardSchema), "shadowraiders/control-cards.json");
-validateFileAgainstSchema(join(root, "spec/data/shadowraiders/modes.json"), collectionSchema("modes", modeSchema), "shadowraiders/modes.json");
-validateFileAgainstSchema(join(root, "spec/data/shadowraiders/threats.json"), collectionSchema("threats", threatSchema), "shadowraiders/threats.json");
-validateFileAgainstSchema(join(root, "spec/data/shadowraiders/missions.json"), collectionSchema("missions", missionCardSchema), "shadowraiders/missions.json");
-// Source rules run on the blocks as the loaders see them: {use} references expanded (T-DATA-012).
-const sourceBehaviours=(()=>{try{return parseBehaviours(readJson(join(root,BEHAVIOURS_PATH)));}catch{return new Map<string,Behaviour>();}})(); // behaviourErrors reports a malformed library
-const sourceBlocks=expandedSourceBlocks((readJson(join(root,"spec/data/speedrunners/blocks.json")).blocks as Json[])??[],sourceBehaviours);
-for(const error of sourceBlocks.errors) fail(`speedrunners/blocks.json: ${error}`);
-for(const error of blockSourceErrors(sourceBlocks.blocks,(readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
-for(const error of controlCardSourceErrors((readJson(join(root,"spec/data/speedrunners/pawns.json")).pawns as Json[])??[],(readJson(join(root,"spec/data/speedrunners/control-cards.json")).controlCards as Json[])??[])) fail(error);
-for (const error of opsCatalogErrors(root)) fail(error);
-for (const error of behaviourErrors(repoReader(root))) fail(error);
+// The effect-op catalog against spec/data (every pack-declared file and extend result) and every pack's behaviours.
+for (const error of opsCatalogErrors(root, packRegistry)) fail(error);
+for (const error of behaviourErrors(repoReader(root), packRegistry)) fail(error);
 
 // The knowledge layer is the canonical cross-reference index across sources, assets, data, and docs.
 if (knowledgeTaxonomy.taxonomyVersion !== 1) fail("spec/knowledge/taxonomy.json must declare taxonomyVersion 1");
@@ -355,43 +273,19 @@ for (const asset of (assetManifest.assets as Json[] | undefined) ?? []) {
   if (target.status !== "verified") fail(`asset ${String(asset.assetId)} gameplayRef must point to a verified knowledge entry`);
 }
 
-const validationManifestEntries: ManifestEntry[] = [];
-const speedrunnersLoaderFiles = [
-  join(root, "spec/data/speedrunners/control-cards.json"),
-  join(root, "spec/schema/control-card.schema.json"),
-  join(root, "spec/data/speedrunners/modes.json"),
-  join(root, "spec/data/speedrunners/blocks.json"),
-  join(root, "spec/data/speedrunners/pawns.json"),
-  join(root, "spec/data/speedrunners/action-cards.json"),
-  join(root, "spec/data/speedrunners/mode.json"),
-  join(root, "spec/data/block-layouts.json"),
-  join(root, "spec/schema/block-layout.schema.json"),
-  join(root, "spec/schema/block.schema.json"),
-  join(root, "spec/schema/pawn.schema.json"),
-  join(root, "spec/schema/action-card.schema.json"),
-  join(root, "spec/schema/mode.schema.json"),
-  // Both loaders read the shared behaviours library for every expansion (T-DATA-012).
-  join(root, BEHAVIOURS_PATH),
-  join(root, BEHAVIOUR_SCHEMA_PATH),
-];
-if (speedrunnersLoaderFiles.every((path) => existsSync(path))) {
-  validationManifestEntries.push(buildValidationManifestEntry("speedrunners", speedrunnersLoaderFiles));
-}
-
-validationManifestEntries.push(buildValidationManifestEntry("shadowraiders", [
-  join(root,"spec/data/shadowraiders/threats.json"),join(root,"spec/data/shadowraiders/missions.json"),join(root,"spec/data/shadowraiders/control-cards.json"),join(root,"spec/data/shadowraiders/modes.json"),
-  join(root,"spec/schema/threat.schema.json"),join(root,"spec/schema/mission-card.schema.json"),join(root,"spec/schema/control-card.schema.json"),join(root,"spec/schema/mode.schema.json"),
-  join(root,BEHAVIOURS_PATH),join(root,BEHAVIOUR_SCHEMA_PATH)
-]));
-// Every promotion target declared by an ingest recipe is held to its declared schema once the file exists, and
-// must be wired into the validation manifest (and therefore the loaders) so imported records are never dead data.
-const manifestPaths = new Set(validationManifestEntries.flatMap((entry) => entry.files.map((file) => file.path)));
-const recipeTargets = new Map(loadRecipes(root).flatMap((recipe) => recipe.profiles.flatMap((profile) => profile.target ? [[profile.target.path, profile.target] as const] : [])));
-for (const target of [...recipeTargets.values()].sort((a, b) => a.path.localeCompare(b.path))) {
-  if (!existsSync(join(root, target.path))) continue;
+// The validation manifest is derived from the pack declarations: v1 (keyed expansion) until the loaders read packs
+// (T-DATA-036). An entry is written only when every file it lists exists.
+const validationManifestEntries: ManifestEntry[] = manifestEntries(root, packRegistry, 1);
+// Every promotion target declared by an ingest recipe must be the file pack <recipe.game> declares for its collection,
+// so imported records are always validated, hashed and loaded. An existing undeclared target is still schema-checked.
+const recipes = loadRecipes(root); // in recipeFiles order
+const recipeTargets = recipeTargetErrors(packRegistry, recipeFiles(root).map((path, index) => ({
+  game: recipes[index]!.game, path: rel(path), targets: recipes[index]!.profiles.flatMap((profile) => (profile.target ? [profile.target] : [])),
+})), (path) => existsSync(join(root, path)));
+for (const target of recipeTargets.undeclared) {
   if (!schemaValidated.has(target.path)) validateFileAgainstSchema(join(root, target.path), collectionSchema(target.collection, readJson(join(root, target.schema)) as Schema), target.path);
-  if (!manifestPaths.has(target.path)) fail(`recipe target ${target.path} exists but is not in the validation manifest or either loader; wire it into tools/validate-spec.ts, both loaders and DOCS/domain-model.md before importing records (see DOCS/work-queue.md#import-record)`);
 }
+for (const message of recipeTargets.errors) fail(message);
 
 if (failures.length) {
   for (const message of failures) console.error(`error: ${message}`);

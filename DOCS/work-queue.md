@@ -74,11 +74,11 @@ A `blockedBy` entry is a queue id or one of three structural strings:
 - `recipe-target:<game>/<kind>`: the game's recipe declares no promotion
   target for that kind.
 - `target-file:<path>`: the recipe declares a target, but the file does not
-  exist yet. `tools/validate-spec.ts` validates and manifests only the data
-  files it is wired for, and neither loader reads an unwired file, so records
-  imported into a new file would pass every check while being dead data. Once
-  the file exists, `validate-spec` holds it to the declared schema and fails
-  until the path is in the validation manifest.
+  exist yet. `tools/validate-spec.ts` validates and manifests only the files a
+  content pack declares, so records imported into an undeclared file would be
+  dead data. Once the file exists, `validate-spec` fails until
+  `spec/data/<game>/pack.json` declares it with the recipe's path and schema
+  ([content packs](content-packs.md), T-DATA-034).
 - `surface-hook:<surface>`: `spec/engine/ops.json` still marks the effect
   surface `dispatch: "legacy"`, so its effects run on the old dispatcher and
   no op can be registered for it yet (see [implement-op](#implement-op)).

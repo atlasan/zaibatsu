@@ -37,6 +37,13 @@ enum. Python and TypeScript tests keep each schema enum equal to its registry.
 profile, a core artifact from another game, and a target outside the game's
 `spec/data/<game>/` directory or with a missing schema.
 
+A recipe's `game` is a content-pack id: recipe game = pack id = data directory
+= provenance name ([content packs](../content-packs.md), ADR-0028). A target
+must agree with its pack: when pack `<game>` declares the target's collection,
+the target's `path` and `schema` must equal that declaration, and a target file
+that exists without being declared fails validation until it is declared in
+`spec/data/<game>/pack.json` (T-DATA-034).
+
 ## Vision candidates
 
 `python -m tools.hexvision --asset <artifactId> generate` picks the analyzer
@@ -105,7 +112,7 @@ record in their recipe target. With `--live`, `review-candidate` and
 `bun tools/scaffold.ts record <id>` writes a patch skeleton under
 `tmp/patches/`. `apply` rejects it until every `TODO(scaffold)` placeholder is
 replaced. An import into a declared target file that does not exist yet is
-blocked (`target-file:<path>`): `bun tools/validate-spec.ts` validates every
-existing recipe target against its declared schema and fails until the file is
-in the validation manifest, so the file must be wired into validation and both
-loaders before records go into it.
+blocked (`target-file:<path>`): `bun tools/validate-spec.ts` fails while an
+existing recipe target is not declared by its pack, so the file must be declared
+in `spec/data/<game>/pack.json` (which puts it in the validation manifest and,
+from T-DATA-035, in both loaders) before records go into it.
