@@ -7,7 +7,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { PACK_COLLECTIONS, type Pack } from "../impl/ts/src/data/packs.ts";
-import { COLLECTION_KIND, packProvenancePath, readPackData, readPackRegistry, rootReader } from "./pack-lib.ts";
+import { COLLECTION_KIND, modeOwner, packProvenancePath, readPackData, readPackRegistry, rootReader } from "./pack-lib.ts";
 
 type Json = Record<string, unknown>;
 type Status = "provisional" | "cataloged" | "verified" | "implemented";
@@ -281,14 +281,13 @@ for (const product of (inventory.products as Json[] | undefined) ?? []) {
   }
 }
 
-/** Inventory modes knowledge files under shadowraiders before packs; every other mode is filed under speedrunners. */
-const LEGACY_MODE_GAMES: readonly string[] = ["shadowraiders", "chaos", "total-war", "strategic-alliance", "cyber-revolution", "total-war-chaos"];
+const packData = readPackData(rootReader(root), packRegistry);
 
+// An inventory mode is filed under the pack whose mode plays it (pack-lib modeOwner), the same game rules-coverage
+// gives it.
 for (const mode of (inventory.modes as Json[] | undefined) ?? []) {
   const modeId = String(mode.id);
-  // TODO(T-DATA-038): use pack-lib modeOwner. This pre-pack list files outbreak under speedrunners; it stays until
-  // that justified knowledge correction so T-DATA-037 changes no knowledge byte.
-  const expansion = LEGACY_MODE_GAMES.includes(modeId) ? "shadowraiders" : "speedrunners";
+  const expansion = modeOwner(packData, packRegistry, modeId);
   const evidence = mode.evidence as Json | undefined;
   addEntry({
     entryId: entryId("mode", modeId),
@@ -433,7 +432,6 @@ const PRE_PACK_UNCATALOGUED: readonly string[] = ["data/speedrunners/control-car
 // Records of every playable pack: its declared files (never pack.json, whose top-level id and name addDataFile
 // would read as a mode), then its extend results, whose data path is the pack.json that declares the patch. Library
 // packs (shared behaviours) hold no catalogued records.
-const packData = readPackData(rootReader(root), packRegistry);
 for (const pack of packs) {
   if (pack.kind === "library") continue;
   for (const collection of PACK_COLLECTIONS) {

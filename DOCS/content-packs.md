@@ -71,6 +71,12 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   prefixes are open (`[A-Z]{2,4}`) everywhere, checked against the declared
   prefixes.
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
+- **Landed (T-DATA-038, outbreak):** build-knowledge files each inventory mode
+  under its `modeOwner`, the game rules-coverage already gave it, so
+  `mode/outbreak` moved from Speedrunners to Shadowraiders (expansion, game
+  tag, content docs and `belongs-to-expansion`). `LEGACY_MODE_GAMES` is gone;
+  `PRE_PACK_UNCATALOGUED` still keeps the Speedrunners control cards out until
+  the control-card correction.
 
 ## The canonical packs
 

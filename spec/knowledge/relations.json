@@ -1284,7 +1284,7 @@
     {
       "type": "belongs-to-expansion",
       "from": "mode/outbreak",
-      "to": "game/speedrunners"
+      "to": "game/shadowraiders"
     },
     {
       "type": "belongs-to-expansion",

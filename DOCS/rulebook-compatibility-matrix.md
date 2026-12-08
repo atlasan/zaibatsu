@@ -296,3 +296,7 @@ Delivery note (Shared data/spec): both loaders now read content through the pack
 ## Content packs: manifest v2 (T-DATA-036)
 
 Delivery note (Shared data/spec): the validation manifest is now version 2, one entry per content pack listing its whole dependency closure, and canonical data loads through the pack declarations instead of the v1 legacy descriptor. Both loaders reject a v1 manifest beside a pack.json, so the legacy path serves only the frozen `provisional-v1` corpus. Speedrunners `GameData`, every golden and the frozen fixture are unchanged. No rule, component or mode status changes, and no rule-coverage change. The protocol stays source-v21.
+
+## Content packs: knowledge corrections (T-DATA-038)
+
+Delivery note (Shared data/spec): two justified corrections to the generated knowledge, with no rule-coverage change. Outbreak's knowledge entry (`mode/outbreak`) now belongs to Shadowraiders, the pack whose mode plays it and the game `spec/knowledge/coverage.json` already gave it; before packs, knowledge filed it under Speedrunners. No rule, component or mode status changes, and `coverage.json` is byte-identical. The protocol stays source-v21.
