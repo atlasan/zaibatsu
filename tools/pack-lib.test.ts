@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { PACK_COLLECTIONS } from "../impl/ts/src/data/packs.ts";
 import { BEHAVIOUR_SCHEMA_PATH } from "./ops-lib.ts";
-import { COLLECTION_SCHEMA, DEFAULT_FILE, manifestEntries, materialize, materializeAllModes, modeOwner, PACK_SCHEMA_PATH, packClosure, packContext, packErrors, packFiles, packOfPath, packProvenancePath, packStructureErrors, readPackRegistry, recipeTargetErrors } from "./pack-lib.ts";
+import { COLLECTION_SCHEMA, DEFAULT_FILE, manifestEntries, materialize, materializeAllModes, modeOwner, PACK_SCHEMA_PATH, packClosure, packContext, packErrors, packFiles, packOfPath, packByRulePrefix, packProvenancePath, packStructureErrors, readPackRegistry, recipeTargetErrors, RULE_PREFIX, rulePrefixPattern } from "./pack-lib.ts";
 
 const repoRoot = resolve(import.meta.dir, "..");
 const roots: string[] = [];
@@ -596,6 +596,33 @@ describe("pack-lib: materialization (T-DATA-034)", () => {
     expect(() => modeOwner(repoRoot, registry, "ghost")).toThrow("inventory mode ghost is claimed by no pack mode");
     const root = fixture((files) => { files["spec/data/exp/modes.json"] = { modes: [{ id: "exp-run", sourceId: "base", expansions: ["base", "exp"] }] }; });
     expect(() => modeOwner(root, readPackRegistry(root), "base")).toThrow("inventory mode base is claimed by modes of several packs (base, exp)");
+  });
+
+  test("rulePrefixPattern opens the rule-id prefix and checks membership against rules.prefix (T-DATA-037)", () => {
+    const canonical = rulePrefixPattern(readPackRegistry(repoRoot));
+    expect(canonical.group).toBe(RULE_PREFIX);
+    expect(["SR", "SH", "NEO", "XY"].map(canonical.registered)).toEqual([true, true, false, false]);
+    const rule = new RegExp(`^${canonical.group}-[A-Z]+-\\d{3}$`);
+    expect(["SR-TURN-005", "NEO-HEIST-001", "ABCD-X-001"].map((id) => rule.exec(id)?.[1])).toEqual(["SR", "NEO", "ABCD"]);
+    expect(rule.test("S-TURN-005") || rule.test("ABCDE-TURN-005")).toBe(false);
+    const root = fixture((files) => { (files["spec/data/exp/pack.json"] as Pack).rules = { prefix: "EXP", transcripts: [] }; });
+    const registry = readPackRegistry(root);
+    expect(["BA", "EXP"].map(rulePrefixPattern(registry).registered)).toEqual([true, true]);
+    expect(packByRulePrefix(registry).get("EXP")?.id).toBe("exp");
+  });
+
+  test("every literal rule-id prefix in the tools and schemas matches RULE_PREFIX and pack.schema rules.prefix (T-DATA-037)", () => {
+    const inner = RULE_PREFIX.slice(1, -1);
+    const schema = JSON.parse(readFileSync(join(repoRoot, PACK_SCHEMA_PATH), "utf8")) as { properties: { rules: { properties: { prefix: { pattern: string } } } } };
+    expect(schema.properties.rules.properties.prefix.pattern).toBe(`^${inner}$`);
+    // Any `[A-Z]{n,m}-[A-Z]+-` rule-id shape (capturing or not) must use the same quantifier as RULE_PREFIX.
+    const shape = /\[A-Z\]\{(\d+),(\d+)\}\)?-\[A-Z\]\+-/g;
+    const sources = ["tools/task-lib.ts", "tools/rules-coverage.ts", "tools/validate-docs.ts", "tools/ops-lib.ts", "spec/schema/behaviour.schema.json", "spec/schema/work-queue.schema.json", "spec/schema/ops-catalog.schema.json"];
+    for (const path of sources) {
+      const found = [...readFileSync(join(repoRoot, path), "utf8").matchAll(shape)].map((match) => `[A-Z]{${match[1]},${match[2]}}`);
+      expect({ path, nonEmpty: found.length > 0 }).toEqual({ path, nonEmpty: true });
+      expect({ path, prefixes: [...new Set(found)] }).toEqual({ path, prefixes: [inner] });
+    }
   });
 });
 

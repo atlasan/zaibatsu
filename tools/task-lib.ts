@@ -8,6 +8,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { markdownAnchors } from "./docs-lib.ts";
 import { profileForArtifact, recipeFiles, repoRoot, targetFor, type IngestRecipe, type IngestTarget } from "./ingest-lib.ts";
+import { decodePack, PACK_COLLECTIONS, type Pack, type PackCollection } from "../impl/ts/src/data/packs.ts";
+import { COLLECTION_KIND, DEFAULT_FILE, packByRulePrefix } from "./pack-lib.ts";
 import { driftReport, type ArtifactDrift } from "./promote.ts";
 
 export const QUEUE_PATH = "tasks/queue.json";
@@ -109,11 +111,15 @@ export class ProducerContext {
   rules(): Map<string, RuleHeading> {
     return this.once("rules", () => {
       const rules = new Map<string, RuleHeading>();
-      for (const module of this.ruleModules()) for (const rule of ruleHeadings(module, this.read.text(module), this.isArtifact())) rules.set(rule.id, rule);
+      for (const module of this.ruleModules()) for (const rule of ruleHeadings(module, this.read.text(module), this.isArtifact(), this.moduleGame(module))) {
+        const prefix = this.packs().get(rule.game)!.rules!.prefix;
+        if (!rule.id.startsWith(`${prefix}-`)) throw new Error(`${module}: rule ${rule.id} does not carry pack ${rule.game}'s rules.prefix ${prefix}`);
+        rules.set(rule.id, rule);
+      }
       return rules;
     });
   }
-  gates(): GateMarker[] { return this.once("gates", () => this.ruleModules().flatMap((module) => gateMarkers(module, this.read.text(module), this.isArtifact()))); }
+  gates(): GateMarker[] { return this.once("gates", () => this.ruleModules().flatMap((module) => gateMarkers(module, this.read.text(module), this.isArtifact(), this.moduleGame(module)))); }
   drift(): ArtifactDrift[] { return this.once("drift", () => driftReport(this.root)); }
   /** Gate queue ids whose naming task ids (task-form gates) or CODE (code-form gates) appear in these gaps. */
   gatesFor(gaps: string[]): string[] {
@@ -123,6 +129,27 @@ export class ProducerContext {
       ? gate.cites.some((id) => tasks.has(id))
       : new RegExp(`(?<![A-Z0-9-])${gate.code}(?![A-Z0-9-])`).test(text)).map(gateId));
   }
+  /** Every content pack (ADR-0028) by id, each spec/data/<pack>/pack.json read through `read`, so the descriptors
+   *  are queue inputs. Decoded strictly, as the loaders decode them; a directory without pack.json fails. */
+  packs(): Map<string, Pack> {
+    return this.once("packs", () => {
+      const packs = new Map<string, Pack>();
+      const dir = join(this.root, "spec/data");
+      if (!existsSync(dir)) return packs;
+      for (const name of readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compare)) {
+        const path = `spec/data/${name}/pack.json`;
+        if (!this.read.exists(path)) throw new Error(`spec/data/${name}/ has no pack.json; every directory under spec/data/ is a content pack (DOCS/content-packs.md)`);
+        packs.set(name, decodePack(name, this.read.text(path)));
+      }
+      return packs;
+    });
+  }
+  /** The pack whose DOCS/rules/<pack>/ directory holds a rule module and whose rules.prefix starts its rule ids. */
+  moduleGame(module: string): string {
+    const dir = /^DOCS\/rules\/([^/]+)\//.exec(module)?.[1];
+    if (dir === undefined || !this.packs().get(dir)?.rules) throw new Error(`rule module ${module} is not inside DOCS/rules/<pack>/ of a content pack with rules.prefix`);
+    return dir;
+  }
   /** Ids of records in a data collection file (for claimed-asset checks). */
   records(path: string, collection: string): Array<Record<string, unknown>> {
     if (!this.read.exists(path)) return [];
@@ -131,6 +158,7 @@ export class ProducerContext {
   }
 }
 
+/** A rule module's game by the DOCS/rules/<pack>/ convention; ProducerContext.moduleGame checks it against the packs. */
 const gameOfModule = (path: string): string => path.split("/")[2] ?? "shared";
 
 const ARTIFACT_ID = /^(?:sortme-)?(?:sp|sh)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -154,13 +182,14 @@ export function splitSources(text: string, isArtifact: (id: string) => boolean =
   return sources;
 }
 
-export function ruleHeadings(module: string, text: string, isArtifact: (id: string) => boolean = isArtifactId): RuleHeading[] {
+/** Rule entries of a module. Rule ids carry an open prefix (pack.schema.json rules.prefix, two to four capitals). */
+export function ruleHeadings(module: string, text: string, isArtifact: (id: string) => boolean = isArtifactId, game: string = gameOfModule(module)): RuleHeading[] {
   const rules: RuleHeading[] = [];
-  for (const match of text.matchAll(/^## ((?:SR|SH)-[A-Z]+-\d+) — ([^\r\n]+)([\s\S]*?)(?=^## |$(?![\s\S]))/gm)) {
+  for (const match of text.matchAll(/^## ([A-Z]{2,4}-[A-Z]+-\d+) — ([^\r\n]+)([\s\S]*?)(?=^## |$(?![\s\S]))/gm)) {
     const line = /\*\*Source:\*\* ([^\r\n]+)/.exec(match[3]!)?.[1] ?? "";
     const sources = splitSources(line, isArtifact);
     const heading = match[0].split(/\r?\n/)[0]!;
-    rules.push({ id: match[1]!, title: match[2]!.trim(), module, game: gameOfModule(module), anchor: [...markdownAnchors(heading)][0] ?? "", source: sources[0] ?? null, sources });
+    rules.push({ id: match[1]!, title: match[2]!.trim(), module, game, anchor: [...markdownAnchors(heading)][0] ?? "", source: sources[0] ?? null, sources });
   }
   return rules;
 }
@@ -180,16 +209,16 @@ const MARKER_FORMS = "**Unresolved interpretation — CODE:** (CODE is UPPER-KEB
  * Fails closed: a line that looks like a marker but does not parse throws, and so does a rule entry whose
  * heading or **Rule:** bullet says "unresolved" without carrying a marker.
  */
-export function gateMarkers(module: string, text: string, isArtifact: (id: string) => boolean = isArtifactId): GateMarker[] {
+export function gateMarkers(module: string, text: string, isArtifact: (id: string) => boolean = isArtifactId, game: string = gameOfModule(module)): GateMarker[] {
   const lines = text.split(/\r?\n/);
-  const rules = new Map(ruleHeadings(module, text, isArtifact).map((rule) => [rule.id, rule]));
+  const rules = new Map(ruleHeadings(module, text, isArtifact, game).map((rule) => [rule.id, rule]));
   const markers: GateMarker[] = [];
   const declared = new Map<string, number>();
   const marked = new Set<string>();
   let current: RuleHeading | null = null;
   for (const [index, line] of lines.entries()) {
     const at = `${module}:${index + 1}`;
-    const heading = /^## ((?:SR|SH)-[A-Z]+-\d+) — (.*)$/.exec(line);
+    const heading = /^## ([A-Z]{2,4}-[A-Z]+-\d+) — (.*)$/.exec(line);
     if (heading) {
       current = rules.get(heading[1]!) ?? null;
       if (current && /\bunresolved\b/i.test(heading[2]!)) declared.set(current.id, index + 1);
@@ -212,7 +241,7 @@ export function gateMarkers(module: string, text: string, isArtifact: (id: strin
       code = cites[0]!;
     }
     if (current) marked.add(current.id);
-    markers.push({ code, cites, module, game: gameOfModule(module), rule: current, line: index + 1, text: line });
+    markers.push({ code, cites, module, game, rule: current, line: index + 1, text: line });
   }
   for (const [rule, line] of declared) {
     if (!marked.has(rule)) throw new Error(`${module}:${line}: ${rule} is described as unresolved but carries no marker; add ${MARKER_FORMS}`);
@@ -225,7 +254,8 @@ export const guideFor = (type: string): string => `${GUIDE_PATH}#${type}`;
 
 const IMPLEMENTATION_PATH = "spec/knowledge/implementation.json";
 const SOURCE_CATALOG_PATH = "DOCS/artifacts/source-catalog.json";
-/** Engine work changes behaviour in both mirrors, their domain models and loaders, and possibly the rules data. */
+/** Engine work changes behaviour in both mirrors, their domain models and loaders, and possibly the rules data.
+ *  `spec/data/<game>` is the pack directory, so it covers the pack's pack.json (a directory covers its contents). */
 const ENGINE_TOUCHES = (game: string) => [
   "impl/go/internal/engine", "impl/go/internal/domain", "impl/go/internal/data", "impl/ts/src/engine", "impl/ts/src/domain", "impl/ts/src/data", "impl/ts/test", "golden",
   `spec/data/${game}`, "spec/schema", `spec/provenance/${game}.json`, "spec/validation/manifest.json", "DOCS/domain-model.md", `DOCS/rules/${game}`,
@@ -241,17 +271,12 @@ const DATA_ACCEPTANCE = (game: string) => ["bun tools/validate-spec.ts", KNOWLED
 const IMPORT_ACCEPTANCE = (game: string) => [...DATA_ACCEPTANCE(game), "bun tools/rules-coverage.ts --check", "bun test impl/ts/test/content_inventory.test.ts", QUEUE_CHECK];
 const IMPORT_TOUCHES = (game: string) => [`spec/provenance/${game}.json`, "spec/validation/manifest.json", IMPLEMENTATION_PATH, "spec/knowledge/coverage.json", ...KNOWLEDGE_TOUCHES, "DOCS/rulebook-compatibility-matrix.md", "tasks/BACKLOG.md", QUEUE_PATH];
 
-/** Data file and collection key per record kind (as used in coverage records and provenance keys). */
-export const RECORD_COLLECTIONS: Record<string, { file: string; collection: string }> = {
-  block: { file: "blocks.json", collection: "blocks" },
-  pawn: { file: "pawns.json", collection: "pawns" },
-  "action-card": { file: "action-cards.json", collection: "cards" },
-  "control-card": { file: "control-cards.json", collection: "controlCards" },
-  threat: { file: "threats.json", collection: "threats" },
-  mission: { file: "missions.json", collection: "missions" },
-  mode: { file: "modes.json", collection: "modes" },
-};
-const KIND_OF_COLLECTION = new Map(Object.entries(RECORD_COLLECTIONS).map(([kind, { collection }]) => [collection, kind]));
+/** Pack collection per record kind (as used in coverage records and provenance keys), derived from pack-lib
+ *  COLLECTION_KIND. A `mode` record lives in a pack's `modes` collection unless its `mode` file holds it. Behaviours
+ *  are not records the queue verifies. */
+export const RECORD_COLLECTIONS: Readonly<Record<string, PackCollection>> = Object.fromEntries(PACK_COLLECTIONS
+  .filter((collection) => collection !== "behaviours" && collection !== "mode").map((collection) => [COLLECTION_KIND[collection], collection]));
+const KIND_OF_COLLECTION = new Map<string, string>(PACK_COLLECTIONS.filter((collection) => collection !== "behaviours").map((collection) => [collection, COLLECTION_KIND[collection]]));
 const IMPORT_KINDS = new Set(["block", "action-card", "control-card"]);
 const REVIEW_KINDS = new Set(["pawn-sheet", "marker-sheet", "token-sheet", "supporting-sheet", "mode-reference"]);
 
@@ -279,9 +304,17 @@ const uniqSources = (sources: QueueSource[]): QueueSource[] =>
   [...new Map(sources.map((source) => [`${source.artifactId}\u0000${source.locator}`, source])).values()]
     .sort((a, b) => compare(a.artifactId, b.artifactId) || compare(a.locator, b.locator));
 const assetIdOf = (entry: CoverageEntry): string => entry.id.slice("asset/".length);
-const recordFile = (game: string, record: string): string | null => {
-  const kind = record.split("/")[0]!;
-  return RECORD_COLLECTIONS[kind] ? `spec/data/${game}/${RECORD_COLLECTIONS[kind].file}` : null;
+/** The data file of a `<kind>/<id>` record in pack `game`: the file the pack declares for the record's collection
+ *  (a mode in the pack's `mode` file resolves there), else the collection's conventional file name. */
+const recordFile = (ctx: ProducerContext, game: string, record: string): string | null => {
+  const [kind, ...rest] = record.split("/");
+  const collection = RECORD_COLLECTIONS[kind!];
+  if (!collection) return null;
+  const pack = ctx.packs().get(game);
+  const declared = (name: PackCollection): string | null => (pack?.files[name] ? `spec/data/${game}/${pack.files[name]!.path}` : null);
+  const single = declared("mode");
+  if (kind === "mode" && single && ctx.read.exists(single) && ctx.read.json<Record<string, unknown>>(single).id === rest.join("/")) return single;
+  return declared(collection) ?? `spec/data/${game}/${DEFAULT_FILE[collection]}`;
 };
 
 export function interpretationGates(ctx: ProducerContext): QueueItem[] {
@@ -316,7 +349,7 @@ export function implementModes(ctx: ProducerContext): QueueItem[] {
       id: `implement-mode:${modeId}`, type: "implement-mode", game: entry.game, priority: 40,
       title: `Implement mode ${entry.title}`, refs: { coverage: entry.id, record: `mode/${modeId}` },
       sources: ctx.sourcesFor(entry), tasks: citedTaskIds(entry.gaps.join("\n")), blockedBy: ctx.gatesFor(entry.gaps),
-      touches: [`spec/data/${entry.game}/modes.json`, `DOCS/rules/${entry.game}.md`, ...ENGINE_TOUCHES(entry.game), ...LEDGER_TOUCHES], lane: "engine",
+      touches: [recordFile(ctx, entry.game, `mode/${modeId}`)!, `DOCS/rules/${entry.game}.md`, ...ENGINE_TOUCHES(entry.game), ...LEDGER_TOUCHES], lane: "engine",
       acceptance: ENGINE_ACCEPTANCE,
     });
   });
@@ -330,7 +363,7 @@ export function closeGaps(ctx: ProducerContext): QueueItem[] {
       title: `Close runtime gaps for ${entry.title} (${assetId})`,
       refs: { coverage: entry.id, asset: assetId, artifact: entry.source, record: entry.records[0] },
       sources: ctx.sourcesFor(entry), tasks: citedTaskIds(entry.gaps.join("\n")), blockedBy: ctx.gatesFor(entry.gaps),
-      touches: [...entry.records.flatMap((record) => recordFile(entry.game, record) ?? []), ...ENGINE_TOUCHES(entry.game), ...LEDGER_TOUCHES],
+      touches: [...entry.records.flatMap((record) => recordFile(ctx, entry.game, record) ?? []), ...ENGINE_TOUCHES(entry.game), ...LEDGER_TOUCHES],
       lane: "engine", acceptance: ENGINE_ACCEPTANCE,
     });
   });
@@ -385,45 +418,47 @@ export function linkRecords(ctx: ProducerContext): QueueItem[] {
   });
 }
 
-/** Tracked data files under spec/data/<game>/, sorted. A pack's pack.json descriptor (ADR-0028) holds no records
- *  and is not a queue input until the queue reads packs (T-DATA-037). */
-function dataFiles(ctx: ProducerContext): string[] {
-  const dir = join(ctx.root, "spec/data");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compare)
-    .flatMap((game) => readdirSync(join(dir, game)).filter((name) => name.endsWith(".json") && name !== "pack.json").sort(compare).map((name) => `spec/data/${game}/${name}`));
+/** The declared data files of every non-homebrew pack (library packs included, so the shared behaviours stay a queue
+ *  input), in pack id then canonical collection order. Homebrew packs are provisional by design and get no queue
+ *  items; a declared file that does not exist is skipped (validate-spec reports it). */
+function dataFiles(ctx: ProducerContext): Array<{ pack: Pack; collection: PackCollection; path: string }> {
+  return [...ctx.packs().values()].filter((pack) => pack.kind !== "homebrew").flatMap((pack) => PACK_COLLECTIONS
+    .filter((collection) => pack.files[collection] !== undefined)
+    .map((collection) => ({ pack, collection, path: `spec/data/${pack.id}/${pack.files[collection]!.path}` }))
+    .filter(({ path }) => ctx.read.exists(path)));
 }
 
 export function verifyRecords(ctx: ProducerContext): QueueItem[] {
   const items: QueueItem[] = [];
   const byRecord = new Map<string, CoverageEntry[]>();
   for (const entry of ctx.coverage()) for (const record of entry.records) byRecord.set(record, [...(byRecord.get(record) ?? []), entry]);
-  for (const path of dataFiles(ctx)) {
-    const game = path.split("/")[2]!;
+  for (const { pack, collection, path } of dataFiles(ctx)) {
+    const game = pack.id;
+    // Read every declared file, so each is a queue input; library packs (shared behaviours) hold reusable
+    // behaviours, not records with sources to verify, and behaviours have no record kind.
     const data = ctx.read.json<Record<string, unknown>>(path);
-    for (const [collection, records] of Object.entries(data)) {
-      const kind = KIND_OF_COLLECTION.get(collection);
-      if (!kind || !Array.isArray(records)) continue;
-      for (const record of records as Array<Record<string, unknown>>) {
-        if (record.provisional !== true) continue;
-        const key = `${kind}/${String(record.id)}`;
-        const entries = (byRecord.get(key) ?? []).filter((entry) => entry.game === game || entry.game === "shared").sort((a, b) => compare(a.id, b.id));
-        const gaps = entries.flatMap((entry) => entry.gaps);
-        const provenancePath = `spec/provenance/${game}.json`;
-        const provenance = ctx.read.exists(provenancePath) ? ctx.read.json<{ records?: Record<string, { sources?: QueueSource[] }> }>(provenancePath).records?.[key] : undefined;
-        const assetRefs = Array.isArray(record.assetRefs) ? record.assetRefs as string[] : [];
-        items.push(item({
-          id: `verify-record:${key}`, type: "verify-record", game, priority: 60,
-          title: `Verify provisional ${kind} ${String(record.name ?? record.id)} against its sources`,
-          refs: { record: key, coverage: entries[0]?.id, asset: assetRefs[0] },
-          sources: provenance?.sources?.length
-            ? provenance.sources.map(({ artifactId, locator }) => ({ artifactId, locator }))
-            : uniqSources(entries.flatMap((entry) => ctx.sourcesFor(entry))),
-          tasks: citedTaskIds(gaps.join("\n")), blockedBy: ctx.gatesFor(gaps),
-          touches: [path, provenancePath, "spec/validation/manifest.json", ...KNOWLEDGE_TOUCHES, QUEUE_PATH], lane: path,
-          acceptance: [...DATA_ACCEPTANCE(game), "bun tools/rules-coverage.ts --check", "bun test", "(cd impl/go && go test ./...)", QUEUE_CHECK],
-        }));
-      }
+    const kind = KIND_OF_COLLECTION.get(collection);
+    const records = collection === "mode" ? [data] : data[collection];
+    if (pack.kind === "library" || !kind || !Array.isArray(records)) continue;
+    for (const record of records as Array<Record<string, unknown>>) {
+      if (record.provisional !== true) continue;
+      const key = `${kind}/${String(record.id)}`;
+      const entries = (byRecord.get(key) ?? []).filter((entry) => entry.game === game || entry.game === "shared").sort((a, b) => compare(a.id, b.id));
+      const gaps = entries.flatMap((entry) => entry.gaps);
+      const provenancePath = `spec/provenance/${game}.json`;
+      const provenance = ctx.read.exists(provenancePath) ? ctx.read.json<{ records?: Record<string, { sources?: QueueSource[] }> }>(provenancePath).records?.[key] : undefined;
+      const assetRefs = Array.isArray(record.assetRefs) ? record.assetRefs as string[] : [];
+      items.push(item({
+        id: `verify-record:${key}`, type: "verify-record", game, priority: 60,
+        title: `Verify provisional ${kind} ${String(record.name ?? record.id)} against its sources`,
+        refs: { record: key, coverage: entries[0]?.id, asset: assetRefs[0] },
+        sources: provenance?.sources?.length
+          ? provenance.sources.map(({ artifactId, locator }) => ({ artifactId, locator }))
+          : uniqSources(entries.flatMap((entry) => ctx.sourcesFor(entry))),
+        tasks: citedTaskIds(gaps.join("\n")), blockedBy: ctx.gatesFor(gaps),
+        touches: [path, provenancePath, "spec/validation/manifest.json", ...KNOWLEDGE_TOUCHES, QUEUE_PATH], lane: path,
+        acceptance: [...DATA_ACCEPTANCE(game), "bun tools/rules-coverage.ts --check", "bun test", "(cd impl/go && go test ./...)", QUEUE_CHECK],
+      }));
     }
   }
   return items;
@@ -457,7 +492,14 @@ interface OpsCatalog {
 /** A blockedBy entry that is not a queue id: the surface still runs its legacy dispatcher (catalog dispatch "legacy"). */
 export const surfaceHookBlocker = (surface: string): string => `surface-hook:${surface}`;
 export const pascal = (slug: string): string => slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-const opGame = (op: CatalogOpEntry): string => op.rules[0]?.startsWith("SH-") ? "shadowraiders" : op.rules[0]?.startsWith("SR-") ? "speedrunners" : "shared";
+/** The pack whose rules.prefix starts the op's first rule; an op without rules is shared. */
+const opGame = (ctx: ProducerContext, op: CatalogOpEntry): string => {
+  const rule = op.rules[0];
+  if (rule === undefined) return "shared";
+  const pack = packByRulePrefix({ packs: ctx.packs(), errors: [] }).get(rule.split("-")[0]!);
+  if (!pack) throw new Error(`${OPS_PATH} op ${op.id} cites rule ${rule}, whose prefix no content pack declares as rules.prefix`);
+  return pack.id;
+};
 const OP_ACCEPTANCE = (op: CatalogOpEntry): string[] => [
   "bun tools/validate-spec.ts",
   `bun test impl/ts/test/ops-catalog.test.ts impl/ts/test/op-${op.id}.test.ts`,
@@ -485,7 +527,7 @@ export function implementOps(ctx: ProducerContext): QueueItem[] {
     const rule = op.rules[0] ? ctx.rules().get(op.rules[0]) : undefined;
     const surfaces = op.port ? [op.port.surface] : catalog.bindings.filter((binding) => binding.op === op.id).map((binding) => binding.surface);
     return item({
-      id: `implement-op:${op.id}`, type: "implement-op", game: opGame(op), priority: op.port ? 70 + op.port.order : 35,
+      id: `implement-op:${op.id}`, type: "implement-op", game: opGame(ctx, op), priority: op.port ? 70 + op.port.order : 35,
       title: op.port ? `Port ${op.port.surface} ${op.port.kinds.join("/")} onto effect op ${op.id}` : `Implement effect op ${op.id}: ${op.summary}`,
       refs: { op: op.id, rule: rule?.id, module: rule?.module, anchor: rule?.anchor },
       sources: rule?.sources ?? [], tasks: citedTaskIds((op.gaps ?? []).join("\n")),
@@ -580,6 +622,8 @@ export function produceItems(ctx: ProducerContext, options: { live?: boolean; pr
 export function buildQueue(root = repoRoot, producers = PRODUCERS): WorkQueue {
   const ctx = new ProducerContext(root);
   const items = produceItems(ctx, { producers });
+  // Every item's game is a content pack (the shared library pack included); the schema only constrains its shape.
+  for (const entry of items) if (!ctx.packs().has(entry.game)) throw new Error(`work-queue item ${entry.id} has game ${entry.game}, which is not a content pack; every game is a spec/data/<pack>/ directory with a pack.json`);
   return {
     queueVersion: 1, generatedBy: "tools/work-queue.ts", inputs: ctx.read.list(),
     counts: { byType: countBy(items, (entry) => entry.type), byGame: countBy(items, (entry) => entry.game), byStatus: countBy(items, (entry) => entry.status) },

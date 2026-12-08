@@ -118,6 +118,20 @@ export function packByRulePrefix(registry: PackRegistry): Map<string, Pack> {
   return byPrefix;
 }
 
+/** The open rule-id prefix (pack.schema.json `rules.prefix`: two to four capitals) as a regex source with one
+ *  capture group (T-DATA-037). The rule-id regexes in the tools (task-lib, rules-coverage, validate-docs,
+ *  ops-lib) and the rule-id schema patterns keep literal `[A-Z]{2,4}` prefixes
+ *  next to their membership checks; pack-lib.test asserts every one of them matches this source and the
+ *  pack.schema.json `rules.prefix` pattern, so widening the prefix fails a test until all of them follow. */
+export const RULE_PREFIX = "([A-Z]{2,4})";
+
+/** The open rule-id prefix group plus the membership check a tool runs on each captured prefix: a prefix no pack
+ *  declares as `rules.prefix` is an error, never an implied new game. */
+export function rulePrefixPattern(registry: PackRegistry): { group: string; registered: (prefix: string) => boolean } {
+  const byPrefix = packByRulePrefix(registry);
+  return { group: RULE_PREFIX, registered: (prefix) => byPrefix.has(prefix) };
+}
+
 /** Repository facts the pack checks compare against. */
 export interface PackContext {
   catalogGames: ReadonlySet<string>;

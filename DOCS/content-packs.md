@@ -52,8 +52,24 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   Canonical data now loads through the pack path, with the same `GameData`. The
   v1 pack.json guard is on in both loaders, so v1 is the frozen
   `provisional-v1` corpus only.
-- **Not yet:** knowledge, docs and queue tools still hard-code the two games
-  (T-DATA-037).
+- **Landed (T-DATA-037):** knowledge, coverage, docs and queue tools read the
+  packs. build-knowledge emits one `game/<pack>` entry per pack (titled
+  `name`), takes rule docs and transcripts from each pack's `rules`, provenance
+  through `packProvenancePath` (optional for a homebrew pack: status from the
+  record's `provisional` flag, no provenance path or relation), records from
+  the declared files of playable packs plus their extend results (data path
+  `data/<pack>/pack.json`), and source and asset games from the source
+  catalog. Two temporary lists keep the knowledge bytes until T-DATA-038:
+  `LEGACY_MODE_GAMES` (inventory mode games) and `PRE_PACK_UNCATALOGUED`
+  (the Speedrunners control cards). rules-coverage gives a rule the pack whose
+  `rules.prefix` starts its id and a mode its `modeOwner`; validate-docs
+  requires every `DOCS/rules/<dir>/` (transcripts aside) to be a pack with
+  `rules`, each rule id to carry that pack's prefix and every rules pack to
+  have a landing page; the work queue reads every pack.json as an input,
+  verifies provisional records of declared files only (homebrew and library
+  packs skipped) and resolves record files through the declarations. Rule-id
+  prefixes are open (`[A-Z]{2,4}`) everywhere, checked against the declared
+  prefixes.
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 
 ## The canonical packs

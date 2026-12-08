@@ -61,7 +61,11 @@ contain rule entries with this required shape:
 - **Rule:** Normative, concise behavior.
 ```
 
-`SR-` IDs belong to Speedrunners and `SH-` IDs to Shadowraiders. IDs are stable:
+The ID prefix is the `rules.prefix` of the content pack whose
+`DOCS/rules/<pack>/` directory holds the module (`spec/data/<pack>/pack.json`,
+two to four capitals): `SR-` IDs belong to Speedrunners and `SH-` IDs to
+Shadowraiders. A prefix no pack declares fails `bun tools/validate-docs.ts`,
+`bun tools/rules-coverage.ts` and the work queue (T-DATA-037). IDs are stable:
 supersede an incorrect rule with a note and new entry rather than reusing its
 identifier. A rule without an exact locator is marked `provisional` and linked
 to source review or the backlog.

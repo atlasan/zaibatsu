@@ -27,8 +27,9 @@ describe("generation", () => {
     expect(order).toEqual([...order].sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)));
     expect(first).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
     expect(queue.inputs.map((input: { path: string }) => input.path)).toEqual([
-      "DOCS/artifacts/source-catalog.json", "DOCS/registry.json", MODULE, "spec/data/speedrunners/blocks.json", "spec/data/speedrunners/pawns.json",
-      "spec/ingest/speedrunners.recipe.json", "spec/knowledge/coverage.json", "spec/provenance/speedrunners.json",
+      "DOCS/artifacts/source-catalog.json", "DOCS/registry.json", MODULE, "spec/data/shared/pack.json", "spec/data/speedrunners/blocks.json",
+      "spec/data/speedrunners/pack.json", "spec/data/speedrunners/pawns.json", "spec/ingest/speedrunners.recipe.json", "spec/knowledge/coverage.json",
+      "spec/provenance/speedrunners.json",
     ]);
     expect(queue.counts.byStatus).toEqual({ blocked: 5, open: 8 });
     expect(run(["--check"])).toBe(0);
@@ -71,6 +72,95 @@ describe("generation", () => {
   test("the tracked queue never contains live items", () => {
     addVision(root);
     expect(buildQueue(root).items.some((item) => item.type === "review-candidate" || item.type === "fix-drift")).toBe(false);
+  });
+});
+
+describe("content packs (T-DATA-037)", () => {
+  const SP_PACK = "spec/data/speedrunners/pack.json";
+  const editPack = (path: string, edit: (pack: Record<string, any>) => void): void => {
+    const pack = read(root, path);
+    edit(pack);
+    write(root, path, pack);
+  };
+
+  test("every pack.json is a queue input, so editing a descriptor makes the queue stale", () => {
+    run([]);
+    editPack(SP_PACK, (pack) => { pack.description = "Edited."; });
+    expect(checkQueue(root)).toEqual([`${QUEUE_PATH} is stale (changed ${SP_PACK}); run bun tools/work-queue.ts`]);
+  });
+
+  test("verify-record reads only declared files and skips homebrew and library packs", () => {
+    // An undeclared file is not a data file: no input, no items.
+    write(root, "spec/data/speedrunners/stray.json", { pawns: [{ id: "stray", name: "Stray", provisional: true }] });
+    // A homebrew pack's provisional records get no verify items, and its data files are not inputs.
+    write(root, "spec/data/neon-heist/pack.json", { packVersion: 1, id: "neon-heist", name: "Neon Heist", kind: "homebrew", dependsOn: ["speedrunners"], defaultMode: "neon-heist-run",
+      files: { pawns: { path: "pawns.json", schema: "spec/schema/pawn.schema.json" } } });
+    write(root, "spec/data/neon-heist/pawns.json", { pawns: [{ id: "neon-heist-ghost", name: "Ghost", provisional: true }] });
+    // A library pack's declared files are inputs, but hold no records to verify.
+    editPack("spec/data/shared/pack.json", (pack) => { pack.files = { pawns: { path: "pawns.json", schema: "spec/schema/pawn.schema.json" } }; });
+    write(root, "spec/data/shared/pawns.json", { pawns: [{ id: "shared-ghost", name: "Shared ghost", provisional: true }] });
+    const queue = buildQueue(root);
+    const inputs = queue.inputs.map((input) => input.path);
+    expect(inputs).toEqual(expect.arrayContaining(["spec/data/neon-heist/pack.json", "spec/data/shared/pawns.json"]));
+    expect(inputs).not.toContain("spec/data/neon-heist/pawns.json");
+    expect(inputs).not.toContain("spec/data/speedrunners/stray.json");
+    expect(queue.items.filter((item) => item.type === "verify-record").map((item) => item.id)).toEqual(["verify-record:block/alpha", "verify-record:pawn/gamma"]);
+  });
+
+  test("verify-record follows the declared file name and reads a provisional single mode file", () => {
+    editPack(SP_PACK, (pack) => {
+      pack.files.pawns.path = "runners.json";
+      pack.files.mode = { path: "mode.json", schema: "spec/schema/mode.schema.json" };
+    });
+    write(root, "spec/data/speedrunners/runners.json", read(root, "spec/data/speedrunners/pawns.json"));
+    rmSync(join(root, "spec/data/speedrunners/pawns.json"));
+    write(root, "spec/data/speedrunners/mode.json", { id: "speedrunners", name: "Speedrunners", provisional: true });
+    const all = items();
+    expect(all.get("verify-record:pawn/gamma")).toMatchObject({ lane: "spec/data/speedrunners/runners.json" });
+    expect(all.get("verify-record:mode/speedrunners")).toMatchObject({ lane: "spec/data/speedrunners/mode.json", refs: { record: "mode/speedrunners" } });
+  });
+
+  test("record touches use the pack's declared file: a mode in the mode file resolves there", () => {
+    expect(items().get("implement-mode:speedrunners")!.touches[0]).toBe("spec/data/speedrunners/modes.json");
+    editPack(SP_PACK, (pack) => { pack.files.mode = { path: "mode.json", schema: "spec/schema/mode.schema.json" }; pack.files.blocks.path = "hexes.json"; });
+    write(root, "spec/data/speedrunners/mode.json", { id: "speedrunners", name: "Speedrunners" });
+    write(root, "spec/data/speedrunners/hexes.json", read(root, "spec/data/speedrunners/blocks.json"));
+    const all = items();
+    expect(all.get("implement-mode:speedrunners")!.touches[0]).toBe("spec/data/speedrunners/mode.json");
+    expect(all.get(`close-gap:${BLOCKS}-p01-c01`)!.touches[0]).toBe("spec/data/speedrunners/hexes.json");
+  });
+
+  test("rule games and op games come from the packs' rules.prefix, which may have three letters", () => {
+    addOps(root);
+    write(root, "spec/data/neon-heist/pack.json", { packVersion: 1, id: "neon-heist", name: "Neon Heist", kind: "base", dependsOn: ["shared"], files: {}, rules: { prefix: "NEO", transcripts: [] } });
+    const module = "DOCS/rules/neon-heist/heists.md";
+    const registry = read(root, "DOCS/registry.json");
+    registry.documents.push({ id: "neon-rules", path: module, title: "Heists", class: "rule-module", canonical: true, owner: "rules", authority: "derived", relatedArtifacts: [] });
+    write(root, "DOCS/registry.json", registry);
+    write(root, module, "# Heists\n\n## NEO-HEIST-001 — Crack the vault\n\n- **Source:** `sp-en-rulebook` — p.9, vault.\n\n**Unresolved interpretation — VAULT-CODE:** open.\n");
+    const ops = read(root, OPS_PATH);
+    ops.ops.find((op: { id: string }) => op.id === "probe-op").rules = ["NEO-HEIST-001"];
+    write(root, OPS_PATH, ops);
+    const all = items();
+    expect(all.get("gate:VAULT-CODE")).toMatchObject({ game: "neon-heist", refs: { rule: "NEO-HEIST-001", module } });
+    expect(all.get("implement-op:probe-op")).toMatchObject({ game: "neon-heist", refs: { rule: "NEO-HEIST-001", module } });
+  });
+
+  test("rule modules outside a rules pack, foreign prefixes and non-pack games fail loudly", () => {
+    editPack(SP_PACK, (pack) => { delete pack.rules; });
+    expect(() => buildQueue(root)).toThrow(`rule module ${MODULE} is not inside DOCS/rules/<pack>/ of a content pack with rules.prefix`);
+    editPack(SP_PACK, (pack) => { pack.rules = { prefix: "SPR", transcripts: [] }; });
+    expect(() => buildQueue(root)).toThrow(`${MODULE}: rule SR-TEST-001 does not carry pack speedrunners's rules.prefix SPR`);
+    editPack(SP_PACK, (pack) => { pack.rules = { prefix: "SR", transcripts: [] }; });
+    const coverage = read(root, "spec/knowledge/coverage.json");
+    coverage.entries.find((entry: { id: string }) => entry.id === "rule/SR-TEST-004").game = "ghost";
+    write(root, "spec/knowledge/coverage.json", coverage);
+    expect(() => buildQueue(root)).toThrow("work-queue item implement-rule:SR-TEST-004 has game ghost, which is not a content pack; every game is a spec/data/<pack>/ directory with a pack.json");
+  });
+
+  test("a spec/data directory without pack.json fails", () => {
+    write(root, "spec/data/loose/blocks.json", { blocks: [] });
+    expect(() => buildQueue(root)).toThrow("spec/data/loose/ has no pack.json; every directory under spec/data/ is a content pack (DOCS/content-packs.md)");
   });
 });
 

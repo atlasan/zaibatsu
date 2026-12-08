@@ -1,7 +1,13 @@
 #!/usr/bin/env bun
+// Builds spec/knowledge/catalog.json and relations.json. Games are content packs (ADR-0028, T-DATA-037): one
+// game entry per pack, rule docs and transcripts from each pack's `rules`, provenance through packProvenancePath
+// (optional for a homebrew pack), records from the packs' declared files plus their extend results, and source and
+// asset games from the source catalog.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { PACK_COLLECTIONS, type Pack } from "../impl/ts/src/data/packs.ts";
+import { COLLECTION_KIND, packProvenancePath, readPackData, readPackRegistry, rootReader } from "./pack-lib.ts";
 
 type Json = Record<string, unknown>;
 type Status = "provisional" | "cataloged" | "verified" | "implemented";
@@ -49,38 +55,45 @@ const allowedRelations = new Set(taxonomy.relationTypes.map((item) => item.type)
 const documentationRegistry = readJson<DocumentationRegistry>(join(root, "DOCS/registry.json"));
 if (documentationRegistry.registryVersion !== 1) throw new Error("DOCS/registry.json must declare registryVersion 1");
 const registeredDocs = documentationRegistry.documents;
-const ruleDocs = {
-  speedrunners: registeredDocs.filter((document) => document.path.startsWith("DOCS/rules/speedrunners/")).map((document) => document.path),
-  shadowraiders: registeredDocs.filter((document) => document.path.startsWith("DOCS/rules/shadowraiders/")).map((document) => document.path),
-};
 
-const transcriptPaths = [
-  "DOCS/rules/transcripts/README.md",
-  "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
-  "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
-  "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
-  "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
-  "DOCS/rules/transcripts/speedrunners-components.en.md",
-  "DOCS/rules/transcripts/speedrunners-components.es.md",
-  "DOCS/rules/transcripts/shadowraiders-components.en.md",
-  "DOCS/rules/transcripts/shadowraiders-components.es.md",
-];
+const packRegistry = readPackRegistry(root);
+if (packRegistry.errors.length) throw new Error(`content packs do not decode; run bun tools/validate-spec.ts:\n${packRegistry.errors.join("\n")}`);
+const packs: Pack[] = [...packRegistry.packs.values()].sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+function packOf(id: string, context: string): Pack {
+  const pack = packRegistry.packs.get(id);
+  if (pack === undefined) throw new Error(`${context} names game ${id}, which is not a content pack; add spec/data/${id}/pack.json`);
+  return pack;
+}
+/** Registered rule modules under DOCS/rules/<pack>/ of each pack with rules. */
+const ruleDocs = new Map(packs.filter((pack) => pack.rules).map((pack) => [pack.id, registeredDocs.filter((document) => document.path.startsWith(`DOCS/rules/${pack.id}/`)).map((document) => document.path)]));
+const TRANSCRIPT_README = "DOCS/rules/transcripts/README.md";
+const TRANSCRIPT_LANGUAGES: Readonly<Record<string, string>> = { en: "English", es: "Spanish" };
+const TRANSCRIPT_KINDS: Readonly<Record<string, string>> = { rulebook: "rulebook", components: "component" };
+/** pack.schema.json rules.transcripts: DOCS/rules/transcripts/<name>-(rulebook|components).(en|es).md. */
+const transcriptKind = (path: string): { kind: string; language: string } => {
+  const match = /-(rulebook|components)\.(en|es)\.md$/.exec(path);
+  if (!match) throw new Error(`transcript ${path} does not end in -(rulebook|components).(en|es).md (spec/schema/pack.schema.json)`);
+  return { kind: match[1]!, language: match[2]! };
+};
+/** A pack's transcripts of one kind (rulebook or components), in declared order. */
+const packTranscripts = (pack: Pack, kind: string): string[] => (pack.rules?.transcripts ?? []).filter((path) => transcriptKind(path).kind === kind);
 
 const inventory = readJson<Json>(join(root, "spec/inventory.json"));
 const sourceCatalog = readJson<Json>(join(root, "DOCS/artifacts/source-catalog.json"));
 const assetManifest = readJson<Json>(join(root, "spec/assets/manifest.json"));
-const provenanceSpeedrunners = readJson<Json>(join(root, "spec/provenance/speedrunners.json"));
-const provenanceShadowraiders = readJson<Json>(join(root, "spec/provenance/shadowraiders.json"));
-const provenances: Record<string, Json> = {
-  speedrunners: provenanceSpeedrunners,
-  shadowraiders: provenanceShadowraiders,
-};
-
-/** The provenance ledger of an official pack; a pack without one is a tool error until T-DATA-037 makes it optional. */
-function provenanceOf(expansion: string): Json {
-  const provenance = provenances[expansion];
-  if (provenance === undefined) throw new Error(`no provenance ledger for pack ${expansion}; add spec/provenance/${expansion}.json`);
-  return provenance;
+/** Provenance ledgers by pack: every official pack has one; a homebrew pack may (pack-lib packProvenancePath). */
+const provenances = new Map<string, { path: string; ledger: Json }>();
+for (const pack of packs) {
+  const path = packProvenancePath(root, pack);
+  if (path !== null) provenances.set(pack.id, { path, ledger: readJson<Json>(join(root, path)) });
+}
+/** The source catalog game of each artifact (always a content pack). */
+const artifactGames = new Map<string, string>();
+for (const asset of (sourceCatalog.assets as Json[] | undefined) ?? []) artifactGames.set(String(asset.id), packOf(String(asset.game), `DOCS/artifacts/source-catalog.json asset ${String(asset.id)}`).id);
+function artifactGame(artifactId: string, context: string): string {
+  const game = artifactGames.get(artifactId);
+  if (game === undefined) throw new Error(`${context} names artifact ${artifactId}, which DOCS/artifacts/source-catalog.json does not list`);
+  return game;
 }
 
 const entries = new Map<string, CatalogEntry>();
@@ -125,17 +138,14 @@ function addDocEntry(path: string, title: string): void {
   });
 }
 
+/** Source roles whose evidence a pack's component transcripts describe. */
+const COMPONENT_ROLES: ReadonlySet<string> = new Set(["blocks-a4", "blocks-letter", "control-cards", "action-cards", "pawns", "markers", "chaos-card"]);
+
+/** The transcripts of the artifact's catalog game that describe a source of this role. */
 function transcriptDocsForSource(artifactId: string, role: string): string[] {
-  const speedrunners = artifactId.startsWith("sp-");
-  const shadowraiders = artifactId.startsWith("sh-");
-  if (role === "rulebook" && speedrunners) return ["DOCS/rules/transcripts/speedrunners-rulebook.en.md", "DOCS/rules/transcripts/speedrunners-rulebook.es.md"];
-  if (role === "rulebook" && shadowraiders) return ["DOCS/rules/transcripts/shadowraiders-rulebook.en.md", "DOCS/rules/transcripts/shadowraiders-rulebook.es.md"];
-  if (speedrunners && ["blocks-a4", "blocks-letter", "control-cards", "action-cards", "pawns", "markers"].includes(role)) {
-    return ["DOCS/rules/transcripts/speedrunners-components.en.md", "DOCS/rules/transcripts/speedrunners-components.es.md"];
-  }
-  if (shadowraiders && ["blocks-a4", "blocks-letter", "control-cards", "action-cards", "pawns", "markers", "chaos-card"].includes(role)) {
-    return ["DOCS/rules/transcripts/shadowraiders-components.en.md", "DOCS/rules/transcripts/shadowraiders-components.es.md"];
-  }
+  const pack = packOf(artifactGame(artifactId, "source"), `artifact ${artifactId}`);
+  if (role === "rulebook") return packTranscripts(pack, "rulebook");
+  if (COMPONENT_ROLES.has(role)) return packTranscripts(pack, "components");
   return [];
 }
 
@@ -150,12 +160,13 @@ function sourceDocs(artifactId: string, role: string): string[] {
   return [...docs, ...transcriptDocsForSource(artifactId, role)];
 }
 
+/** The docs that describe a pack's records: its rules landing page, rule modules and transcripts, or, for a pack
+ *  without rules (homebrew), the content-pack guide. */
 function contentDocs(kind: string, expansion: string): string[] {
   const docs = ["README.md", "DOCS/knowledge/INDEX.md", "DOCS/knowledge/catalog.md", "DOCS/domain-model.md"];
-  if (expansion === "speedrunners") docs.push("DOCS/rules/speedrunners.md", ...ruleDocs.speedrunners);
-  if (expansion === "shadowraiders") docs.push("DOCS/rules/shadowraiders.md", ...ruleDocs.shadowraiders);
-  if (expansion === "speedrunners") docs.push("DOCS/rules/transcripts/speedrunners-rulebook.en.md", "DOCS/rules/transcripts/speedrunners-rulebook.es.md", "DOCS/rules/transcripts/speedrunners-components.en.md", "DOCS/rules/transcripts/speedrunners-components.es.md");
-  if (expansion === "shadowraiders") docs.push("DOCS/rules/transcripts/shadowraiders-rulebook.en.md", "DOCS/rules/transcripts/shadowraiders-rulebook.es.md", "DOCS/rules/transcripts/shadowraiders-components.en.md", "DOCS/rules/transcripts/shadowraiders-components.es.md");
+  const pack = packOf(expansion, `a ${kind} record`);
+  if (pack.rules) docs.push(`DOCS/rules/${pack.id}.md`, ...(ruleDocs.get(pack.id) ?? []), ...pack.rules.transcripts);
+  else docs.push("DOCS/content-packs.md");
   if (kind === "block" || kind === "action-card") docs.push("DOCS/block-editor-plan.md");
   return docs;
 }
@@ -175,32 +186,24 @@ function resourceTag(kind: string): string {
 for (const [path, title] of [
   ["README.md", "Repository overview"],
   ...registeredDocs.map((document) => [document.path, document.title] as const),
-  ["DOCS/rules/transcripts/README.md", "Rule transcript guide"],
-  ["DOCS/rules/transcripts/speedrunners-rulebook.en.md", "Speedrunners English rulebook transcript"],
-  ["DOCS/rules/transcripts/speedrunners-rulebook.es.md", "Speedrunners Spanish rulebook transcript"],
-  ["DOCS/rules/transcripts/shadowraiders-rulebook.en.md", "Shadowraiders English rulebook transcript"],
-  ["DOCS/rules/transcripts/shadowraiders-rulebook.es.md", "Shadowraiders Spanish rulebook transcript"],
-  ["DOCS/rules/transcripts/speedrunners-components.en.md", "Speedrunners English component transcript"],
-  ["DOCS/rules/transcripts/speedrunners-components.es.md", "Speedrunners Spanish component transcript"],
-  ["DOCS/rules/transcripts/shadowraiders-components.en.md", "Shadowraiders English component transcript"],
-  ["DOCS/rules/transcripts/shadowraiders-components.es.md", "Shadowraiders Spanish component transcript"],
+  [TRANSCRIPT_README, "Rule transcript guide"],
+  ...packs.flatMap((pack) => (pack.rules?.transcripts ?? []).map((path) => {
+    const { kind, language } = transcriptKind(path);
+    return [path, `${pack.name} ${TRANSCRIPT_LANGUAGES[language]} ${TRANSCRIPT_KINDS[kind]} transcript`] as const;
+  })),
 ] as const) {
   addDocEntry(path, title);
 }
 
-for (const [id, title, expansion] of [
-  ["speedrunners", "Speedrunners", "speedrunners"],
-  ["shadowraiders", "Shadowraiders", "shadowraiders"],
-  ["shared", "Shared repository concepts", "shared"],
-] as const) {
+for (const pack of packs) {
   addEntry({
-    entryId: entryId("game", id),
+    entryId: entryId("game", pack.id),
     kind: "game",
-    localId: id,
-    title,
+    localId: pack.id,
+    title: pack.name,
     status: "cataloged",
-    expansion,
-    tags: ["status:cataloged", gameTag(expansion), resourceTag("game"), "workflow:canonical-data"],
+    expansion: pack.id,
+    tags: ["status:cataloged", gameTag(pack.id), resourceTag("game"), "workflow:canonical-data"],
     refs: {
       filePaths: ["README.md", "spec/inventory.json"],
       docPaths: ["README.md", "DOCS/knowledge/INDEX.md", "DOCS/knowledge/catalog.md"],
@@ -230,7 +233,7 @@ for (const [id, title, docs, workflowTag] of [
 
 for (const asset of (sourceCatalog.assets as Json[] | undefined) ?? []) {
   const artifactId = String(asset.id);
-  const expansion = (asset.game === "speedrunners" || asset.game === "shadowraiders") ? String(asset.game) : "shared";
+  const expansion = artifactGame(artifactId, "source");
   const docRefs = sourceDocs(artifactId, String(asset.role));
   addEntry({
     entryId: entryId("source", artifactId),
@@ -278,9 +281,14 @@ for (const product of (inventory.products as Json[] | undefined) ?? []) {
   }
 }
 
+/** Inventory modes knowledge files under shadowraiders before packs; every other mode is filed under speedrunners. */
+const LEGACY_MODE_GAMES: readonly string[] = ["shadowraiders", "chaos", "total-war", "strategic-alliance", "cyber-revolution", "total-war-chaos"];
+
 for (const mode of (inventory.modes as Json[] | undefined) ?? []) {
   const modeId = String(mode.id);
-  const expansion = ["shadowraiders", "chaos", "total-war", "strategic-alliance", "cyber-revolution", "total-war-chaos"].includes(modeId) ? "shadowraiders" : "speedrunners";
+  // TODO(T-DATA-038): use pack-lib modeOwner. This pre-pack list files outbreak under speedrunners; it stays until
+  // that justified knowledge correction so T-DATA-037 changes no knowledge byte.
+  const expansion = LEGACY_MODE_GAMES.includes(modeId) ? "shadowraiders" : "speedrunners";
   const evidence = mode.evidence as Json | undefined;
   addEntry({
     entryId: entryId("mode", modeId),
@@ -301,19 +309,20 @@ for (const mode of (inventory.modes as Json[] | undefined) ?? []) {
   if (evidence?.artifactId) addRelation({ type: "evidenced-by-source", from: entryId("mode", modeId), to: entryId("source", String(evidence.artifactId)), locator: String(evidence.locator) });
 }
 
+/** A pack's file status from its provenance ledger; a pack without one (homebrew) is cataloged. */
 function fileStatus(expansion: string): Status {
-  const status = String(provenanceOf(expansion).status ?? "cataloged");
+  const status = String(provenances.get(expansion)?.ledger.status ?? "cataloged");
   if (status === "verified") return "verified";
   if (status === "provisional") return "provisional";
   return "cataloged";
 }
 
 function provenanceFileEntry(expansion: string, dataPath: string): Json | undefined {
-  return (provenanceOf(expansion).files as Json | undefined)?.[dataPath] as Json | undefined;
+  return (provenances.get(expansion)?.ledger.files as Json | undefined)?.[dataPath] as Json | undefined;
 }
 
 function provenanceRecordEntry(expansion: string, kind: string, localId: string): Json | undefined {
-  return (provenanceOf(expansion).records as Json | undefined)?.[`${kind}/${localId}`] as Json | undefined;
+  return (provenances.get(expansion)?.ledger.records as Json | undefined)?.[`${kind}/${localId}`] as Json | undefined;
 }
 
 function mechanicTags(kind: string, record: Json): string[] {
@@ -328,6 +337,7 @@ function mechanicTags(kind: string, record: Json): string[] {
 }
 
 function addRecordEntry(kind: string, localId: string, title: string, expansion: string, dataPath: string, record: Json): void {
+  const provenancePath = provenances.get(expansion)?.path;
   const provRecord = provenanceRecordEntry(expansion, kind, localId);
   const provFile = provenanceFileEntry(expansion, dataPath);
   const status: Status = provRecord ? "verified" : (record.provisional === true ? "provisional" : fileStatus(expansion));
@@ -347,7 +357,7 @@ function addRecordEntry(kind: string, localId: string, title: string, expansion:
     tags: [...statusTags(status), gameTag(expansion), resourceTag(kind), "workflow:canonical-data", ...mechanicTags(kind, record)],
     summary: typeof record.summary === "string" ? record.summary : undefined,
     refs: {
-      filePaths: [canonicalPath(`spec/${dataPath}`), canonicalPath(`spec/provenance/${expansion}.json`)],
+      filePaths: [canonicalPath(`spec/${dataPath}`), ...(provenancePath === undefined ? [] : [provenancePath])],
       docPaths: contentDocs(kind, expansion),
       assetIds,
       sourceIds,
@@ -370,8 +380,8 @@ function addRecordEntry(kind: string, localId: string, title: string, expansion:
   for (const path of contentDocs(kind, expansion)) {
     addRelation({ type: "documented-by", from: entryId(kind, localId), to: entryId("doc", path.toLowerCase()) });
   }
-  if (provRecord) {
-    addRelation({ type: "verified-by-provenance", from: entryId(kind, localId), to: entryId("workflow-step", "provenance-review"), note: canonicalPath(`spec/provenance/${expansion}.json`) });
+  if (provRecord && provenancePath !== undefined) {
+    addRelation({ type: "verified-by-provenance", from: entryId(kind, localId), to: entryId("workflow-step", "provenance-review"), note: provenancePath });
     const sources = (provRecord.sources as Json[] | undefined) ?? [];
     if (sources.length >= 2) {
       for (let index = 1; index < sources.length; index += 1) {
@@ -416,13 +426,25 @@ function addDataFile(path: string, expansion: string): void {
   }
 }
 
-addDataFile("data/speedrunners/blocks.json", "speedrunners");
-addDataFile("data/speedrunners/action-cards.json", "speedrunners");
-addDataFile("data/speedrunners/pawns.json", "speedrunners");
-addDataFile("data/speedrunners/mode.json", "speedrunners");
-addDataFile("data/speedrunners/modes.json", "speedrunners");
-addDataFile("data/shadowraiders/modes.json", "shadowraiders");
-addDataFile("data/shadowraiders/threats.json", "shadowraiders");
+/** Declared files knowledge did not catalogue before packs. TODO(T-DATA-038): delete, cataloguing the speedrunners
+ *  control cards as a justified knowledge correction. */
+const PRE_PACK_UNCATALOGUED: readonly string[] = ["data/speedrunners/control-cards.json"];
+
+// Records of every playable pack: its declared files (never pack.json, whose top-level id and name addDataFile
+// would read as a mode), then its extend results, whose data path is the pack.json that declares the patch. Library
+// packs (shared behaviours) hold no catalogued records.
+const packData = readPackData(rootReader(root), packRegistry);
+for (const pack of packs) {
+  if (pack.kind === "library") continue;
+  for (const collection of PACK_COLLECTIONS) {
+    const file = pack.files[collection];
+    const dataPath = `data/${pack.id}/${file?.path}`;
+    if (file && !PRE_PACK_UNCATALOGUED.includes(dataPath)) addDataFile(dataPath, pack.id);
+  }
+  for (const result of packData.extends.get(pack.id) ?? []) {
+    addRecordEntry(COLLECTION_KIND[result.collection], String(result.tree.id), String(result.tree.name ?? result.tree.id), pack.id, `data/${pack.id}/pack.json`, result.tree);
+  }
+}
 
 const verifiedRecords = new Map<string, Status>();
 for (const entry of entries.values()) verifiedRecords.set(entry.entryId, entry.status);
@@ -431,7 +453,7 @@ for (const asset of (assetManifest.assets as Json[] | undefined) ?? []) {
   const assetId = String(asset.assetId);
   const artifactId = String(asset.artifactId);
   const gameplayRef = typeof asset.gameplayRef === "string" ? String(asset.gameplayRef) : null;
-  const expansion = assetId.startsWith("sp-") ? "speedrunners" : assetId.startsWith("sh-") ? "shadowraiders" : "shared";
+  const expansion = artifactGame(artifactId, `spec/assets/manifest.json asset ${assetId}`);
   const status: Status = gameplayRef && verifiedRecords.get(gameplayRef) === "verified" ? "verified" : "cataloged";
   addEntry({
     entryId: entryId("asset", assetId),

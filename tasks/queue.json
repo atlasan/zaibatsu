@@ -51,12 +51,20 @@
       "sha256": "8bda7efb412592c7f6420f75a955b51e4469bf418417d71d9613aa4199ee0256"
     },
     {
+      "path": "spec/data/shadowraiders/pack.json",
+      "sha256": "c675c1933be37ab2bd0e970ed09ca18c35dac8b9285c6f5d2978c766b764e09f"
+    },
+    {
       "path": "spec/data/shadowraiders/threats.json",
       "sha256": "f75fc1c7ef66c5632064fce3b593a8d84b740d6f07206e95b7b94e7d1265b471"
     },
     {
       "path": "spec/data/shared/behaviours.json",
       "sha256": "9687a1b6094f4546d3a281b6bdf55e39b665315c8234160cfd1e5b8789a9a1c6"
+    },
+    {
+      "path": "spec/data/shared/pack.json",
+      "sha256": "fc4477e68b31bf56aca0d1fafb2175146ec338bfbb53f2cb215aa1a5fff1522a"
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
@@ -77,6 +85,10 @@
     {
       "path": "spec/data/speedrunners/modes.json",
       "sha256": "5e3e4297dcd38f26450a63a4c598c459f926df858c793fdc7c15b9bb93a519cb"
+    },
+    {
+      "path": "spec/data/speedrunners/pack.json",
+      "sha256": "d2a7ac84ee6c28646a80dee893d024e9eb66d954a2e8008ccb84cdf5c9045914"
     },
     {
       "path": "spec/data/speedrunners/pawns.json",
@@ -5280,7 +5292,7 @@
       "tasks": [],
       "blockedBy": [],
       "touches": [
-        "spec/data/speedrunners/modes.json",
+        "spec/data/speedrunners/mode.json",
         "DOCS/rules/speedrunners.md",
         "impl/go/internal/engine",
         "impl/go/internal/domain",

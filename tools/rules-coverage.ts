@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
+import { modeOwner, packByRulePrefix, readPackData, readPackRegistry, rootReader } from "./pack-lib.ts";
 
 type Evidence = { path: string; contains: string };
 type Claim = {
@@ -18,11 +19,24 @@ export type RuleCoverage = {
   runtime: Claim["runtime"]; mechanics: string[]; records: string[];
   tests: Claim["tests"]; sandbox: Claim["sandbox"]; gaps: string[];
 };
-const root = resolve(import.meta.dir, "..");
-const read = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
+const repoRoot = resolve(import.meta.dir, "..");
 
-/** Source review and tested runtime coverage remain independent evidence axes. */
-export function buildRulesCoverage(): { coverageVersion: 1; entries: RuleCoverage[] } {
+/** Source review and tested runtime coverage remain independent evidence axes. Rule and mode games come from the
+ *  content packs (ADR-0028): a rule's game is the pack whose `rules.prefix` starts its id, and a mode's game is the
+ *  pack whose mode plays it (pack-lib `modeOwner`). */
+export function buildRulesCoverage(root = repoRoot): { coverageVersion: 1; entries: RuleCoverage[] } {
+  const read = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const registry = readPackRegistry(root);
+  if (registry.errors.length) throw new Error(`content packs do not decode: ${registry.errors.join("; ")}`);
+  const packData = readPackData(rootReader(root), registry);
+  // The rule-id prefix is open (pack.schema.json rules.prefix: two to four capitals); the registry decides its game.
+  const byPrefix = packByRulePrefix(registry);
+  const ruleGame = (id: string): string => {
+    const prefix = id.split("-")[0]!;
+    const pack = byPrefix.get(prefix);
+    if (!pack) throw new Error(`rule ${id} uses prefix ${prefix}, which no content pack declares as rules.prefix (spec/data/<pack>/pack.json)`);
+    return pack.id;
+  };
   const claims: Claim[] = read("spec/knowledge/implementation.json").entries;
   const claimed = new Map(claims.map(claim => [claim.id, claim]));
   if (claimed.size !== claims.length) throw new Error("duplicate implementation claim");
@@ -48,13 +62,13 @@ export function buildRulesCoverage(): { coverageVersion: 1; entries: RuleCoverag
   }
   for (const doc of read("DOCS/registry.json").documents.filter((d: any) => d.class === "rule-module")) {
     const content = readFileSync(join(root, doc.path), "utf8");
-    for (const match of content.matchAll(/^## ((?:SR|SH)-[A-Z]+-\d+) — ([^\r\n]+)([\s\S]*?)(?=^## |$(?![\s\S]))/gm)) {
+    for (const match of content.matchAll(/^## ([A-Z]{2,4}-[A-Z]+-\d+) — ([^\r\n]+)([\s\S]*?)(?=^## |$(?![\s\S]))/gm)) {
       const source = match[3]!.match(/\*\*Source:\*\* `([^`]+)` — ([^\r\n]+)/);
-      append({ id: `rule/${match[1]}`, title: match[2]!, game: match[1]!.startsWith("SR-") ? "speedrunners" : "shadowraiders", kind: "rule", source: source?.[1] ?? "", locator: source?.[2] ?? "", sourceStatus: "documented" });
+      append({ id: `rule/${match[1]}`, title: match[2]!, game: ruleGame(match[1]!), kind: "rule", source: source?.[1] ?? "", locator: source?.[2] ?? "", sourceStatus: "documented" });
     }
   }
   for (const mode of read("spec/inventory.json").modes) {
-    append({ id: `mode/${mode.id}`, title: mode.name, game: mode.id === "speedrunners" ? "speedrunners" : "shadowraiders", kind: "mode", source: mode.evidence.artifactId, locator: mode.evidence.locator, sourceStatus: "documented" });
+    append({ id: `mode/${mode.id}`, title: mode.name, game: modeOwner(packData, registry, mode.id), kind: "mode", source: mode.evidence.artifactId, locator: mode.evidence.locator, sourceStatus: "documented" });
   }
   const known = new Set(entries.map(entry => entry.id));
   for (const claim of claims) if (!known.has(claim.id)) throw new Error(`unknown implementation claim ${claim.id}`);
@@ -62,7 +76,7 @@ export function buildRulesCoverage(): { coverageVersion: 1; entries: RuleCoverag
 }
 
 if (import.meta.main) {
-  const path = join(root, "spec/knowledge/coverage.json");
+  const path = join(repoRoot, "spec/knowledge/coverage.json");
   const content = `${JSON.stringify(buildRulesCoverage(), null, 2)}\n`;
   if (process.argv.includes("--check")) {
     if (!existsSync(path) || readFileSync(path, "utf8") !== content) throw new Error("Rules coverage is stale; run bun tools/rules-coverage.ts");

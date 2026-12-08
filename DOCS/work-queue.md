@@ -16,8 +16,11 @@ The generator reads:
 - `DOCS/artifacts/source-catalog.json` to recognise artifact ids in Source
   lines;
 - `spec/ingest/*.recipe.json` for promotion targets;
-- `spec/data/<game>/*.json` and `spec/provenance/<game>.json` for provisional
-  records and their sources;
+- every `spec/data/<pack>/pack.json` ([content packs](content-packs.md)): the
+  declared data files, rule-module games and rule prefixes come from them
+  (T-DATA-037);
+- the declared data files of every pack that is not homebrew, and
+  `spec/provenance/<pack>.json`, for provisional records and their sources;
 - `spec/engine/ops.json` for planned effect ops (see
   [implement-op](#implement-op)).
 
@@ -186,8 +189,9 @@ parity, the matrix and the backlog.
 ### implement-mode
 
 A `mode/<id>` coverage entry that is still `planned` or `partial`. Same
-workflow as implement-rule, at priority 40. It also touches the game's
-`modes.json` and its rules landing page.
+workflow as implement-rule, at priority 40. It also touches the pack file that
+holds the mode (its declared `mode` file when that file is the mode, else its
+`modes` file) and its rules landing page.
 
 ### close-gap
 
@@ -240,8 +244,10 @@ implementation claim and run `bun tools/rules-coverage.ts`.
 
 ### verify-record
 
-A record in a `spec/data/<game>/` collection (blocks, pawns, cards,
+A record in a file that a pack declares (blocks, pawns, cards, mode,
 controlCards, threats, missions, modes) still marked `"provisional": true`.
+Homebrew packs are provisional by design and get no verify items; library packs
+hold behaviours, not records (T-DATA-037).
 The id is `verify-record:<kind>/<id>`, and the lane is the data file. Coverage
 entries that list the record supply `refs.coverage`, `tasks` and the gate
 blockers. `sources` come from the record's provenance, else from those coverage
@@ -264,7 +270,8 @@ One item for each `planned` op in `spec/engine/ops.json`
 (ADR-0027, [the catalog workflow](../spec/engine/README.md)). The id is
 `implement-op:<op-id>` and `refs.op` names the op. `refs.rule`,
 `refs.module`, `refs.anchor` and `sources` come from the op's first `rules`
-entry, which also sets the game (`SR-` or `SH-`, else `shared`). `tasks` are
+entry, which also sets the game: the pack whose `rules.prefix` starts that rule
+id, else `shared`. `tasks` are
 the backlog ids its `gaps` cite.
 
 There are two kinds of item:
