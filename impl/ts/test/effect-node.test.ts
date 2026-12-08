@@ -1,12 +1,14 @@
 // Effect vocabulary node decoding (T-DATA-011). Mirrors impl/go/internal/domain/effect_node_test.go and
 // TestTypedDecodeDropsNothing in impl/go/internal/data/typed_decode_test.go.
-import {expect,test} from "bun:test";
-import {existsSync,readFileSync} from "node:fs";
+import {afterEach,expect,test} from "bun:test";
+import {readdirSync,readFileSync} from "node:fs";
 import {join} from "node:path";
-import {expandBehaviourEntry,expandBehaviourRefs,loadBehaviours} from "../src/data/behaviours.ts";
-import {findSpecDir,loadDefault} from "../src/data/index.ts";
+import {behaviourLibrary,expandBehaviourEntry,expandRecordRefs,loadBehaviours,parseBehaviours} from "../src/data/behaviours.ts";
+import {findSpecDir,loadGameData} from "../src/data/index.ts";
+import {composePacks,decodePack,PACK_COLLECTIONS,PACK_PLAY_COLLECTIONS,packLoadOrder,type Pack,type PackPlayCollection,type PackRecords} from "../src/data/packs.ts";
+import type {GameData} from "../src/domain/types.ts";
+import {copyCanonical,removeTempRepos,specData,writeManifestV2} from "./pack-repo.ts";
 import {checkEffectEntry,decodeEffectNode,isEffectNode,UNEXPANDED_BEHAVIOUR} from "../src/domain/effect-node.ts";
-import {repoRoot} from "./ops-catalog-reader.ts";
 
 test("decodeEffectNode rejects malformed nodes",()=>{
   // Mirrors TestDecodeEffectNodeRejectsMalformedNodes.
@@ -53,10 +55,36 @@ test("effect node slots keep their form and reject behaviour references",()=>{
   expect(()=>checkEffectEntry({op:"sequence",params:{},extra:true})).toThrow(`effect node: unknown field "extra"`);
 });
 
+afterEach(removeTempRepos);
+
+/** The composed records of one mode of `root`, read afresh from the declared files of its closure (independently of
+ *  the loader's pack source) and with behaviour references expanded against the closure library. */
+function composedRecords(dir:string,root:string,mode:string):Record<PackPlayCollection,unknown[]>{
+  const order=packLoadOrder<Pack>(root,id=>decodePack(id,readFileSync(join(dir,id,"pack.json"),"utf8")));
+  const records=new Map<string,PackRecords>();
+  const libraries=[];
+  for(const pack of order){
+    const own:PackRecords={};
+    for(const collection of PACK_COLLECTIONS){
+      const file=pack.files[collection];
+      if(!file)continue;
+      const tree=JSON.parse(readFileSync(join(dir,pack.id,file.path),"utf8")) as Record<string,unknown[]>;
+      if(collection==="behaviours")libraries.push(parseBehaviours(tree));
+      own[collection]=collection==="mode"?[tree]:tree[collection]??[];
+    }
+    records.set(pack.id,own);
+  }
+  const composition=composePacks(order,records,mode);
+  const library=behaviourLibrary(libraries);
+  return Object.fromEntries(PACK_PLAY_COLLECTIONS.map(collection=>[collection,composition.collections[collection].map(record=>expandRecordRefs(collection,structuredClone(record),library,"record"))])) as Record<PackPlayCollection,unknown[]>;
+}
+
 test("typed decode drops nothing",()=>{
-  // Mirrors TestTypedDecodeDropsNothing: every authored block and action card field of both canonical
-  // expansions, after behaviour expansion (T-DATA-012), survives loading (the TS loader may only add derived
-  // fields such as boundarySpaces), and every behaviour example expansion passes the loader's effect checks intact.
+  // Mirrors TestTypedDecodeDropsNothing: every composed record of every collection of every materialized mode (each
+  // mode of each pack under the pack loader, extend results included, after behaviour expansion, T-DATA-012 and
+  // T-DATA-035) keeps every authored leaf in the loaded GameData (the TS loader may only add derived fields such as
+  // boundarySpaces); each mode loads or fails with the play-set diagnostic; and every behaviour example expansion
+  // passes the loader's effect checks intact.
   const behaviours=loadBehaviours(findSpecDir());
   const leafPaths=(value:unknown,path:string,out:Set<string>):Set<string>=>{
     if(Array.isArray(value))value.forEach((item,index)=>leafPaths(item,`${path}[${index}]`,out));
@@ -64,19 +92,38 @@ test("typed decode drops nothing",()=>{
     else if(value!==0 && value!==false && value!=="" && value!==null && value!==undefined)out.add(path);
     return out;
   };
-  for(const expansion of ["speedrunners","shadowraiders"]){
-    const dir=join(repoRoot,"spec/data",expansion);
-    if(!existsSync(join(dir,"blocks.json")))continue; // an expansion bundle still being authored
-    const gd=loadDefault(expansion);
-    for(const [file,key,loaded] of [["blocks.json","blocks",gd.blocks],["action-cards.json","cards",gd.cards]] as const){
-      const raw=expandBehaviourRefs(JSON.parse(readFileSync(join(dir,file),"utf8")) as Record<string,unknown[]>,behaviours)[key]!;
-      raw.forEach((record,index)=>{
-        const got=leafPaths(loaded[index],"$",new Set());
-        const lost=[...leafPaths(record,"$",new Set())].filter(path=>!got.has(path));
-        expect(`${expansion}/${file} record ${index}: ${lost.join(", ")}`).toBe(`${expansion}/${file} record ${index}: `);
-      });
+  const root=copyCanonical();
+  writeManifestV2(root);
+  const dir=specData(root);
+  let modes=0;
+  for(const pack of readdirSync(dir,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort()){
+    const declared=decodePack(pack,readFileSync(join(dir,pack,"pack.json"),"utf8"));
+    if(declared.kind==="library")continue;
+    const own=(collection:"mode"|"modes"):unknown[]=>{
+      const file=declared.files[collection];
+      if(!file)return [];
+      const tree=JSON.parse(readFileSync(join(dir,pack,file.path),"utf8")) as {modes?:unknown[]};
+      return collection==="mode"?[tree]:tree.modes??[];
+    };
+    for(const mode of [...own("mode"),...own("modes")].map(tree=>(tree as {id:string}).id)){
+      modes++;
+      let data:GameData;
+      try{data=loadGameData(dir,pack,mode);}
+      catch(error){expect([pack,mode,(error as Error).message.includes(`" plays packs `)]).toEqual([pack,mode,true]);continue;}
+      // The composed records, read afresh and expanded as the loader expands them.
+      const fresh=composedRecords(dir,pack,mode);
+      for(const collection of PACK_PLAY_COLLECTIONS){
+        const loaded=(data[collection]??[]) as unknown[];
+        expect([pack,mode,collection,loaded.length]).toEqual([pack,mode,collection,fresh[collection].length]);
+        fresh[collection].forEach((record,index)=>{
+          const got=leafPaths(loaded[index],"$",new Set());
+          const lost=[...leafPaths(record,"$",new Set())].filter(path=>!got.has(path));
+          expect(`${pack}/${mode} ${collection} record ${index}: ${lost.join(", ")}`).toBe(`${pack}/${mode} ${collection} record ${index}: `);
+        });
+      }
     }
   }
+  expect(modes).toBeGreaterThan(0);
   for(const behaviour of behaviours.values())behaviour.examples.forEach((example,index)=>{
     for(const surface of behaviour.surfaces){
       const effect=expandBehaviourEntry({use:behaviour.id,with:example.with},behaviours,surface,"example");

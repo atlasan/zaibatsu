@@ -1,0 +1,264 @@
+{
+  "$comment": "Content-pack loader cases (ADR-0028, T-DATA-035). Hand-authored, never regenerated. Each case builds a temporary repository: the canonical spec/schema files and spec/data/block-layouts.json, plus one spec/data/<dir>/ per entry of packs. An entry starts from a named fixture (absent: nothing); pack is an RFC 7396 merge patch over the fixture's pack.json (null: no pack.json), and files replaces fixture files by name (null deletes one). The manifest is computed by each mirror's test helper: v2 writes one closure entry per pack.json, v1 one entry keyed expansion per directory listing its *.json files (not pack.json), the shared behaviours file and the layout registry. mutate then appends a newline to (stale), removes from every entry (unlisted) or deletes (delete) one repository path. call runs load (Load / loadGameData with the root's default mode), loadMode (Load / loadGameData with a mode) or loadThreats (LoadThreatsFrom / loadThreatsFrom) on the temporary spec/data. A success lists the ids per collection (absent: empty), the mode id and the modes ids, or the threats ids for loadThreats; contains holds partial records (objects match by key, arrays element-wise with equal length). A failure is the exact error, or errorContains a substring when the message names a hash; both compare the message with the temporary spec/data directory written <specData> and the paths under it with forward slashes, so a vector pins which pack's file it names. newGame then runs NewGame / newGame on a successfully loaded GameData with its playerNames, seed and allowProvisional and expects exactly its error, so a validator-policed extend reports the same constructor message in both mirrors (addendum d10). The v1 pack.json guard is forced on for every case until T-DATA-036 enables it by default. Asserted by TestPackLoaderCases (Go) and \"pack loader cases\" (TS).",
+  "fixtures": {
+    "shared": {
+      "pack": { "packVersion": 1, "id": "shared", "name": "Shared", "kind": "library", "dependsOn": [], "files": { "behaviours": { "path": "behaviours.json", "schema": "spec/schema/behaviour.schema.json" } } },
+      "files": {
+        "behaviours.json": { "behaviours": [
+          { "id": "shared-bonus", "summary": "Gain bonus counters.", "surfaces": ["card"], "with": { "type": "object", "additionalProperties": false, "required": ["amount"], "properties": { "amount": { "type": "integer", "minimum": 1 } } }, "effect": { "kind": "gain-bonus", "amount": { "$with": "amount" } }, "examples": [{ "with": { "amount": 1 }, "expands": { "kind": "gain-bonus", "amount": 1 } }], "provisional": true }
+        ] }
+      }
+    },
+    "base": {
+      "pack": { "packVersion": 1, "id": "base", "name": "Base", "kind": "base", "dependsOn": ["shared"], "defaultMode": "base", "files": {
+        "blocks": { "path": "blocks.json", "schema": "spec/schema/block.schema.json" },
+        "pawns": { "path": "pawns.json", "schema": "spec/schema/pawn.schema.json" },
+        "cards": { "path": "action-cards.json", "schema": "spec/schema/action-card.schema.json" },
+        "mode": { "path": "mode.json", "schema": "spec/schema/mode.schema.json" },
+        "modes": { "path": "modes.json", "schema": "spec/schema/mode.schema.json" }
+      } },
+      "files": {
+        "blocks.json": { "blocks": [
+          { "id": "base-core", "name": "Base Core", "expansion": "base", "layoutId": "standard-seven-zone-2-3-2-pointy", "isCentralCore": true, "iceValue": "none", "edges": [true, true, true, true, true, true], "spaces": [{ "id": "core", "type": "special", "zoneIds": ["h1", "h2", "h3", "h4", "h5", "h6", "h7"], "capacity": "unlimited", "neighbors": [] }] },
+          { "id": "base-haven", "name": "Base Haven", "expansion": "base", "layoutId": "standard-seven-zone-2-3-2-pointy", "iceValue": "low", "edges": [true, false, true, true, false, true], "spaces": [{ "id": "a", "type": "normal", "zoneIds": ["h1"], "capacity": 1, "neighbors": ["b"] }, { "id": "b", "type": "normal", "zoneIds": ["h2", "h3"], "capacity": 2, "neighbors": ["a"] }] }
+        ] },
+        "pawns.json": { "pawns": [{ "id": "base-runner", "name": "Runner", "expansion": "base", "isStarter": true }] },
+        "action-cards.json": { "cards": [{ "id": "base-move", "name": "Move", "copies": 2, "movement": 1 }] },
+        "mode.json": { "id": "base", "name": "Base", "players": { "min": 2, "max": 4 }, "controlMarkers": { "default": 8 }, "win": ["all-control-markers-placed"] },
+        "modes.json": { "modes": [{ "id": "base-quick", "name": "Base quick match", "players": { "min": 2, "max": 4 }, "controlMarkers": { "default": 6 }, "win": ["all-control-markers-placed"], "provisional": true }] }
+      }
+    },
+    "exp": {
+      "pack": { "packVersion": 1, "id": "exp", "name": "Expansion", "kind": "expansion", "dependsOn": ["base"], "defaultMode": "exp", "files": {
+        "threats": { "path": "threats.json", "schema": "spec/schema/threat.schema.json" },
+        "modes": { "path": "modes.json", "schema": "spec/schema/mode.schema.json" }
+      } },
+      "files": {
+        "threats.json": { "threats": [{ "id": "exp-guard", "name": "Guard", "type": "drone", "attackDie": 5 }] },
+        "modes.json": { "modes": [
+          { "id": "exp", "name": "Expansion", "expansions": ["exp"], "players": { "min": 2, "max": 4 }, "controlMarkers": { "default": 8 }, "win": ["all-control-markers-placed"] },
+          { "id": "exp-cross", "name": "Cross-pack", "expansions": ["base", "exp"], "players": { "min": 1, "max": 1 }, "controlMarkers": { "default": 6 }, "win": ["all-control-markers-placed"] }
+        ] }
+      }
+    },
+    "hb": {
+      "pack": { "packVersion": 1, "id": "hb", "name": "Homebrew", "kind": "homebrew", "dependsOn": ["base"], "defaultMode": "hb-run", "files": {
+        "behaviours": { "path": "behaviours.json", "schema": "spec/schema/behaviour.schema.json" },
+        "cards": { "path": "action-cards.json", "schema": "spec/schema/action-card.schema.json" },
+        "modes": { "path": "modes.json", "schema": "spec/schema/mode.schema.json" }
+      }, "patches": [
+        { "op": "extend", "collection": "blocks", "target": "base-haven", "id": "hb-haven", "set": { "name": "Homebrew Haven", "provisional": true } }
+      ] },
+      "files": {
+        "behaviours.json": { "behaviours": [
+          { "id": "hb-boost", "summary": "Gain bonus counters with a homebrew text.", "surfaces": ["card"], "with": { "type": "object", "additionalProperties": false, "required": ["amount"], "properties": { "amount": { "type": "integer", "minimum": 1 } } }, "effect": { "kind": "gain-bonus", "amount": { "$with": "amount" }, "text": "Homebrew boost." }, "examples": [{ "with": { "amount": 2 }, "expands": { "kind": "gain-bonus", "amount": 2, "text": "Homebrew boost." } }], "provisional": true }
+        ] },
+        "action-cards.json": { "cards": [{ "id": "hb-card", "name": "Homebrew card", "copies": 1, "provisional": true, "effects": [{ "use": "hb-boost", "with": { "amount": 2 } }, { "use": "shared-bonus", "with": { "amount": 1 } }] }] },
+        "modes.json": { "modes": [{ "id": "hb-run", "name": "Homebrew run", "expansions": ["base", "hb"], "players": { "min": 2, "max": 4 }, "controlMarkers": { "default": 8 }, "win": ["all-control-markers-placed"], "provisional": true }] }
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "unknown pack.json field",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base", "pack": { "patches2": [] } } },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "pack base: unknown field \"patches2\"" }
+    },
+    {
+      "name": "pack id differs from its directory",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base", "pack": { "id": "other" } } },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "pack.json in directory base declares id \"other\"" }
+    },
+    {
+      "name": "stale pack.json",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" } },
+      "mutate": { "stale": "spec/data/base/pack.json" },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "errorContains": "spec validation manifest is stale for spec/data/base/pack.json; expected " }
+    },
+    {
+      "name": "declared file not listed",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" } },
+      "mutate": { "unlisted": "spec/data/base/pawns.json" },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "pack base: spec/data/base/pawns.json is not listed in its validation manifest entry; run `bun tools/validate-spec.ts` from the repo root" }
+    },
+    {
+      "name": "listed pack.json deleted",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" } },
+      "mutate": { "delete": "spec/data/shared/pack.json" },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "validated spec file is missing: spec/data/shared/pack.json; run `bun tools/validate-spec.ts` from the repo root" }
+    },
+    {
+      "name": "library root",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" } },
+      "call": { "fn": "load", "pack": "shared" },
+      "expect": { "error": "pack shared is a library and cannot be loaded as a game" }
+    },
+    {
+      "name": "v1 manifest beside a pack.json",
+      "manifest": "v1",
+      "packs": { "base": { "fixture": "base" } },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "spec validation manifest v1 cannot validate spec/data/base/pack.json; run `bun tools/validate-spec.ts` from the repo root" }
+    },
+    {
+      "name": "v1 synthesized descriptor with optional files absent",
+      "manifest": "v1",
+      "packs": { "base": { "fixture": "base", "pack": null, "files": { "modes.json": null } } },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "ids": { "blocks": ["base-core", "base-haven"], "pawns": ["base-runner"], "cards": ["base-move"] }, "mode": "base", "modes": ["base"] }
+    },
+    {
+      "name": "loadThreats returns the threats available in the closure",
+      "manifest": "v2",
+      "packs": {
+        "shared": { "fixture": "shared" }, "base": { "fixture": "base" }, "exp": { "fixture": "exp" },
+        "hb": { "fixture": "hb", "pack": { "dependsOn": ["exp"], "files": { "threats": { "path": "threats.json", "schema": "spec/schema/threat.schema.json" } } }, "files": { "threats.json": { "threats": [{ "id": "hb-drone", "name": "Drone", "type": "drone", "provisional": true }] } } }
+      },
+      "call": { "fn": "loadThreats", "pack": "hb" },
+      "expect": { "threats": ["exp-guard", "hb-drone"] }
+    },
+    {
+      "name": "loadThreats without threats in the closure",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" } },
+      "call": { "fn": "loadThreats", "pack": "base" },
+      "expect": { "error": "pack base declares no threats in its packs" }
+    },
+    {
+      "name": "empty modes falls back to the mode",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base", "files": { "modes.json": { "modes": [] } } } },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "ids": { "blocks": ["base-core", "base-haven"], "pawns": ["base-runner"], "cards": ["base-move"] }, "mode": "base", "modes": ["base"] }
+    },
+    {
+      "name": "homebrew card expands homebrew and library behaviours",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" }, "hb": { "fixture": "hb" } },
+      "call": { "fn": "load", "pack": "hb" },
+      "expect": {
+        "ids": { "blocks": ["base-core", "base-haven", "hb-haven"], "pawns": ["base-runner"], "cards": ["base-move", "hb-card"] },
+        "mode": "hb-run",
+        "modes": ["base-quick", "hb-run"],
+        "contains": {
+          "blocks": { "hb-haven": { "name": "Homebrew Haven", "expansion": "hb", "provisional": true, "iceValue": "low" } },
+          "cards": { "hb-card": { "effects": [{ "kind": "gain-bonus", "amount": 2, "text": "Homebrew boost." }, { "kind": "gain-bonus", "amount": 1 }] } }
+        }
+      }
+    },
+    {
+      "name": "two central cores in play",
+      "manifest": "v2",
+      "packs": {
+        "shared": { "fixture": "shared" }, "base": { "fixture": "base" },
+        "hb": { "fixture": "hb", "pack": { "patches": [{ "op": "extend", "collection": "blocks", "target": "base-core", "id": "hb-core", "set": { "name": "Homebrew Core" } }] } }
+      },
+      "call": { "fn": "load", "pack": "hb" },
+      "expect": { "error": "expected exactly one Central Core block, found 2" }
+    },
+    {
+      "name": "mode with no blocks in play",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" }, "exp": { "fixture": "exp" } },
+      "call": { "fn": "load", "pack": "exp" },
+      "expect": { "error": "mode \"exp\" plays packs exp but none declares blocks" }
+    },
+    {
+      "name": "homebrew stays out of official modes",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" }, "hb": { "fixture": "hb" } },
+      "call": { "fn": "loadMode", "pack": "hb", "mode": "base-quick" },
+      "expect": { "ids": { "blocks": ["base-core", "base-haven"], "pawns": ["base-runner"], "cards": ["base-move"] }, "mode": "base-quick", "modes": ["base-quick", "hb-run"] }
+    },
+    {
+      "name": "loadMode recomposes the play set",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" }, "exp": { "fixture": "exp" } },
+      "call": { "fn": "loadMode", "pack": "exp", "mode": "exp-cross" },
+      "expect": { "ids": { "blocks": ["base-core", "base-haven"], "pawns": ["base-runner"], "cards": ["base-move"], "threats": ["exp-guard"] }, "mode": "exp-cross", "modes": ["base-quick", "exp", "exp-cross"] }
+    },
+    {
+      "name": "unknown mode",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" } },
+      "call": { "fn": "loadMode", "pack": "base", "mode": "nope" },
+      "expect": { "error": "unknown mode \"nope\"" }
+    },
+    {
+      "name": "dependency pack.json not listed",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base" } },
+      "mutate": { "unlisted": "spec/data/shared/pack.json" },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "pack base: spec/data/shared/pack.json is not listed in its validation manifest entry; run `bun tools/validate-spec.ts` from the repo root" }
+    },
+    {
+      "name": "unknown behaviour at an extend site names the patch",
+      "manifest": "v2",
+      "packs": {
+        "shared": { "fixture": "shared" }, "base": { "fixture": "base" },
+        "hb": { "fixture": "hb", "pack": { "patches": [{ "op": "extend", "collection": "blocks", "target": "base-haven", "id": "hb-haven", "set": { "effects": { "inCybernet": { "use": "no-such-behaviour" } } } }] } }
+      },
+      "call": { "fn": "load", "pack": "hb" },
+      "expect": { "error": "expand <specData>/hb/pack.json: unknown behaviour \"no-such-behaviour\" at patches[0].set.effects.inCybernet" }
+    },
+    {
+      "name": "unknown behaviour at a file site names the record",
+      "manifest": "v2",
+      "packs": { "shared": { "fixture": "shared" }, "base": { "fixture": "base", "files": { "action-cards.json": { "cards": [{ "id": "base-move", "name": "Move", "effects": [{ "use": "no-such-behaviour" }] }] } } } },
+      "call": { "fn": "load", "pack": "base" },
+      "expect": { "error": "expand <specData>/base/action-cards.json: unknown behaviour \"no-such-behaviour\" at cards[0].effects[0]" }
+    },
+    {
+      "name": "duplicate behaviour within one file keeps the parser message",
+      "manifest": "v2",
+      "packs": {
+        "shared": { "fixture": "shared" }, "base": { "fixture": "base" },
+        "hb": { "fixture": "hb", "files": { "behaviours.json": { "behaviours": [
+          { "id": "hb-boost", "summary": "One.", "surfaces": ["card"], "with": { "type": "object" }, "effect": { "kind": "gain-bonus", "amount": 1 }, "examples": [{ "with": {}, "expands": { "kind": "gain-bonus", "amount": 1 } }], "provisional": true },
+          { "id": "hb-boost", "summary": "Two.", "surfaces": ["card"], "with": { "type": "object" }, "effect": { "kind": "gain-bonus", "amount": 2 }, "examples": [{ "with": {}, "expands": { "kind": "gain-bonus", "amount": 2 } }], "provisional": true }
+        ] } } }
+      },
+      "call": { "fn": "load", "pack": "hb" },
+      "expect": { "error": "parse <specData>/hb/behaviours.json: duplicate behaviour \"hb-boost\"" }
+    },
+    {
+      "name": "validator-policed extend reports one constructor message",
+      "manifest": "v2",
+      "packs": {
+        "shared": { "fixture": "shared" }, "base": { "fixture": "base" },
+        "hb": { "fixture": "hb", "pack": { "patches": [{ "op": "extend", "collection": "blocks", "target": "base-haven", "id": "hb-haven", "set": { "name": "Homebrew Haven", "provisional": true, "effects": { "inCybernet": { "kind": "attack-pawn", "scope": "adjacent-blocks", "optional": true, "amount": 1 } }, "spaceArrows": [{ "from": "a", "to": "a" }] } }] } }
+      },
+      "call": { "fn": "load", "pack": "hb" },
+      "expect": {
+        "ids": { "blocks": ["base-core", "base-haven", "hb-haven"], "pawns": ["base-runner"], "cards": ["base-move", "hb-card"] },
+        "mode": "hb-run", "modes": ["base-quick", "hb-run"],
+        "contains": { "blocks": { "hb-haven": { "expansion": "hb", "effects": { "inCybernet": { "kind": "attack-pawn", "scope": "adjacent-blocks", "optional": true, "amount": 1 } }, "spaceArrows": [{ "from": "a", "to": "a" }] } } },
+        "newGame": { "playerNames": ["A", "B"], "seed": 1, "allowProvisional": true, "error": "targeted block attack requires under-control timing, adjacent scope, optional choice and positive skulls" }
+      }
+    },
+    {
+      "name": "behaviour id declared by two packs",
+      "manifest": "v2",
+      "packs": {
+        "shared": { "fixture": "shared" }, "base": { "fixture": "base" },
+        "hb": { "fixture": "hb", "files": { "behaviours.json": { "behaviours": [
+          { "id": "shared-bonus", "summary": "Shadowed.", "surfaces": ["card"], "with": { "type": "object" }, "effect": { "kind": "gain-bonus", "amount": 1 }, "examples": [{ "with": {}, "expands": { "kind": "gain-bonus", "amount": 1 } }], "provisional": true }
+        ] } } }
+      },
+      "call": { "fn": "load", "pack": "hb" },
+      "expect": { "error": "duplicate behaviours id \"shared-bonus\" in packs shared and hb" }
+    }
+  ]
+}

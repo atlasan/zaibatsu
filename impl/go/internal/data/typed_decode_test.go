@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/zaibatsu/zaibatsu-go/internal/datatest"
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
@@ -67,46 +67,102 @@ func droppedPaths(t *testing.T, raw []byte, typed any) []string {
 	return lost
 }
 
-// TestTypedDecodeDropsNothing guards against Go's json.Unmarshal silently dropping authored fields:
-// every block and action card of both canonical expansions (after behaviour expansion, T-DATA-012), block
-// and card effects authored as vocabulary nodes (T-DATA-011), and every behaviour example expansion survive
-// decode and re-marshal with every non-zero leaf intact.
+// typedRecord returns a fresh typed value for a record of a play collection.
+var typedRecord = map[string]func() any{
+	"blocks":       func() any { return &domain.Block{} },
+	"pawns":        func() any { return &domain.Pawn{} },
+	"cards":        func() any { return &domain.ActionCard{} },
+	"controlCards": func() any { return &domain.ControlCard{} },
+	"threats":      func() any { return &domain.Threat{} },
+	"missions":     func() any { return &domain.MissionCard{} },
+}
+
+// materializedMode is one mode a pack declares, composed with that pack as load root (as pack-lib's
+// materializeAllModes composes it) and with its behaviour references expanded at their origin sites.
+type materializedMode struct {
+	pack, mode string
+	records    map[string][]any
+}
+
+// materializedModes composes every mode of every non-library pack of a temporary copy of the canonical data under a
+// v2 manifest (the loader's pack path), in pack id order and declaration order (mode file, then modes records).
+func materializedModes(t *testing.T) (string, []materializedMode) {
+	t.Helper()
+	root := datatest.CopyCanonical(t)
+	datatest.WriteManifestV2(t, root)
+	dir := datatest.SpecData(root)
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []materializedMode
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		src, err := openPackSource(dir, entry.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		packs, err := src.resolve()
+		if err != nil {
+			if strings.Contains(err.Error(), "is a library") {
+				continue
+			}
+			t.Fatal(err)
+		}
+		records, libraries, err := src.records(packs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		own := records[entry.Name()]
+		for _, tree := range append(append([]any{}, own["mode"]...), own["modes"]...) {
+			id, _ := packRecordID(tree)
+			comp, err := ComposePacks(packs, records, id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mode := materializedMode{pack: entry.Name(), mode: id, records: map[string][]any{}}
+			for _, collection := range PackPlayCollections {
+				origins := src.origins(packs, records, comp, collection)
+				for index, record := range comp.Collections[collection] {
+					expanded, err := expandRecordRefs(collection, cloneTree(record), behaviourLibrary(libraries), origins[index].site)
+					if err != nil {
+						t.Fatal(err)
+					}
+					mode.records[collection] = append(mode.records[collection], expanded)
+				}
+			}
+			out = append(out, mode)
+		}
+	}
+	return dir, out
+}
+
+// TestTypedDecodeDropsNothing guards against Go's json.Unmarshal silently dropping authored fields: every composed
+// record of every collection of every materialized mode (each mode of each pack under the pack loader, extend
+// results included, after behaviour expansion, T-DATA-012/T-DATA-035) survives decode and re-marshal with every
+// non-zero leaf intact; each mode loads or fails with the play-set diagnostic; block and card effects authored as
+// vocabulary nodes (T-DATA-011) and every behaviour example expansion survive too.
 // Mirrors "typed decode drops nothing" in impl/ts/test/effect-node.test.ts.
 func TestTypedDecodeDropsNothing(t *testing.T) {
-	root := repoRootForTests(t)
 	behaviours := canonicalBehaviours(t)
-	for _, expansion := range []string{"speedrunners", "shadowraiders"} {
-		for _, file := range []struct {
-			name  string
-			key   string
-			typed func() any
-		}{
-			{"blocks.json", "blocks", func() any { return &domain.Block{} }},
-			{"action-cards.json", "cards", func() any { return &domain.ActionCard{} }},
-		} {
-			raw, err := os.ReadFile(filepath.Join(root, "spec", "data", expansion, file.name))
-			if os.IsNotExist(err) {
-				continue // an expansion bundle still being authored
-			}
-			if err != nil {
-				t.Fatal(err)
-			}
-			// The typed decoder sees the expanded tree, as Load decodes it.
-			expanded, err := expandBehaviourRefs(decodeNumbers(t, raw), behaviours)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if raw, err = json.Marshal(expanded); err != nil {
-				t.Fatal(err)
-			}
-			var collection map[string]json.RawMessage
-			var records []json.RawMessage
-			if err := json.Unmarshal(raw, &collection); err != nil || json.Unmarshal(collection[file.key], &records) != nil {
-				t.Fatalf("parse %s/%s", expansion, file.name)
-			}
-			for i, record := range records {
-				if lost := droppedPaths(t, record, file.typed()); len(lost) > 0 {
-					t.Errorf("%s/%s record %d: typed decode drops %s", expansion, file.name, i, strings.Join(lost, ", "))
+	dir, modes := materializedModes(t)
+	if len(modes) == 0 {
+		t.Fatal("no materialized modes")
+	}
+	for _, mode := range modes {
+		if _, err := Load(dir, mode.pack, mode.mode); err != nil && !strings.Contains(err.Error(), "\" plays packs ") {
+			t.Errorf("%s/%s: %v", mode.pack, mode.mode, err)
+		}
+		for _, collection := range PackPlayCollections {
+			for i, record := range mode.records[collection] {
+				raw, err := json.Marshal(record)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if lost := droppedPaths(t, raw, typedRecord[collection]()); len(lost) > 0 {
+					t.Errorf("%s/%s %s record %d: typed decode drops %s", mode.pack, mode.mode, collection, i, strings.Join(lost, ", "))
 				}
 			}
 		}

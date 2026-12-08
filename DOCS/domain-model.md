@@ -273,7 +273,7 @@ answers for both mirrors. See "Effect operation catalog" below.
 
 The spec gate verifies content through the pack declarations (T-DATA-034,
 ADR-0028): each declared file against the schema its pack declares, and each
-mode of each playable pack on its **play set**, composed as the loaders will
+mode of each playable pack on its **play set**, composed as the loaders
 compose it. Per mode and play set it runs the block and control-card source
 rules (block `{use}` references expanded in the closure library), closes
 references (control-card subjects, space `threatId`, mission reward `pawnId`)
@@ -356,9 +356,29 @@ patterns accept any `[A-Z]{2,4}` prefix; pack-lib's record phase replaces the
 enums with the ownership and play-set checks above. T-DATA-033 added the pure
 composition core (`ComposePacks` / `composePacks`, `mergePatch`): availability
 index and duplicate ids, extends, mode selection, play set and emit, proved by
-the shared vectors in `golden/pack-composition.json`. The
-loaders do not read pack.json or compose yet (T-DATA-035), and `GameData` and
-`Mode` gain no field in this wave.
+the shared vectors in `golden/pack-composition.json`. T-DATA-035 wired it into
+both loaders (loader flow below). `GameData` and `Mode` gain no field in this
+wave.
+
+**Loader flow** (T-DATA-035; Go `data.Load`, TS `loadGameData`, one pipeline
+for both manifest versions):
+1. verify the load root's validation-manifest entry (v2: keyed `pack`, the
+   whole closure; v1: keyed `expansion`) and keep its listed paths: every later
+   read is of a listed file, or the load fails;
+2. resolve the load order: v2 reads the closure's pack.json files (a library
+   root is refused); v1 synthesizes a legacy descriptor (the root alone, its
+   existing legacy files; it reads `shared/behaviours.json` when present as its
+   behaviours source without declaring it: the frozen corpus, and canonical data
+   until T-DATA-036);
+3. read every declared file as raw trees and compose the selected mode (the
+   root's default, or the requested one, whose `expansions` give the play set);
+4. require blocks, pawns and cards in the play set
+   (`mode "<m>" plays packs <p, …> but none declares <collection>`);
+5. expand behaviour references per record with the closure's behaviour library,
+   then decode, resolve block layouts and run the structural checks.
+`Modes` is the closure's `modes` records in load order, or `[Mode]`. The threats
+loader returns the threats *available* to the root: every threats file of its
+closure.
 
 ## Tabletop and threat combat state
 
@@ -672,6 +692,6 @@ T-DATA-011 (ADR-0027 addendum). A block slot or a card effect is either a legacy
 
 T-DATA-012 (ADR-0027 addendum). A **behaviour** is a named reusable effect in the shared library `spec/data/shared/behaviours.json` (schema `spec/schema/behaviour.schema.json`): an id, a summary, the `surfaces` it may be used on (`block` slots, `card` effects), a `with` schema for its parameters, an `effect` template (a legacy descriptor or an effect node) and documented `examples`.
 - **Reference**: a block slot or a card effect may be written `{use: id, with?: {...}, trigger?, text?}`. `trigger` is allowed on card effects only; `trigger` and `text` override the template's own.
-- **Expansion**: both loaders expand every reference at load time, on the raw JSON, before typed decode: each `{"$with": name}` object in the template is replaced by that `with` value (whole-value substitution; an absent optional value drops its property). The reference must name a known behaviour for its surface, give every required `with` key and no undeclared one, and the expanded effect must not hold another reference. The library is not stored: `GameData` gains no field and the engine never sees `use`. A spec/data directory without the library (the frozen `provisional-v1` corpus) loads with an empty one.
+- **Expansion**: both loaders expand every reference at load time, on the raw JSON, before typed decode: each `{"$with": name}` object in the template is replaced by that `with` value (whole-value substitution; an absent optional value drops its property). The reference must name a known behaviour for its surface, give every required `with` key and no undeclared one, and the expanded effect must not hold another reference. The library is not stored: `GameData` gains no field and the engine never sees `use`. The library a load expands with is the `behaviours` collection of the load root's closure (`spec/data/shared/behaviours.json`, plus any pack's own behaviours file), each file parsed strictly and merged in load order; a v1 legacy root reads `shared/behaviours.json` when it exists. A spec/data directory without the library (the frozen `provisional-v1` corpus) loads with an empty one.
 - **Adoption**: no canonical record uses a reference yet. Rewriting an existing record to use one is accepted only when its feature golden stays byte-identical.
 

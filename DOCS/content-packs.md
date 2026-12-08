@@ -38,9 +38,16 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   closure. The validation manifest is derived from the pack declarations
   (`manifestEntries(…, 1)` reproduces the v1 manifest byte-for-byte), and a
   recipe target must be the file its pack declares.
-- **Not yet:** the loaders do not read pack.json or compose packs, and the
-  validation manifest is still v1 (T-DATA-035, T-DATA-036).
-  Knowledge, docs and queue tools still hard-code the two games (T-DATA-037).
+- **Landed (T-DATA-035):** both loaders run one pack pipeline (below): the
+  manifest gate, fail-closed reads of listed files only, the dependency closure
+  of a v2 entry or the synthesized legacy descriptor of a v1 entry, composition
+  of the selected mode's play set, behaviour expansion at each record's origin,
+  decode and validation. Canonical data still loads through the v1 legacy
+  descriptor, so `GameData` is unchanged; the v2 path is proven on temporary
+  copies (`golden/pack-loader-cases.json`, "pack load matches the legacy load").
+- **Not yet:** the validation manifest is still v1, so the v1 pack.json guard is
+  off (T-DATA-036). Knowledge, docs and queue tools still hard-code the two
+  games (T-DATA-037).
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 
 ## The canonical packs
@@ -138,6 +145,47 @@ whose `files` keys equal `data/<id>/<path>` of the declared files and whose
 - **Central core.** "Exactly one central core" holds per load; modes with
   `setup` steps (Outbreak, Total War, …) wait for T-PLAY-002.
 
+## How packs load
+
+Both loaders (Go `data.Load`, TS `loadGameData`; T-DATA-035) run one pipeline
+for a load root and an optional mode:
+
+1. **Manifest gate.** `spec/validation/manifest.json` must hold an entry for the
+   root (`pack` for v2, `expansion` for v1); every file it lists must exist with
+   its recorded hash.
+2. **Load order.** v2: read each closure pack.json and compute the load order;
+   a library root is refused. v1: synthesize a legacy descriptor (the root alone,
+   declaring each of `blocks.json`, `pawns.json`, `action-cards.json`,
+   `mode.json`, `control-cards.json`, `threats.json`, `missions.json` and
+   `modes.json` that exists in its own directory). It reads
+   `spec/data/shared/behaviours.json`, when it exists, as the root's behaviours
+   source without declaring it, since descriptor paths name files inside
+   `spec/data/<root>/`. The manifest version picks the path, never the presence of files;
+   from T-DATA-036 a v1 entry beside a pack.json is an error.
+3. **Guarded reads.** Every declared file (and `block-layouts.json`) is read
+   only if the root's entry lists it, so a loader never reads an unvalidated
+   file. Each behaviours file is parsed strictly first (`duplicate behaviour`
+   within a file keeps its message).
+4. **Compose** with `ComposePacks` / `composePacks`: the selected mode (default:
+   the root's `defaultMode`, or the legacy root's mode file) and its play set.
+   `LoadMode` / `loadMode` recompose for the requested mode, so a cross-pack
+   mode such as Outbreak plays the Speedrunners records.
+5. **Play-set diagnostics.** The play set must hold blocks, pawns and cards.
+6. **Expand** `{use}` references with the closure library, record by record at
+   the record's origin: a file record at `<collection>[<i>]` of its file, an
+   extend result at `patches[<k>].set` of its pack.json.
+7. **Decode** (Go: typed decode per record), resolve block layouts and run the
+   unchanged structural checks ("exactly one Central Core block", …).
+   `Modes` / `modes` are the closure's `modes` records in load order, or
+   `[mode]` when there are none (both mirrors).
+
+`LoadThreats` / `loadThreats` (and `LoadThreatsFrom` / `loadThreatsFrom` for a
+given directory) return the threats *available* to the root: the threats files
+of its whole closure in load order, ids unique. A v2 entry lists the root's
+whole closure, so a stale file of a dependency also blocks loading a dependent
+pack (a stale Speedrunners file blocks `LoadThreats("shadowraiders")`); one
+`bun tools/validate-spec.ts` run regenerates every entry.
+
 ## Error catalogue
 
 ### Descriptor decode (both mirrors, identical text)
@@ -164,7 +212,7 @@ whose `files` keys equal `data/<id>/<path>` of the declared files and whose
 
 ### Composition (both mirrors, identical text)
 
-`ComposePacks` / `composePacks` (T-DATA-033; the loaders run it from T-DATA-035)
+`ComposePacks` / `composePacks` (T-DATA-033; the loaders run it since T-DATA-035)
 reports the first error in this order: file-record index, extends, mode, play set.
 
 | Message | Fix |
@@ -181,6 +229,21 @@ reports the first error in this order: file-record index, extends, mode, play se
 | `mode "<m>" plays pack <p> outside the loaded packs` | List only packs in the root's closure in `expansions`. |
 | `mode "<m>" plays library pack <p>` | Remove the library from `expansions`; a library is never played. |
 | `mode "<m>" expansions must be a list of pack ids` | Write `expansions` as an array of pack-id strings. |
+
+### Loaders (both mirrors, identical text)
+
+| Message | Fix |
+|---|---|
+| `spec validation manifest has no entry for pack <root>; run …` (v1: `… for expansion <root>; …`) | Run `bun tools/validate-spec.ts`; the root must be a pack whose files all exist. |
+| `validated spec file is missing: <path>; run …` / `spec validation manifest is stale for <path>; …` | Restore the file, or rerun validate-spec after a deliberate edit. |
+| `pack <root>: <path> is not listed in its validation manifest entry; run …` | A declared file (or a closure pack.json, or `block-layouts.json`) is missing from the root's entry; rerun validate-spec. |
+| `spec validation manifest v1 cannot validate spec/data/<root>/pack.json; run …` | From T-DATA-036: a pack directory needs the v2 manifest; rerun validate-spec. |
+| `pack <root> is a library and cannot be loaded as a game` | Load a base, expansion, promo or homebrew pack. |
+| `mode "<m>" plays packs <p, …> but none declares <collection>` | The selected mode's play set has no `blocks`, `pawns` or `cards` (checked in that order), so it cannot be played (Shadowraiders until T-PLAY-002); pick a mode whose `expansions` include a pack with that collection. |
+| `pack <root> declares no threats in its packs` | No pack of the root's closure declares a `threats` file. |
+| `pack <root>: spec/data/block-layouts.json is missing` | v2 only: restore the layout registry. |
+| `expand <file>: <behaviour message> at <site>` | The site is `blocks[<i>].effects.<slot>` or `cards[<i>].effects[<j>]` of a file record, or `patches[<k>].set.…` of an extend result in `<file>` = its pack.json; fix the `{use}` reference (ADR-0027 messages). |
+| `parse <file>: …` | Repair the JSON (trailing data is rejected); `the file must be a JSON object` / `"<collection>" must be a list of records` for a malformed collection file. |
 
 ### Structure checks (`tools/pack-lib.ts`, from validate-spec)
 

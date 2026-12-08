@@ -1,8 +1,8 @@
 // Content packs (ADR-0028, T-DATA-031). A pack is a directory spec/data/<id>/ with a pack.json descriptor: identity,
 // kind, dependencies, data files by collection, extend patches and rule docs. This module is the pure core: strict
 // descriptor decode, the dependency load order and the composition of a closure's raw records into one play set
-// (T-DATA-033). It reads no files; the loaders do not read pack.json or call composePacks yet (T-DATA-035), and
-// tools/pack-lib.ts imports it so the tools decode packs exactly as the loaders will.
+// (T-DATA-033). It reads no files: the loaders (index.ts) read the declared files through the validation manifest and
+// compose them here (T-DATA-035), and tools/pack-lib.ts imports it so the tools decode packs exactly as the loaders do.
 // Mirrors impl/go/internal/data/packs.go, with the same error messages.
 
 /** A pack id: the directory name under spec/data/. Owned by the domain (`Expansion = PackId`, T-DATA-032) so the

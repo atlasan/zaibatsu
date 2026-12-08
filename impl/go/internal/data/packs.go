@@ -3,8 +3,9 @@ package data
 // Content packs (ADR-0028, T-DATA-031). A pack is a directory spec/data/<id>/ with a pack.json descriptor:
 // identity, kind, dependencies, data files by collection, extend patches and rule docs. This file is the
 // pure core: strict descriptor decode, the dependency load order and the composition of a closure's raw
-// records into one play set (T-DATA-033). It reads no files; the loaders do not read pack.json or call
-// ComposePacks yet (T-DATA-035). Mirrors impl/ts/src/data/packs.ts, with the same error messages.
+// records into one play set (T-DATA-033). It reads no files: the loaders (manifest.go, data.go) read the declared
+// files through the validation manifest and compose them here (T-DATA-035). Mirrors impl/ts/src/data/packs.ts, with
+// the same error messages.
 
 import (
 	"bytes"

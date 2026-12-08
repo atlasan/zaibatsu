@@ -34,7 +34,7 @@ original source -> transcript / rules digest / ADR -> schema -> data + provenanc
 3. Extend the shared schema before adding a new content field. Update both
    loaders and both domain models in the same change.
 4. For a transcription, add the record-level entry to the matching
-   `spec/provenance/<expansion>.json` with source artifact IDs and page/card
+   `spec/provenance/<pack>.json` with source artifact IDs and page/card
    locators. A `provisional` record may cite candidate sources but must not
    claim verification.
 5. Regenerate `spec/knowledge/catalog.json` and `spec/knowledge/relations.json`

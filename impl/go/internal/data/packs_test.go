@@ -9,9 +9,12 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/zaibatsu/zaibatsu-go/internal/datatest"
+	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
-// Content-pack descriptor, load-order and composition tests (ADR-0028, T-DATA-031, T-DATA-033). Mirrors
+// Content-pack descriptor, load-order, composition and loader tests (ADR-0028, T-DATA-031, T-DATA-033, T-DATA-035). Mirrors
 // impl/ts/src/data/packs.test.ts.
 
 type packCompositionGolden struct {
@@ -412,7 +415,7 @@ func TestPackCollectionsMatchPackSchema(t *testing.T) {
 }
 
 func TestCanonicalPackClosures(t *testing.T) {
-	// Mirrors "canonical pack closures". Reads spec/data/*/pack.json directly: the loaders do not read packs yet.
+	// Mirrors "canonical pack closures". Reads spec/data/*/pack.json directly, without the manifest gate.
 	dataDir := filepath.Join(repoRootForTests(t), "spec", "data")
 	entries, err := os.ReadDir(dataDir)
 	if err != nil {
@@ -520,6 +523,500 @@ func TestExpansionFieldsArePackIDs(t *testing.T) {
 		}
 		if _, closed := got["enum"]; closed {
 			t.Errorf("%s %s still has a closed enum", site.schema, strings.Join(site.path, "."))
+		}
+	}
+}
+
+// Pack loader tests (T-DATA-035): the one pack pipeline of Load, LoadThreatsFrom and ResolvePacks, on temporary
+// repositories whose manifests datatest derives (v2: one closure entry per pack.json; v1: the legacy layout).
+
+type packLoaderPack struct {
+	Fixture string                     `json:"fixture"`
+	Pack    json.RawMessage            `json:"pack"`
+	Files   map[string]json.RawMessage `json:"files"`
+}
+
+type packLoaderCase struct {
+	Name     string                    `json:"name"`
+	Manifest string                    `json:"manifest"`
+	Packs    map[string]packLoaderPack `json:"packs"`
+	Mutate   map[string]string         `json:"mutate"`
+	Call     struct {
+		Fn   string `json:"fn"`
+		Pack string `json:"pack"`
+		Mode string `json:"mode"`
+	} `json:"call"`
+	Expect struct {
+		IDs           map[string][]string                   `json:"ids"`
+		Mode          string                                `json:"mode"`
+		Modes         []string                              `json:"modes"`
+		Threats       []string                              `json:"threats"`
+		Contains      map[string]map[string]json.RawMessage `json:"contains"`
+		Error         string                                `json:"error"`
+		ErrorContains string                                `json:"errorContains"`
+		NewGame       *packLoaderNewGame                    `json:"newGame"`
+	} `json:"expect"`
+}
+
+// packLoaderNewGame is a case's constructor check: NewGame on the loaded GameData fails with exactly Error.
+type packLoaderNewGame struct {
+	PlayerNames      []string `json:"playerNames"`
+	Seed             uint64   `json:"seed"`
+	AllowProvisional bool     `json:"allowProvisional"`
+	Error            string   `json:"error"`
+}
+
+// NewGameForLoaderCases runs engine.NewGame for the loader cases' constructor checks (addendum d10). The engine
+// imports this package, so packs_engine_test.go (package data_test) installs it from init; it is test-only.
+var NewGameForLoaderCases func(gd *domain.GameData, playerNames []string, seed uint64, allowProvisional bool) error
+
+// loaderCaseMessage replaces the temporary spec/data directory in a loader error with <specData> and writes the
+// paths under it with forward slashes, so vectors pin which pack's file a message names on every platform.
+func loaderCaseMessage(err error, specDataDir string) string {
+	parts := strings.Split(err.Error(), specDataDir)
+	for i := 1; i < len(parts); i++ {
+		end := strings.IndexAny(parts[i], ": ")
+		if end < 0 {
+			end = len(parts[i])
+		}
+		parts[i] = strings.ReplaceAll(parts[i][:end], `\`, "/") + parts[i][end:]
+	}
+	return strings.Join(parts, "<specData>")
+}
+
+type packLoaderGolden struct {
+	Comment  string                    `json:"$comment"`
+	Fixtures map[string]packLoaderPack `json:"fixtures"`
+	Cases    []packLoaderCase          `json:"cases"`
+}
+
+func readPackLoaderGolden(t *testing.T) packLoaderGolden {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(repoRootForTests(t), "golden", "pack-loader-cases.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var golden packLoaderGolden
+	if err := decodeStrict(raw, &golden); err != nil {
+		t.Fatal(err)
+	}
+	if golden.Comment == "" || len(golden.Cases) == 0 {
+		t.Fatal("golden/pack-loader-cases.json needs a $comment and cases")
+	}
+	return golden
+}
+
+// buildPackLoaderRepo writes a case's temporary repository and manifest, applies its mutation and returns its
+// spec/data directory.
+func buildPackLoaderRepo(t *testing.T, golden packLoaderGolden, c packLoaderCase) string {
+	t.Helper()
+	root := datatest.TempRepo(t)
+	dirs := make([]string, 0, len(c.Packs))
+	for dir := range c.Packs {
+		dirs = append(dirs, dir)
+	}
+	slices.Sort(dirs)
+	for _, dir := range dirs {
+		spec := c.Packs[dir]
+		var pack any
+		files := map[string]json.RawMessage{}
+		if spec.Fixture != "" {
+			fixture, ok := golden.Fixtures[spec.Fixture]
+			if !ok {
+				t.Fatalf("unknown fixture %s", spec.Fixture)
+			}
+			decodeTree(t, fixture.Pack, &pack)
+			for name, raw := range fixture.Files {
+				files[name] = raw
+			}
+		}
+		if spec.Pack != nil {
+			var patch any
+			decodeTree(t, spec.Pack, &patch)
+			pack = mergePatch(pack, patch)
+			if patch == nil {
+				pack = nil
+			}
+		}
+		for name, raw := range spec.Files {
+			if string(raw) == "null" {
+				delete(files, name)
+			} else {
+				files[name] = raw
+			}
+		}
+		if pack != nil {
+			raw, err := json.MarshalIndent(pack, "", "  ")
+			if err != nil {
+				t.Fatal(err)
+			}
+			datatest.WriteFile(t, filepath.Join(root, "spec", "data", dir, "pack.json"), raw)
+		}
+		for name, raw := range files {
+			datatest.WriteFile(t, filepath.Join(root, "spec", "data", dir, name), raw)
+		}
+	}
+	if c.Manifest == "v1" {
+		datatest.WriteManifestV1(t, root, dirs...)
+	} else {
+		datatest.WriteManifestV2(t, root)
+	}
+	for kind, path := range c.Mutate {
+		target := filepath.Join(root, filepath.FromSlash(path))
+		switch kind {
+		case "stale":
+			raw, err := os.ReadFile(target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			datatest.WriteFile(t, target, append(raw, '\n'))
+		case "unlisted":
+			datatest.Unlist(t, root, path)
+		case "delete":
+			if err := os.Remove(target); err != nil {
+				t.Fatal(err)
+			}
+		default:
+			t.Fatalf("unknown mutation %s", kind)
+		}
+	}
+	return datatest.SpecData(root)
+}
+
+// jsonSubset reports whether want matches got: objects by every key of want, arrays element-wise with equal
+// length, scalars by equality (numbers as float64).
+func jsonSubset(want, got any) bool {
+	switch w := want.(type) {
+	case map[string]any:
+		g, ok := got.(map[string]any)
+		if !ok {
+			return false
+		}
+		for key, value := range w {
+			if !jsonSubset(value, g[key]) {
+				return false
+			}
+		}
+		return true
+	case []any:
+		g, ok := got.([]any)
+		if !ok || len(g) != len(w) {
+			return false
+		}
+		for i := range w {
+			if !jsonSubset(w[i], g[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return reflect.DeepEqual(want, got)
+}
+
+// gameDataRecords returns a GameData's play collections as JSON trees, by collection.
+func gameDataRecords(t *testing.T, gd *domain.GameData) map[string][]any {
+	t.Helper()
+	out := map[string][]any{}
+	for collection, records := range map[string]any{
+		"blocks": gd.Blocks, "pawns": gd.Pawns, "cards": gd.Cards, "controlCards": gd.ControlCards, "threats": gd.Threats, "missions": gd.Missions,
+	} {
+		raw, err := json.Marshal(records)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var list []any
+		if err := json.Unmarshal(raw, &list); err != nil {
+			t.Fatal(err)
+		}
+		out[collection] = list
+	}
+	return out
+}
+
+func jsonIDs(trees []any) []string {
+	ids := []string{}
+	for _, tree := range trees {
+		id, _ := tree.(map[string]any)["id"].(string)
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+func runPackLoaderCase(t *testing.T, golden packLoaderGolden, c packLoaderCase) {
+	t.Helper()
+	// The v1 pack.json guard is on for every vector; T-DATA-036 enables it for the loaders by default.
+	previous := legacyPackGuard
+	legacyPackGuard = true
+	t.Cleanup(func() { legacyPackGuard = previous })
+	dir := buildPackLoaderRepo(t, golden, c)
+	var gd *domain.GameData
+	var threats []domain.Threat
+	var err error
+	switch c.Call.Fn {
+	case "load":
+		gd, err = Load(dir, c.Call.Pack)
+	case "loadMode":
+		gd, err = Load(dir, c.Call.Pack, c.Call.Mode)
+	case "loadThreats":
+		threats, err = LoadThreatsFrom(dir, c.Call.Pack)
+	default:
+		t.Fatalf("unknown call %s", c.Call.Fn)
+	}
+	switch {
+	case c.Expect.Error != "":
+		if err == nil || loaderCaseMessage(err, dir) != c.Expect.Error {
+			t.Fatalf("error = %v, want %q", err, c.Expect.Error)
+		}
+		return
+	case c.Expect.ErrorContains != "":
+		if err == nil || !strings.Contains(loaderCaseMessage(err, dir), c.Expect.ErrorContains) {
+			t.Fatalf("error = %v, want one containing %q", err, c.Expect.ErrorContains)
+		}
+		return
+	case err != nil:
+		t.Fatal(err)
+	}
+	if c.Call.Fn == "loadThreats" {
+		got := recordIDs(threats, func(r domain.Threat) string { return r.ID })
+		if !reflect.DeepEqual(got, orEmpty(c.Expect.Threats)) {
+			t.Fatalf("threats = %v, want %v", got, c.Expect.Threats)
+		}
+		return
+	}
+	records := gameDataRecords(t, gd)
+	for _, collection := range PackPlayCollections {
+		if got := jsonIDs(records[collection]); !reflect.DeepEqual(got, orEmpty(c.Expect.IDs[collection])) {
+			t.Errorf("%s ids = %v, want %v", collection, got, orEmpty(c.Expect.IDs[collection]))
+		}
+	}
+	for collection := range c.Expect.IDs {
+		if !slices.Contains(PackPlayCollections, collection) {
+			t.Errorf("expected ids name unknown collection %s", collection)
+		}
+	}
+	if gd.Mode.ID != c.Expect.Mode {
+		t.Errorf("mode = %s, want %s", gd.Mode.ID, c.Expect.Mode)
+	}
+	if got := recordIDs(gd.Modes, func(r domain.Mode) string { return r.ID }); !reflect.DeepEqual(got, orEmpty(c.Expect.Modes)) {
+		t.Errorf("modes = %v, want %v", got, c.Expect.Modes)
+	}
+	for collection, byID := range c.Expect.Contains {
+		for id, raw := range byID {
+			var want any
+			if err := json.Unmarshal(raw, &want); err != nil {
+				t.Fatal(err)
+			}
+			found := false
+			for _, tree := range records[collection] {
+				if tree.(map[string]any)["id"] == id {
+					found = true
+					if !jsonSubset(want, tree) {
+						t.Errorf("%s %s = %v, want it to contain %s", collection, id, tree, raw)
+					}
+				}
+			}
+			if !found {
+				t.Errorf("%s %s not loaded", collection, id)
+			}
+		}
+	}
+	if ng := c.Expect.NewGame; ng != nil {
+		if NewGameForLoaderCases == nil {
+			t.Fatal("NewGameForLoaderCases is not installed")
+		}
+		if err := NewGameForLoaderCases(gd, ng.PlayerNames, ng.Seed, ng.AllowProvisional); err == nil || err.Error() != ng.Error {
+			t.Fatalf("NewGame = %v, want %q", err, ng.Error)
+		}
+	}
+}
+
+func TestPackLoaderCases(t *testing.T) {
+	// Mirrors "pack loader cases".
+	golden := readPackLoaderGolden(t)
+	for _, c := range golden.Cases {
+		t.Run(c.Name, func(t *testing.T) { runPackLoaderCase(t, golden, c) })
+	}
+}
+
+// runNamedPackLoaderCase runs one vector of golden/pack-loader-cases.json by name.
+func runNamedPackLoaderCase(t *testing.T, name string) {
+	t.Helper()
+	golden := readPackLoaderGolden(t)
+	for _, c := range golden.Cases {
+		if c.Name == name {
+			runPackLoaderCase(t, golden, c)
+			return
+		}
+	}
+	t.Fatalf("golden/pack-loader-cases.json has no case %q", name)
+}
+
+func TestLoadModeKeepsHomebrewOutOfOfficialModes(t *testing.T) {
+	// Mirrors "loadMode keeps homebrew out of official modes": a loaded homebrew pack never alters a mode that does
+	// not play it (D3), while its own mode plays its records.
+	runNamedPackLoaderCase(t, "homebrew stays out of official modes")
+	runNamedPackLoaderCase(t, "homebrew card expands homebrew and library behaviours")
+}
+
+// canonicalPackRepo returns the spec/data directory of a temporary copy of the canonical data under a v2 manifest.
+func canonicalPackRepo(t *testing.T) string {
+	t.Helper()
+	root := datatest.CopyCanonical(t)
+	datatest.WriteManifestV2(t, root)
+	return datatest.SpecData(root)
+}
+
+func TestPackLoadMatchesLegacyLoad(t *testing.T) {
+	// Mirrors "pack load matches the legacy load": the canonical data loads identically through the pack path (v2
+	// manifest, dependency closure, play set) and through the legacy descriptor (v1 manifest, no pack.json).
+	v2 := canonicalPackRepo(t)
+	legacyRoot := datatest.CopyCanonical(t)
+	datatest.RemovePackDescriptors(t, legacyRoot)
+	datatest.WriteManifestV1(t, legacyRoot, "speedrunners", "shadowraiders")
+	v1 := datatest.SpecData(legacyRoot)
+	order, err := ResolvePacks(v2, "speedrunners")
+	if err != nil || !reflect.DeepEqual(packIDs(order), []string{"shared", "speedrunners"}) || order[1].legacy {
+		t.Fatalf("v2 load order = %v, %v", packIDs(order), err)
+	}
+	if order, err = ResolvePacks(v1, "speedrunners"); err != nil || !reflect.DeepEqual(packIDs(order), []string{"speedrunners"}) || !order[0].legacy {
+		t.Fatalf("v1 load order = %v, %v", packIDs(order), err)
+	}
+	for _, mode := range []string{"", "speedrunners-quick-match"} {
+		got, err := Load(v2, "speedrunners", mode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := Load(v1, "speedrunners", mode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("mode %q: the pack load differs from the legacy load", mode)
+		}
+	}
+	got, err := LoadThreatsFrom(v2, "shadowraiders")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := LoadThreatsFrom(v1, "shadowraiders")
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("threats: pack %v, legacy %v (%v)", got, want, err)
+	}
+}
+
+func TestLoadModeRecomposesPlaySet(t *testing.T) {
+	// Mirrors "loadMode recomposes the play set": Outbreak plays [speedrunners, shadowraiders], so its GameData holds
+	// the Speedrunners blocks and the Guard threat, and Modes lists every modes record of the closure.
+	dir := canonicalPackRepo(t)
+	gd, err := Load(dir, "shadowraiders", "outbreak")
+	if err != nil {
+		t.Fatal(err)
+	}
+	speedrunners, err := Load(dir, "speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(gd.Blocks, speedrunners.Blocks) || !reflect.DeepEqual(gd.Pawns, speedrunners.Pawns) || !reflect.DeepEqual(gd.Cards, speedrunners.Cards) {
+		t.Fatal("outbreak does not play the Speedrunners records")
+	}
+	if got := recordIDs(gd.Threats, func(r domain.Threat) string { return r.ID }); !reflect.DeepEqual(got, []string{"guard"}) {
+		t.Fatalf("threats = %v, want [guard]", got)
+	}
+	if gd.Mode.ID != "outbreak" {
+		t.Fatalf("mode = %s", gd.Mode.ID)
+	}
+	modes := recordIDs(gd.Modes, func(r domain.Mode) string { return r.ID })
+	if len(modes) < 2 || modes[0] != "speedrunners-quick-match" || !slices.Contains(modes, "outbreak") {
+		t.Fatalf("modes = %v, want the closure's modes records in load order", modes)
+	}
+}
+
+func TestLoadShadowraidersReportsNoBlocksInPlay(t *testing.T) {
+	// Mirrors "Shadowraiders reports no blocks in play" (D12): the shadowraiders mode plays [shadowraiders], which
+	// declares no blocks yet (T-PLAY-002).
+	_, err := Load(canonicalPackRepo(t), "shadowraiders")
+	if want := `mode "shadowraiders" plays packs shadowraiders but none declares blocks`; err == nil || err.Error() != want {
+		t.Fatalf("Load(shadowraiders) = %v, want %q", err, want)
+	}
+}
+
+func fixtureSpecDir(t *testing.T) string {
+	t.Helper()
+	return filepath.Join(repoRootForTests(t), "spec", "fixtures", "provisional-v1", "spec", "data")
+}
+
+// legacyCollections lists the collections a resolved descriptor declares.
+func legacyCollections(pack Pack) []string {
+	var out []string
+	for _, collection := range PackCollections {
+		if pack.Files.Get(collection) != nil {
+			out = append(out, collection)
+		}
+	}
+	return out
+}
+
+func TestLoadRegressionUsesLegacyDescriptor(t *testing.T) {
+	// Mirrors "loadRegression uses the legacy descriptor": the frozen corpus (v1 manifest, no pack.json, no shared
+	// directory) resolves to the synthesized descriptor declaring only the files it has.
+	order, err := ResolvePacks(fixtureSpecDir(t), "speedrunners")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(order) != 1 || order[0].ID != "speedrunners" || !order[0].legacy || order[0].Kind != PackKindBase {
+		t.Fatalf("frozen load order = %+v", order)
+	}
+	if got := legacyCollections(order[0]); !reflect.DeepEqual(got, []string{"blocks", "pawns", "cards", "mode", "modes"}) {
+		t.Fatalf("frozen speedrunners collections = %v", got)
+	}
+	gd, err := LoadRegression("speedrunners")
+	if err != nil || len(gd.Blocks) == 0 || gd.RegressionFixture != "provisional-v1" {
+		t.Fatalf("LoadRegression = %v", err)
+	}
+}
+
+func TestLoadThreatsRegressionUsesLegacyDescriptor(t *testing.T) {
+	// Mirrors "loadThreats regression uses the legacy descriptor".
+	order, err := ResolvePacks(fixtureSpecDir(t), "shadowraiders")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(order) != 1 || !order[0].legacy {
+		t.Fatalf("frozen load order = %+v", order)
+	}
+	if got := legacyCollections(order[0]); !reflect.DeepEqual(got, []string{"controlCards", "threats", "missions", "modes"}) {
+		t.Fatalf("frozen shadowraiders collections = %v", got)
+	}
+	threats, err := LoadThreats("shadowraiders", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := recordIDs(threats, func(r domain.Threat) string { return r.ID }); !reflect.DeepEqual(got, []string{"guard"}) {
+		t.Fatalf("frozen threats = %v", got)
+	}
+}
+
+func TestResolvedPackFilesLiveInTheirPackDirectory(t *testing.T) {
+	// Mirrors "resolved pack files live in their pack directory": every file a resolved descriptor declares,
+	// synthesized legacy descriptors included, is spec/data/<pack>/<path>, so a consumer of ResolvePacks can map
+	// descriptors to files. A v1 root reads the shared behaviours library without declaring it.
+	for _, dir := range []string{filepath.Join(repoRootForTests(t), "spec", "data"), fixtureSpecDir(t)} {
+		for _, root := range []string{"speedrunners", "shadowraiders"} {
+			order, err := ResolvePacks(dir, root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, pack := range order {
+				for _, collection := range PackCollections {
+					file := pack.Files.Get(collection)
+					if file == nil {
+						continue
+					}
+					if _, err := os.Stat(filepath.Join(dir, pack.ID, file.Path)); err != nil {
+						t.Errorf("%s: pack %s declares %s %s outside its directory: %v", dir, pack.ID, collection, file.Path, err)
+					}
+				}
+			}
 		}
 	}
 }

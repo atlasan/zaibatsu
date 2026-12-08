@@ -37,8 +37,8 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Action card | `domain.ActionCard` | `ActionCard` |
 | Phase enum | `domain.Phase*` | `Phase` |
 | RNG (seeded) | `domain.RNG` / `NewRNG(seed)` | `RNG` / `newRng(seed)` |
-| Load game data | `data.Load(dir)` | `loadGameData(dir)` |
-| Select shared mode | `data.LoadMode(expansion, modeID)` | `loadMode(expansion, modeId)` |
+| Load game data | `data.Load(specDataDir, pack, modeID...)` (one pack pipeline, T-DATA-035; default: the root's default mode) | `loadGameData(specDataDir, pack, modeId?)` |
+| Select shared mode | `data.LoadMode(pack, modeID)` (recomposes the play set from the mode's `expansions`) | `loadMode(pack, modeId)` |
 | Provisional mode metadata | `domain.Mode.Provisional` | `Mode.provisional` |
 | Independent state and RNG copy | `engine.CloneState(state)` | `cloneGameState(state)` |
 | New game | `engine.NewGame(cfg)` | `newGame(cfg)` |
@@ -138,7 +138,7 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Effect choice construction rules | internal `effectChoiceSlotError(op, surface, trigger)` (in `validateEffectNode` and at resolution), `suspendingCardEffectError(op, trigger)` with `cardEffectTrigger` / `laterCardEffectForTrigger` (in `validateDeclaredOps` and `ApplyCardEffectsForTrigger`), `effectChoiceIcebreakError(gd)` (in `validateDeclaredOps`) | `effectChoiceSlotError`, `suspendingCardEffectError`, `effectChoiceIcebreakError` (`effect-choice.ts`), same call sites — same messages |
 | `actor-controls-pawns` predicate | `predicate_actor_controls_pawns.go` (`positiveIntegerParam`: integral JSON number ≥ 1, up to 2^53) | `predicate-actor-controls-pawns.ts` (`Number.isInteger`, ≥ 1, up to 2^53) |
 | Resolution leaves | internal `effectLeaves(r)` (`effects.go`), iterated by `ResolveSearchPlacement` for caller events | `effectLeaves(r)` (`effects.ts`), iterated by `resolveSearchPlacement` |
-| Typed decode round trip | `TestTypedDecodeDropsNothing` (`internal/data/typed_decode_test.go`), over the behaviour-expanded files and every behaviour example | "typed decode drops nothing" (`test/effect-node.test.ts`), same inputs |
+| Typed decode round trip | `TestTypedDecodeDropsNothing` (`internal/data/typed_decode_test.go`), over every composed record of every collection of every materialized mode (temporary v2 copy; extend results and behaviour expansion included) and every behaviour example | "typed decode drops nothing" (`test/effect-node.test.ts`), the same modes: every mode loads or fails with the play-set diagnostic, and loaded records keep every composed leaf |
 | Attach-phase surface hook | internal `drainPhaseEffects` resolves each pending attach-phase effect through `boundOp(OpSurfaceAttachPhase, kind)` with `phaseOpContext` and `OpEffect.Phase` (a suspending op leaves the effect pending); `engine.ValidatePhaseEffect` reads the bound op's `Params` for amount and threat mode; `engine.ResolvePhaseChoice` answers through `choiceOp(kind)` and retires the effect (T-DATA-017) | internal `drain` → `boundOp("attach-phase", kind)` with `phaseOpContext` and `OpEffect.phase` (`phase-effects.ts`); `validatePhaseEffect` reads the bound op's `params`; `resolvePhaseChoice` answers through `choiceOp(kind)` — same messages |
 | Op choices | `OpDef.Choices map[string]OpChoice` (`OpChoice{Targets, Responses, Resolve}`, `OpChoiceOutcome{StoppedPawn}`; `Responses` returns `([]Action, error)` since T-DATA-019), indexed by internal `opIndex.add` (one op per choice kind) and looked up by `choiceOp(kind)`, which `AvailableActions` reads for the open choice's responses (offered alone, T-DATA-018; no option when they error) or targets; `TestOpChoicesMatchCatalog` ties them to the catalog `choice` of every attach-phase, pawn-phase and space-effect op | `OpDef.choices` (`OpChoice{targets?, responses?, resolve}`, `OpChoiceOutcome{stoppedPawn?}`, `ops-define.ts`; `responses` throws when the responses cannot be listed, and `availableActions` then offers no option, as Go does, T-DATA-019), indexed by `indexOps` and looked up by `choiceOp(kind)` (`ops-registry.ts`; not exported from `index.ts`), read by `availableActions`; "op choices match the catalog choice" — same rejection messages |
 | Registry choice routing | internal `resolveOpChoice(s, gd, op, a, events)` (`phase_effects.go`), called by `applyPendingChoice` ahead of its legacy chain whenever `choiceOp(kind)` answers the open choice: a pawn-phase op goes to `ResolvePawnTheft` then `ResumePhaseEffects`, a space-effect op to `ResolveSpaceEffect` then `ResumePhaseEffects` (T-DATA-019), any other to `ResolvePhaseChoice`, which now answers only attach-phase ops (T-DATA-018) | internal `resolveOpChoice(s, gd, op, a, events)` (`phase-effects.ts`), called by `applyActionWithEvents` at the same point; `resolvePhaseChoice` answers only attach-phase ops — same messages |
@@ -156,9 +156,9 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Card-attach surface hook | `OpSurfaceCardAttach`; `OpEffect.CardAttach` (`*OpCardAttach{Effect, PawnID}`: the attached card's authored on-attach effect and the target pawn; the context source is the card, the actor the attaching player, trigger `on-attach`, no coordinate). Internal `attachToPawnElementWithEvents` (`attach.go`), after the attachment joins the pawn, resolves each on-attach effect through `boundOp(OpSurfaceCardAttach, kind)`, giving the op a discard sink when the caller passed none (T-DATA-023) | `"card-attach"`; `OpEffect.cardAttach` (`OpCardAttach{effect, pawnId}`, `ops-define.ts`); internal `attachToPawnElement` (`attach.ts`) resolves the first on-attach effect bound on card-attach at the same point (attachment timing admits only one) |
 | Card-attach op | `op_gain_target_control.go` (`gainTargetControl`: journals `card-discarded` for every attachment of the pawn, `discardAttachments`, then `GainPawnControl` for the actor, returning its error; resolves nothing without `CardAttach`, i.e. on the card surface, where the op is also bound) | `op-gain-target-control.ts` (`gainTargetControl`; throws the `gainPawnControl` error) |
 | Attach-phase ops | `op_discard_phase_source.go`, `op_discard_hand.go`, `op_sacrifice_and_draw.go`, `op_discard_or_sacrifice.go`, `op_discard_cards.go`, `op_discard_and_relocate.go`; shared helpers `discardPhaseSource`, `sacrificePhasePawn`, `openPhaseChoice`, `discardChosen`, `threatening`, `PhaseChoiceTargets` stay in `phase_effects.go` | `op-discard-phase-source.ts`, `op-discard-hand.ts`, `op-sacrifice-and-draw.ts`, `op-discard-or-sacrifice.ts`, `op-discard-cards.ts`, `op-discard-and-relocate.ts`; helpers `discardSource`, `sacrifice`, `openPhaseChoice`, `discardChosen`, `threatening`, `phaseChoiceTargets` stay in `phase-effects.ts` (`index.ts` re-exports only its previous public functions) |
-| Behaviours library | internal `loadBehaviours(specDataDir)` / `parseBehaviours(raw)` (`internal/data/behaviours.go`; strict decoder with `DisallowUnknownFields`; missing file → empty library) | `loadBehaviours(specDataDir)` / `parseBehaviours(raw)` (`src/data/behaviours.ts`; the same key and type checks, Go's `json: unknown field "<key>"` text) |
-| Behaviour expansion | internal `expandBehaviourRefs(tree, lib)` / `expandBehaviourEntry(entry, lib, surface, path)`, applied by `readExpandedJSON` in `Load` to blocks.json and action-cards.json (fast path: a file holding neither `"use"` nor a `\u` escape decodes directly; otherwise a `UseNumber` raw tree is expanded, re-marshalled and decoded) | `expandBehaviourRefs(tree, lib)` / `expandBehaviourEntry(entry, lib, surface, path)` (exported for tools and the block-editor sandbox), applied by `loadGameData` before the cast — same order of checks, same messages (verbatim `"<key>"` quoting, code-point key order; a library syntax error reads `parse <path>` in both) |
-| Content pack descriptor | `data.Pack` (`internal/data/packs.go`; `$schema`/`$comment` kept as `SchemaRef`/`Comment`, unexported `legacy` flag for T-DATA-035) | `Pack` (`src/data/packs.ts`; `legacy?`) |
+| Behaviours library | internal `loadBehaviours(specDataDir)` / `parseBehaviours(raw)` (`internal/data/behaviours.go`; strict decoder with `DisallowUnknownFields`; missing file → empty library); the loaders parse each closure pack's behaviours file with `parseBehaviours` and merge them with internal `behaviourLibrary(perPack)` in load order (T-DATA-035) | `loadBehaviours(specDataDir)` / `parseBehaviours(raw)` (`src/data/behaviours.ts`; the same key and type checks, Go's `json: unknown field "<key>"` text); `behaviourLibrary(perPack)` |
+| Behaviour expansion | internal `expandBehaviourRefs(tree, lib)` / `expandRecordRefs(collection, record, lib, site)` / `expandBehaviourEntry(entry, lib, surface, path)`; `Load` expands each composed block and card with the closure library at its origin site (`blocks[<i>]…`/`cards[<i>]…` of its file, `patches[<k>].set…` of an extend's pack.json; errors `expand <file>: …`), on `UseNumber` raw trees that are re-marshalled and decoded per record (T-DATA-035; no fast path) | `expandBehaviourRefs(tree, lib)` / `expandRecordRefs(collection, record, lib, site)` / `expandBehaviourEntry(entry, lib, surface, path)` (exported for tools and the block-editor sandbox), applied by `loadGameData` per composed record at the same origin sites — same order of checks, same messages (verbatim `"<key>"` quoting, code-point key order; a library syntax error reads `parse <path>` in both) |
+| Content pack descriptor | `data.Pack` (`internal/data/packs.go`; `$schema`/`$comment` kept as `SchemaRef`/`Comment`, unexported `legacy` flag: the descriptor synthesized for a v1 manifest) | `Pack` (`src/data/packs.ts`; `legacy?`) |
 | Pack kind | `data.PackKind` (`PackKindBase`, `PackKindExpansion`, `PackKindPromo`, `PackKindHomebrew`, `PackKindLibrary`) | `PackKind` (string union) |
 | Pack data file | `data.PackFile{Path, Schema}` | `PackFile{path, schema}` |
 | Pack files by collection | `data.PackFiles` (one pointer field per collection; `Get(collection)`) | `Pack.files` (`Partial<Record<PackCollection, PackFile>>`) |
@@ -166,10 +166,14 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Canonical collection order | `data.PackCollections` | `PACK_COLLECTIONS` (`PackCollection`) |
 | Strict pack decode | `data.DecodePack(dir, raw)` (raw tree with `UseNumber`, exact-key shape walk in code-point order, then id, packVersion, kind, file names, patch ops) | `decodePack(dir, raw)` — same checks in the same order, same messages |
 | Pack load order | `data.PackLoadOrder(root, lookup)` (depth-first post-order over `dependsOn`, explicit visiting stack) | `packLoadOrder(root, lookup)` (generic over `{id, dependsOn}`; also used by `tools/pack-lib.ts`) |
-| Pack composition | `data.ComposePacks(order, records, modeID)` (pure; availability index over the closure's file records, extends, mode selection, play set, emit; T-DATA-033, not wired until T-DATA-035) | `composePacks(order, records, modeId?)` — same steps in the same order, same messages |
+| Pack composition | `data.ComposePacks(order, records, modeID)` (pure; availability index over the closure's file records, extends, mode selection, play set, emit; T-DATA-033; run by both loaders since T-DATA-035) | `composePacks(order, records, modeId?)` — same steps in the same order, same messages |
 | Composition result / raw records | `data.Composition{Order, PlayPacks, Mode, Modes, Collections, Behaviours}`, `data.PackRecords` (`map[string][]any`, trees decoded with `UseNumber`; `mode` is a one-element list) | `Composition{order, playPacks, mode, modes, collections, behaviours}`, `PackRecords` (`Partial<Record<PackCollection, unknown[]>>`) |
 | Play / extendable collections | `data.PackPlayCollections` | `PACK_PLAY_COLLECTIONS` (`PackPlayCollection`) |
 | RFC 7396 merge patch | `mergePatch(target, patch)` (unexported; clones, never mutates) | `mergePatch(target, patch)` (exported; own-property writes, so a `"__proto__"` key stays data) |
+| Manifest gate and pack source | internal `openPackSource(specDataDir, root)` / `packSource` (`internal/data/manifest.go`): manifest v1 or v2, the root's entry (`pack` or `expansion`) hash-checked; `read` fails closed for an unlisted path; `resolve` (v2 closure via guarded pack.json reads, library root refused; v1 synthesized legacy descriptor), `records`, `origins`, `layouts`; unexported `legacyPackGuard` (off until T-DATA-036) | `PackSource` class (`src/data/index.ts`) with the same steps and messages; exported `legacyPackGuard.enabled` (off until T-DATA-036) |
+| Resolve a load order | `data.ResolvePacks(specDataDir, root)` | `resolvePacks(specDataDir, root)` |
+| Threats available to a root | `data.LoadThreats(pack, regression...)` / `data.LoadThreatsFrom(specDataDir, pack)` (the closure's threats files, ids unique) | `loadThreats(pack, regression?)` / `loadThreatsFrom(specDataDir, pack)` |
+| Loader test repositories (test support) | `internal/datatest` (`TempRepo`, `CopyCanonical`, `WriteManifestV2`, `WriteManifestV1`, `Unlist`, `RemovePackDescriptors`; never imports `data`) | `test/pack-repo.ts` (`tempRepo`, `copyCanonical`, `writeManifestV2`, `writeManifestV1`, `unlist`, `removePackDescriptors`) |
 | Pack id / record owner (open) | `domain.Expansion` (string newtype documented as an open pack id; `ExpSpeedrunners`/`ExpShadowraiders` name the two official packs and nothing branches on them); `Block`/`Pawn`/`ControlCard.Expansion` is the owning pack, `Mode.Expansions` the play set (T-DATA-032) | `Expansion = PackId` (`PackId = string` in `src/domain/types.ts`, re-exported by `src/data/packs.ts` so the domain never imports the data layer); the same fields |
 
 ¹ **Naming exception:** `delete` is a reserved word in JavaScript, so the TS
@@ -220,14 +224,27 @@ Content packs (ADR-0028, T-DATA-031) are shared: `spec/schema/pack.schema.json`
 and the pack descriptors `spec/data/{shared,speedrunners,shadowraiders}/pack.json`
 are single edits read by both mirrors' `DecodePack`/`decodePack` and by
 `tools/pack-lib.ts`, which imports the TS decode and load order and runs the
-registry and structure checks from validate-spec. The loaders do not read
-pack.json yet and the descriptors are not in the validation manifest
-(T-DATA-035/036). `golden/pack-composition.json` holds hand-authored vectors
+registry and structure checks from validate-spec. Both loaders read pack.json
+through the v2 manifest (T-DATA-035); the canonical manifest stays v1, without
+the descriptors, until T-DATA-036, so canonical data still loads through the
+synthesized legacy descriptor. `golden/pack-composition.json` holds hand-authored vectors
 (never regenerated): T-DATA-031 has the five load-order cases (canonical-shaped
 closure, diamond, two-cycle, self-cycle, unknown dependency); T-DATA-033 adds 29
 composition cases (duplicates across and within packs, records without an id,
 default, explicit and unknown modes, play sets, the legacy root, and `extend`),
 asserted with identical id lists, whole trees and error strings.
+`golden/pack-loader-cases.json` (T-DATA-035, hand-authored, never regenerated)
+holds 23 loader-level cases over fixture packs written into temporary
+repositories (manifests computed by each mirror's helper): descriptor decode,
+stale, unlisted and deleted files, library roots, the v1 guard and legacy
+descriptor, closure threats, the `Modes` fallback, homebrew behaviours and
+extends, play-set diagnostics, origin-tagged expansion errors (messages compared
+with the temporary spec/data directory written `<specData>`, so each pins the
+owning pack's file) and one validator-policed extend whose `NewGame`/`newGame`
+message is asserted verbatim (addendum d10; Go runs it through
+`internal/data/packs_engine_test.go`, an external test package that installs
+`engine.NewGame`), asserted by `TestPackLoaderCases` and "pack loader cases"
+with identical ids and messages.
 
 Validation is pack-driven (T-DATA-034) and shared, not mirrored: `tools/pack-lib.ts`
 runs the record phase (every declared file against its declared schema, ids,
@@ -257,7 +274,8 @@ divergence here and compare states *modulo* RNG-internal fields.
 | Feature | Go | TS | Notes |
 |---------|----|----|-------|
 | Domain types (slice) | ✅ | ✅ | |
-| Data loader | ✅ | ✅ | reads `spec/data/speedrunners`; rejects missing, stale, or unvalidated `spec/validation/manifest.json` entries before parsing |
+| Data loader | ✅ | ✅ | one pack pipeline: rejects missing, stale, or unvalidated `spec/validation/manifest.json` entries before parsing, then reads only listed files |
+| Content packs | implemented | implemented | v2 closure or v1 legacy descriptor, mode play sets, extends, closure behaviour library, closure threats (T-DATA-035); canonical manifest still v1 until T-DATA-036 |
 | Setup + marker counts | ✅ | ✅ | |
 | Turn loop + phases | ✅ | ✅ | |
 | Live phase transitions + structured events | ✅ | ✅ | action-phase gate; rolls, draws, eliminations, control changes, winners, and validation failures are structured |
@@ -295,17 +313,25 @@ interpretations remain shared gaps under T-SOURCE-REVIEW-002. Existing engine
 coverage and provenance maturity are not promoted by this review.
 
 Both loaders expose the same optional `controlCards`, `threats`, `missions`, and
-`modes` collections. Missing collection files load as empty arrays, while the
-primary `mode.json` is always represented as the one-item `modes` fallback.
+`modes` collections. A collection no play pack declares loads as an empty array,
+and `modes` is the closure's `modes` records in load order, or the one-item
+`[mode]` fallback when there are none; since T-DATA-035 an empty `modes.json`
+falls back in TS as in Go (TS used to return `[]`). Both loaders run one pack
+pipeline: the v1 frozen corpus loads through a synthesized legacy descriptor
+(the root alone, declaring only the legacy files that exist), every read is of
+a file the root's manifest entry lists (fail closed), and pack.json is decoded
+strictly (unknown keys rejected in both mirrors).
 
 This is data-model parity only. It intentionally does not claim implementation
 
 `spec/data/shared/behaviours.json` (the behaviours library, T-DATA-012) and its
 schema `spec/schema/behaviour.schema.json` are in both the `speedrunners` and
 `shadowraiders` manifest entries. Unlike the collections above, the library is
-loaded by both engines: each loader reads it and expands every `{use, with}`
-reference in block slots and card effects on the raw JSON tree before typed
-decode, with the same checks in the same order and the same error messages
+loaded by both engines: the library is the `behaviours` collection of the
+root's closure (a v1 legacy root reads `shared/behaviours.json` when it exists),
+and each loader expands every `{use, with}` reference in composed block slots
+and card effects on the raw JSON tree before typed decode, at the record's
+origin site, with the same checks in the same order and the same error messages
 (keys and ids are quoted verbatim and object keys are visited in Unicode
 code-point order in both mirrors); neither keeps the library in `GameData`. A
 missing library is an empty one, which is how the frozen `provisional-v1`
@@ -341,7 +367,7 @@ game state, seeded RNG protocol or game actions change.
 | --- | --- | --- |
 | Played-card zone / recycle selection | `PlayedCards` / `ActRecycle` | `playedCards` / `recycle` |
 | Matching-card Reboot | `PlayRebootCard` | `playRebootCard` |
-| Validated threat sidecar | `data.LoadThreats` | `loadThreats` |
+| Validated threats available to a pack (its closure's threats files, T-DATA-035) | `data.LoadThreats` | `loadThreats` |
 | Threat deployment / recovery | `DeployThreats` / `ResetThreats` | `deployThreats` / `resetThreats` |
 | Public roll / assignment | `RollDelete` / `AssignDelete` | `rollDelete` / `assignDelete` |
 | Fixed retaliation / collection | `AssignThreatAttack` / `CollectThreat` | `assignThreatAttack` / `collectThreat` |
@@ -361,7 +387,7 @@ response window; both threat suites require the same serialized bytes.
 
 | Concept | Go | TypeScript |
 | --- | --- | --- |
-| Frozen provisional corpus | `data.LoadRegression` | `loadRegression` |
+| Frozen provisional corpus (v1 manifest, synthesized legacy descriptor) | `data.LoadRegression` | `loadRegression` |
 | Physical control-card state | `domain.ControlCardState` | `GameState.controlCards` |
 | Pawn/control-card ownership | `SetPawnControl` | `setPawnControl` |
 | Acting Icebreaker modifier | `Pawn.IcebreakerModifier` | `Pawn.icebreakerModifier` |
@@ -991,3 +1017,16 @@ The fourth content-pack slice moves the spec gate onto the pack declarations; it
 Tests: `tools/pack-lib.test.ts` covers every new record and materialization rule on fixture repositories, the canonical registry (records and materialization clean, nine composed modes), `materialize`, `modeOwner`, composition-failure attribution, merged reference messages, `recipeTargetErrors`, and `manifestEntries` v1 (equal to the canonical manifest entries) and v2 (shared 4, speedrunners 18, shadowraiders 25 files; no effect schema, ops catalog or overrides file). `tools/ops-lib.test.ts` "spec/data is walked through the content packs" covers the homebrew data-list exemption, extends checked by target id (official targets) or exempt (homebrew targets), closure-scoped `{use}` resolution, per-pack behaviours files and the per-play-set icebreak constraint. `tools/validate-blocks.test.ts` is unchanged.
 
 The validation manifest, knowledge and queue are byte-identical; every golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are unchanged, and `rulesVersion` stays `source-v21`. Tools only, so no mirror test changes and no temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.
+
+## One pack loader pipeline (T-DATA-035)
+
+The fifth content-pack slice wires the composition core into both loaders; canonical data still loads through the v1 legacy descriptor, so no `GameData`, golden or generated file changes:
+- **Manifest gate and pack source.** `openPackSource` / `PackSource` read `spec/validation/manifest.json` (versions 1 and 2), verify the root's entry (`pack` for v2, `expansion` for v1; the missing, stale and unsupported messages are unchanged) and record its listed paths. Every later read goes through `read`, which fails closed: `pack <root>: <path> is not listed in its validation manifest entry; run …`. The v1 pack.json guard (`spec validation manifest v1 cannot validate spec/data/<root>/pack.json; …`) is implemented but off (`legacyPackGuard`) until T-DATA-036 writes v2; the loader vectors force it on.
+- **Load order.** v2: each closure pack.json is read through the guard and decoded strictly (`DecodePack`/`decodePack`), the order is `PackLoadOrder`/`packLoadOrder` (a dependency without pack.json is an unknown pack), and a library root fails `pack <root> is a library and cannot be loaded as a game`. v1: a synthesized legacy descriptor (the root alone, `legacy`, declaring each legacy file of its directory that exists); `shared/behaviours.json`, when it exists, is read as the root's behaviours source but not declared, so every resolved descriptor's files are `spec/data/<pack>/<path>`.
+- **Pipeline.** `Load(specDataDir, pack, modeID...)` / `loadGameData(specDataDir, pack, modeId?)`: guarded raw reads (Go `UseNumber`, trailing data rejected; `parse <file>: …`), each behaviours file parsed by `parseBehaviours`, `ComposePacks`/`composePacks` for the selected mode, the play-set diagnostic `mode "<m>" plays packs <p, …> but none declares <blocks|pawns|cards>`, behaviour expansion per record with the closure library at the record's origin site, typed decode per record (Go), block layouts (guarded; the v1 canonical fallback kept; v2 requires the file) and the unchanged `validate`. `Modes` are the closure's `modes` records or `[Mode]`. `LoadMode`/`loadMode` recompose the play set for the requested mode; `LoadRegression`/`loadRegression` keep their bodies over the legacy descriptor. `LoadThreats`/`loadThreats` (and the new `LoadThreatsFrom`/`loadThreatsFrom`) return the threats files of the whole closure with unique ids, or `pack <root> declares no threats in its packs`.
+- **Load cost.** Go decodes every declared file as a `UseNumber` raw tree (composition needs trees) and re-marshals each composed record into its domain type; the typed fast path is gone, so a canonical `Load` costs about 2.6x the T-DATA-034 loader (about 2.5 ms against 1 ms; the engine suite runs in about 2.5 s instead of 1.1 s). This is accepted: behaviour is unchanged, and keeping raw bytes per record to skip the re-marshal can come later if simulation profiling asks for it.
+- **Messages kept.** Behaviour-expansion errors keep `expand <file>: … at blocks[<i>].effects.<slot>` for file records (an extend result names its pack.json and `patches[<k>].set…`); an in-file behaviour duplicate keeps `duplicate behaviour "<id>"`, and composition adds only the cross-pack `duplicate behaviours id …`. `loadBehaviours`/`parseBehaviours` keep their contracts (ADR-0027 addendum points 1-3).
+
+Tests: `TestPackLoaderCases` (23 cases of the new hand-authored `golden/pack-loader-cases.json`, including the validator-policed extend checked through `NewGame`), `TestPackLoadMatchesLegacyLoad` (a temporary v2 copy of canonical data deep-equals a v1 copy without pack.json), `TestLoadModeRecomposesPlaySet` (Outbreak plays the Speedrunners records and the Guard), `TestLoadShadowraidersReportsNoBlocksInPlay`, `TestLoadModeKeepsHomebrewOutOfOfficialModes`, `TestLoadRegressionUsesLegacyDescriptor`, `TestLoadThreatsRegressionUsesLegacyDescriptor`, `TestResolvedPackFilesLiveInTheirPackDirectory` (`internal/data/packs_test.go`), `TestTypedDecodeDropsNothing` generalized in place to every collection of every materialized mode, `TestReadExpandedJSONEscapedKeyAndTrailingData` on the raw decode, and `TestOutbreakModeLoadsButNewGameRejectsSetup` (`internal/engine/shadowraiders_mode_boundary_test.go`), with TS twins in `src/data/packs.test.ts`, `test/effect-node.test.ts` and `test/shadowraiders-mode-boundary.test.ts`. Temporary repositories come from `internal/datatest` / `test/pack-repo.ts`. The `/play/` browser suite (`bun run test:play`) passes.
+
+Only `golden/pack-loader-cases.json` is new; every other golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical, and the validation manifest, knowledge and queue are unchanged. `rulesVersion` stays `source-v21`. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.

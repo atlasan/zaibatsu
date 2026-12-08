@@ -10,6 +10,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
 // Shared behaviours library and load-time {use, with} expansion (ADR-0027, T-DATA-012).
@@ -304,36 +306,38 @@ func TestLoadExpandsBehaviourReferences(t *testing.T) {
 	}
 }
 
-// TestReadExpandedJSONEscapedKeyAndTrailingData: a "use" key spelt with a \u escape still takes the expansion
-// path (JSON.parse decodes it in the TS mirror), and trailing data after the top-level value is rejected on
-// both paths, as json.Unmarshal and JSON.parse reject it.
+// TestReadExpandedJSONEscapedKeyAndTrailingData: a "use" key spelt with a \u escape is decoded on the raw tree
+// and expands (JSON.parse decodes it in the TS mirror), and trailing data after the top-level value is rejected
+// by the raw decode, as json.Unmarshal and JSON.parse reject it. Since T-DATA-035 every declared file is read as a
+// raw tree (decodeRawTree, packSource.records); there is no fast path left to bypass.
 func TestReadExpandedJSONEscapedKeyAndTrailingData(t *testing.T) {
-	dir := t.TempDir()
-	write := func(name, content string) string {
-		path := filepath.Join(dir, name)
-		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return path
-	}
 	// The key is built from bytes so no tool can normalise the escape away: the file spells the key with a
-	// backslash-u escape, holds no literal "use", and only the escape guard sends it down the expansion path.
+	// backslash-u escape and holds no literal "use".
 	key := string([]byte{92}) + "u0075se"
 	content := `{"blocks":[{"id":"x","effects":{"underControl":{"` + key + `":"controlled-pawn-arrives","with":{"pawn":"cleaner-b"}}}}]}`
 	if strings.Contains(content, `"use"`) || !strings.Contains(content, string([]byte{92, 'u'})) {
 		t.Fatalf("test input must spell the key with an escape: %s", content)
 	}
-	escaped := write("escaped.json", content)
-	var bf blocksFile
-	if err := readExpandedJSON(escaped, canonicalBehaviours(t), &bf); err != nil {
+	tree, err := decodeRawTree([]byte(content))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expanded, err := expandBehaviourRefs(tree, canonicalBehaviours(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bf struct {
+		Blocks []domain.Block `json:"blocks"`
+	}
+	if err := remarshal(expanded, &bf); err != nil {
 		t.Fatal(err)
 	}
 	if effect := bf.Blocks[0].Effects.UnderControl; effect == nil || effect.Kind != "place-controlled-pawn" || effect.Target != "cleaner-b" {
 		t.Fatalf("escaped use key expanded to %+v", effect)
 	}
 	for _, content := range []string{`{"blocks":[]} []`, `{"blocks":[{"id":"x","effects":{"inCybernet":{"use":"controlled-pawn-arrives"}}}]} {}`} {
-		if err := readExpandedJSON(write("trailing.json", content), canonicalBehaviours(t), &blocksFile{}); err == nil {
-			t.Errorf("readExpandedJSON(%s) accepted trailing data", content)
+		if _, err := decodeRawTree([]byte(content)); err == nil {
+			t.Errorf("decodeRawTree(%s) accepted trailing data", content)
 		}
 	}
 	// Through the loader, as in the TS mirror: an escaped reference in a bundle's blocks.json loads as the

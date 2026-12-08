@@ -166,23 +166,43 @@ export function expandBehaviourEntry(entry:unknown,library:BehaviourLibrary,surf
   return body;
 }
 
+/** Merges the parsed behaviours of each pack of a load order, in load order, into the library references expand
+ *  against. composePacks has already rejected an id declared by two packs. Mirrors Go behaviourLibrary. */
+export function behaviourLibrary(perPack:readonly BehaviourLibrary[]):Map<string,Behaviour>{
+  const library=new Map<string,Behaviour>();
+  for(const own of perPack)for(const [id,behaviour] of own)if(!library.has(id))library.set(id,behaviour);
+  return library;
+}
+
 /**
- * Expands every {use} reference in a raw blocks.json or action-cards.json tree, in place, and returns the tree.
- * Walked sites, in order: blocks[i].effects.inCybernet, blocks[i].effects.underControl and cards[i].effects[j].
- * Exported for the block-editor sandbox, which loads content through loadGameData.
+ * Expands the {use} references of one raw record, in place, and returns it. `site` is the record's path in its file
+ * (blocks[3], or patches[0].set for an extend result); walked sites, in order: a block's effects.inCybernet and
+ * effects.underControl, and a card's effects[j]. Other collections are returned unchanged. Mirrors Go expandRecordRefs.
+ */
+export function expandRecordRefs<T>(collection:string,record:T,library:BehaviourLibrary,site:string):T{
+  if(!isRecord(record))return record;
+  if(collection==="blocks" && isRecord(record.effects)){
+    const effects=record.effects;
+    for(const slot of ["inCybernet","underControl"]){
+      if(slot in effects)effects[slot]=expandBehaviourEntry(effects[slot],library,"block",`${site}.effects.${slot}`);
+    }
+  }
+  if(collection==="cards" && Array.isArray(record.effects)){
+    const effects=record.effects as unknown[];
+    effects.forEach((effect,position)=>{effects[position]=expandBehaviourEntry(effect,library,"card",`${site}.effects[${position}]`);});
+  }
+  return record;
+}
+
+/**
+ * Expands every {use} reference in a raw blocks.json or action-cards.json tree, in place, and returns the tree: each
+ * record of blocks[i] and cards[i] through expandRecordRefs. Exported for the block-editor sandbox.
  */
 export function expandBehaviourRefs<T>(tree:T,library:BehaviourLibrary):T{
   if(!isRecord(tree))return tree;
-  (Array.isArray(tree.blocks)?tree.blocks:[]).forEach((block,index)=>{
-    if(!isRecord(block) || !isRecord(block.effects))return;
-    for(const slot of ["inCybernet","underControl"]){
-      if(slot in block.effects)block.effects[slot]=expandBehaviourEntry(block.effects[slot],library,"block",`blocks[${index}].effects.${slot}`);
-    }
-  });
-  (Array.isArray(tree.cards)?tree.cards:[]).forEach((card,index)=>{
-    if(!isRecord(card) || !Array.isArray(card.effects))return;
-    const effects=card.effects as unknown[];
-    effects.forEach((effect,position)=>{effects[position]=expandBehaviourEntry(effect,library,"card",`cards[${index}].effects[${position}]`);});
-  });
+  for(const collection of ["blocks","cards"]){
+    const records=tree[collection];
+    if(Array.isArray(records))records.forEach((record,index)=>expandRecordRefs(collection,record,library,`${collection}[${index}]`));
+  }
   return tree;
 }

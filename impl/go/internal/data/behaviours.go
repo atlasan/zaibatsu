@@ -291,76 +291,78 @@ func expandBehaviourEntry(entry any, library map[string]behaviour, surface, path
 	return body, nil
 }
 
-// expandBehaviourRefs expands every {use} reference in a raw blocks.json or action-cards.json tree, in place,
-// and returns the tree. Walked sites, in order: blocks[i].effects.inCybernet, blocks[i].effects.underControl
-// and cards[i].effects[j].
-func expandBehaviourRefs(tree any, library map[string]behaviour) (any, error) {
-	root, ok := tree.(map[string]any)
-	if !ok {
-		return tree, nil
+// behaviourLibrary merges the parsed behaviours of each pack of a load order, in load order, into the library
+// references expand against. ComposePacks has already rejected an id declared by two packs.
+func behaviourLibrary(perPack []map[string]behaviour) map[string]behaviour {
+	library := map[string]behaviour{}
+	for _, own := range perPack {
+		for id, b := range own {
+			if _, ok := library[id]; !ok {
+				library[id] = b
+			}
+		}
 	}
-	blocks, _ := root["blocks"].([]any)
-	for index, item := range blocks {
-		block, _ := item.(map[string]any)
-		effects, _ := block["effects"].(map[string]any)
+	return library
+}
+
+// expandRecordRefs expands the {use} references of one raw record, in place, and returns it. site is the record's
+// path in its file (blocks[3], or patches[0].set for an extend result); walked sites, in order: a block's
+// effects.inCybernet and effects.underControl, and a card's effects[j]. Other collections are returned unchanged.
+func expandRecordRefs(collection string, record any, library map[string]behaviour, site string) (any, error) {
+	object, _ := record.(map[string]any)
+	switch collection {
+	case "blocks":
+		effects, _ := object["effects"].(map[string]any)
 		for _, slot := range []string{"inCybernet", "underControl"} {
 			entry, present := effects[slot]
 			if !present {
 				continue
 			}
-			expanded, err := expandBehaviourEntry(entry, library, behaviourSurfaceBlock, fmt.Sprintf("blocks[%d].effects.%s", index, slot))
+			expanded, err := expandBehaviourEntry(entry, library, behaviourSurfaceBlock, fmt.Sprintf("%s.effects.%s", site, slot))
 			if err != nil {
 				return nil, err
 			}
 			effects[slot] = expanded
 		}
-	}
-	cards, _ := root["cards"].([]any)
-	for index, item := range cards {
-		card, _ := item.(map[string]any)
-		effects, _ := card["effects"].([]any)
+	case "cards":
+		effects, _ := object["effects"].([]any)
 		for position, entry := range effects {
-			expanded, err := expandBehaviourEntry(entry, library, behaviourSurfaceCard, fmt.Sprintf("cards[%d].effects[%d]", index, position))
+			expanded, err := expandBehaviourEntry(entry, library, behaviourSurfaceCard, fmt.Sprintf("%s.effects[%d]", site, position))
 			if err != nil {
 				return nil, err
 			}
 			effects[position] = expanded
 		}
 	}
+	return record, nil
+}
+
+// expandBehaviourRefs expands every {use} reference in a raw blocks.json or action-cards.json tree, in place, and
+// returns the tree: each record of blocks[i] and cards[i] through expandRecordRefs.
+func expandBehaviourRefs(tree any, library map[string]behaviour) (any, error) {
+	root, ok := tree.(map[string]any)
+	if !ok {
+		return tree, nil
+	}
+	for _, collection := range []string{"blocks", "cards"} {
+		records, _ := root[collection].([]any)
+		for index, record := range records {
+			if _, err := expandRecordRefs(collection, record, library, fmt.Sprintf("%s[%d]", collection, index)); err != nil {
+				return nil, err
+			}
+		}
+	}
 	return tree, nil
 }
 
-// readExpandedJSON reads a blocks.json or action-cards.json file into v, expanding its {use} behaviour
-// references first. A file holding neither the text "use" nor a \u escape (which could spell the key)
-// decodes directly, as before T-DATA-012; otherwise it is decoded into a raw tree (json.Number kept),
-// expanded, re-marshalled and decoded into v.
-func readExpandedJSON(path string, library map[string]behaviour, v any) error {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return fmt.Errorf("read %s: %w", path, err)
-	}
-	if !bytes.Contains(raw, []byte(`"use"`)) && !bytes.Contains(raw, []byte(`\u`)) {
-		if err := json.Unmarshal(raw, v); err != nil {
-			return fmt.Errorf("parse %s: %w", path, err)
-		}
-		return nil
-	}
+// decodeRawTree decodes one JSON value as a raw tree with json.Number kept; trailing data is rejected, as
+// json.Unmarshal and JSON.parse reject it.
+func decodeRawTree(raw []byte) (any, error) {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
 	var tree any
 	if err := decodeWhole(decoder, &tree); err != nil {
-		return fmt.Errorf("parse %s: %w", path, err)
+		return nil, err
 	}
-	expanded, err := expandBehaviourRefs(tree, library)
-	if err != nil {
-		return fmt.Errorf("expand %s: %w", path, err)
-	}
-	again, err := json.Marshal(expanded)
-	if err != nil {
-		return fmt.Errorf("expand %s: %w", path, err)
-	}
-	if err := json.Unmarshal(again, v); err != nil {
-		return fmt.Errorf("parse %s: %w", path, err)
-	}
-	return nil
+	return tree, nil
 }

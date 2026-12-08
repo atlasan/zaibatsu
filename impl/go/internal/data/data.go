@@ -3,12 +3,11 @@
 package data
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
@@ -33,27 +32,6 @@ func FindSpecDir() (string, error) {
 	}
 }
 
-type blocksFile struct {
-	Blocks []domain.Block `json:"blocks"`
-}
-type pawnsFile struct {
-	Pawns []domain.Pawn `json:"pawns"`
-}
-type cardsFile struct {
-	Cards []domain.ActionCard `json:"cards"`
-}
-
-type validationManifest struct {
-	ManifestVersion int `json:"manifestVersion"`
-	Entries         []struct {
-		Expansion string `json:"expansion"`
-		Files     []struct {
-			Path   string `json:"path"`
-			SHA256 string `json:"sha256"`
-		} `json:"files"`
-	} `json:"entries"`
-}
-
 func readJSON(path string, v any) error {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -65,111 +43,78 @@ func readJSON(path string, v any) error {
 	return nil
 }
 
-func sha256File(path string) (string, error) {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return "", err
+// Load reads the game data of a load root pack (e.g. "speedrunners") from the given spec/data directory, in the
+// given mode (default: the root's default mode). It is the one pack pipeline (ADR-0028, T-DATA-035): verify the
+// root's manifest entry, resolve the load order (the v2 dependency closure, or the legacy descriptor of a v1
+// manifest), read every declared file through the manifest guard, compose the selected mode's play set, expand
+// behaviour references on the raw trees, decode, resolve block layouts and validate. Mirrors loadGameData.
+func Load(specDataDir, pack string, modeID ...string) (*domain.GameData, error) {
+	mode := ""
+	if len(modeID) > 0 {
+		mode = modeID[0]
 	}
-	digest := sha256.Sum256(content)
-	return hex.EncodeToString(digest[:]), nil
-}
-
-func repoRootFromSpecDataDir(specDataDir string) string {
-	return filepath.Dir(filepath.Dir(filepath.Clean(specDataDir)))
-}
-
-func validateManifest(specDataDir, expansion string) error {
-	repoRoot := repoRootFromSpecDataDir(specDataDir)
-	manifestPath := filepath.Join(repoRoot, "spec", "validation", "manifest.json")
-	hint := "run `bun tools/validate-spec.ts` from the repo root"
-	if _, err := os.Stat(manifestPath); err != nil {
-		if os.IsNotExist(err) {
-			return fmt.Errorf("spec validation manifest is missing at %s; %s", manifestPath, hint)
-		}
-		return fmt.Errorf("stat %s: %w", manifestPath, err)
-	}
-	var manifest validationManifest
-	if err := readJSON(manifestPath, &manifest); err != nil {
-		return err
-	}
-	if manifest.ManifestVersion != 1 {
-		return fmt.Errorf("unsupported spec validation manifest version %d; %s", manifest.ManifestVersion, hint)
-	}
-	var entry *struct {
-		Expansion string `json:"expansion"`
-		Files     []struct {
-			Path   string `json:"path"`
-			SHA256 string `json:"sha256"`
-		} `json:"files"`
-	}
-	for i := range manifest.Entries {
-		if manifest.Entries[i].Expansion == expansion {
-			entry = &manifest.Entries[i]
-			break
-		}
-	}
-	if entry == nil {
-		return fmt.Errorf("spec validation manifest has no entry for expansion %s; %s", expansion, hint)
-	}
-	for _, file := range entry.Files {
-		target := filepath.Join(repoRoot, filepath.FromSlash(file.Path))
-		if _, err := os.Stat(target); err != nil {
-			if os.IsNotExist(err) {
-				return fmt.Errorf("validated spec file is missing: %s; %s", file.Path, hint)
-			}
-			return fmt.Errorf("stat %s: %w", target, err)
-		}
-		actual, err := sha256File(target)
-		if err != nil {
-			return fmt.Errorf("hash %s: %w", target, err)
-		}
-		if actual != file.SHA256 {
-			return fmt.Errorf("spec validation manifest is stale for %s; expected %s, found %s; %s", file.Path, file.SHA256, actual, hint)
-		}
-	}
-	return nil
-}
-
-// Load reads the game data for the given expansion (e.g. "speedrunners") from
-// the given spec/data directory.
-func Load(specDataDir, expansion string) (*domain.GameData, error) {
-	if err := validateManifest(specDataDir, expansion); err != nil {
-		return nil, err
-	}
-	base := filepath.Join(specDataDir, expansion)
-	// Behaviours are expanded on the raw tree and not kept: GameData never holds a {use} reference.
-	behaviours, err := loadBehaviours(specDataDir)
+	src, err := openPackSource(specDataDir, pack)
 	if err != nil {
 		return nil, err
 	}
-
-	var bf blocksFile
-	if err := readExpandedJSON(filepath.Join(base, "blocks.json"), behaviours, &bf); err != nil {
+	packs, err := src.resolve()
+	if err != nil {
 		return nil, err
 	}
-	var pf pawnsFile
-	if err := readJSON(filepath.Join(base, "pawns.json"), &pf); err != nil {
+	records, libraries, err := src.records(packs)
+	if err != nil {
 		return nil, err
 	}
-	var cf cardsFile
-	if err := readExpandedJSON(filepath.Join(base, "action-cards.json"), behaviours, &cf); err != nil {
+	comp, err := ComposePacks(packs, records, mode)
+	if err != nil {
 		return nil, err
 	}
-	var mode domain.Mode
-	if err := readJSON(filepath.Join(base, "mode.json"), &mode); err != nil {
+	// The play set must declare the collections an executable game needs; say which packs it plays.
+	for _, collection := range []string{"blocks", "pawns", "cards"} {
+		if len(comp.Collections[collection]) == 0 {
+			id, _ := packRecordID(comp.Mode)
+			return nil, fmt.Errorf("mode \"%s\" plays packs %s but none declares %s", id, strings.Join(comp.PlayPacks, ", "), collection)
+		}
+	}
+	// Behaviours are expanded on the raw trees and not kept: GameData never holds a {use} reference.
+	library := behaviourLibrary(libraries)
+	origins := func(collection string) []recordOrigin { return src.origins(packs, records, comp, collection) }
+	gd := &domain.GameData{}
+	if gd.Blocks, err = decodeRecords[domain.Block](comp.Collections["blocks"], origins("blocks"), "blocks", library); err != nil {
 		return nil, err
 	}
-
-	gd := &domain.GameData{
-		Blocks: bf.Blocks,
-		Pawns:  pf.Pawns,
-		Cards:  cf.Cards,
-		Mode:   mode,
-	}
-	if err := loadOptionalContent(base, gd); err != nil {
+	if gd.Pawns, err = decodeRecords[domain.Pawn](comp.Collections["pawns"], origins("pawns"), "pawns", library); err != nil {
 		return nil, err
 	}
-	layouts, err := loadLayouts(specDataDir)
+	if gd.Cards, err = decodeRecords[domain.ActionCard](comp.Collections["cards"], origins("cards"), "cards", library); err != nil {
+		return nil, err
+	}
+	if gd.ControlCards, err = decodeRecords[domain.ControlCard](comp.Collections["controlCards"], origins("controlCards"), "controlCards", library); err != nil {
+		return nil, err
+	}
+	if gd.Threats, err = decodeRecords[domain.Threat](comp.Collections["threats"], origins("threats"), "threats", library); err != nil {
+		return nil, err
+	}
+	if gd.Missions, err = decodeRecords[domain.MissionCard](comp.Collections["missions"], origins("missions"), "missions", library); err != nil {
+		return nil, err
+	}
+	if err := remarshal(comp.Mode, &gd.Mode); err != nil {
+		id, _ := packRecordID(comp.Mode)
+		return nil, fmt.Errorf("parse mode \"%s\": %w", id, err)
+	}
+	gd.Modes = make([]domain.Mode, 0, len(comp.Modes))
+	for _, tree := range comp.Modes {
+		var m domain.Mode
+		if err := remarshal(tree, &m); err != nil {
+			id, _ := packRecordID(tree)
+			return nil, fmt.Errorf("parse mode \"%s\": %w", id, err)
+		}
+		gd.Modes = append(gd.Modes, m)
+	}
+	if len(gd.Modes) == 0 {
+		gd.Modes = []domain.Mode{gd.Mode}
+	}
+	layouts, err := src.layouts()
 	if err != nil {
 		return nil, err
 	}
@@ -185,43 +130,50 @@ func Load(specDataDir, expansion string) (*domain.GameData, error) {
 	return gd, nil
 }
 
-type layoutsFile struct {
-	Layouts []domain.BlockLayout `json:"layouts"`
+// remarshal decodes a raw tree into a typed value through its JSON encoding.
+func remarshal(tree any, into any) error {
+	raw, err := json.Marshal(tree)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(raw, into)
 }
 
-// loadLayouts reads block-layouts.json beside the expansion directories. A
-// frozen corpus that does not carry its own copy (spec/fixtures) uses the
-// canonical spec/data layouts.
-func loadLayouts(specDataDir string) ([]domain.BlockLayout, error) {
-	path := filepath.Join(specDataDir, "block-layouts.json")
-	if _, err := os.Stat(path); os.IsNotExist(err) {
-		canonical, findErr := FindSpecDir()
-		if findErr != nil {
-			return nil, fmt.Errorf("block-layouts.json not found beside %s: %w", specDataDir, findErr)
+// decodeRecords expands the behaviour references of blocks and cards (each at its origin's site) and decodes the
+// records one by one into the collection's domain type; the result is never nil. Errors name the origin file:
+// "expand <path>: ..." or "parse <path>: ...".
+func decodeRecords[T any](records []any, origins []recordOrigin, collection string, library map[string]behaviour) ([]T, error) {
+	if len(origins) != len(records) {
+		return nil, fmt.Errorf("compose %s: %d records but %d origins", collection, len(records), len(origins))
+	}
+	out := make([]T, 0, len(records))
+	for index, tree := range records {
+		origin := origins[index]
+		expanded, err := expandRecordRefs(collection, tree, library, origin.site)
+		if err != nil {
+			return nil, fmt.Errorf("expand %s: %w", origin.path, err)
 		}
-		path = filepath.Join(canonical, "block-layouts.json")
+		var record T
+		if err := remarshal(expanded, &record); err != nil {
+			return nil, fmt.Errorf("parse %s: %w", origin.path, err)
+		}
+		out = append(out, record)
 	}
-	var lf layoutsFile
-	if err := readJSON(path, &lf); err != nil {
-		return nil, err
-	}
-	if len(lf.Layouts) == 0 {
-		return nil, fmt.Errorf("%s declares no block layouts", path)
-	}
-	return lf.Layouts, nil
+	return out, nil
 }
 
-// LoadDefault locates spec/data and loads the given expansion.
-func LoadDefault(expansion string) (*domain.GameData, error) {
+// LoadDefault locates spec/data and loads the given pack.
+func LoadDefault(pack string) (*domain.GameData, error) {
 	dir, err := FindSpecDir()
 	if err != nil {
 		return nil, err
 	}
-	return Load(dir, expansion)
+	return Load(dir, pack)
 }
 
-// LoadThreats reads a validated component sidecar before a complete expansion bundle exists.
-func LoadThreats(expansion string, regression ...bool) ([]domain.Threat, error) {
+// LoadThreats returns the threats available to a load root: the threats files of its whole closure (availability,
+// not play), in load order. regression reads the frozen provisional-v1 corpus.
+func LoadThreats(pack string, regression ...bool) ([]domain.Threat, error) {
 	dir, err := FindSpecDir()
 	if err != nil {
 		return nil, err
@@ -229,31 +181,67 @@ func LoadThreats(expansion string, regression ...bool) ([]domain.Threat, error) 
 	if len(regression) > 0 && regression[0] {
 		dir = filepath.Join(dir, "..", "fixtures", "provisional-v1", "spec", "data")
 	}
-	if err = validateManifest(dir, expansion); err != nil {
-		return nil, err
-	}
-	var file struct {
-		Threats []domain.Threat `json:"threats"`
-	}
-	if err = readJSON(filepath.Join(dir, expansion, "threats.json"), &file); err != nil {
-		return nil, err
-	}
-	return file.Threats, nil
+	return LoadThreatsFrom(dir, pack)
 }
 
-// LoadMode selects a validated local mode, leaving the official default intact.
-func LoadMode(expansion, modeID string) (*domain.GameData, error) {
-	gd, err := LoadDefault(expansion)
+// LoadThreatsFrom is LoadThreats for a given spec/data directory. Threat ids are unique across the closure; a
+// closure in which no pack declares threats is an error. Mirrors loadThreatsFrom.
+func LoadThreatsFrom(specDataDir, pack string) ([]domain.Threat, error) {
+	src, err := openPackSource(specDataDir, pack)
 	if err != nil {
 		return nil, err
 	}
-	for _, mode := range append([]domain.Mode{gd.Mode}, gd.Modes...) {
-		if mode.ID == modeID {
-			gd.Mode = mode
-			return gd, nil
+	packs, err := src.resolve()
+	if err != nil {
+		return nil, err
+	}
+	var trees []any
+	var origins []recordOrigin
+	owners := map[string]int{}
+	declared := false
+	for at, member := range packs {
+		path, ok := src.paths[member.ID]["threats"]
+		if !ok {
+			continue
+		}
+		declared = true
+		list, err := src.readCollection(path, "threats")
+		if err != nil {
+			return nil, err
+		}
+		for index, tree := range list {
+			id, ok := packRecordID(tree)
+			if !ok {
+				return nil, fmt.Errorf("pack %s threats record %d has no id", member.ID, index)
+			}
+			if prior, ok := owners[id]; ok {
+				if prior == at {
+					return nil, fmt.Errorf("duplicate threats id \"%s\" in pack %s", id, member.ID)
+				}
+				return nil, fmt.Errorf("duplicate threats id \"%s\" in packs %s and %s", id, packs[prior].ID, member.ID)
+			}
+			owners[id] = at
+			trees = append(trees, tree)
+			origins = append(origins, recordOrigin{path: path.full, site: fmt.Sprintf("threats[%d]", index)})
 		}
 	}
-	return nil, fmt.Errorf("unknown mode %q", modeID)
+	if !declared {
+		return nil, fmt.Errorf("pack %s declares no threats in its packs", pack)
+	}
+	return decodeRecords[domain.Threat](trees, origins, "threats", nil)
+}
+
+// LoadMode selects a validated mode of a load root and recomposes its play set: the mode's expansions decide which
+// packs' records are in play. The official default stays the root's defaultMode.
+func LoadMode(pack, modeID string) (*domain.GameData, error) {
+	if modeID == "" {
+		return nil, fmt.Errorf("unknown mode \"%s\"", modeID)
+	}
+	dir, err := FindSpecDir()
+	if err != nil {
+		return nil, err
+	}
+	return Load(dir, pack, modeID)
 }
 
 // validate performs light structural checks the loader guarantees to the engine.

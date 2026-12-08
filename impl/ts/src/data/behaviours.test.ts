@@ -150,7 +150,7 @@ test("behaviour expansion: the loader expands references to the authored effects
 
 test("behaviour expansion: an escaped use key expands and trailing data is rejected",()=>{
   // Mirrors TestReadExpandedJSONEscapedKeyAndTrailingData: JSON.parse decodes a \u-escaped "use" key, so the
-  // reference expands, and it rejects trailing data, as Go's loader now does on both its paths.
+  // reference expands, and it rejects trailing data, as Go's loader does (it reads every file as a raw tree).
   type Blocks={blocks:Array<{id:string;effects:Record<string,unknown>}>};
   // The key is built from char codes so no tool can normalise the escape away: the text spells the key with a
   // backslash-u escape and holds no literal "use".
@@ -165,7 +165,7 @@ test("behaviour expansion: an escaped use key expands and trailing data is rejec
     for(const block of (value as Blocks).blocks)if(block.id==="cleaner-b")block.effects={underControl:{ESCAPED:"controlled-pawn-arrives",with:{pawn:"cleaner-b"}}};
   },raw=>raw.replace(`"ESCAPED"`,`"${key}"`));
   expect(loadGameData(dir,"speedrunners").blocks).toEqual(loadDefault("speedrunners").blocks);
-  // Trailing data after the top-level value: the loader rejects it, as Go's readExpandedJSON does on both paths.
+  // Trailing data after the top-level value: the loader rejects it, as Go's raw decode (decodeRawTree) does.
   for(const trailing of [" []"," {}"]){
     const broken=rewrittenBundle("spec/data/speedrunners/blocks.json",()=>{},raw=>raw.trimEnd()+trailing);
     expect(()=>loadGameData(broken,"speedrunners")).toThrow("blocks.json");
