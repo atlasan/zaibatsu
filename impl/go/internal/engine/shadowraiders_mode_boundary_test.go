@@ -4,18 +4,15 @@ import (
 	"testing"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/data"
-	"github.com/zaibatsu/zaibatsu-go/internal/datatest"
 )
 
 // TestOutbreakModeLoadsButNewGameRejectsSetup: the pack loader recomposes Outbreak's play set
 // ([speedrunners, shadowraiders]), so its content loads (the Speedrunners blocks plus the Guard threat), but the
 // mode stays non-executable: NewGame rejects its first setup step until T-PLAY-002 transcribes Central Core 02 and
-// the Outbreak markers. Loads a temporary copy of the canonical data under a v2 manifest (T-DATA-036 writes the
-// canonical one). Mirrors impl/ts/test/shadowraiders-mode-boundary.test.ts.
+// the Outbreak markers. Loads the canonical data, whose manifest is v2 (T-DATA-036). Mirrors
+// impl/ts/test/shadowraiders-mode-boundary.test.ts.
 func TestOutbreakModeLoadsButNewGameRejectsSetup(t *testing.T) {
-	root := datatest.CopyCanonical(t)
-	datatest.WriteManifestV2(t, root)
-	gd, err := data.Load(datatest.SpecData(root), "shadowraiders", "outbreak")
+	gd, err := data.LoadMode("shadowraiders", "outbreak")
 	if err != nil {
 		t.Fatal(err)
 	}

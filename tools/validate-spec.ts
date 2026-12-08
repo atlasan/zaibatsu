@@ -36,7 +36,7 @@ function validateFileAgainstSchema(path: string, schema: Schema, label: string):
 function writeValidationManifest(entries: ManifestEntry[]): void {
   mkdirSync(join(root, "spec/validation"), { recursive: true });
   writeFileSync(validationManifestPath, `${JSON.stringify({
-    manifestVersion: 1,
+    manifestVersion: 2,
     generatedBy: "tools/validate-spec.ts",
     entries,
   }, null, 2)}\n`);
@@ -273,9 +273,10 @@ for (const asset of (assetManifest.assets as Json[] | undefined) ?? []) {
   if (target.status !== "verified") fail(`asset ${String(asset.assetId)} gameplayRef must point to a verified knowledge entry`);
 }
 
-// The validation manifest is derived from the pack declarations: v1 (keyed expansion) until the loaders read packs
-// (T-DATA-036). An entry is written only when every file it lists exists.
-const validationManifestEntries: ManifestEntry[] = manifestEntries(root, packRegistry, 1);
+// The validation manifest is derived from the pack declarations: v2 (T-DATA-036), one entry keyed `pack` per pack
+// listing its whole dependency closure, which is what the loaders verify. An entry is written only when every file
+// it lists exists. v1 is the frozen provisional-v1 corpus only and is never written here.
+const validationManifestEntries: ManifestEntry[] = manifestEntries(root, packRegistry, 2);
 // Every promotion target declared by an ingest recipe must be the file pack <recipe.game> declares for its collection,
 // so imported records are always validated, hashed and loaded. An existing undeclared target is still schema-checked.
 const recipes = loadRecipes(root); // in recipeFiles order

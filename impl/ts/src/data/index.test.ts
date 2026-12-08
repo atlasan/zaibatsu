@@ -5,9 +5,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { loadDefault, loadGameData, loadThreats } from "./index.ts";
 
+/** The part of spec/validation/manifest.json the temp repo needs: entries are keyed by pack (v2, written since
+ *  T-DATA-036) or by expansion (v1, the frozen corpus). Mirrors validationManifestFixture in content_test.go. */
 type ValidationManifest = {
+  manifestVersion: number;
   entries: Array<{
-    expansion: string;
+    pack?: string;
+    expansion?: string;
     files: Array<{ path: string }>;
   }>;
 };
@@ -18,13 +22,15 @@ function repoRoot(): string {
   return join(import.meta.dir, "..", "..", "..", "..");
 }
 
-function createTempRepo(expansion: string): string {
+/** Copies the canonical manifest and every file of the pack's entry (keyed as the manifest version says) into a
+ *  temporary repository. Mirrors copyValidatedSpecFixture in content_test.go. */
+function createTempRepo(pack: string): string {
   const target = join(tmpdir(), `zaibatsu-ts-data-${Date.now()}-${Math.random().toString(16).slice(2)}`);
   const root = repoRoot();
   const manifestPath = join(root, "spec", "validation", "manifest.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as ValidationManifest;
-  const entry = manifest.entries.find((item) => item.expansion === expansion);
-  if (!entry) throw new Error(`missing validation manifest entry for ${expansion}`);
+  const entry = manifest.entries.find((item) => (manifest.manifestVersion === 2 ? item.pack : item.expansion) === pack);
+  if (!entry) throw new Error(`manifest v${manifest.manifestVersion} has no entry for ${pack}`);
   mkdirSync(join(target, "spec", "validation"), { recursive: true });
   cpSync(manifestPath, join(target, "spec", "validation", "manifest.json"));
   for (const file of entry.files) {

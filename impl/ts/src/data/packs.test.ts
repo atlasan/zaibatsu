@@ -1,12 +1,12 @@
-// Content-pack descriptor, load-order, composition and loader tests (ADR-0028, T-DATA-031, T-DATA-033, T-DATA-035). Mirrors
-// impl/go/internal/data/packs_test.go.
+// Content-pack descriptor, load-order, composition and loader tests (ADR-0028, T-DATA-031, T-DATA-033, T-DATA-035,
+// T-DATA-036). Mirrors impl/go/internal/data/packs_test.go.
 import {afterEach,describe,expect,test} from "bun:test";
 import {existsSync,readFileSync,readdirSync,rmSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import type {GameData,Threat} from "../domain/types.ts";
 import {canonicalRoot,copyCanonical,removePackDescriptors,removeTempRepos,specData,tempRepo,unlist,writeFile,writeManifestV1,writeManifestV2} from "../../test/pack-repo.ts";
 import {newGame} from "../engine/index.ts";
-import {legacyPackGuard,loadGameData,loadRegression,loadThreats,loadThreatsFrom,resolvePacks} from "./index.ts";
+import {findSpecDir,loadDefault,loadGameData,loadMode,loadRegression,loadThreats,loadThreatsFrom,resolvePacks} from "./index.ts";
 import {composePacks,decodePack,mergePatch,PACK_COLLECTIONS,PACK_PLAY_COLLECTIONS,packLoadOrder,type Composition,type Pack,type PackRecords} from "./packs.ts";
 
 const repo=new URL("../../../../",import.meta.url);
@@ -302,39 +302,34 @@ function jsonSubset(want:unknown,got:unknown):boolean{
 }
 
 function runLoaderCase(golden:LoaderGolden,vector:LoaderCase):void{
-  // The v1 pack.json guard is on for every vector; T-DATA-036 enables it for the loaders by default.
-  const previous=legacyPackGuard.enabled;
-  legacyPackGuard.enabled=true;
-  try{
-    const dir=buildLoaderRepo(golden,vector);
-    const call=()=>vector.call.fn==="loadThreats"?loadThreatsFrom(dir,vector.call.pack):loadGameData(dir,vector.call.pack,vector.call.fn==="loadMode"?vector.call.mode:undefined);
-    if(vector.expect.error!==undefined || vector.expect.errorContains!==undefined){
-      let message:string|undefined;
-      try{call();}catch(error){message=loaderCaseMessage(error,dir);}
-      if(vector.expect.error!==undefined)expect(message).toBe(vector.expect.error);
-      else expect(message).toContain(vector.expect.errorContains!);
-      return;
+  const dir=buildLoaderRepo(golden,vector);
+  const call=()=>vector.call.fn==="loadThreats"?loadThreatsFrom(dir,vector.call.pack):loadGameData(dir,vector.call.pack,vector.call.fn==="loadMode"?vector.call.mode:undefined);
+  if(vector.expect.error!==undefined || vector.expect.errorContains!==undefined){
+    let message:string|undefined;
+    try{call();}catch(error){message=loaderCaseMessage(error,dir);}
+    if(vector.expect.error!==undefined)expect(message).toBe(vector.expect.error);
+    else expect(message).toContain(vector.expect.errorContains!);
+    return;
+  }
+  const result=call();
+  if(vector.call.fn==="loadThreats"){expect((result as Threat[]).map(threat=>threat.id)).toEqual(vector.expect.threats??[]);return;}
+  const data=result as GameData;
+  for(const collection of Object.keys(vector.expect.ids??{}))expect(PACK_PLAY_COLLECTIONS as readonly string[]).toContain(collection);
+  for(const collection of PACK_PLAY_COLLECTIONS){
+    const records=(data[collection]??[]) as Array<{id:string}>;
+    expect([collection,records.map(record=>record.id)]).toEqual([collection,vector.expect.ids?.[collection]??[]]);
+  }
+  expect(data.mode.id).toBe(vector.expect.mode!);
+  expect((data.modes??[]).map(mode=>mode.id)).toEqual(vector.expect.modes??[]);
+  for(const [collection,byId] of Object.entries(vector.expect.contains??{})){
+    const records=(data[collection as keyof GameData]??[]) as Array<{id:string}>;
+    for(const [id,want] of Object.entries(byId)){
+      const got=records.find(record=>record.id===id);
+      expect([collection,id,got!==undefined && jsonSubset(want,got)]).toEqual([collection,id,true]);
     }
-    const result=call();
-    if(vector.call.fn==="loadThreats"){expect((result as Threat[]).map(threat=>threat.id)).toEqual(vector.expect.threats??[]);return;}
-    const data=result as GameData;
-    for(const collection of Object.keys(vector.expect.ids??{}))expect(PACK_PLAY_COLLECTIONS as readonly string[]).toContain(collection);
-    for(const collection of PACK_PLAY_COLLECTIONS){
-      const records=(data[collection]??[]) as Array<{id:string}>;
-      expect([collection,records.map(record=>record.id)]).toEqual([collection,vector.expect.ids?.[collection]??[]]);
-    }
-    expect(data.mode.id).toBe(vector.expect.mode!);
-    expect((data.modes??[]).map(mode=>mode.id)).toEqual(vector.expect.modes??[]);
-    for(const [collection,byId] of Object.entries(vector.expect.contains??{})){
-      const records=(data[collection as keyof GameData]??[]) as Array<{id:string}>;
-      for(const [id,want] of Object.entries(byId)){
-        const got=records.find(record=>record.id===id);
-        expect([collection,id,got!==undefined && jsonSubset(want,got)]).toEqual([collection,id,true]);
-      }
-    }
-    const check=vector.expect.newGame;
-    if(check)expect(()=>newGame({data,playerNames:check.playerNames,seed:check.seed,allowProvisional:check.allowProvisional})).toThrow(new Error(check.error));
-  }finally{legacyPackGuard.enabled=previous;}
+  }
+  const check=vector.expect.newGame;
+  if(check)expect(()=>newGame({data,playerNames:check.playerNames,seed:check.seed,allowProvisional:check.allowProvisional})).toThrow(new Error(check.error));
 }
 
 describe("pack loader cases",()=>{
@@ -404,6 +399,32 @@ test("loadMode recomposes the play set",()=>{
 test("Shadowraiders reports no blocks in play",()=>{
   // Mirrors TestLoadShadowraidersReportsNoBlocksInPlay (D12).
   expect(()=>loadGameData(canonicalPackRepo(),"shadowraiders")).toThrow(new Error(`mode "shadowraiders" plays packs shadowraiders but none declares blocks`));
+});
+
+test("canonical data loads through the pack path",()=>{
+  // Mirrors TestCanonicalDataLoadsThroughThePackPath: the canonical manifest is v2 (T-DATA-036), so the loaders
+  // resolve the canonical closures from the pack.json files, never the legacy descriptor.
+  for(const [root,want] of [["speedrunners",["shared","speedrunners"]],["shadowraiders",["shared","speedrunners","shadowraiders"]]] as const){
+    const order=resolvePacks(findSpecDir(),root);
+    expect([root,order.map(pack=>pack.id),order.at(-1)!.legacy??false]).toEqual([root,[...want],false]);
+  }
+  const outbreak=loadMode("shadowraiders","outbreak");
+  expect(outbreak.blocks.length).toBeGreaterThan(0);
+  expect((outbreak.threats??[]).map(threat=>threat.id)).toEqual(["guard"]);
+  expect(()=>loadDefault("shadowraiders")).toThrow(new Error(`mode "shadowraiders" plays packs shadowraiders but none declares blocks`));
+});
+
+test("a v1 manifest beside the canonical pack.json files is rejected",()=>{
+  // Mirrors TestV1ManifestBesideCanonicalPackDescriptorsIsRejected: loader case 7 against a copy of the canonical
+  // data. The guard is on in every loader entry point (T-DATA-036), so canonical data never silently falls back to
+  // the legacy descriptor.
+  const root=copyCanonical();
+  writeManifestV1(root,"speedrunners","shadowraiders");
+  const dir=specData(root);
+  const want=(pack:string)=>new Error(`spec validation manifest v1 cannot validate spec/data/${pack}/pack.json; run \`bun tools/validate-spec.ts\` from the repo root`);
+  expect(()=>loadGameData(dir,"speedrunners")).toThrow(want("speedrunners"));
+  expect(()=>loadThreatsFrom(dir,"shadowraiders")).toThrow(want("shadowraiders"));
+  expect(()=>resolvePacks(dir,"speedrunners")).toThrow(want("speedrunners"));
 });
 
 const fixtureSpecDir=()=>join(canonicalRoot,"spec/fixtures/provisional-v1/spec/data");

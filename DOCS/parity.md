@@ -170,7 +170,7 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Composition result / raw records | `data.Composition{Order, PlayPacks, Mode, Modes, Collections, Behaviours}`, `data.PackRecords` (`map[string][]any`, trees decoded with `UseNumber`; `mode` is a one-element list) | `Composition{order, playPacks, mode, modes, collections, behaviours}`, `PackRecords` (`Partial<Record<PackCollection, unknown[]>>`) |
 | Play / extendable collections | `data.PackPlayCollections` | `PACK_PLAY_COLLECTIONS` (`PackPlayCollection`) |
 | RFC 7396 merge patch | `mergePatch(target, patch)` (unexported; clones, never mutates) | `mergePatch(target, patch)` (exported; own-property writes, so a `"__proto__"` key stays data) |
-| Manifest gate and pack source | internal `openPackSource(specDataDir, root)` / `packSource` (`internal/data/manifest.go`): manifest v1 or v2, the root's entry (`pack` or `expansion`) hash-checked; `read` fails closed for an unlisted path; `resolve` (v2 closure via guarded pack.json reads, library root refused; v1 synthesized legacy descriptor), `records`, `origins`, `layouts`; unexported `legacyPackGuard` (off until T-DATA-036) | `PackSource` class (`src/data/index.ts`) with the same steps and messages; exported `legacyPackGuard.enabled` (off until T-DATA-036) |
+| Manifest gate and pack source | internal `openPackSource(specDataDir, root)` / `packSource` (`internal/data/manifest.go`): manifest v1 or v2, the root's entry (`pack` or `expansion`) hash-checked; `read` fails closed for an unlisted path; `resolve` (v2 closure via guarded pack.json reads, library root refused; v1 synthesized legacy descriptor), `records`, `origins`, `layouts`; a v1 entry beside a pack.json is rejected (T-DATA-036) | `PackSource` class (`src/data/index.ts`) with the same steps and messages, the same v1 pack.json guard |
 | Resolve a load order | `data.ResolvePacks(specDataDir, root)` | `resolvePacks(specDataDir, root)` |
 | Threats available to a root | `data.LoadThreats(pack, regression...)` / `data.LoadThreatsFrom(specDataDir, pack)` (the closure's threats files, ids unique) | `loadThreats(pack, regression?)` / `loadThreatsFrom(specDataDir, pack)` |
 | Loader test repositories (test support) | `internal/datatest` (`TempRepo`, `CopyCanonical`, `WriteManifestV2`, `WriteManifestV1`, `Unlist`, `RemovePackDescriptors`; never imports `data`) | `test/pack-repo.ts` (`tempRepo`, `copyCanonical`, `writeManifestV2`, `writeManifestV1`, `unlist`, `removePackDescriptors`) |
@@ -195,7 +195,8 @@ loaders require before they will read the bundle.
 `spec/engine/ops.json` (the effect-op catalog, ADR-0027) is a shared contract
 read only by the op parity tests and `tools/ops-lib.ts`. Neither engine loads
 it, and it is not in the validation manifest. If an engine ever loads it, it
-must join both expansion entries with a provisional-v1 fallback.
+must join the closure entries of the packs that read it, with a provisional-v1
+fallback.
 
 `spec/schema/effect.schema.json` (the effect vocabulary node, T-DATA-011) is the
 canonical copy of the `vocab-*` definitions. `block.schema.json` and
@@ -225,9 +226,8 @@ and the pack descriptors `spec/data/{shared,speedrunners,shadowraiders}/pack.jso
 are single edits read by both mirrors' `DecodePack`/`decodePack` and by
 `tools/pack-lib.ts`, which imports the TS decode and load order and runs the
 registry and structure checks from validate-spec. Both loaders read pack.json
-through the v2 manifest (T-DATA-035); the canonical manifest stays v1, without
-the descriptors, until T-DATA-036, so canonical data still loads through the
-synthesized legacy descriptor. `golden/pack-composition.json` holds hand-authored vectors
+through the v2 manifest (T-DATA-035), which validate-spec writes for canonical
+data since T-DATA-036, so canonical data loads through the pack path. `golden/pack-composition.json` holds hand-authored vectors
 (never regenerated): T-DATA-031 has the five load-order cases (canonical-shaped
 closure, diamond, two-cycle, self-cycle, unknown dependency); T-DATA-033 adds 29
 composition cases (duplicates across and within packs, records without an id,
@@ -254,9 +254,14 @@ composed with the TS `composePacks`, then the source rules, closed references an
 executable-mode rules on its play set, and every extend result checked like a
 record); `tools/ops-lib.ts` walks every declared file and extend result, resolving
 each `{use}` in the library of the record's pack closure and checking the
-per-`GameData` engine constraints per play set. validate-spec derives the v1
-validation manifest from the declarations (`manifestEntries(…, 1)`), byte-identical
-to the hand-written list it replaces. No mirror reads any of it at runtime.
+per-`GameData` engine constraints per play set. validate-spec derives the
+validation manifest from the declarations: since T-DATA-036 the v2 manifest
+(`manifestEntries(…, 2)`), one entry keyed `pack` per pack listing its whole
+closure (pack.schema.json, every closure pack's pack.json, declared files and
+their schemas, and the layout files when a closure pack declares or extends
+blocks). Loaders verify the root's entry only. v1 is the frozen `provisional-v1`
+corpus only; both loaders reject a v1 entry beside a pack.json. No mirror reads
+pack-lib at runtime.
 
 ## Determinism contract
 
@@ -275,7 +280,7 @@ divergence here and compare states *modulo* RNG-internal fields.
 |---------|----|----|-------|
 | Domain types (slice) | ✅ | ✅ | |
 | Data loader | ✅ | ✅ | one pack pipeline: rejects missing, stale, or unvalidated `spec/validation/manifest.json` entries before parsing, then reads only listed files |
-| Content packs | implemented | implemented | v2 closure or v1 legacy descriptor, mode play sets, extends, closure behaviour library, closure threats (T-DATA-035); canonical manifest still v1 until T-DATA-036 |
+| Content packs | implemented | implemented | v2 closure or v1 legacy descriptor, mode play sets, extends, closure behaviour library, closure threats (T-DATA-035); canonical manifest v2, v1 frozen corpus only, v1 pack.json guard on (T-DATA-036) |
 | Setup + marker counts | ✅ | ✅ | |
 | Turn loop + phases | ✅ | ✅ | |
 | Live phase transitions + structured events | ✅ | ✅ | action-phase gate; rolls, draws, eliminations, control changes, winners, and validation failures are structured |
@@ -325,8 +330,8 @@ strictly (unknown keys rejected in both mirrors).
 This is data-model parity only. It intentionally does not claim implementation
 
 `spec/data/shared/behaviours.json` (the behaviours library, T-DATA-012) and its
-schema `spec/schema/behaviour.schema.json` are in both the `speedrunners` and
-`shadowraiders` manifest entries. Unlike the collections above, the library is
+schema `spec/schema/behaviour.schema.json` are in every closure entry of the
+validation manifest (`shared`, `speedrunners` and `shadowraiders`). Unlike the collections above, the library is
 loaded by both engines: the library is the `behaviours` collection of the
 root's closure (a v1 legacy root reads `shared/behaviours.json` when it exists),
 and each loader expands every `{use, with}` reference in composed block slots
@@ -1030,3 +1035,15 @@ The fifth content-pack slice wires the composition core into both loaders; canon
 Tests: `TestPackLoaderCases` (23 cases of the new hand-authored `golden/pack-loader-cases.json`, including the validator-policed extend checked through `NewGame`), `TestPackLoadMatchesLegacyLoad` (a temporary v2 copy of canonical data deep-equals a v1 copy without pack.json), `TestLoadModeRecomposesPlaySet` (Outbreak plays the Speedrunners records and the Guard), `TestLoadShadowraidersReportsNoBlocksInPlay`, `TestLoadModeKeepsHomebrewOutOfOfficialModes`, `TestLoadRegressionUsesLegacyDescriptor`, `TestLoadThreatsRegressionUsesLegacyDescriptor`, `TestResolvedPackFilesLiveInTheirPackDirectory` (`internal/data/packs_test.go`), `TestTypedDecodeDropsNothing` generalized in place to every collection of every materialized mode, `TestReadExpandedJSONEscapedKeyAndTrailingData` on the raw decode, and `TestOutbreakModeLoadsButNewGameRejectsSetup` (`internal/engine/shadowraiders_mode_boundary_test.go`), with TS twins in `src/data/packs.test.ts`, `test/effect-node.test.ts` and `test/shadowraiders-mode-boundary.test.ts`. Temporary repositories come from `internal/datatest` / `test/pack-repo.ts`. The `/play/` browser suite (`bun run test:play`) passes.
 
 Only `golden/pack-loader-cases.json` is new; every other golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical, and the validation manifest, knowledge and queue are unchanged. `rulesVersion` stays `source-v21`. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.
+
+## Manifest v2 (T-DATA-036)
+
+The sixth content-pack slice flips the validation manifest; it changes no data, domain type or engine behaviour:
+- **Generator.** validate-spec writes `manifestVersion: 2` with `manifestEntries(root, registry, 2)`: one entry keyed `pack` per pack in id order, each the pack's whole closure. `shared` lists 4 files (its pack.json, behaviours.json, the behaviour and pack schemas), `speedrunners` 18 (the layout registry, the shared and speedrunners pack.json files, behaviours.json, the six speedrunners data files and the action-card, behaviour, block-layout, block, control-card, mode, pack and pawn schemas), `shadowraiders` 25 (the speedrunners closure plus its pack.json, its four data files and the mission-card and threat schemas). `effect.schema.json`, `spec/engine/ops.json` and `spec/data/block-layout-overrides.json` stay out.
+- **Guard.** The v1 pack.json guard (`spec validation manifest v1 cannot validate spec/data/<root>/pack.json; run …`) is on in every loader entry point of both mirrors; the T-DATA-035 toggle (`legacyPackGuard`) is gone. v1 is the frozen `provisional-v1` corpus only (no pack.json), which still loads through the synthesized legacy descriptor.
+- **Canonical loads.** Canonical data now loads through the pack path (the dependency closure and the selected mode's play set) with the same `GameData` as before (`golden/loader-characterization.json` unchanged, as `TestPackLoadMatchesLegacyLoad` proved on temporary copies in T-DATA-035).
+- **Test helpers.** Go `copyValidatedSpecFixture` and TS `createTempRepo` and the behaviours `rewrittenBundle` select the manifest entry by the key the manifest version names (`pack` for v2, `expansion` for v1); Go `rewrittenBundleRaw` was already key-agnostic.
+
+Tests: `TestCanonicalDataLoadsThroughThePackPath` (canonical `ResolvePacks` gives the non-legacy closures, `LoadMode("shadowraiders", "outbreak")` plays the Speedrunners records and the Guard, `LoadDefault("shadowraiders")` reports no blocks in play) and `TestV1ManifestBesideCanonicalPackDescriptorsIsRejected` (loader case 7 against a copy of the canonical data: `Load`, `LoadThreatsFrom` and `ResolvePacks` refuse a v1 manifest), with TS twins "canonical data loads through the pack path" and "a v1 manifest beside the canonical pack.json files is rejected"; the loader vectors no longer force the guard on. `TestOutbreakModeLoadsButNewGameRejectsSetup` and its TS twin now load the canonical data instead of a temporary v2 copy. The existing stale and missing manifest tests keep their assertions. `tools/pack-lib.test.ts` asserts that `manifestEntries` v2 reproduces the canonical manifest byte-for-byte and pins the exact speedrunners and shadowraiders entries. The `/play/` browser suite (`bun run test:play`) passes.
+
+The only generated diff is `spec/validation/manifest.json` (v2, 3 entries). Every golden (including `golden/loader-characterization.json`) and the 22 frozen fixture files are byte-identical; knowledge and queue are unchanged (the manifest is not a queue input). `rulesVersion` stays `source-v21`. No temporary mirror gap; T-DATA-015, T-DATA-016 and T-DATA-025 are unchanged.

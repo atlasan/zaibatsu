@@ -280,7 +280,13 @@ references (control-card subjects, space `threatId`, mission reward `pawnId`)
 within the play set, and, for a mode without `setup` steps, requires blocks,
 pawns and cards in play, exactly one central core and a starter pawn. Engine
 constraints that hold per `GameData` are checked per play set too. The
-validation manifest is derived from the declarations.
+validation manifest is derived from the declarations: since T-DATA-036 it is
+version 2, one entry keyed `pack` per pack listing that pack's whole dependency
+closure (pack.schema.json; each closure pack's pack.json, declared files and
+their schemas; the block-layout registry and its schema when a closure pack
+declares or extends blocks). A loader verifies only its root's entry and reads
+only files that entry lists. Version 1 survives only in the frozen
+`provisional-v1` corpus; a v1 entry beside a pack.json is rejected.
 
 Cross-cutting metadata does **not** belong in the runtime model by default.
 Source links, asset links, status labels, documentation links, and relation
@@ -368,8 +374,8 @@ for both manifest versions):
 2. resolve the load order: v2 reads the closure's pack.json files (a library
    root is refused); v1 synthesizes a legacy descriptor (the root alone, its
    existing legacy files; it reads `shared/behaviours.json` when present as its
-   behaviours source without declaring it: the frozen corpus, and canonical data
-   until T-DATA-036);
+   behaviours source without declaring it: only the frozen corpus, since a v1
+   entry beside a pack.json is rejected, T-DATA-036);
 3. read every declared file as raw trees and compose the selected mode (the
    root's default, or the requested one, whose `expansions` give the play set);
 4. require blocks, pawns and cards in the play set

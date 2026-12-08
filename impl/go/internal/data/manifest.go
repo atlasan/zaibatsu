@@ -5,8 +5,9 @@ package data
 // through the entry's listed set, so a loader never reads a file validate-spec has not validated. The manifest
 // version picks the descriptor: v2 entries are keyed by pack and list the root's whole dependency closure, whose
 // pack.json files resolve the load order; a v1 entry is keyed by expansion and is read through a synthesized
-// legacy descriptor (the frozen provisional-v1 corpus, and canonical data until T-DATA-036 writes v2). Both run
-// the same pipeline. Mirrors the manifest and pack-source half of impl/ts/src/data/index.ts.
+// legacy descriptor (only the frozen provisional-v1 corpus; tools/validate-spec.ts writes v2 for canonical data
+// since T-DATA-036). Both run the same pipeline. Mirrors the manifest and pack-source half of
+// impl/ts/src/data/index.ts.
 
 import (
 	"crypto/sha256"
@@ -37,11 +38,6 @@ type validationManifest struct {
 }
 
 const manifestHint = "run `bun tools/validate-spec.ts` from the repo root"
-
-// legacyPackGuard rejects a v1 manifest entry whose root directory holds a pack.json, so canonical data can never
-// silently fall back to the legacy descriptor. It stays off until T-DATA-036 writes the v2 manifest (canonical data
-// still carries pack.json files under a v1 manifest); the loader-case vectors force it on.
-var legacyPackGuard = false
 
 // legacyFiles are the files a synthesized v1 descriptor declares, by collection, when they exist.
 var legacyFiles = []struct{ collection, name string }{
@@ -93,7 +89,9 @@ func fileExists(path string) bool {
 }
 
 // openPackSource verifies the manifest entry of root: the manifest exists and has version 1 or 2, an entry names
-// the root (pack for v2, expansion for v1), and every listed file exists with its recorded hash.
+// the root (pack for v2, expansion for v1), and every listed file exists with its recorded hash. A v1 entry whose
+// root directory holds a pack.json is rejected (T-DATA-036), so canonical data can never silently fall back to the
+// legacy descriptor.
 func openPackSource(specDataDir, root string) (*packSource, error) {
 	repoRoot := repoRootFromSpecDataDir(specDataDir)
 	clean := filepath.Clean(specDataDir)
@@ -154,7 +152,7 @@ func openPackSource(specDataDir, root string) (*packSource, error) {
 		}
 		src.listed[file.Path] = true
 	}
-	if legacyPackGuard && src.version == 1 && fileExists(filepath.Join(specDataDir, root, "pack.json")) {
+	if src.version == 1 && fileExists(filepath.Join(specDataDir, root, "pack.json")) {
 		return nil, fmt.Errorf("spec validation manifest v1 cannot validate %s/%s/pack.json; %s", src.specRel, root, manifestHint)
 	}
 	return src, nil

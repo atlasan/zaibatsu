@@ -10,10 +10,10 @@ It contains no executable game behavior.
 | `engine/ops.json` | Effect-op catalog (ADR-0027): a contract both mirrors' op registries must equal; read by tests and `tools/ops-lib.ts`, never by the engines ([workflow](engine/README.md)) |
 | `data/<pack>/` | Shared mode and game-content JSON of one content pack (ADR-0028) |
 | `data/<pack>/pack.json` | Pack descriptor: id (= directory), kind, `dependsOn`, data files by collection with their schemas, extend patches and rule docs. Read by `tools/pack-lib.ts` (validate-spec); the loaders adopt it in T-DATA-035. See [content packs](../DOCS/content-packs.md) |
-| `data/shared/behaviours.json` | Behaviours library (T-DATA-012): named reusable effects that block slots and card effects may reference as `{"use": id, "with": {...}}`; both loaders expand references before typed decode, and the file is in both validation-manifest entries. No canonical record uses one yet |
+| `data/shared/behaviours.json` | Behaviours library (T-DATA-012): named reusable effects that block slots and card effects may reference as `{"use": id, "with": {...}}`; both loaders expand references before typed decode, and the file is in every validation-manifest closure entry. No canonical record uses one yet |
 | `schema/pack.schema.json` | Shape of a pack descriptor; each declared file's `schema` is pinned by const, and `tools/pack-lib.ts` checks the rules the schema subset cannot express |
 | `schema/behaviour.schema.json` | Shape of one behaviour; `tools/ops-lib.ts` (`behaviourErrors`) checks its `with` schemas, `$with` names, examples and every use site |
-| `validation/manifest.json` | Generated checksum gate proving `tools/validate-spec.ts` last approved the executable data bundle |
+| `validation/manifest.json` | Generated checksum gate proving `tools/validate-spec.ts` last approved the executable data bundle: version 2, one entry per content pack listing its whole dependency closure (T-DATA-036) |
 | `provenance/<pack>.json` | Source evidence for canonical transcriptions; required for base, expansion and promo packs, whose `files` keys must equal the declared data files |
 
 ## Content workflow
@@ -30,12 +30,15 @@ It contains no executable game behavior.
 ## Validation status
 
 `bun tools/validate-spec.ts` is the schema authority for the executable shared
-bundle. It validates the current Speedrunners loader inputs against the tracked
-JSON Schemas, then writes `spec/validation/manifest.json` with the approved
-file checksums.
+bundle. It validates every content pack's declared files against the schemas
+their `pack.json` declares, then writes `spec/validation/manifest.json` (version
+2) with the approved file checksums: one entry per pack, listing the pack's whole
+dependency closure.
 
-Both Go and TypeScript loaders require that manifest and verify every listed
-hash before loading `spec/data`. A data or schema edit therefore fails loudly
+Both Go and TypeScript loaders require that manifest and verify every hash of
+the load root's entry before loading `spec/data`, and read only files that entry
+lists. A v1 manifest is accepted only without pack.json files (the frozen
+`spec/fixtures/provisional-v1/` corpus). A data or schema edit therefore fails loudly
 until the validation step is rerun. The loaders still keep their light
 post-parse structural checks as a final engine-facing guard.
 

@@ -42,12 +42,18 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   manifest gate, fail-closed reads of listed files only, the dependency closure
   of a v2 entry or the synthesized legacy descriptor of a v1 entry, composition
   of the selected mode's play set, behaviour expansion at each record's origin,
-  decode and validation. Canonical data still loads through the v1 legacy
-  descriptor, so `GameData` is unchanged; the v2 path is proven on temporary
-  copies (`golden/pack-loader-cases.json`, "pack load matches the legacy load").
-- **Not yet:** the validation manifest is still v1, so the v1 pack.json guard is
-  off (T-DATA-036). Knowledge, docs and queue tools still hard-code the two
-  games (T-DATA-037).
+  decode and validation. Canonical data still loaded through the v1 legacy
+  descriptor in this slice, so `GameData` was unchanged; the v2 path was proven
+  on temporary copies (`golden/pack-loader-cases.json`, "pack load matches the
+  legacy load").
+- **Landed (T-DATA-036):** validate-spec writes the v2 manifest
+  (`manifestEntries(…, 2)`): one entry per pack keyed `pack`, each listing the
+  pack's whole closure (shared 4 files, speedrunners 18, shadowraiders 25).
+  Canonical data now loads through the pack path, with the same `GameData`. The
+  v1 pack.json guard is on in both loaders, so v1 is the frozen
+  `provisional-v1` corpus only.
+- **Not yet:** knowledge, docs and queue tools still hard-code the two games
+  (T-DATA-037).
   `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 
 ## The canonical packs
@@ -161,7 +167,8 @@ for a load root and an optional mode:
    `spec/data/shared/behaviours.json`, when it exists, as the root's behaviours
    source without declaring it, since descriptor paths name files inside
    `spec/data/<root>/`. The manifest version picks the path, never the presence of files;
-   from T-DATA-036 a v1 entry beside a pack.json is an error.
+   a v1 entry beside a pack.json is an error (T-DATA-036), so only the frozen
+   `provisional-v1` corpus (no pack.json) takes the legacy path.
 3. **Guarded reads.** Every declared file (and `block-layouts.json`) is read
    only if the root's entry lists it, so a loader never reads an unvalidated
    file. Each behaviours file is parsed strictly first (`duplicate behaviour`
@@ -237,7 +244,7 @@ reports the first error in this order: file-record index, extends, mode, play se
 | `spec validation manifest has no entry for pack <root>; run …` (v1: `… for expansion <root>; …`) | Run `bun tools/validate-spec.ts`; the root must be a pack whose files all exist. |
 | `validated spec file is missing: <path>; run …` / `spec validation manifest is stale for <path>; …` | Restore the file, or rerun validate-spec after a deliberate edit. |
 | `pack <root>: <path> is not listed in its validation manifest entry; run …` | A declared file (or a closure pack.json, or `block-layouts.json`) is missing from the root's entry; rerun validate-spec. |
-| `spec validation manifest v1 cannot validate spec/data/<root>/pack.json; run …` | From T-DATA-036: a pack directory needs the v2 manifest; rerun validate-spec. |
+| `spec validation manifest v1 cannot validate spec/data/<root>/pack.json; run …` | A pack directory needs the v2 manifest (T-DATA-036); rerun validate-spec, which writes v2. |
 | `pack <root> is a library and cannot be loaded as a game` | Load a base, expansion, promo or homebrew pack. |
 | `mode "<m>" plays packs <p, …> but none declares <collection>` | The selected mode's play set has no `blocks`, `pawns` or `cards` (checked in that order), so it cannot be played (Shadowraiders until T-PLAY-002); pick a mode whose `expansions` include a pack with that collection. |
 | `pack <root> declares no threats in its packs` | No pack of the root's closure declares a `threats` file. |
@@ -360,11 +367,19 @@ checks every pack's behaviours file under its own path.
 
 ### Validation manifest and recipe targets (validate-spec)
 
-- `manifestEntries(root, registry, 1)` writes the v1 manifest: one `expansion`
-  entry per non-library pack with its own declared files and schemas, the files
-  of the library packs in its closure, and `spec/data/block-layouts.json` with its
-  schema when the pack declares blocks. An entry is written only when every file
-  it lists exists. Version 2 (closures keyed by `pack`) is written from T-DATA-036.
+- `manifestEntries(root, registry, 2)` writes the v2 manifest (T-DATA-036): one
+  entry keyed `pack` per pack, in id order, listing `spec/schema/pack.schema.json`
+  and, for every pack of its closure, its pack.json, its declared files and their
+  schemas, plus `spec/data/block-layouts.json` with its schema when a closure pack
+  declares blocks or extends one. Files are deduplicated and sorted by path. An
+  entry is written only when every file it lists exists. `effect.schema.json`,
+  `spec/engine/ops.json` and `spec/data/block-layout-overrides.json` are never
+  listed: no loader reads them.
+- `manifestEntries(root, registry, 1)` is the v1 derivation validate-spec wrote
+  in T-DATA-034/035 (one `expansion` entry per non-library pack: its own files and
+  schemas, its closure's library files, and the layout files when it declares
+  blocks). No tool writes it now; the loaders reject a v1 entry beside a
+  pack.json.
 - Recipe targets (`recipeTargetErrors`; each distinct target once, however many
   profiles name it; a recipe game that is not a pack and an undeclared target that
   does not exist yet are skipped):

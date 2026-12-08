@@ -24,21 +24,14 @@ import { composePacks, decodePack, packLoadOrder, PACK_COLLECTIONS, type Composi
 // its load root: the manifest entry of the root is verified file by file (hash), and every later read goes through
 // the entry's listed set, so a loader never reads a file validate-spec has not validated. The manifest version picks
 // the descriptor: v2 entries are keyed by pack and list the root's whole dependency closure, whose pack.json files
-// resolve the load order; a v1 entry is keyed by expansion and is read through a synthesized legacy descriptor (the
-// frozen provisional-v1 corpus, and canonical data until T-DATA-036 writes v2). Both run the same pipeline. Mirrors
-// impl/go/internal/data/manifest.go.
+// resolve the load order; a v1 entry is keyed by expansion and is read through a synthesized legacy descriptor (only
+// the frozen provisional-v1 corpus; tools/validate-spec.ts writes v2 for canonical data since T-DATA-036). Both run
+// the same pipeline. Mirrors impl/go/internal/data/manifest.go.
 
 type ManifestEntry = { pack?: string; expansion?: string; files: Array<{ path: string; sha256: string }> };
 type ValidationManifest = { manifestVersion: number; entries: ManifestEntry[] };
 
 const HINT = "run `bun tools/validate-spec.ts` from the repo root";
-
-/**
- * Rejects a v1 manifest entry whose root directory holds a pack.json, so canonical data can never silently fall back
- * to the legacy descriptor. It stays off until T-DATA-036 writes the v2 manifest (canonical data still carries
- * pack.json files under a v1 manifest); the loader-case vectors force it on. Mirrors Go legacyPackGuard.
- */
-export const legacyPackGuard = { enabled: false };
 
 /** The files a synthesized v1 descriptor declares, by collection, when they exist. */
 const LEGACY_FILES: ReadonlyArray<readonly [PackCollection, string]> = [
@@ -127,7 +120,9 @@ class PackSource {
   readonly paths = new Map<string, Map<PackCollection, SourcePath>>();
 
   /** Verifies the manifest entry of root: the manifest exists and has version 1 or 2, an entry names the root (pack
-   *  for v2, expansion for v1), and every listed file exists with its recorded hash. */
+   *  for v2, expansion for v1), and every listed file exists with its recorded hash. A v1 entry whose root directory
+   *  holds a pack.json is rejected (T-DATA-036), so canonical data can never silently fall back to the legacy
+   *  descriptor. */
   constructor(readonly specDataDir: string, readonly root: string) {
     this.repoRoot = repoRootFromSpecDataDir(specDataDir);
     const clean = resolve(specDataDir);
@@ -150,7 +145,7 @@ class PackSource {
       }
       this.listed.add(file.path);
     }
-    if (legacyPackGuard.enabled && this.version === 1 && existsSync(join(specDataDir, root, "pack.json"))) {
+    if (this.version === 1 && existsSync(join(specDataDir, root, "pack.json"))) {
       throw new Error(`spec validation manifest v1 cannot validate ${this.specRel}/${root}/pack.json; ${HINT}`);
     }
   }

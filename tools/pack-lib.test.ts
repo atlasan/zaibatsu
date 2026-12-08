@@ -632,11 +632,11 @@ describe("pack-lib: recipe targets (T-DATA-034)", () => {
   });
 });
 
-describe("pack-lib: manifest entries (T-DATA-034)", () => {
-  test("v1 reproduces the canonical validation manifest byte-for-byte", () => {
-    const manifest = JSON.parse(readFileSync(join(repoRoot, "spec/validation/manifest.json"), "utf8")) as { manifestVersion: number; entries: unknown[] };
-    expect(manifest.manifestVersion).toBe(1);
-    expect(JSON.stringify(manifestEntries(repoRoot, readPackRegistry(repoRoot), 1))).toBe(JSON.stringify(manifest.entries));
+describe("pack-lib: manifest entries (T-DATA-034, T-DATA-036)", () => {
+  test("v2 reproduces the canonical validation manifest byte-for-byte", () => {
+    const manifest = JSON.parse(readFileSync(join(repoRoot, "spec/validation/manifest.json"), "utf8")) as { manifestVersion: number; generatedBy: string; entries: unknown[] };
+    expect([manifest.manifestVersion, manifest.generatedBy]).toEqual([2, "tools/validate-spec.ts"]);
+    expect(JSON.stringify(manifestEntries(repoRoot, readPackRegistry(repoRoot), 2))).toBe(JSON.stringify(manifest.entries));
   });
 
   test("v1 lists a pack's own files, its closure's library files and the layouts only when it declares blocks", () => {
@@ -661,6 +661,21 @@ describe("pack-lib: manifest entries (T-DATA-034)", () => {
     expect(entries.find((entry) => entry.pack === "shared")!.files.map((file) => file.path)).toEqual([
       "spec/data/shared/behaviours.json", "spec/data/shared/pack.json", "spec/schema/behaviour.schema.json", "spec/schema/pack.schema.json",
     ]);
+    // Addendum S6 (b): the speedrunners closure, and shadowraiders as that closure plus its own pack.
+    const speedrunners = [
+      "spec/data/block-layouts.json", "spec/data/shared/behaviours.json", "spec/data/shared/pack.json",
+      "spec/data/speedrunners/action-cards.json", "spec/data/speedrunners/blocks.json", "spec/data/speedrunners/control-cards.json",
+      "spec/data/speedrunners/mode.json", "spec/data/speedrunners/modes.json", "spec/data/speedrunners/pack.json", "spec/data/speedrunners/pawns.json",
+      "spec/schema/action-card.schema.json", "spec/schema/behaviour.schema.json", "spec/schema/block-layout.schema.json", "spec/schema/block.schema.json",
+      "spec/schema/control-card.schema.json", "spec/schema/mode.schema.json", "spec/schema/pack.schema.json", "spec/schema/pawn.schema.json",
+    ];
+    expect(entries.find((entry) => entry.pack === "speedrunners")!.files.map((file) => file.path)).toEqual(speedrunners);
+    expect(entries.find((entry) => entry.pack === "shadowraiders")!.files.map((file) => file.path).sort()).toEqual([
+      ...speedrunners,
+      "spec/data/shadowraiders/control-cards.json", "spec/data/shadowraiders/missions.json", "spec/data/shadowraiders/modes.json",
+      "spec/data/shadowraiders/pack.json", "spec/data/shadowraiders/threats.json",
+      "spec/schema/mission-card.schema.json", "spec/schema/threat.schema.json",
+    ].sort());
     const paths = entries.flatMap((entry) => entry.files.map((file) => file.path));
     for (const excluded of ["spec/schema/effect.schema.json", "spec/engine/ops.json", "spec/data/block-layout-overrides.json"]) expect(paths).not.toContain(excluded);
   });

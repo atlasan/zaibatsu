@@ -292,3 +292,7 @@ Delivery note: Virus's attachment-time takeover now resolves through the effect-
 ## Content packs: one loader pipeline (T-DATA-035)
 
 Delivery note (Shared data/spec): both loaders now read content through the pack declarations (ADR-0028), with no rule-coverage change. A load root's validation-manifest entry gates every file it reads; the selected mode's `expansions` decide which packs' records are in play. Canonical data still loads through the v1 legacy descriptor until T-DATA-036, so Speedrunners `GameData`, every golden and the frozen fixture are byte-identical. Under the pack path Shadowraiders is still not loadable on its own and says why (`mode "shadowraiders" plays packs shadowraiders but none declares blocks`), and the cross-game modes (Outbreak, Total War, …) load the Speedrunners content plus the Guard threat but stay non-executable: `NewGame` rejects their setup steps until T-PLAY-002. No rule, component or mode status changes. The protocol stays source-v21.
+
+## Content packs: manifest v2 (T-DATA-036)
+
+Delivery note (Shared data/spec): the validation manifest is now version 2, one entry per content pack listing its whole dependency closure, and canonical data loads through the pack declarations instead of the v1 legacy descriptor. Both loaders reject a v1 manifest beside a pack.json, so the legacy path serves only the frozen `provisional-v1` corpus. Speedrunners `GameData`, every golden and the frozen fixture are unchanged. No rule, component or mode status changes, and no rule-coverage change. The protocol stays source-v21.

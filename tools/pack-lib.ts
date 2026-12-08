@@ -663,13 +663,14 @@ const declaredPaths = (pack: Pack): string[] => PACK_COLLECTIONS.flatMap((collec
 /**
  * The validation manifest entries derived from the pack declarations, files deduplicated and sorted by path; an
  * entry is left out unless every file it lists exists (the missing file is reported by the structure phase).
- * - v1 (T-DATA-034, until the loaders read packs): one entry keyed `expansion` per non-library pack in dependency
- *   order, listing the pack's own declared files and schemas, the files of the library packs in its closure, and
- *   the layout registry and its schema when the pack itself declares blocks. This reproduces the hand-written
- *   pre-pack manifest byte-for-byte.
- * - v2 (T-DATA-036): one entry keyed `pack` per pack in id order, listing its whole closure: pack.schema.json and,
- *   per closure pack, its pack.json, declared files and their schemas, plus the layout files when any closure pack
- *   declares blocks or extends one.
+ * - v2 (written by validate-spec since T-DATA-036): one entry keyed `pack` per pack in id order, listing its whole
+ *   closure: pack.schema.json and, per closure pack, its pack.json, declared files and their schemas, plus the layout
+ *   files when any closure pack declares blocks or extends one. The loaders verify the root's entry only.
+ * - v1 (written by validate-spec in T-DATA-034/035 only): one entry keyed `expansion` per non-library pack in
+ *   dependency order, listing the pack's own declared files and schemas, the files of the library packs in its
+ *   closure, and the layout registry and its schema when the pack itself declares blocks. It reproduces the pre-pack
+ *   manifest byte-for-byte; no tool writes it now (the loaders reject a v1 entry beside a pack.json), and it stays
+ *   as the tested record of that derivation.
  */
 export function manifestEntries(root: string, registry: PackRegistry, version: 1 | 2): ManifestEntry[] {
   const entries: ManifestEntry[] = [];

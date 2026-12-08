@@ -9,13 +9,19 @@ import (
 	"testing"
 )
 
+// validationManifestFixture is the part of spec/validation/manifest.json the fixture copy needs: entries are keyed
+// by pack (v2, written since T-DATA-036) or by expansion (v1, the frozen corpus).
 type validationManifestFixture struct {
-	Entries []struct {
-		Expansion string `json:"expansion"`
-		Files     []struct {
-			Path string `json:"path"`
-		} `json:"files"`
-	} `json:"entries"`
+	ManifestVersion int                              `json:"manifestVersion"`
+	Entries         []validationManifestEntryFixture `json:"entries"`
+}
+
+type validationManifestEntryFixture struct {
+	Pack      string `json:"pack"`
+	Expansion string `json:"expansion"`
+	Files     []struct {
+		Path string `json:"path"`
+	} `json:"files"`
 }
 
 func repoRootForTests(t *testing.T) string {
@@ -23,7 +29,9 @@ func repoRootForTests(t *testing.T) string {
 	return filepath.Clean(filepath.Join("..", "..", "..", ".."))
 }
 
-func copyValidatedSpecFixture(t *testing.T, expansion string) string {
+// copyValidatedSpecFixture copies the canonical manifest and every file of the pack's entry (keyed as the manifest
+// version says) into a temporary repository and returns its root.
+func copyValidatedSpecFixture(t *testing.T, pack string) string {
 	t.Helper()
 	root := repoRootForTests(t)
 	manifestPath := filepath.Join(root, "spec", "validation", "manifest.json")
@@ -35,20 +43,19 @@ func copyValidatedSpecFixture(t *testing.T, expansion string) string {
 	if err := json.Unmarshal(content, &manifest); err != nil {
 		t.Fatalf("parse manifest: %v", err)
 	}
-	var entry *struct {
-		Expansion string `json:"expansion"`
-		Files     []struct {
-			Path string `json:"path"`
-		} `json:"files"`
-	}
+	var entry *validationManifestEntryFixture
 	for i := range manifest.Entries {
-		if manifest.Entries[i].Expansion == expansion {
+		key := manifest.Entries[i].Expansion
+		if manifest.ManifestVersion == 2 {
+			key = manifest.Entries[i].Pack
+		}
+		if key == pack {
 			entry = &manifest.Entries[i]
 			break
 		}
 	}
 	if entry == nil {
-		t.Fatalf("manifest missing expansion %s", expansion)
+		t.Fatalf("manifest v%d has no entry for %s", manifest.ManifestVersion, pack)
 	}
 	tempRoot := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(tempRoot, "spec", "validation"), 0o755); err != nil {

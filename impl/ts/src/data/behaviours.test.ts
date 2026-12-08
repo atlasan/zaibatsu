@@ -117,8 +117,9 @@ afterEach(()=>{while(tempRoots.length)rmSync(tempRoots.pop()!,{recursive:true,fo
 function rewrittenBundle(path:string,edit:(value:Record<string,unknown>)=>void,rewrite:(raw:string)=>string=raw=>raw):string{
   const target=join(tmpdir(),`zaibatsu-ts-behaviours-${Date.now()}-${Math.random().toString(16).slice(2)}`);
   tempRoots.push(target);
-  const manifest=JSON.parse(readFileSync(join(repoRoot,"spec/validation/manifest.json"),"utf8")) as {entries:Array<{expansion:string;files:Array<{path:string;sha256:string}>}>};
-  const entry=manifest.entries.find(item=>item.expansion==="speedrunners")!;
+  // Entries are keyed by pack (v2, since T-DATA-036) or by expansion (v1); Go's rewrittenBundleRaw is key-agnostic.
+  const manifest=JSON.parse(readFileSync(join(repoRoot,"spec/validation/manifest.json"),"utf8")) as {manifestVersion:number;entries:Array<{pack?:string;expansion?:string;files:Array<{path:string;sha256:string}>}>};
+  const entry=manifest.entries.find(item=>(manifest.manifestVersion===2?item.pack:item.expansion)==="speedrunners")!;
   for(const file of entry.files){
     mkdirSync(dirname(join(target,file.path)),{recursive:true});
     cpSync(join(repoRoot,file.path),join(target,file.path));

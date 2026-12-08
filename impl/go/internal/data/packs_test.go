@@ -14,8 +14,8 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
-// Content-pack descriptor, load-order, composition and loader tests (ADR-0028, T-DATA-031, T-DATA-033, T-DATA-035). Mirrors
-// impl/ts/src/data/packs.test.ts.
+// Content-pack descriptor, load-order, composition and loader tests (ADR-0028, T-DATA-031, T-DATA-033, T-DATA-035,
+// T-DATA-036). Mirrors impl/ts/src/data/packs.test.ts.
 
 type packCompositionGolden struct {
 	Comment string `json:"$comment"`
@@ -744,10 +744,6 @@ func jsonIDs(trees []any) []string {
 
 func runPackLoaderCase(t *testing.T, golden packLoaderGolden, c packLoaderCase) {
 	t.Helper()
-	// The v1 pack.json guard is on for every vector; T-DATA-036 enables it for the loaders by default.
-	previous := legacyPackGuard
-	legacyPackGuard = true
-	t.Cleanup(func() { legacyPackGuard = previous })
 	dir := buildPackLoaderRepo(t, golden, c)
 	var gd *domain.GameData
 	var threats []domain.Threat
@@ -937,6 +933,55 @@ func TestLoadShadowraidersReportsNoBlocksInPlay(t *testing.T) {
 	_, err := Load(canonicalPackRepo(t), "shadowraiders")
 	if want := `mode "shadowraiders" plays packs shadowraiders but none declares blocks`; err == nil || err.Error() != want {
 		t.Fatalf("Load(shadowraiders) = %v, want %q", err, want)
+	}
+}
+
+func TestCanonicalDataLoadsThroughThePackPath(t *testing.T) {
+	// Mirrors "canonical data loads through the pack path": the canonical manifest is v2 (T-DATA-036), so the
+	// loaders resolve the canonical closures from the pack.json files, never the legacy descriptor.
+	dir, err := FindSpecDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		root string
+		want []string
+	}{
+		{"speedrunners", []string{"shared", "speedrunners"}},
+		{"shadowraiders", []string{"shared", "speedrunners", "shadowraiders"}},
+	} {
+		order, err := ResolvePacks(dir, tc.root)
+		if err != nil || !reflect.DeepEqual(packIDs(order), tc.want) || order[len(order)-1].legacy {
+			t.Fatalf("ResolvePacks(%s) = %v, %v; want the pack-path closure %v", tc.root, packIDs(order), err, tc.want)
+		}
+	}
+	gd, err := LoadMode("shadowraiders", "outbreak")
+	if err != nil || len(gd.Blocks) == 0 || len(gd.Threats) != 1 || gd.Threats[0].ID != "guard" {
+		t.Fatalf("LoadMode(shadowraiders, outbreak) = %v", err)
+	}
+	if _, err := LoadDefault("shadowraiders"); err == nil || err.Error() != `mode "shadowraiders" plays packs shadowraiders but none declares blocks` {
+		t.Fatalf("LoadDefault(shadowraiders) = %v", err)
+	}
+}
+
+func TestV1ManifestBesideCanonicalPackDescriptorsIsRejected(t *testing.T) {
+	// Mirrors "a v1 manifest beside the canonical pack.json files is rejected": loader case 7 against a copy of the
+	// canonical data. The guard is on in every loader entry point (T-DATA-036), so canonical data never silently
+	// falls back to the legacy descriptor.
+	root := datatest.CopyCanonical(t)
+	datatest.WriteManifestV1(t, root, "speedrunners", "shadowraiders")
+	dir := datatest.SpecData(root)
+	want := func(pack string) string {
+		return "spec validation manifest v1 cannot validate spec/data/" + pack + "/pack.json; " + manifestHint
+	}
+	if _, err := Load(dir, "speedrunners"); err == nil || err.Error() != want("speedrunners") {
+		t.Fatalf("Load(speedrunners) = %v, want %q", err, want("speedrunners"))
+	}
+	if _, err := LoadThreatsFrom(dir, "shadowraiders"); err == nil || err.Error() != want("shadowraiders") {
+		t.Fatalf("LoadThreatsFrom(shadowraiders) = %v, want %q", err, want("shadowraiders"))
+	}
+	if _, err := ResolvePacks(dir, "speedrunners"); err == nil || err.Error() != want("speedrunners") {
+		t.Fatalf("ResolvePacks(speedrunners) = %v, want %q", err, want("speedrunners"))
 	}
 }
 
