@@ -425,10 +425,6 @@ function addDataFile(path: string, expansion: string): void {
   }
 }
 
-/** Declared files knowledge did not catalogue before packs. TODO(T-DATA-038): delete, cataloguing the speedrunners
- *  control cards as a justified knowledge correction. */
-const PRE_PACK_UNCATALOGUED: readonly string[] = ["data/speedrunners/control-cards.json"];
-
 // Records of every playable pack: its declared files (never pack.json, whose top-level id and name addDataFile
 // would read as a mode), then its extend results, whose data path is the pack.json that declares the patch. Library
 // packs (shared behaviours) hold no catalogued records.
@@ -436,8 +432,7 @@ for (const pack of packs) {
   if (pack.kind === "library") continue;
   for (const collection of PACK_COLLECTIONS) {
     const file = pack.files[collection];
-    const dataPath = `data/${pack.id}/${file?.path}`;
-    if (file && !PRE_PACK_UNCATALOGUED.includes(dataPath)) addDataFile(dataPath, pack.id);
+    if (file) addDataFile(`data/${pack.id}/${file.path}`, pack.id);
   }
   for (const result of packData.extends.get(pack.id) ?? []) {
     addRecordEntry(COLLECTION_KIND[result.collection], String(result.tree.id), String(result.tree.name ?? result.tree.id), pack.id, `data/${pack.id}/pack.json`, result.tree);

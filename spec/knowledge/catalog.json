@@ -8648,6 +8648,421 @@
       }
     },
     {
+      "entryId": "control-card/cleaner-b-control",
+      "kind": "control-card",
+      "localId": "cleaner-b-control",
+      "title": "Cleaner B",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-pawns",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/drone-mk-2-control",
+      "kind": "control-card",
+      "localId": "drone-mk-2-control",
+      "title": "Drone MK-2",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-pawns",
+          "sp-en-rulebook",
+          "sp-es-control-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/drone-probe-control",
+      "kind": "control-card",
+      "localId": "drone-probe-control",
+      "title": "Drone Probe",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-pawns",
+          "sp-en-rulebook",
+          "sp-es-control-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/drone-turret-control",
+      "kind": "control-card",
+      "localId": "drone-turret-control",
+      "title": "Drone Turret",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-pawns",
+          "sp-en-rulebook",
+          "sp-es-control-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/gynoid-control",
+      "kind": "control-card",
+      "localId": "gynoid-control",
+      "title": "Gynoid",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-pawns",
+          "sp-en-rulebook",
+          "sp-es-control-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/idoru-control",
+      "kind": "control-card",
+      "localId": "idoru-control",
+      "title": "Idoru",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-rulebook",
+          "sp-es-control-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/speedrunner-blue-control",
+      "kind": "control-card",
+      "localId": "speedrunner-blue-control",
+      "title": "Speedrunner (Blue)",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/speedrunner-green-control",
+      "kind": "control-card",
+      "localId": "speedrunner-green-control",
+      "title": "Speedrunner (Green)",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/speedrunner-orange-control",
+      "kind": "control-card",
+      "localId": "speedrunner-orange-control",
+      "title": "Speedrunner (Orange)",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/speedrunner-pink-control",
+      "kind": "control-card",
+      "localId": "speedrunner-pink-control",
+      "title": "Speedrunner (Pink)",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
       "entryId": "doc/docs/architecture.md",
       "kind": "doc",
       "localId": "docs/architecture.md",

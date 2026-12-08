@@ -1273,6 +1273,56 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "control-card/cleaner-b-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/drone-mk-2-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/drone-probe-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/drone-turret-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/gynoid-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/idoru-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/speedrunner-green-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "mode/chaos",
       "to": "game/shadowraiders"
     },
@@ -8240,6 +8290,656 @@
     },
     {
       "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cleaner-b-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-mk-2-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-probe-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/drone-turret-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/gynoid-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/idoru-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-green-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "mode/speedrunners",
       "to": "doc/docs/domain-model.md"
     },
@@ -12190,6 +12890,216 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "control-card/cleaner-b-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 1, card 6 (Cleaner B)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/cleaner-b-control",
+      "to": "source/sp-en-pawns",
+      "locator": "page 1, folded pawn unit 3; opposed faces assemble one Cleaner B"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/cleaner-b-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 1, card 6 (Cleaner B)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-mk-2-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 4 (Drone MK-2)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-mk-2-control",
+      "to": "source/sp-en-pawns",
+      "locator": "page 2, folded pawn unit2; opposed front/back faces assemble one Drone MK-2"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-mk-2-control",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 18, 20–26, 30, 33, 35, 38 (physical markers, native attributes, movement/activation, cleanup, costs and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-mk-2-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2, card 4 (Drone MK-2)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-mk-2-control",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 18, 20–26, 30, 33, 35, 38 (physical markers, native attributes, movement/activation, cleanup, costs and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-probe-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 7 (Drone Probe)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-probe-control",
+      "to": "source/sp-en-pawns",
+      "locator": "page 2, folded pawn unit3; opposed front/back faces assemble one Drone Probe"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-probe-control",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 15, 18, 20–27, 30, 33, 35, 38 (Search/placement, markers, attributes, movement, costs and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-probe-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2, card 7 (Drone Probe)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-probe-control",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 15, 18, 20–27, 30, 33, 35, 38 (Search/placement, markers, attributes, movement, costs and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-turret-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 8 (Drone Turret)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-turret-control",
+      "to": "source/sp-en-pawns",
+      "locator": "page 2, separate right strip, folded pawn unit8; opposed faces assemble one Drone Turret"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-turret-control",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 8, 18, 20, 24, 26, 28, 30, 33, 35, 38 (turn permission, activation, payment, played/recycle, cleanup and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-turret-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2, card 8 (Drone Turret)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/drone-turret-control",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 8, 18, 20, 24, 26, 28, 30, 33, 35, 38 (turn permission, activation, payment, played/recycle, cleanup and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/gynoid-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 3 (Gynoid)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/gynoid-control",
+      "to": "source/sp-en-pawns",
+      "locator": "page 2, folded pawn unit7; aliases assemble the same single pawn"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/gynoid-control",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/gynoid-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2, card 2 (Gynoid)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/gynoid-control",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/idoru-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 2 (Idoru)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/idoru-control",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 18, 20–23, 24–25, 36, 38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/idoru-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2, top row third card (Idoru)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/idoru-control",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 18, 20–23, 24–25, 36, 38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 1, card 1 (Speedrunner blue)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 1, card 1 (Speedrunner blue)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-green-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 1, card 2 (Speedrunner green)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-green-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 1, card 2 (Speedrunner green)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 1, card 5 (Speedrunner orange)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 1, card 5 (Speedrunner orange)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 1, card 4 (Speedrunner pink)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/speedrunner-pink-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 1, card 4 (Speedrunner pink)"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "mode/chaos",
       "to": "source/sh-en-rulebook",
       "locator": "pp. 26-33"
@@ -12913,6 +13823,66 @@
     {
       "type": "verified-by-provenance",
       "from": "block/yakuza",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/cleaner-b-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/drone-mk-2-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/drone-probe-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/drone-turret-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/gynoid-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/idoru-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/speedrunner-blue-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/speedrunner-green-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/speedrunner-orange-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/speedrunner-pink-control",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

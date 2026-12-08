@@ -74,9 +74,13 @@ The content-pack wave lands in slices (T-DATA-031…042 in
 - **Landed (T-DATA-038, outbreak):** build-knowledge files each inventory mode
   under its `modeOwner`, the game rules-coverage already gave it, so
   `mode/outbreak` moved from Speedrunners to Shadowraiders (expansion, game
-  tag, content docs and `belongs-to-expansion`). `LEGACY_MODE_GAMES` is gone;
-  `PRE_PACK_UNCATALOGUED` still keeps the Speedrunners control cards out until
-  the control-card correction.
+  tag, content docs and `belongs-to-expansion`). `LEGACY_MODE_GAMES` is gone.
+- **Landed (T-DATA-038, control cards):** `PRE_PACK_UNCATALOGUED` is gone, so
+  build-knowledge catalogues every declared file of every playable pack: the 10
+  Speedrunners control cards are now `control-card/*` entries (verified by
+  provenance) with their relations. The Shadowraiders control-card and mission
+  files hold no records yet, and the shared behaviours library stays
+  uncatalogued.
 
 ## The canonical packs
 
