@@ -352,6 +352,17 @@ pack id is the directory name and the value records write in `expansion`.
 - **Shadowraiders**: an expansion depending on Speedrunners (SH-SETUP-001). Its
   `shadowraiders` mode plays only its own pack, which declares no blocks yet;
   the cross-game modes play both packs.
+- **Worked homebrew example** (T-DATA-042): `neon-heist`, a homebrew pack
+  depending on Speedrunners and built with the scaffold tools only. Its closure is
+  [shared, speedrunners, neon-heist]. It declares one extend
+  (`data-haven` → `neon-heist-data-vault`, a renamed copy owned by neon-heist),
+  a behaviour `neon-heist-payout` (card surface, the implemented `gain-bonus` op
+  on its default `on-play` trigger), a card `neon-heist-payday` that uses it, and the mode
+  `neon-heist-run`. That mode plays [speedrunners, neon-heist], so its `GameData`
+  has 22 blocks and the extra card. Official modes, including
+  `loadMode("neon-heist", "speedrunners-quick-match")`, have no `neon-heist-*`
+  record. No domain, engine or loader change was needed. See the
+  [worked example](content-packs.md#worked-example-the-neon-heist-homebrew-pack).
 
 **Delivery status.** T-DATA-031 landed the descriptors, the strict decode and
 load order in both mirrors, and the structure checks in validate-spec.

@@ -1,0 +1,43 @@
+{
+  "$comment": "Neon Heist behaviours, declared by bun tools/scaffold.ts pack-file (schema spec/schema/behaviour.schema.json). Homebrew: ids start with neon-heist-, every behaviour is provisional and cites no rule. See DOCS/content-packs.md.",
+  "behaviours": [
+    {
+      "id": "neon-heist-payout",
+      "summary": "When this card is played, the playing player takes N bonus counters from the reserve (the implemented gain-bonus card op on its default on-play trigger).",
+      "surfaces": [
+        "card"
+      ],
+      "with": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "effect": {
+        "kind": "gain-bonus",
+        "amount": {
+          "$with": "amount"
+        }
+      },
+      "examples": [
+        {
+          "with": {
+            "amount": 2
+          },
+          "expands": {
+            "kind": "gain-bonus",
+            "amount": 2
+          }
+        }
+      ],
+      "provisional": true
+    }
+  ]
+}

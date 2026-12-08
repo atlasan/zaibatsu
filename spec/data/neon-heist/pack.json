@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "$comment": "Neon Heist: homebrew demo pack (T-DATA-042, data-driven plan Phase 6), built only with bun tools/scaffold.ts pack and pack-file. It proves a pack needs no engine, loader or tool change: one extend of a Speedrunners block, one card using a pack behaviour, one mode that plays Speedrunners plus this pack. Not a printed product; every record is provisional. See README.md and DOCS/content-packs.md.",
+  "packVersion": 1,
+  "id": "neon-heist",
+  "name": "Neon Heist",
+  "description": "Homebrew demo pack on top of Speedrunners: a Data Vault variant of Data Haven and a Payday card, played by the neon-heist-run mode.",
+  "kind": "homebrew",
+  "dependsOn": [
+    "speedrunners"
+  ],
+  "defaultMode": "neon-heist-run",
+  "files": {
+    "behaviours": {
+      "path": "behaviours.json",
+      "schema": "spec/schema/behaviour.schema.json"
+    },
+    "cards": {
+      "path": "action-cards.json",
+      "schema": "spec/schema/action-card.schema.json"
+    },
+    "modes": {
+      "path": "modes.json",
+      "schema": "spec/schema/mode.schema.json"
+    }
+  },
+  "patches": [
+    {
+      "op": "extend",
+      "collection": "blocks",
+      "target": "data-haven",
+      "id": "neon-heist-data-vault",
+      "set": {
+        "name": "Neon Heist Data Vault",
+        "assetRefs": null,
+        "provisional": true
+      },
+      "note": "Demo variant proving packs need no engine change."
+    }
+  ]
+}

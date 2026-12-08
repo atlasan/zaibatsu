@@ -194,10 +194,10 @@ test("canonical pack closures",()=>{
   // Mirrors TestCanonicalPackClosures. Reads spec/data/*/pack.json directly, without the manifest gate.
   const dirs=readdirSync(new URL("spec/data/",repo),{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
   const packs=new Map<string,Pack>(dirs.map(dir=>[dir,decodePack(dir,readRepo(`spec/data/${dir}/pack.json`))]));
-  const want:Record<string,string[]>={shared:["shared"],speedrunners:["shared","speedrunners"],shadowraiders:["shared","speedrunners","shadowraiders"]};
+  const want:Record<string,string[]>={shared:["shared"],speedrunners:["shared","speedrunners"],shadowraiders:["shared","speedrunners","shadowraiders"],"neon-heist":["shared","speedrunners","neon-heist"]};
   expect([...packs.keys()].sort()).toEqual(Object.keys(want).sort());
   for(const [root,ids] of Object.entries(want))expect(packLoadOrder(root,id=>packs.get(id)).map(pack=>pack.id)).toEqual(ids);
-  expect(Object.fromEntries([...packs].map(([id,pack])=>[id,pack.kind]))).toEqual({shared:"library",speedrunners:"base",shadowraiders:"expansion"});
+  expect(Object.fromEntries([...packs].map(([id,pack])=>[id,pack.kind]))).toEqual({shared:"library",speedrunners:"base",shadowraiders:"expansion","neon-heist":"homebrew"});
   for(const collection of PACK_COLLECTIONS)for(const pack of packs.values()){
     const file=pack.files[collection];
     if(file)expect(file.schema).toBe(COLLECTION_SCHEMAS[collection]!);

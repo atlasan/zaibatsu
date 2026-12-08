@@ -1,0 +1,24 @@
+{
+  "$comment": "Neon Heist cards, declared by bun tools/scaffold.ts pack-file (schema spec/schema/action-card.schema.json). Homebrew: ids start with neon-heist-, every card is provisional. See DOCS/content-packs.md.",
+  "cards": [
+    {
+      "id": "neon-heist-payday",
+      "name": "Payday",
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "effects": [
+        {
+          "use": "neon-heist-payout",
+          "with": {
+            "amount": 2
+          }
+        }
+      ],
+      "summary": "Homebrew demo card: when played, take two bonus counters from the reserve.",
+      "provisional": true
+    }
+  ]
+}

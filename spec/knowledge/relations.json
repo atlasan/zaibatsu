@@ -103,6 +103,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/neon-heist-payday",
+      "to": "game/neon-heist"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/octagon-dex",
       "to": "game/speedrunners"
     },
@@ -1258,6 +1263,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "block/neon-heist-data-vault",
+      "to": "game/neon-heist"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "block/pink-district",
       "to": "game/speedrunners"
     },
@@ -1330,6 +1340,11 @@
       "type": "belongs-to-expansion",
       "from": "mode/cyber-revolution",
       "to": "game/shadowraiders"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "mode/neon-heist-run",
+      "to": "game/neon-heist"
     },
     {
       "type": "belongs-to-expansion",
@@ -3970,6 +3985,36 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/neon-heist-payday",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/neon-heist-payday",
+      "to": "doc/docs/content-packs.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/neon-heist-payday",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/neon-heist-payday",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/neon-heist-payday",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/neon-heist-payday",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/octagon-dex",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -8080,6 +8125,36 @@
     },
     {
       "type": "documented-by",
+      "from": "block/neon-heist-data-vault",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/neon-heist-data-vault",
+      "to": "doc/docs/content-packs.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/neon-heist-data-vault",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/neon-heist-data-vault",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/neon-heist-data-vault",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/neon-heist-data-vault",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "block/pink-district",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -8936,6 +9011,31 @@
     {
       "type": "documented-by",
       "from": "control-card/speedrunner-pink-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "mode/neon-heist-run",
+      "to": "doc/docs/content-packs.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "mode/neon-heist-run",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "mode/neon-heist-run",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "mode/neon-heist-run",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "mode/neon-heist-run",
       "to": "doc/readme.md"
     },
     {

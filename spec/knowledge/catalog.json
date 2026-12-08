@@ -900,6 +900,37 @@
       }
     },
     {
+      "entryId": "action-card/neon-heist-payday",
+      "kind": "action-card",
+      "localId": "neon-heist-payday",
+      "title": "Payday",
+      "status": "provisional",
+      "expansion": "neon-heist",
+      "tags": [
+        "game:neon-heist",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:provisional",
+        "workflow:canonical-data"
+      ],
+      "summary": "Homebrew demo card: when played, take two bonus counters from the reserve.",
+      "refs": {
+        "filePaths": [
+          "spec/data/neon-heist/action-cards.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/content-packs.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "action-card/octagon-dex",
       "kind": "action-card",
       "localId": "octagon-dex",
@@ -8511,6 +8542,36 @@
       }
     },
     {
+      "entryId": "block/neon-heist-data-vault",
+      "kind": "block",
+      "localId": "neon-heist-data-vault",
+      "title": "Neon Heist Data Vault",
+      "status": "provisional",
+      "expansion": "neon-heist",
+      "tags": [
+        "game:neon-heist",
+        "mechanic:block-control",
+        "resource:block",
+        "status:provisional",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/neon-heist/pack.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/content-packs.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "block/pink-district",
       "kind": "block",
       "localId": "pink-district",
@@ -10167,6 +10228,33 @@
       }
     },
     {
+      "entryId": "game/neon-heist",
+      "kind": "game",
+      "localId": "neon-heist",
+      "title": "Neon Heist",
+      "status": "cataloged",
+      "expansion": "neon-heist",
+      "tags": [
+        "game:neon-heist",
+        "resource:game",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "README.md",
+          "spec/inventory.json"
+        ],
+        "docPaths": [
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "game/shadowraiders",
       "kind": "game",
       "localId": "shadowraiders",
@@ -10319,6 +10407,34 @@
         "sourceIds": [
           "sh-en-rulebook"
         ]
+      }
+    },
+    {
+      "entryId": "mode/neon-heist-run",
+      "kind": "mode",
+      "localId": "neon-heist-run",
+      "title": "Neon Heist run",
+      "status": "provisional",
+      "expansion": "neon-heist",
+      "tags": [
+        "game:neon-heist",
+        "resource:mode",
+        "status:provisional",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/neon-heist/modes.json"
+        ],
+        "docPaths": [
+          "DOCS/content-packs.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
       }
     },
     {

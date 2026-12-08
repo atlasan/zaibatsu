@@ -108,17 +108,24 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   the Expansion select from the packs; exports and the per-pack deck export
   write to those targets and note an undeclared one. `play.ts` keeps its
   literal checksum lists, guarded by `tools/block-editor/play-files.test.ts`.
+- **Landed (T-DATA-042, Phase 6 proof):** the homebrew demo pack `neon-heist`
+  (below, [worked example](#worked-example-the-neon-heist-homebrew-pack)),
+  built with the Phase 3 tools only. It added data, docs and tests: no engine,
+  loader or tool code changed.
 
-## The canonical packs
+## The packs in the repository
 
 | Pack | Kind | `dependsOn` | Closure (load order) | Files |
 |---|---|---|---|---|
 | `shared` | library | — | shared | `behaviours` |
 | `speedrunners` | base | shared | shared, speedrunners | `blocks`, `pawns`, `cards`, `mode`, `controlCards`, `modes` |
 | `shadowraiders` | expansion | speedrunners | shared, speedrunners, shadowraiders | `controlCards`, `threats`, `missions`, `modes` |
+| `neon-heist` | homebrew (demo) | speedrunners | shared, speedrunners, neon-heist | `behaviours`, `cards`, `modes`; one `extend` patch |
 
 Shadowraiders depends on Speedrunners because SH-SETUP-001 says the expansion
-extends the base game. It declares no blocks yet (T-PLAY-002).
+extends the base game. It declares no blocks yet (T-PLAY-002). `neon-heist` is
+not a printed product: it is the homebrew demo pack of T-DATA-042, and every
+record in it is provisional.
 
 ## What a pack.json declares
 
@@ -476,6 +483,73 @@ and `bun tools/work-queue.ts --check` reports
 - Its modes list only packs in its closure; official modes never list it.
 - A pack composes the existing effect vocabulary. A new mechanic needs an
   `implement-op` item ([work queue](work-queue.md)), not a pack.
+
+## Worked example: the `neon-heist` homebrew pack
+
+`spec/data/neon-heist/` (T-DATA-042) is the Phase 6 proof that a pack needs no
+engine, loader or tool change. It was built with these commands and edits only:
+
+1. `bun tools/scaffold.ts pack neon-heist --kind homebrew --depends speedrunners`
+   wrote `pack.json` (`files: {}`) and the README, and added the
+   `game:neon-heist` taxonomy tag. A homebrew pack gets no provenance file.
+2. `bun tools/scaffold.ts pack-file neon-heist modes`, then `… behaviours` and
+   `… cards`, wrote the three files and declared them under `files`.
+3. In `pack.json`: `"defaultMode": "neon-heist-run"` and one patch,
+   `{"op": "extend", "collection": "blocks", "target": "data-haven", "id":
+   "neon-heist-data-vault", "set": {"name": "Neon Heist Data Vault",
+   "assetRefs": null, "provisional": true}}`. Data Haven has no `assetRefs`,
+   so the `null` delete is a no-op kept as an example; the loader sets
+   `expansion: "neon-heist"`.
+4. In `modes.json`: mode `neon-heist-run`, `expansions: ["speedrunners",
+   "neon-heist"]`, with the numbers of `speedrunners-quick-match` and
+   `provisional: true`.
+5. In `behaviours.json` (replacing the scaffold's example): behaviour
+   `neon-heist-payout`, surface `card`, `with: {amount}`, expanding to
+   `{"kind": "gain-bonus", "amount": {"$with": "amount"}}` (no `trigger`, so
+   the default `on-play`), provisional, with no `rules` and one example. In
+   `action-cards.json`: card `neon-heist-payday` (Icebreaker, movement 1),
+   whose only effect is `{"use": "neon-heist-payout", "with": {"amount": 2}}`.
+   `gain-bonus` is an implemented card op. The card is homebrew, so the official
+   op catalog does not list it (ADR-0028 decision 14). The effect deliberately
+   avoids `on-icebreak`: until the continuation stack lands (T-DATA-024), an
+   `on-icebreak` card effect cannot share a play set with a block whose
+   `underControl` node suspends, so a demo card on that trigger would block a
+   future suspending node on any Speedrunners block.
+6. `bun tools/validate-spec.ts && bun tools/build-knowledge.ts && bun
+   tools/work-queue.ts`, then `bun tools/packs.ts check`.
+
+The result:
+
+- `loadMode("neon-heist", "neon-heist-run")` (also the pack's default) plays 22
+  blocks (the 21 Speedrunners blocks plus the extend) and the Speedrunners cards
+  plus Payday. `newGame` accepts it with `allowProvisional` (the experimental
+  profile), and Payday's expanded effect resolves through the existing
+  `gain-bonus` op. The mode being provisional is not enough on its own: strict
+  construction rejects any mode that plays the canonical Speedrunners blocks
+  ("unsupported block placement effects in official content"), whether or not
+  the mode is provisional, exactly as it rejects `speedrunners-quick-match`.
+  Both tests assert that boundary.
+- `loadDefault("speedrunners")` and `loadMode("neon-heist",
+  "speedrunners-quick-match")` hold no `neon-heist-*` record (decision D3). The
+  Go test `TestHomebrewPackLoadsWithoutEngineChanges` and the TS test "homebrew
+  pack loads without engine changes" (`impl/ts/test/homebrew-pack.test.ts`)
+  assert this on the canonical data.
+- The block editor needed no change. `/api/packs` lists the pack, and because it
+  declares a cards file, the action-card editor shows an empty Neon Heist source
+  group and offers it as an Expansion option. It declares no blocks file, so the
+  block editor does not list it.
+- Generated files: a new `neon-heist` manifest entry (the speedrunners closure
+  plus the pack's four files, 22 files); knowledge entries `game/neon-heist`,
+  `block/neon-heist-data-vault` (file path `spec/data/neon-heist/pack.json`, no
+  provenance), `mode/neon-heist-run` and `action-card/neon-heist-payday`, all
+  provisional; and the queue input
+  `spec/data/neon-heist/pack.json`. Homebrew data files are not queue inputs,
+  and homebrew records get no verify-record items.
+- **Known gap in the generated game entry.** `bun tools/build-knowledge.ts`
+  writes the same game entry for every pack, so `game/neon-heist` is labelled
+  `cataloged` and cites `README.md` and `spec/inventory.json`, although a
+  homebrew pack has no inventory product. The follow-up is tracked in
+  `tasks/BACKLOG.md` (T-DATA-043 notes).
 
 ## Related
 

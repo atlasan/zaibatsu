@@ -125,12 +125,19 @@ of guessing a game from an asset-id prefix or a path convention (T-DATA-040).
 
 - `GET /api/packs` returns `{packs: [{id, name, kind, rulesPrefix, targets:
   {block?, actionCard?}}]}` in dependency load order (today `shared`,
-  `speedrunners`, `shadowraiders`). A target is `{path, declared}`: the file
+  `speedrunners`, `neon-heist`, `shadowraiders`). A target is `{path, declared}`: the file
   the pack declares for `blocks` or `cards`, or, while the pack has not
   declared that collection yet, the target its ingest recipe names
   (`declared: false`). A recipe target that disagrees with a declared file is
   an error. A pack registry error fails the request; run
   `bun tools/packs.ts check`.
+- The homebrew demo pack `neon-heist` (T-DATA-042) declares a cards file but
+  no blocks file, so the action-card editor shows it as an empty "Neon Heist"
+  source group and offers it as an Expansion option, while the block editor
+  does not list it. A card exported to it lands in
+  `spec/data/neon-heist/action-cards.json` and must follow the homebrew rules
+  (`neon-heist-` id prefix, `provisional: true`), or `bun tools/packs.ts check`
+  and validate-spec reject it.
 - Every served asset (`/api/assets`, `/api/block-assets`,
   `/api/action-card-assets`) carries `game`: its artifact's game in
   `DOCS/artifacts/source-catalog.json`, which must be a pack. There is no

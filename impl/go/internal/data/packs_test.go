@@ -444,6 +444,7 @@ func TestCanonicalPackClosures(t *testing.T) {
 		"shared":        {"shared"},
 		"speedrunners":  {"shared", "speedrunners"},
 		"shadowraiders": {"shared", "speedrunners", "shadowraiders"},
+		"neon-heist":    {"shared", "speedrunners", "neon-heist"},
 	}
 	if len(packs) != len(want) {
 		t.Fatalf("spec/data holds %d packs, want %d (%v)", len(packs), len(want), want)
@@ -457,7 +458,7 @@ func TestCanonicalPackClosures(t *testing.T) {
 			t.Errorf("closure(%s) = %v, want %v", root, got, ids)
 		}
 	}
-	kinds := map[string]PackKind{"shared": PackKindLibrary, "speedrunners": PackKindBase, "shadowraiders": PackKindExpansion}
+	kinds := map[string]PackKind{"shared": PackKindLibrary, "speedrunners": PackKindBase, "shadowraiders": PackKindExpansion, "neon-heist": PackKindHomebrew}
 	for id, kind := range kinds {
 		if packs[id].Kind != kind {
 			t.Errorf("pack %s kind = %s, want %s", id, packs[id].Kind, kind)

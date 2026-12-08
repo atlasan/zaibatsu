@@ -13,7 +13,7 @@ const run = (argv: string[]) => {
 test("packs list describes the canonical packs", () => {
   const summaries = packSummaries(readPackRegistry(repoRoot));
   expect(summaries.map((pack) => [pack.id, pack.kind, pack.dependsOn, pack.rulesPrefix])).toEqual([
-    ["shadowraiders", "expansion", ["speedrunners"], "SH"], ["shared", "library", [], null], ["speedrunners", "base", ["shared"], "SR"],
+    ["neon-heist", "homebrew", ["speedrunners"], null], ["shadowraiders", "expansion", ["speedrunners"], "SH"], ["shared", "library", [], null], ["speedrunners", "base", ["shared"], "SR"],
   ]);
   expect(summaries.find((pack) => pack.id === "speedrunners")!.files.cards).toBe("spec/data/speedrunners/action-cards.json");
   const listed = run(["list", "--json"]);
@@ -39,5 +39,5 @@ test("packs where finds the declaring file, the mode file and nothing for unknow
 });
 
 test("packs check passes on the repository", () => {
-  expect(run(["check"])).toEqual({ code: 0, out: ["3 packs, no pack errors"], err: [] });
+  expect(run(["check"])).toEqual({ code: 0, out: ["4 packs, no pack errors"], err: [] });
 });

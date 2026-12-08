@@ -8,6 +8,7 @@
     { "tag": "game:speedrunners", "description": "Belongs to the Speedrunners base game." },
     { "tag": "game:shadowraiders", "description": "Belongs to the Shadowraiders expansion or one of its modes." },
     { "tag": "game:shared", "description": "Shared across both games or the repository as a whole." },
+    { "tag": "game:neon-heist", "description": "Belongs to the Neon Heist content pack (homebrew)." },
     { "tag": "resource:game", "description": "A game-level expansion entry." },
     { "tag": "resource:product", "description": "A source-verified release/product entry." },
     { "tag": "resource:mode", "description": "A game-mode entry." },

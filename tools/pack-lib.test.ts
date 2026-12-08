@@ -88,8 +88,9 @@ describe("pack-lib: the repository", () => {
   test("lookups over the canonical registry", () => {
     const registry = readPackRegistry(repoRoot);
     expect(packClosure(registry, "shadowraiders").map((entry) => entry.id)).toEqual(["shared", "speedrunners", "shadowraiders"]);
-    expect(packFiles(registry, "modes").map((file) => file.path)).toEqual(["spec/data/shadowraiders/modes.json", "spec/data/speedrunners/modes.json"]);
+    expect(packFiles(registry, "modes").map((file) => file.path)).toEqual(["spec/data/neon-heist/modes.json", "spec/data/shadowraiders/modes.json", "spec/data/speedrunners/modes.json"]);
     expect(packFiles(registry).map((file) => `${file.pack}/${file.collection}`)).toEqual([
+      "neon-heist/behaviours", "neon-heist/cards", "neon-heist/modes",
       "shadowraiders/controlCards", "shadowraiders/threats", "shadowraiders/missions", "shadowraiders/modes",
       "shared/behaviours",
       "speedrunners/blocks", "speedrunners/pawns", "speedrunners/cards", "speedrunners/mode", "speedrunners/controlCards", "speedrunners/modes",
@@ -467,12 +468,14 @@ describe("pack-lib: materialization (T-DATA-034)", () => {
     const { modes, errors } = materializeAllModes(repoRoot, readPackRegistry(repoRoot));
     expect(errors).toEqual([]);
     expect([...modes.keys()]).toEqual([
-      // Registry-wide dependency order: Speedrunners before Shadowraiders, which depends on it.
-      "speedrunners/speedrunners", "speedrunners/speedrunners-quick-match", "shadowraiders/shadowraiders", "shadowraiders/chaos", "shadowraiders/outbreak",
+      // Registry-wide dependency order: Speedrunners before the packs that depend on it (the homebrew demo pack
+      // neon-heist, T-DATA-042, then Shadowraiders).
+      "speedrunners/speedrunners", "speedrunners/speedrunners-quick-match", "neon-heist/neon-heist-run", "shadowraiders/shadowraiders", "shadowraiders/chaos", "shadowraiders/outbreak",
       "shadowraiders/total-war", "shadowraiders/strategic-alliance", "shadowraiders/cyber-revolution", "shadowraiders/total-war-chaos",
     ]);
     expect(modes.get("shadowraiders/outbreak")!.composition.playPacks).toEqual(["speedrunners", "shadowraiders"]);
     expect(modes.get("shadowraiders/shadowraiders")!.composition.collections.blocks).toEqual([]);
+    expect(modes.get("neon-heist/neon-heist-run")!.composition.playPacks).toEqual(["speedrunners", "neon-heist"]);
   });
 
   test("the playable fixture passes; materialize composes one mode", () => {
@@ -684,7 +687,7 @@ describe("pack-lib: manifest entries (T-DATA-034, T-DATA-036)", () => {
 
   test("v2 entries are whole closures keyed by pack", () => {
     const entries = manifestEntries(repoRoot, readPackRegistry(repoRoot), 2);
-    expect(entries.map((entry) => [entry.pack, entry.files.length])).toEqual([["shadowraiders", 25], ["shared", 4], ["speedrunners", 18]]);
+    expect(entries.map((entry) => [entry.pack, entry.files.length])).toEqual([["neon-heist", 22], ["shadowraiders", 25], ["shared", 4], ["speedrunners", 18]]);
     expect(entries.find((entry) => entry.pack === "shared")!.files.map((file) => file.path)).toEqual([
       "spec/data/shared/behaviours.json", "spec/data/shared/pack.json", "spec/schema/behaviour.schema.json", "spec/schema/pack.schema.json",
     ]);
@@ -702,6 +705,11 @@ describe("pack-lib: manifest entries (T-DATA-034, T-DATA-036)", () => {
       "spec/data/shadowraiders/control-cards.json", "spec/data/shadowraiders/missions.json", "spec/data/shadowraiders/modes.json",
       "spec/data/shadowraiders/pack.json", "spec/data/shadowraiders/threats.json",
       "spec/schema/mission-card.schema.json", "spec/schema/threat.schema.json",
+    ].sort());
+    // Addendum P6-1 (c): the homebrew demo pack's entry is the speedrunners closure plus its own four files.
+    expect(entries.find((entry) => entry.pack === "neon-heist")!.files.map((file) => file.path).sort()).toEqual([
+      ...speedrunners,
+      "spec/data/neon-heist/action-cards.json", "spec/data/neon-heist/behaviours.json", "spec/data/neon-heist/modes.json", "spec/data/neon-heist/pack.json",
     ].sort());
     const paths = entries.flatMap((entry) => entry.files.map((file) => file.path));
     for (const excluded of ["spec/schema/effect.schema.json", "spec/engine/ops.json", "spec/data/block-layout-overrides.json"]) expect(paths).not.toContain(excluded);

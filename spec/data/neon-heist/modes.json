@@ -1,0 +1,36 @@
+{
+  "$comment": "Neon Heist modes, declared by bun tools/scaffold.ts pack-file (schema spec/schema/mode.schema.json). neon-heist-run plays Speedrunners plus this pack; its numbers copy speedrunners-quick-match. See DOCS/content-packs.md.",
+  "modes": [
+    {
+      "id": "neon-heist-run",
+      "name": "Neon Heist run",
+      "expansions": [
+        "speedrunners",
+        "neon-heist"
+      ],
+      "players": {
+        "min": 2,
+        "max": 4
+      },
+      "controlMarkers": {
+        "2": 10,
+        "3": 8,
+        "4": 6,
+        "default": 8
+      },
+      "maxHandSize": 5,
+      "startingHand": [
+        3,
+        4,
+        5,
+        5
+      ],
+      "win": [
+        "all-control-markers-placed"
+      ],
+      "lose": [],
+      "bonusCounterSupply": 24,
+      "provisional": true
+    }
+  ]
+}

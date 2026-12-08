@@ -39,6 +39,10 @@
       "sha256": "6cba26e20c52f9459e4a7c94a86251dce42ff5da6e0d84fb553194274327d09a"
     },
     {
+      "path": "spec/data/neon-heist/pack.json",
+      "sha256": "e5437dc2f2cac4ef0608cb42bc444edacacd402dea6b7fea8e0f51a58cca019e"
+    },
+    {
       "path": "spec/data/shadowraiders/control-cards.json",
       "sha256": "ad0ec528fb60ea3b329aa3099d317db2b4d1dfbc1f3392524838f3858f186b31"
     },

@@ -1,5 +1,7 @@
 // Phase 6 rehearsal (T-DATA-039): a homebrew pack built only with the Phase 3 tools, on a temporary copy of the
-// repository's spec data, rules docs and source catalog. T-DATA-042 repeats these steps on the real tree.
+// repository's spec data, rules docs and source catalog. T-DATA-042 repeated these steps on the real tree, so the
+// copy leaves out the real spec/data/neon-heist/ and the rehearsal scaffolds it again from scratch (the taxonomy
+// already holds game:neon-heist, which the scaffold keeps as the one tag).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +30,7 @@ const canonicalBlocks = (JSON.parse(readFileSync(join(repoRoot, "spec/data/speed
 
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), "zaibatsu-pack-smoke-"));
-  cpSync(join(repoRoot, "spec"), join(root, "spec"), { recursive: true, filter: (path) => !path.startsWith(join(repoRoot, "spec/fixtures")) && !path.startsWith(join(repoRoot, "spec/assets")) });
+  cpSync(join(repoRoot, "spec"), join(root, "spec"), { recursive: true, filter: (path) => !["spec/fixtures", "spec/assets", "spec/data/neon-heist"].some((skipped) => path.startsWith(join(repoRoot, skipped))) });
   for (const path of ["DOCS/rules", "DOCS/artifacts/source-catalog.json", "DOCS/registry.json"]) cpSync(join(repoRoot, path), join(root, path), { recursive: true });
 });
 afterAll(() => rmSync(root, { recursive: true, force: true }));

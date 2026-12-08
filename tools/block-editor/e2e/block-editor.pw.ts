@@ -198,12 +198,13 @@ test("Arms Industry physical counter effect pair survives editor save and load",
 
 test("both editors group sources and offer expansions from the content packs (T-DATA-040)",async({page})=>{
  const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
- const packs=(await (await page.request.get("/api/packs")).json()).packs;expect(packs.map((p:any)=>p.id)).toEqual(["shared","speedrunners","shadowraiders"]);
+ const packs=(await (await page.request.get("/api/packs")).json()).packs;expect(packs.map((p:any)=>p.id)).toEqual(["shared","speedrunners","neon-heist","shadowraiders"]);
  await page.goto("/");await expect(page.locator(".asset-group h3")).toHaveText(["Speedrunners24","Shadowraiders24"]);
  await page.locator('[data-asset="sh-en-blocks-a4-p01-c02"]').click();await page.getByRole("button",{name:"Create draft",exact:true}).click();
  const blockExpansion=page.locator('select[name="expansion"]');await expect(blockExpansion).toHaveValue("shadowraiders");await expect(blockExpansion.locator("option")).toHaveText(["Speedrunners","Shadowraiders"]);
- await page.goto("/action-cards/");await expect(page.locator(".asset-group h3")).toHaveText(["Speedrunners54","Shadowraiders54"]);
+ // The homebrew demo pack neon-heist (T-DATA-042) declares a cards file but has no printed sources: an empty card group and an Expansion option; it declares no blocks file, so the block editor does not list it.
+ await page.goto("/action-cards/");await expect(page.locator(".asset-group h3")).toHaveText(["Speedrunners54","Neon Heist0","Shadowraiders54"]);
  await page.locator('[data-asset="sh-en-action-cards-p01-c02"]').click();await page.getByRole("button",{name:"Create card",exact:true}).click();
- const cardExpansion=page.locator('select[name="expansion"]');await expect(cardExpansion).toHaveValue("shadowraiders");await expect(cardExpansion.locator("option")).toHaveText(["Speedrunners","Shadowraiders"]);
+ const cardExpansion=page.locator('select[name="expansion"]');await expect(cardExpansion).toHaveValue("shadowraiders");await expect(cardExpansion.locator("option")).toHaveText(["Speedrunners","Neon Heist","Shadowraiders"]);
  expect(errors).toEqual([]);
 });

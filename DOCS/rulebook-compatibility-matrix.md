@@ -304,3 +304,7 @@ Delivery note (Shared data/spec): two justified corrections to the generated kno
 ## Content packs: wave close-out (T-DATA-041)
 
 Delivery note (Shared data/spec): the content-pack wave (T-DATA-030…040, ADR-0028) is closed with no rule-coverage change. Content now ships as packs under `spec/data/<pack>/`, declared by `pack.json`: the `dependsOn` closure decides what is available, and the selected mode's `expansions` decide what is in play. The agent tooling (T-DATA-039: `tools/packs.ts`, `scaffold.ts pack`/`pack-file`, the `pack-file:` queue items) and the block editor's pack reads (T-DATA-040) are tools only. Shadowraiders is still not loadable on its own (no blocks, pawns or cards declared), and the cross-game modes stay non-executable until T-PLAY-002 and T-DATA-044. No rule, component or mode status changes. The protocol stays source-v21.
+
+## Content packs: homebrew demo pack (T-DATA-042)
+
+Delivery note (Shared data/spec): the homebrew demo pack `neon-heist` (`spec/data/neon-heist/`, data-driven plan Phase 6) proves that a pack can be built from data alone, with no engine, loader or tool change. It adds no rule coverage. It is not a printed product, and its records (the `neon-heist-data-vault` extend of Data Haven, the `neon-heist-payday` card and its `neon-heist-payout` behaviour, and the `neon-heist-run` mode) are provisional homebrew. Official modes never play it. No rule, component or mode status changes, and `coverage.json` is byte-identical. The protocol stays source-v21.

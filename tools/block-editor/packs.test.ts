@@ -16,6 +16,10 @@ describe("editor content packs (T-DATA-040)", () => {
         block: { path: "spec/data/speedrunners/blocks.json", declared: true },
         actionCard: { path: "spec/data/speedrunners/action-cards.json", declared: true },
       } },
+      // The homebrew demo pack (T-DATA-042): it declares a cards file and has no recipe.
+      { id: "neon-heist", name: "Neon Heist", kind: "homebrew", rulesPrefix: null, targets: {
+        actionCard: { path: "spec/data/neon-heist/action-cards.json", declared: true },
+      } },
       { id: "shadowraiders", name: "Shadowraiders", kind: "expansion", rulesPrefix: "SH", targets: {
         block: { path: "spec/data/shadowraiders/blocks.json", declared: false },
         actionCard: { path: "spec/data/shadowraiders/action-cards.json", declared: false },
