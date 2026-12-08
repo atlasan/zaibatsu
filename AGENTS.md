@@ -17,7 +17,8 @@ Game content belongs in `spec/data/`, validated by `spec/schema/`; both mirrors
 load the same files. For new content: extend the schema, update data, update
 both loaders/domain models, then update `DOCS/domain-model.md` and
 `DOCS/parity.md`. Provisional data is marked `"provisional": true` and tracked
-in `tasks/BACKLOG.md`.
+in `tasks/BACKLOG.md`. Content lives in `spec/data/<pack>/`, declared by
+`pack.json`; start a new pack with `bun tools/scaffold.ts pack <id>`.
 
 ## Rule authority
 
