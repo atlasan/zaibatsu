@@ -129,10 +129,18 @@ bun tools/work-queue.ts --check
 
 To pick up queued work, use `bun tools/work-queue.ts next` and
 `bun tools/check-task.ts <id>`; see [the agent work queue](DOCS/work-queue.md).
-Content lives in packs ([content packs](DOCS/content-packs.md)): inspect them
-with `bun tools/packs.ts list|closure <id>|where <kind>/<id>|check`, and start
-one with `bun tools/scaffold.ts pack <id> --kind <kind>` and
-`bun tools/scaffold.ts pack-file <id> <collection>`.
+Content lives in packs: `spec/data/<pack>/`, declared by its `pack.json`
+([content packs](DOCS/content-packs.md), [ADR-0028](DOCS/adr/0028-content-packs.md)).
+Inspect and start them with:
+
+```bash
+bun tools/packs.ts list                      # every pack by id: kind, dependencies, default mode, declared files
+bun tools/packs.ts closure shadowraiders     # load order and the manifest files the loaders verify
+bun tools/packs.ts where block/data-haven    # the file (or extend patch) that declares a record
+bun tools/packs.ts check                     # every pack check (a convenience; validate-spec is the gate)
+bun tools/scaffold.ts pack <id> --kind <kind> [--depends a,b]
+bun tools/scaffold.ts pack-file <id> <collection>
+```
 
 ## License
 

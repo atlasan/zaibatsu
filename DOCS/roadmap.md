@@ -53,7 +53,10 @@ Speedrunners, Shadowraiders (2–4p), Chaos (solo), Outbreak (solo), Total War
 - Parity kept in lockstep (`DOCS/parity.md`).
 - Determinism (seeded RNG) preserved end-to-end.
 - Rules ambiguities resolved in `DOCS/rules/*` with rationale.
-- Mods/expansions kept as additive data + effect modules, never core forks.
+- Mods/expansions kept as additive data + effect modules, never core forks:
+  content ships as packs under `spec/data/<pack>/`, and the selected mode's
+  play set decides what is in play ([ADR-0028](adr/0028-content-packs.md),
+  [content packs](content-packs.md)).
 
 Current Speedrunners delivery includes verified Combat Prototypes and Drone Probe native free Search/movement, with shared data, both mirrors, byte evidence and sandbox/editor acceptance. The ordered next item is Military Development / Drone Turret; full content, ordinary setup-to-victory and mode acceptance remain open. See [the execution checkpoint](engine-resume-plan.md) and [live backlog](../tasks/BACKLOG.md).
 
