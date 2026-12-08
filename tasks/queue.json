@@ -130,17 +130,18 @@
       "implement-rule": 51,
       "import-record": 139,
       "interpretation-gate": 11,
+      "pack-file": 2,
       "review-component": 36,
       "verify-record": 33
     },
     "byGame": {
-      "shadowraiders": 130,
+      "shadowraiders": 132,
       "shared": 8,
       "speedrunners": 158
     },
     "byStatus": {
       "blocked": 140,
-      "open": 156
+      "open": 158
     }
   },
   "items": [
@@ -5505,6 +5506,72 @@
       "guide": "DOCS/work-queue.md#implement-mode"
     },
     {
+      "id": "pack-file:shadowraiders/blocks",
+      "type": "pack-file",
+      "title": "Declare the blocks file of pack shadowraiders",
+      "game": "shadowraiders",
+      "priority": 45,
+      "status": "open",
+      "refs": {
+        "collection": "blocks",
+        "pack": "shadowraiders"
+      },
+      "sources": [],
+      "tasks": [],
+      "blockedBy": [],
+      "touches": [
+        "spec/data/shadowraiders/pack.json",
+        "spec/data/shadowraiders/blocks.json",
+        "spec/provenance/shadowraiders.json",
+        "spec/validation/manifest.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "tasks/queue.json"
+      ],
+      "lane": "spec/data/shadowraiders/pack.json",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun test impl/ts/src/data",
+        "(cd impl/go && go test ./internal/data)",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#pack-file"
+    },
+    {
+      "id": "pack-file:shadowraiders/cards",
+      "type": "pack-file",
+      "title": "Declare the cards file of pack shadowraiders",
+      "game": "shadowraiders",
+      "priority": 45,
+      "status": "open",
+      "refs": {
+        "collection": "cards",
+        "pack": "shadowraiders"
+      },
+      "sources": [],
+      "tasks": [],
+      "blockedBy": [],
+      "touches": [
+        "spec/data/shadowraiders/pack.json",
+        "spec/data/shadowraiders/action-cards.json",
+        "spec/provenance/shadowraiders.json",
+        "spec/validation/manifest.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "tasks/queue.json"
+      ],
+      "lane": "spec/data/shadowraiders/pack.json",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun test impl/ts/src/data",
+        "(cd impl/go && go test ./internal/data)",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#pack-file"
+    },
+    {
       "id": "import-record:sh-en-action-cards-p01-c01",
       "type": "import-record",
       "title": "Import action-card record Invisible Serum (sh-en-action-cards-p01-c01)",
@@ -5524,7 +5591,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5569,7 +5636,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5614,7 +5681,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5659,7 +5726,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5704,7 +5771,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5749,7 +5816,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5794,7 +5861,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5839,7 +5906,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5884,7 +5951,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5929,7 +5996,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -5974,7 +6041,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6019,7 +6086,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6064,7 +6131,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6109,7 +6176,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6154,7 +6221,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6199,7 +6266,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6244,7 +6311,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6289,7 +6356,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6334,7 +6401,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6379,7 +6446,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6424,7 +6491,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6469,7 +6536,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6514,7 +6581,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6559,7 +6626,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6604,7 +6671,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6649,7 +6716,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6694,7 +6761,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6739,7 +6806,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6784,7 +6851,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6829,7 +6896,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6874,7 +6941,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6919,7 +6986,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -6964,7 +7031,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7009,7 +7076,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7054,7 +7121,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7099,7 +7166,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7144,7 +7211,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7189,7 +7256,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7234,7 +7301,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7279,7 +7346,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7324,7 +7391,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7369,7 +7436,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7414,7 +7481,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7459,7 +7526,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7504,7 +7571,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7549,7 +7616,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7594,7 +7661,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7639,7 +7706,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7684,7 +7751,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7729,7 +7796,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7774,7 +7841,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7819,7 +7886,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7864,7 +7931,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7909,7 +7976,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/action-cards.json"
+        "pack-file:shadowraiders/cards"
       ],
       "touches": [
         "spec/data/shadowraiders/action-cards.json",
@@ -7954,7 +8021,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -7999,7 +8066,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8044,7 +8111,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8089,7 +8156,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8134,7 +8201,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8179,7 +8246,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8224,7 +8291,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8269,7 +8336,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8314,7 +8381,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8359,7 +8426,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8404,7 +8471,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8449,7 +8516,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8494,7 +8561,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8539,7 +8606,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8584,7 +8651,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8629,7 +8696,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8674,7 +8741,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8719,7 +8786,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8764,7 +8831,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8809,7 +8876,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8854,7 +8921,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8899,7 +8966,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8944,7 +9011,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",
@@ -8989,7 +9056,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "target-file:spec/data/shadowraiders/blocks.json"
+        "pack-file:shadowraiders/blocks"
       ],
       "touches": [
         "spec/data/shadowraiders/blocks.json",

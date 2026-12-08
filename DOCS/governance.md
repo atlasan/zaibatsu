@@ -78,7 +78,7 @@ to source review or the backlog.
 | Shared schema or game data | rule module, `domain-model.md`, provenance/knowledge output, and `parity.md` when loaders change |
 | Go or TS engine behavior | both mirrors and tests, `parity.md`, and the affected rule module or an explicit reason it is unchanged |
 | Durable architecture/delivery choice | new or superseding ADR, related canonical docs, and memory when it is a durable operating fact |
-| New content pack | `spec/data/<id>/pack.json` (`bun tools/scaffold.ts pack` once T-DATA-039 lands), `bun tools/validate-spec.ts`, `domain-model.md`, provenance (unless homebrew), the `game:<id>` taxonomy tag and a rules landing when the pack has rules ([content packs](content-packs.md)) |
+| New content pack | `spec/data/<id>/pack.json` (`bun tools/scaffold.ts pack`, then `pack-file` per data file), `bun tools/validate-spec.ts`, `domain-model.md`, provenance (unless homebrew), the `game:<id>` taxonomy tag and a rules landing when the pack has rules ([content packs](content-packs.md)) |
 | Work planning/status | `roadmap.md` for phase outcomes, `tasks/BACKLOG.md` for ordered current work, and a workstream plan only for detailed gates |
 
 Before completing applicable work, run `bun tools/validate-docs.ts`,

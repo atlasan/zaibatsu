@@ -883,7 +883,7 @@ export function recipeTargetErrors(registry: PackRegistry, recipes: readonly Rec
       }
       if (!exists(target.path)) continue;
       undeclared.push(target);
-      errors.push(`${recipe.path} target ${target.path} exists but pack ${recipe.game} does not declare its ${target.collection} file; declare it in spec/data/${recipe.game}/pack.json before importing records (see DOCS/work-queue.md#import-record)`);
+      errors.push(`${recipe.path} target ${target.path} exists but pack ${recipe.game} does not declare its ${target.collection} file; declare it before importing records: bun tools/scaffold.ts pack-file ${recipe.game} ${target.collection} (see DOCS/work-queue.md#pack-file)`);
     }
   }
   return { errors, undeclared };

@@ -89,17 +89,21 @@ bun tools/promote.ts apply tools/block-editor/exports/<name>.patch.json
 
 - the patch format or resource type is unknown;
 - the target is not declared by a recipe for that kind;
+- the target's content pack does not declare that collection, or declares it
+  under another path or schema (declare it first with
+  `bun tools/scaffold.ts pack-file <pack> <collection>`; T-DATA-039);
 - the target changed since export (the base SHA-256 differs);
 - a record violates the target item schema, repeats an existing id, or names an
-  expansion other than the target game;
+  expansion other than the owning pack;
 - a record's source asset is not in `spec/assets/manifest.json` or is missing
   from its `assetRefs`.
 - a record still holds a `TODO(scaffold)` placeholder written by
   `tools/scaffold.ts`.
 
 On success it appends the records and writes `<kind>/<id>` provenance into
-`spec/provenance/<game>.json`. If the target file does not exist yet, `apply`
-creates it. Knowledge hints are reported, not applied. Afterwards run
+`spec/provenance/<game>.json` (a homebrew pack without provenance skips it with a
+note). Every promotable target is a declared pack file, which validate-spec
+requires to exist; if it is missing anyway, `apply` creates it. Knowledge hints are reported, not applied. Afterwards run
 `bun tools/validate-spec.ts`, `bun test` and `go test ./...`, then update the
 rule modules, parity and the backlog as `AGENTS.md` requires.
 
@@ -111,8 +115,10 @@ record in their recipe target. With `--live`, `review-candidate` and
 `fix-drift` items list unclaimed tiles and drifting records from `drift`.
 `bun tools/scaffold.ts record <id>` writes a patch skeleton under
 `tmp/patches/`. `apply` rejects it until every `TODO(scaffold)` placeholder is
-replaced. An import into a declared target file that does not exist yet is
-blocked (`target-file:<path>`): `bun tools/validate-spec.ts` fails while an
-existing recipe target is not declared by its pack, so the file must be declared
-in `spec/data/<game>/pack.json` (which puts it in the validation manifest and,
-from T-DATA-035, in both loaders) before records go into it.
+replaced. An import into a target whose collection its pack does not declare
+yet is blocked by the queue item `pack-file:<pack>/<collection>`:
+`bun tools/scaffold.ts pack-file <pack> <collection>` writes the empty file (or
+adopts an existing undeclared one) and declares it in `spec/data/<pack>/pack.json`, which puts it in the validation
+manifest and both loaders. `bun tools/validate-spec.ts` fails while an existing
+recipe target is not declared by its pack. Every recipe game is a content pack:
+recipe game == pack id == data directory == provenance name.

@@ -2,8 +2,13 @@
 // the source catalog, vision candidate documents and promotion targets. Used by
 // tools/promote.ts, tools/validate-spec.ts and the block editor so every tool
 // resolves roles, paths and targets the same way. See DOCS/artifacts/ingestion.md.
+//
+// Identity: recipe game == content pack id == spec/data/<pack>/ directory == spec/provenance/<pack>.json name
+// (ADR-0028). A recipe names where reviewed records go; the pack's pack.json declares which files exist for the
+// loaders, so a target is promotable only once its pack declares the target's collection (declaredTarget).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { decodePack, type Pack, type PackCollection } from "../impl/ts/src/data/packs.ts";
 import { isObject, schemaErrors, type Schema } from "./schema-lib.ts";
 
 export const repoRoot = resolve(import.meta.dir, "..");
@@ -88,7 +93,24 @@ export function targetFor(game: string, kind: string, recipes = loadRecipes()): 
   return recipes.find((recipe) => recipe.game === game)?.profiles.find((profile) => profile.kind === kind && profile.target)?.target ?? null;
 }
 
-/** Structural and cross-file problems in the ingest recipes (used by validate-spec). */
+/** Content pack `game` (spec/data/<game>/pack.json, decoded strictly as the loaders do), or null when it has none or
+ *  it does not decode (validate-spec reports why). */
+export function readPack(root: string, game: unknown): Pack | null {
+  if (typeof game !== "string" || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(game)) return null;
+  const path = join(root, "spec/data", game, "pack.json");
+  if (!existsSync(path)) return null;
+  try { return decodePack(game, readFileSync(path, "utf8")); } catch { return null; }
+}
+
+/** The file pack `game` declares for `collection`, as a promotion target, or null when the pack does not declare that
+ *  collection (or is not a pack). Records may be promoted only into a declared file (tools/promote.ts apply). */
+export function declaredTarget(root: string, game: string, collection: string): IngestTarget | null {
+  const file = readPack(root, game)?.files[collection as PackCollection];
+  return file ? { path: `spec/data/${game}/${file.path}`, collection, schema: file.schema } : null;
+}
+
+/** Structural and cross-file problems in the ingest recipes (used by validate-spec). A recipe's game must be a
+ *  content pack: recipe game == pack id == data directory == provenance name. */
 export function recipeErrors(root = repoRoot): string[] {
   const errors: string[] = [];
   const schema = readJson<Schema>(join(root, "spec/schema/ingest-recipe.schema.json"));
@@ -100,6 +122,9 @@ export function recipeErrors(root = repoRoot): string[] {
     for (const message of schemaErrors(recipe, schema)) errors.push(`${label}: ${message}`);
     if (!Array.isArray(recipe.profiles) || !Array.isArray(recipe.core)) continue;
     if (`${recipe.game}.recipe.json` !== path.split(/[\\/]/).at(-1)) errors.push(`${label}: game ${recipe.game} must match the file name`);
+    // Only an absent pack.json is reported here; a pack.json that does not decode is reported by validate-spec's pack
+    // structure phase, and a missing or malformed game by the schema check above.
+    if (typeof recipe.game === "string" && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(recipe.game) && !existsSync(join(root, "spec/data", recipe.game, "pack.json"))) errors.push(`${label}: game ${recipe.game} is not a content pack; add spec/data/${recipe.game}/pack.json (bun tools/scaffold.ts pack ${recipe.game} --kind <kind>)`);
     games.add(recipe.game);
     const roles = new Set<string>();
     for (const profile of recipe.profiles) {

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { repoRoot } from "./ingest-lib.ts";
 import { schemaErrors, type Schema } from "./schema-lib.ts";
 import { BLOCKS, MODULE, addOps, addVision, makeFixture, read, write } from "./task-fixture.ts";
-import { OPS_PATH, PRODUCERS, QUEUE_PATH, buildQueue, citedTaskIds, gateMarkers, loadItems, missingGuides, nextItem, serializeQueue, splitSources, type QueueItem } from "./task-lib.ts";
+import { PACK_COLLECTIONS } from "../impl/ts/src/data/packs.ts";
+import { OPS_PATH, PRODUCERS, QUEUE_PATH, buildQueue, citedTaskIds, gateMarkers, loadItems, missingGuides, nextItem, packFileId, serializeQueue, splitSources, type QueueItem } from "./task-lib.ts";
 import { checkQueue, main } from "./work-queue.ts";
 
 let root: string;
@@ -221,11 +222,74 @@ describe("producers", () => {
     expect(blocked.touches).not.toContain("spec/data/speedrunners/control-cards.json");
   });
 
-  test("import-record into a declared but absent target file is blocked by target-file", () => {
+  test("a recipe target its pack does not declare gives one pack-file item, which blocks the imports (T-DATA-039)", () => {
+    expect([...items().keys()].some((id) => id.startsWith("pack-file:"))).toBe(false);
+    const pack = read(root, "spec/data/speedrunners/pack.json");
+    delete pack.files.blocks;
+    write(root, "spec/data/speedrunners/pack.json", pack);
     rmSync(join(root, "spec/data/speedrunners/blocks.json"));
-    const item = items().get(`import-record:${BLOCKS}-p01-c02`)!;
-    expect(item).toMatchObject({ status: "blocked", blockedBy: ["target-file:spec/data/speedrunners/blocks.json"], lane: "spec/data/speedrunners/blocks.json" });
-    expect(schemaErrors(buildQueue(root), read<Schema>(root, "spec/schema/work-queue.schema.json"))).toEqual([]);
+    // A second profile promoting into the same collection gives no second item.
+    const recipe = read(root, "spec/ingest/speedrunners.recipe.json");
+    recipe.profiles.push({ ...recipe.profiles[0], role: "blocks-letter" });
+    write(root, "spec/ingest/speedrunners.recipe.json", recipe);
+    const queue = buildQueue(root);
+    const all = new Map(queue.items.map((entry) => [entry.id, entry]));
+    expect(packFileId("speedrunners", "blocks")).toBe("pack-file:speedrunners/blocks");
+    expect([...all.keys()].filter((id) => id.startsWith("pack-file:"))).toEqual(["pack-file:speedrunners/blocks"]);
+    expect(all.get("pack-file:speedrunners/blocks")).toEqual({
+      id: "pack-file:speedrunners/blocks", type: "pack-file", title: "Declare the blocks file of pack speedrunners", game: "speedrunners", priority: 45, status: "open",
+      refs: { collection: "blocks", pack: "speedrunners" }, sources: [], tasks: [], blockedBy: [],
+      touches: ["spec/data/speedrunners/pack.json", "spec/data/speedrunners/blocks.json", "spec/provenance/speedrunners.json", "spec/validation/manifest.json", "spec/knowledge/catalog.json", "spec/knowledge/relations.json", QUEUE_PATH],
+      lane: "spec/data/speedrunners/pack.json",
+      acceptance: ["bun tools/validate-spec.ts", "bun tools/build-knowledge.ts --check", "bun test impl/ts/src/data", "(cd impl/go && go test ./internal/data)", "bun tools/work-queue.ts --check"],
+      guide: "DOCS/work-queue.md#pack-file",
+    });
+    const blocked = all.get(`import-record:${BLOCKS}-p01-c02`)!;
+    expect(blocked).toMatchObject({ status: "blocked", blockedBy: ["pack-file:speedrunners/blocks"], lane: "spec/data/speedrunners/blocks.json" });
+    // The blocker is a queue id, so next hands out the declaration and never the blocked import.
+    expect(nextItem(queue.items, { game: "speedrunners", type: "import-record" })).toBeNull();
+    expect(nextItem(queue.items, { type: "pack-file" })?.id).toBe("pack-file:speedrunners/blocks");
+    expect(queue.counts.byType["pack-file"]).toBe(1);
+    expect(schemaErrors(queue, read<Schema>(root, "spec/schema/work-queue.schema.json"))).toEqual([]);
+    // A target with no recipe at all stays recipe-target:, never pack-file:.
+    expect(all.get("import-record:sp-en-control-cards-p01-c01")!.blockedBy).toEqual(["recipe-target:speedrunners/control-card"]);
+  });
+
+  test("a recipe target whose collection is not a pack collection fails generation", () => {
+    const recipe = read(root, "spec/ingest/speedrunners.recipe.json");
+    recipe.profiles[0].target = { ...recipe.profiles[0].target, collection: "tiles" };
+    write(root, "spec/ingest/speedrunners.recipe.json", recipe);
+    expect(() => buildQueue(root)).toThrow("spec/ingest/speedrunners.recipe.json: blocks-a4 target collection tiles is not a content-pack collection");
+  });
+
+  test("the queue schema's refs.collection enum is the pack collection list, and blockedBy no longer takes target-file:", () => {
+    const schema = read<Schema>(root, "spec/schema/work-queue.schema.json") as any;
+    expect(schema.$defs.item.properties.refs.properties.collection.enum).toEqual([...PACK_COLLECTIONS]);
+    expect(schema.$defs.item.properties.type.enum.at(-1)).toBe("pack-file");
+    const queue = buildQueue(root);
+    const withBlocker = (blocker: string) => schemaErrors({ ...queue, items: [{ ...queue.items[0]!, status: "blocked", blockedBy: [blocker] }] }, schema);
+    expect(withBlocker("target-file:spec/data/shadowraiders/blocks.json").join("\n")).toContain("$.items[0].blockedBy[0]");
+    expect(withBlocker("tile-file:spec/data/shadowraiders/blocks.json")).not.toEqual([]);
+    // Every queue id form (gate:<CODE> for interpretation gates, <type>:<key> otherwise) and both structural forms pass.
+    const prefixes = schema.$defs.item.properties.type.enum.map((type: string) => (type === "interpretation-gate" ? "gate" : type));
+    for (const blocker of [...prefixes.map((prefix: string) => `${prefix}:x`), "pack-file:shadowraiders/blocks", "recipe-target:speedrunners/control-card", "surface-hook:attach-phase"]) expect(withBlocker(blocker)).toEqual([]);
+  });
+
+  test("the blocker asks whether the pack declares the collection, not whether the target file exists", () => {
+    // Undeclared but present on disk: still blocked, and the pack-file item is emitted.
+    const pack = read(root, "spec/data/speedrunners/pack.json");
+    delete pack.files.blocks;
+    write(root, "spec/data/speedrunners/pack.json", pack);
+    let all = items();
+    expect(all.get(`import-record:${BLOCKS}-p01-c02`)).toMatchObject({ status: "blocked", blockedBy: ["pack-file:speedrunners/blocks"] });
+    expect(all.has("pack-file:speedrunners/blocks")).toBe(true);
+    // Declared but missing on disk: no pack-file item and no blocker (validate-spec reports the missing file).
+    pack.files.blocks = { path: "blocks.json", schema: "spec/schema/block.schema.json" };
+    write(root, "spec/data/speedrunners/pack.json", pack);
+    rmSync(join(root, "spec/data/speedrunners/blocks.json"));
+    all = items();
+    expect([...all.keys()].some((id) => id.startsWith("pack-file:"))).toBe(false);
+    expect(all.get(`import-record:${BLOCKS}-p01-c02`)).toMatchObject({ status: "open", blockedBy: [] });
   });
 
   test("link-record reports an imported record whose asset claim does not list it", () => {

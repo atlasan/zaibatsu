@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { delimiter, join } from "node:path";
 import { homedir } from "node:os";
 import { repoRoot } from "./ingest-lib.ts";
 import { applyPatch, type EditorPatch } from "./promote.ts";
-import { OPS_INDEX_PATH, goOpStub, main, nodeParamNames, scaffoldGolden, scaffoldOp, scaffoldRecord, slugify, tsOpStub } from "./scaffold.ts";
+import { decodePack } from "../impl/ts/src/data/packs.ts";
+import { readPackRegistry } from "./pack-lib.ts";
+import { OPS_INDEX_PATH, goOpStub, insertGameTag, insertMember, main, nodeParamNames, scaffoldGolden, scaffoldOp, scaffoldPack, scaffoldPackFile, scaffoldRecord, slugify, tsOpStub } from "./scaffold.ts";
 import { BLOCKS, FIXTURE_OPS_INDEX, addOps, centralCore, makeFixture, read, write } from "./task-fixture.ts";
 import { OPS_PATH, buildQueue, loadItems } from "./task-lib.ts";
 import { writeQueue } from "./work-queue.ts";
@@ -13,7 +15,7 @@ import { writeQueue } from "./work-queue.ts";
 let root: string;
 beforeEach(() => { root = makeFixture("zaibatsu-scaffold-"); writeQueue(root); });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
-const options = (extra: { force?: boolean; rule?: string } = {}) => ({ root, force: false, ...extra });
+const options = (extra: { force?: boolean; rule?: string; kind?: string; depends?: string[]; name?: string; rulesPrefix?: string } = {}) => ({ root, force: false, ...extra });
 const ID = `import-record:${BLOCKS}-p01-c02`;
 const PATCH = `tmp/patches/${BLOCKS}-p01-c02.patch.json`;
 const quiet = (argv: string[]) => { const lines: string[] = []; const code = main(argv, root, (line) => lines.push(line), (line) => lines.push(line)); return { code, lines }; };
@@ -59,11 +61,21 @@ describe("record", () => {
     expect(quiet(["nope"]).code).toBe(2);
   });
 
-  test("an absent target file blocks the item, so no patch is written", () => {
+  test("a target its pack does not declare blocks the item until pack-file declares it", () => {
+    const pack = read(root, "spec/data/speedrunners/pack.json");
+    delete pack.files.blocks;
+    write(root, "spec/data/speedrunners/pack.json", pack);
     rmSync(join(root, "spec/data/speedrunners/blocks.json"));
     writeQueue(root);
-    expect(() => scaffoldRecord(`import-record:${BLOCKS}-p01-c03`, options())).toThrow(`import-record:${BLOCKS}-p01-c03 is blocked by target-file:spec/data/speedrunners/blocks.json`);
-    expect(existsSync(join(root, `tmp/patches/${BLOCKS}-p01-c03.patch.json`))).toBe(false);
+    expect(() => scaffoldRecord(ID, options())).toThrow(`${ID} is blocked by pack-file:speedrunners/blocks; resolve the blocker first (see DOCS/work-queue.md#import-record)`);
+    expect(existsSync(join(root, PATCH))).toBe(false);
+    const result = scaffoldPackFile("speedrunners", "blocks", options());
+    expect(result.written).toEqual(["spec/data/speedrunners/blocks.json", "spec/data/speedrunners/pack.json", "spec/provenance/speedrunners.json"]);
+    expect(result.next.at(-1)).toBe("bun tools/check-task.ts pack-file:speedrunners/blocks");
+    writeQueue(root);
+    expect(loadItems(root).some((item) => item.type === "pack-file")).toBe(false);
+    expect(loadItems(root).find((item) => item.id === ID)?.status).toBe("open");
+    expect(scaffoldRecord(ID, options()).written).toEqual([PATCH]);
   });
 
   test("slugs are lowercase kebab case", () => {
@@ -235,4 +247,189 @@ describe("op", () => {
 
 test("loadItems reads the fixture queue the scaffold uses", () => {
   expect(loadItems(root).some((item) => item.id === ID)).toBe(true);
+});
+
+describe("pack", () => {
+  const TAXONOMY = `{
+  "taxonomyVersion": 1,
+  "tags": [
+    { "tag": "status:provisional", "description": "Provisional." },
+    { "tag": "game:speedrunners", "description": "Speedrunners." },
+    { "tag": "game:shared", "description": "Shared." },
+    { "tag": "resource:game", "description": "A game." }
+  ]
+}
+`;
+  beforeEach(() => {
+    write(root, "spec/knowledge/taxonomy.json", TAXONOMY);
+    write(root, "spec/inventory.json", { products: [{ id: "fixture-promo-2020-en", game: "fixture-promo" }], modes: [] });
+    const catalog = read(root, "DOCS/artifacts/source-catalog.json");
+    catalog.assets.push({ id: "fp-en-rulebook", path: "p.pdf", game: "fixture-promo", role: "rulebook" });
+    write(root, "DOCS/artifacts/source-catalog.json", catalog);
+  });
+
+  test("a homebrew pack: pack.json, README and the taxonomy tag inserted as text", () => {
+    const run = quiet(["pack", "neon-heist", "--kind", "homebrew", "--depends", "speedrunners"]);
+    expect(run.code).toBe(0);
+    expect(run.lines.slice(0, 3)).toEqual(["wrote spec/data/neon-heist/pack.json", "wrote spec/data/neon-heist/README.md", "wrote spec/knowledge/taxonomy.json"]);
+    expect(run.lines).toContain("  - [ ] bun tools/scaffold.ts pack-file neon-heist modes");
+    const text = readFileSync(join(root, "spec/data/neon-heist/pack.json"), "utf8");
+    expect(text).toBe(`${JSON.stringify(JSON.parse(text), null, 2)}\n`);
+    expect(decodePack("neon-heist", text)).toMatchObject({ id: "neon-heist", name: "Neon Heist", kind: "homebrew", dependsOn: ["speedrunners"], files: {} });
+    expect(JSON.parse(text).$schema).toBe("../../schema/pack.schema.json");
+    expect(readFileSync(join(root, "spec/knowledge/taxonomy.json"), "utf8")).toBe(TAXONOMY.replace(
+      '    { "tag": "game:shared", "description": "Shared." },\n',
+      '    { "tag": "game:shared", "description": "Shared." },\n    { "tag": "game:neon-heist", "description": "Belongs to the Neon Heist content pack (homebrew)." },\n'));
+    expect(readFileSync(join(root, "spec/data/neon-heist/README.md"), "utf8")).toContain("[content packs](../../../DOCS/content-packs.md)");
+    expect(existsSync(join(root, "spec/provenance/neon-heist.json"))).toBe(false);
+    expect(readPackRegistry(root).packs.has("neon-heist")).toBe(true);
+  });
+
+  test("an official pack with rules: provenance, products, rules landing and a registry entry", () => {
+    const result = scaffoldPack("fixture-promo", options({ kind: "promo", depends: ["speedrunners"], name: "Fixture Promo", rulesPrefix: "FPX" }));
+    expect(result.written).toEqual(["spec/data/fixture-promo/pack.json", "spec/data/fixture-promo/README.md", "spec/provenance/fixture-promo.json", "DOCS/rules/fixture-promo.md", "spec/knowledge/taxonomy.json", "DOCS/registry.json"]);
+    expect(read(root, "spec/data/fixture-promo/pack.json")).toMatchObject({ kind: "promo", products: ["fixture-promo-2020-en"], rules: { prefix: "FPX", transcripts: [] }, files: {} });
+    expect(read<unknown>(root, "spec/provenance/fixture-promo.json")).toEqual({ status: "cataloged", files: {}, records: {} });
+    expect(readFileSync(join(root, "DOCS/rules/fixture-promo.md"), "utf8").split("\n")[0]).toBe("# Fixture Promo rules");
+    const registryText = readFileSync(join(root, "DOCS/registry.json"), "utf8");
+    expect(registryText).toBe(`${JSON.stringify(JSON.parse(registryText), null, 2)}\n`);
+    expect(JSON.parse(registryText).documents.at(-1)).toEqual({ id: "rules-fixture-promo", path: "DOCS/rules/fixture-promo.md", title: "Fixture Promo rules", class: "ruleset", canonical: true, owner: "rules", authority: "derived", relatedArtifacts: ["spec/data/fixture-promo/pack.json", "spec/provenance/fixture-promo.json"] });
+    expect(result.notes).toContain("spec/ingest/fixture-promo.recipe.json is missing; a catalogued game needs an ingest recipe");
+  });
+
+  test("refuses before writing anything", () => {
+    const taxonomy = readFileSync(join(root, "spec/knowledge/taxonomy.json"), "utf8");
+    const refuse = (argv: string[], message: string, code = 2) => {
+      const run = quiet(argv);
+      expect(run).toEqual({ code, lines: [`error: ${message}`] });
+    };
+    refuse(["pack", "speedrunners", "--kind", "base"], "spec/data/speedrunners/ already exists; refusing to overwrite", 1);
+    refuse(["pack", "Neon", "--kind", "homebrew"], "pack id Neon must be lowercase kebab-case (^[a-z][a-z0-9]*(-[a-z0-9]+)*$)");
+    refuse(["pack", "neon-heist"], "pack needs --kind base|expansion|promo|homebrew|library");
+    refuse(["pack", "neon-heist", "--kind", "homebrew", "--depends", "speedrunners,nowhere"], "unknown dependency nowhere; existing packs: shared, speedrunners");
+    refuse(["pack", "neon-heist", "--kind", "homebrew", "--depends", "speedrunners", "--rules-prefix", "NH"], "a homebrew pack has no rules; drop --rules-prefix");
+    refuse(["pack", "fixture-promo", "--kind", "promo", "--depends", "speedrunners", "--rules-prefix", "SR"], "rules prefix SR is already used by pack speedrunners; choose another");
+    refuse(["pack", "uncatalogued", "--kind", "expansion", "--depends", "speedrunners"], "an expansion pack must be a game in DOCS/artifacts/source-catalog.json; catalog uncatalogued's source artifacts first (DOCS/artifacts/ingestion.md)", 1);
+    refuse(["pack", "fixture-promo", "--kind", "homebrew", "--depends", "speedrunners"], "fixture-promo is a game in DOCS/artifacts/source-catalog.json; a homebrew pack has no printed sources, so choose another id or kind", 1);
+    refuse(["pack", "neon-heist", "--kind"], "--kind needs a value");
+    expect(existsSync(join(root, "spec/data/neon-heist"))).toBe(false);
+    expect(existsSync(join(root, "spec/data/fixture-promo"))).toBe(false);
+    expect(readFileSync(join(root, "spec/knowledge/taxonomy.json"), "utf8")).toBe(taxonomy);
+  });
+
+  test("refuses a path git ignores", () => {
+    if (spawnSync("git", ["init", "-q", root]).status !== 0) return;
+    write(root, ".gitignore", "spec/data/ignored-pack/\n");
+    expect(() => scaffoldPack("ignored-pack", options({ kind: "homebrew", depends: ["speedrunners"] }))).toThrow("git ignores spec/data/ignored-pack/pack.json, spec/data/ignored-pack/README.md");
+    expect(existsSync(join(root, "spec/data/ignored-pack"))).toBe(false);
+  });
+
+  test("taxonomy insertion keeps the layout, handles a last element, and aborts unless exactly one tag appears", () => {
+    const last = '{\n  "tags": [\n    { "tag": "game:a", "description": "A." }\n  ]\n}\n';
+    expect(insertGameTag(last, "b", "B.")).toBe('{\n  "tags": [\n    { "tag": "game:a", "description": "A." },\n    { "tag": "game:b", "description": "B." }\n  ]\n}\n');
+    expect(() => insertGameTag('{ "tags": [{ "tag": "game:a", "description": "A." }] }\n', "b", "B.")).toThrow(/would add .*not exactly game:b; add it by hand. Edited lines:/);
+    expect(() => insertGameTag('{ "tags": [] }\n', "b", "B.")).toThrow('has no "tag": "game:…" line');
+  });
+});
+
+describe("pack-file", () => {
+  test("declares the collection in canonical order with its pinned schema and a provenance entry", () => {
+    const pack = read(root, "spec/data/speedrunners/pack.json");
+    delete pack.files.blocks;
+    write(root, "spec/data/speedrunners/pack.json", pack);
+    rmSync(join(root, "spec/data/speedrunners/blocks.json"));
+    const run = quiet(["pack-file", "speedrunners", "blocks"]);
+    expect(run.code).toBe(0);
+    expect(run.lines).toContain("  - [ ] bun tools/check-task.ts pack-file:speedrunners/blocks");
+    const text = readFileSync(join(root, "spec/data/speedrunners/pack.json"), "utf8");
+    expect(Object.keys(JSON.parse(text).files)).toEqual(["blocks", "pawns"]);
+    expect(decodePack("speedrunners", text).files.blocks).toEqual({ path: "blocks.json", schema: "spec/schema/block.schema.json" });
+    expect(read<unknown>(root, "spec/data/speedrunners/blocks.json")).toEqual({ $comment: "Speedrunners blocks, declared by bun tools/scaffold.ts pack-file (schema spec/schema/block.schema.json). See DOCS/content-packs.md.", blocks: [] });
+    expect(read(root, "spec/provenance/speedrunners.json").files["data/speedrunners/blocks.json"]).toEqual({ candidateSources: [BLOCKS], note: "File declared by bun tools/scaffold.ts pack-file; no record transcribed yet." });
+  });
+
+  test("a modes file, then a refused mode file; a library takes only behaviours", () => {
+    expect(scaffoldPackFile("speedrunners", "modes", options()).written).toEqual(["spec/data/speedrunners/modes.json", "spec/data/speedrunners/pack.json", "spec/provenance/speedrunners.json"]);
+    expect(read(root, "spec/data/speedrunners/modes.json").modes).toEqual([]);
+    expect(read(root, "spec/provenance/speedrunners.json").files["data/speedrunners/modes.json"]).toEqual({ note: "File declared by bun tools/scaffold.ts pack-file; no record transcribed yet." });
+    expect(() => scaffoldPackFile("speedrunners", "mode", options())).toThrow("pack speedrunners declares a modes file; add the mode there instead of a mode file");
+    expect(() => scaffoldPackFile("speedrunners", "blocks", options())).toThrow("pack speedrunners already declares its blocks file (spec/data/speedrunners/blocks.json)");
+    expect(() => scaffoldPackFile("shared", "blocks", options())).toThrow("library pack shared may declare only a behaviours file; put blocks in a playable pack");
+    expect(quiet(["pack-file", "nowhere", "blocks"]).code).toBe(2);
+    expect(quiet(["pack-file", "speedrunners", "tiles"]).lines).toEqual(["error: unknown collection tiles; one of behaviours, blocks, pawns, cards, mode, controlCards, threats, missions, modes"]);
+    expect(quiet(["pack-file", "speedrunners"]).lines).toEqual(["error: pack-file needs a pack id and a collection"]);
+  });
+
+  test("an existing undeclared file at the target is adopted as is; a file of another shape is refused", () => {
+    write(root, "spec/data/speedrunners/action-cards.json", { cards: "nope" });
+    expect(() => scaffoldPackFile("speedrunners", "cards", options())).toThrow('spec/data/speedrunners/action-cards.json already exists but is not a cards file (an object with a "cards" array); fix or remove it, then rerun');
+    writeFileSync(join(root, "spec/data/speedrunners/action-cards.json"), "{ nope");
+    expect(() => scaffoldPackFile("speedrunners", "cards", options())).toThrow("spec/data/speedrunners/action-cards.json already exists but is not JSON; fix or remove it, then rerun");
+    expect(read(root, "spec/data/speedrunners/pack.json").files.cards).toBeUndefined();
+    const cards = `${JSON.stringify({ cards: [{ id: "kept" }] })}\n`;
+    writeFileSync(join(root, "spec/data/speedrunners/action-cards.json"), cards);
+    const result = scaffoldPackFile("speedrunners", "cards", options());
+    expect(result.written).toEqual(["spec/data/speedrunners/pack.json", "spec/provenance/speedrunners.json"]);
+    expect(result.notes[0]).toBe("spec/data/speedrunners/action-cards.json already existed and was declared as is (1 record); validate-spec checks it against spec/schema/action-card.schema.json");
+    expect(readFileSync(join(root, "spec/data/speedrunners/action-cards.json"), "utf8")).toBe(cards);
+    expect(read(root, "spec/data/speedrunners/pack.json").files.cards).toEqual({ path: "action-cards.json", schema: "spec/schema/action-card.schema.json" });
+    expect(read(root, "spec/provenance/speedrunners.json").files["data/speedrunners/action-cards.json"].note).toBe("File declared by bun tools/scaffold.ts pack-file over an existing file; review its records' provenance.");
+  });
+
+  test("hand-formatted pack.json and provenance keep their layout: one inserted member each", () => {
+    const pack = read(root, "spec/data/speedrunners/pack.json");
+    const lines = JSON.stringify({ ...pack, files: {} }, null, 2).split("\n");
+    const filesLine = lines.findIndex((line) => line.startsWith('  "files": {}'));
+    lines.splice(filesLine, 1, '  "files": {', '    "pawns":    { "path": "pawns.json",    "schema": "spec/schema/pawn.schema.json" },', '    "missions": { "path": "missions.json", "schema": "spec/schema/mission-card.schema.json" }', `  }${lines[filesLine]!.endsWith(",") ? "," : ""}`);
+    const packText = `${lines.join("\n")}\n`;
+    writeFileSync(join(root, "spec/data/speedrunners/pack.json"), packText);
+    write(root, "spec/data/speedrunners/missions.json", { missions: [] });
+    const provenanceText = '{\n  "status": "cataloged",\n  "files": {\n    "data/speedrunners/pawns.json": {\n      "note": "pp. 26\\u201334"\n    }\n  },\n  "records": {}\n}\n';
+    writeFileSync(join(root, "spec/provenance/speedrunners.json"), provenanceText);
+    rmSync(join(root, "spec/data/speedrunners/blocks.json"));
+    const result = scaffoldPackFile("speedrunners", "blocks", options());
+    expect(result.notes.some((note) => note.includes("re-serialized"))).toBe(false);
+    const packAfter = readFileSync(join(root, "spec/data/speedrunners/pack.json"), "utf8").split("\n");
+    expect(packAfter.filter((line) => !packText.split("\n").includes(line))).toEqual(['    "blocks":   { "path": "blocks.json",   "schema": "spec/schema/block.schema.json" },']);
+    expect(Object.keys(read(root, "spec/data/speedrunners/pack.json").files)).toEqual(["blocks", "pawns", "missions"]);
+    const provenanceAfter = readFileSync(join(root, "spec/provenance/speedrunners.json"), "utf8");
+    expect(provenanceAfter).toContain('"note": "pp. 26\\u201334"\n    },\n    "data/speedrunners/blocks.json": {\n      "candidateSources": [');
+    expect(provenanceAfter.startsWith('{\n  "status": "cataloged",\n  "files": {\n    "data/speedrunners/pawns.json": {\n      "note": "pp. 26\\u201334"\n    },')).toBe(true);
+    // A layout insertMember does not recognise falls back to JSON.stringify and says so.
+    expect(insertMember('{ "files": { "a": {} } }\n', "files", "b", {}, new Set(), { files: { a: {}, b: {} } })).toBeNull();
+    writeFileSync(join(root, "spec/data/speedrunners/pack.json"), JSON.stringify(read(root, "spec/data/speedrunners/pack.json")));
+    expect(scaffoldPackFile("speedrunners", "modes", options()).notes).toContain("spec/data/speedrunners/pack.json was re-serialized with JSON.stringify (its layout was not recognised); review the whitespace and escape changes");
+  });
+
+  test("check-task is a next step only for a recipe target, which is the only pack-file that is a queue item", () => {
+    expect(scaffoldPackFile("speedrunners", "modes", options()).next.at(-1)).toBe("bun tools/packs.ts check");
+    const pack = read(root, "spec/data/speedrunners/pack.json");
+    delete pack.files.blocks;
+    write(root, "spec/data/speedrunners/pack.json", pack);
+    rmSync(join(root, "spec/data/speedrunners/blocks.json"));
+    expect(scaffoldPackFile("speedrunners", "blocks", options()).next.at(-1)).toBe("bun tools/check-task.ts pack-file:speedrunners/blocks");
+  });
+
+  test("a mode file is allowed only without mode or modes, and holds placeholders", () => {
+    const result = scaffoldPackFile("speedrunners", "mode", options());
+    const mode = read(root, "spec/data/speedrunners/mode.json");
+    expect(mode).toMatchObject({ id: "speedrunners", name: "TODO(scaffold): mode name" });
+    expect(result.notes).toContain("spec/data/speedrunners/mode.json holds TODO(scaffold) values, so validate-spec fails until they are replaced");
+    expect(() => scaffoldPackFile("speedrunners", "modes", options())).not.toThrow();
+  });
+
+  test("a behaviours file holds one example behaviour named for the pack", () => {
+    const result = scaffoldPackFile("shared", "behaviours", options());
+    expect(result.written).toEqual(["spec/data/shared/behaviours.json", "spec/data/shared/pack.json"]);
+    const behaviours = read(root, "spec/data/shared/behaviours.json").behaviours;
+    expect(behaviours.map((behaviour: { id: string }) => behaviour.id)).toEqual(["shared-example"]);
+    expect(behaviours[0]).toMatchObject({ provisional: true, surfaces: ["block"] });
+    expect(behaviours[0].rules).toBeUndefined();
+  });
+
+  test("an official pack without its provenance file is refused", () => {
+    rmSync(join(root, "spec/provenance/speedrunners.json"));
+    expect(() => scaffoldPackFile("speedrunners", "modes", options())).toThrow("spec/provenance/speedrunners.json is missing; a base pack needs provenance");
+    expect(existsSync(join(root, "spec/data/speedrunners/modes.json"))).toBe(false);
+  });
 });

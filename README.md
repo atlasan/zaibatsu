@@ -129,6 +129,10 @@ bun tools/work-queue.ts --check
 
 To pick up queued work, use `bun tools/work-queue.ts next` and
 `bun tools/check-task.ts <id>`; see [the agent work queue](DOCS/work-queue.md).
+Content lives in packs ([content packs](DOCS/content-packs.md)): inspect them
+with `bun tools/packs.ts list|closure <id>|where <kind>/<id>|check`, and start
+one with `bun tools/scaffold.ts pack <id> --kind <kind>` and
+`bun tools/scaffold.ts pack-file <id> <collection>`.
 
 ## License
 

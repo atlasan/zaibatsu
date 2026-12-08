@@ -9,17 +9,19 @@
 //                                                   apply a reviewed block-editor patch to its recipe target
 //
 // Drift is a report: candidates are evidence, never authority. --strict fails
-// only for non-provisional records. Apply fails closed on a stale base hash, an
-// undeclared target, a schema violation, a duplicate id or a leftover
+// only for non-provisional records. Apply fails closed on a stale base hash, a
+// target no recipe declares, a target its content pack does not declare
+// (T-DATA-039), a schema violation, a duplicate id or a leftover
 // tools/scaffold.ts placeholder. See
 // DOCS/artifacts/ingestion.md.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  artifactOfAsset, loadCatalog, loadRecipes, loadVisionCandidates, profileForArtifact, repoRoot, targetsForPath,
+  artifactOfAsset, declaredTarget, loadCatalog, loadRecipes, loadVisionCandidates, profileForArtifact, readPack, repoRoot, targetsForPath,
   type IngestProfile, type VisionTile,
 } from "./ingest-lib.ts";
+import { packProvenancePath } from "./pack-lib.ts";
 import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts";
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
@@ -118,7 +120,8 @@ export function strictDriftFailures(report: ArtifactDrift[]): string[] {
 
 export interface PatchOperation { op: string; path: string; value: Json; sourceAssetId: string; provenance?: { primaryArtifactId: string; page: number; locator: string; notes?: string }; knowledge?: unknown }
 export interface EditorPatch { format: string; resourceType: string; targetPath: string; baseDataSha256: string | null; targetAbsent?: boolean; operations: PatchOperation[] }
-export interface ApplyResult { targetPath: string; added: string[]; provenancePath: string; provenanceAdded: string[]; knowledgeHintsSkipped: number; created: boolean }
+/** `provenancePath` is null when the owning pack keeps no provenance (a homebrew pack without spec/provenance/<pack>.json). */
+export interface ApplyResult { targetPath: string; added: string[]; provenancePath: string | null; provenanceAdded: string[]; knowledgeHintsSkipped: number; created: boolean; notes: string[] }
 
 export const PATCH_FORMATS: Record<string, string> = { "zaibatsu-editor-patch/v4": "block", "zaibatsu-editor-patch/v2": "action-card" };
 
@@ -143,6 +146,11 @@ export function applyPatch(patch: EditorPatch, options: { root?: string; dryRun?
   if (!targets.length) throw new Error(`${patch.targetPath} is not a ${kind} promotion target declared in spec/ingest/*.recipe.json`);
   const { game, profile } = targets[0]!;
   const { collection } = profile.target;
+  // Fail closed: only a file the owning content pack declares is validated, hashed and loaded (ADR-0028).
+  const declared = declaredTarget(root, game, collection);
+  if (!declared) throw new Error(`pack ${game} does not declare its ${collection} file, so records promoted into ${patch.targetPath} would be dead data; declare it first: bun tools/scaffold.ts pack-file ${game} ${collection}`);
+  if (declared.path !== patch.targetPath || declared.schema !== profile.target.schema) throw new Error(`${patch.targetPath} (${profile.target.schema}) is not the ${collection} file pack ${game} declares, ${declared.path} (${declared.schema}); make the recipe target and spec/data/${game}/pack.json agree`);
+  const pack = readPack(root, game)!;
   const targetFile = join(root, patch.targetPath);
   const exists = existsSync(targetFile);
   const base = exists ? sha256(readFileSync(targetFile)) : null;
@@ -155,8 +163,10 @@ export function applyPatch(patch: EditorPatch, options: { root?: string; dryRun?
   const ids = new Set(records.map((record) => String(record.id)));
   const itemSchema = readJson<Schema>(join(root, profile.target.schema));
   const assetIds = new Set(readJson<{ assets: Array<{ assetId: string }> }>(join(root, "spec/assets/manifest.json")).assets.map((asset) => asset.assetId));
-  const provenancePath = join(root, "spec/provenance", `${game}.json`);
-  const provenance = existsSync(provenancePath) ? readJson<Json>(provenancePath) : null;
+  const provenanceRel = packProvenancePath(root, pack);
+  const provenancePath = provenanceRel === null ? null : join(root, provenanceRel);
+  const notes = provenanceRel === null && (patch.operations ?? []).some((op) => op.provenance) ? [`pack ${game} is ${pack.kind} without spec/provenance/${game}.json; provenance is not recorded`] : [];
+  const provenance = provenancePath !== null && existsSync(provenancePath) ? readJson<Json>(provenancePath) : null;
   const provenanceRecords = provenance && isObject(provenance.records) ? provenance.records : null;
   const added: string[] = [];
   const provenanceAdded: string[] = [];
@@ -173,13 +183,13 @@ export function applyPatch(patch: EditorPatch, options: { root?: string; dryRun?
     if (!assetIds.has(op.sourceAssetId)) problems.push(`${label}: source asset ${op.sourceAssetId} is not in spec/assets/manifest.json`);
     const refs = Array.isArray(op.value?.assetRefs) ? op.value.assetRefs as string[] : [];
     if (!refs.includes(op.sourceAssetId)) problems.push(`${label}: ${id}.assetRefs must include its source asset ${op.sourceAssetId}`);
-    if (op.value?.expansion !== undefined && op.value.expansion !== game) problems.push(`${label}: ${id} expansion ${String(op.value.expansion)} does not match target game ${game}`);
+    if (op.value?.expansion !== undefined && op.value.expansion !== game) problems.push(`${label}: ${id} expansion ${String(op.value.expansion)} does not match the owning pack ${game}`);
     if (op.knowledge) knowledgeHintsSkipped += 1;
     records.push(op.value);
     added.push(id);
-    if (op.provenance) {
+    if (op.provenance && provenanceRel !== null) {
       const key = `${kind}/${id}`;
-      if (!provenanceRecords) problems.push(`${label}: spec/provenance/${game}.json with a records map is required to record provenance`);
+      if (!provenanceRecords) problems.push(`${label}: ${provenanceRel} with a records map is required to record provenance`);
       else if (key in provenanceRecords) problems.push(`${label}: provenance ${key} already exists`);
       else {
         const { primaryArtifactId, page, locator, notes } = op.provenance;
@@ -192,9 +202,9 @@ export function applyPatch(patch: EditorPatch, options: { root?: string; dryRun?
   data[collection] = records;
   if (!options.dryRun) {
     writeJson(targetFile, data);
-    if (provenanceAdded.length && provenance) writeJson(provenancePath, provenance);
+    if (provenanceAdded.length && provenance && provenancePath !== null) writeJson(provenancePath, provenance);
   }
-  return { targetPath: patch.targetPath, added, provenancePath: `spec/provenance/${game}.json`, provenanceAdded, knowledgeHintsSkipped, created: !exists };
+  return { targetPath: patch.targetPath, added, provenancePath: provenanceRel, provenanceAdded, knowledgeHintsSkipped, created: !exists, notes };
 }
 
 function printDrift(report: ArtifactDrift[]): void {
@@ -246,6 +256,7 @@ function main(argv: string[]): number {
     const verb = flag("--dry-run") ? "would add" : "added";
     console.log(`${verb} ${result.added.length} record(s) to ${result.targetPath}${result.created ? " (new file)" : ""}: ${result.added.join(", ")}`);
     if (result.provenanceAdded.length) console.log(`${verb} provenance ${result.provenanceAdded.join(", ")} to ${result.provenancePath}`);
+    for (const note of result.notes) console.log(`note: ${note}`);
     if (result.knowledgeHintsSkipped) console.log(`note: ${result.knowledgeHintsSkipped} knowledge hint(s) are not applied automatically; update spec/knowledge by hand`);
     if (!flag("--dry-run")) console.log("next: bun tools/validate-spec.ts && bun test && (cd impl/go && go test ./...)");
     return 0;

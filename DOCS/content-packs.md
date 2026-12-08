@@ -70,7 +70,6 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   packs skipped) and resolves record files through the declarations. Rule-id
   prefixes are open (`[A-Z]{2,4}`) everywhere, checked against the declared
   prefixes.
-  `bun tools/scaffold.ts pack` and `bun tools/packs.ts` arrive with T-DATA-039.
 - **Landed (T-DATA-038, outbreak):** build-knowledge files each inventory mode
   under its `modeOwner`, the game rules-coverage already gave it, so
   `mode/outbreak` moved from Speedrunners to Shadowraiders (expansion, game
@@ -81,6 +80,26 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   provenance) with their relations. The Shadowraiders control-card and mission
   files hold no records yet, and the shared behaviours library stays
   uncatalogued.
+- **Landed (T-DATA-039):** agent tooling. `bun tools/scaffold.ts pack <id>
+  --kind <kind> [--depends a,b] [--name "…"] [--rules-prefix XX]` writes
+  `pack.json` (`files: {}`) and a README, inserts the `game:<id>` taxonomy tag
+  as text (re-parsed: exactly one new tag), and for official kinds writes
+  `spec/provenance/<id>.json`, with a rules prefix also `DOCS/rules/<id>.md` and
+  its registry entry; it refuses an existing directory, a bad id, an unknown
+  dependency, a homebrew or library rules prefix, a used prefix, an uncatalogued
+  official or library pack, a catalogued homebrew one and a git-ignored path.
+  `bun tools/scaffold.ts pack-file <pack> <collection>` writes the empty file
+  (or adopts an existing undeclared one as is), declares it in canonical
+  collection order and adds its provenance file entry with candidate sources;
+  both entries are inserted as text, so hand-formatted files keep their layout. The `pack-file:<pack>/<collection>` queue item
+  replaces the `target-file:` blocker (today `pack-file:shadowraiders/blocks`
+  and `pack-file:shadowraiders/cards`, which block 24 and 54 imports).
+  `bun tools/promote.ts apply` refuses a target its pack does not declare and
+  takes provenance through `packProvenancePath` (a homebrew pack without one
+  skips it with a note); ingest-lib requires every recipe game to be a pack and
+  reads targets through `declaredTarget`. `bun tools/packs.ts list | closure |
+  where | check` inspects the packs, and `tools/pack-smoke.test.ts` rehearses
+  the Phase 6 homebrew pack on a temporary copy.
 
 ## The canonical packs
 
@@ -410,8 +429,9 @@ checks every pack's behaviours file under its own path.
   profiles name it; a recipe game that is not a pack and an undeclared target that
   does not exist yet are skipped):
   `spec/ingest/<g>.recipe.json target <path> (<schema>) differs from the <collection> file pack <g> declares, …; make the recipe target and spec/data/<g>/pack.json agree`,
-  and `spec/ingest/<g>.recipe.json target <path> exists but pack <g> does not declare its <collection> file; declare it in spec/data/<g>/pack.json before importing records …`
-  (validate-spec still schema-checks such a file).
+  and `spec/ingest/<g>.recipe.json target <path> exists but pack <g> does not declare its <collection> file; declare it before importing records: bun tools/scaffold.ts pack-file <g> <collection> …`
+  (validate-spec still schema-checks such a file; the scaffold adopts it as is
+  when it is a JSON object with the collection's array).
 
 ### Elsewhere
 
@@ -421,15 +441,20 @@ and `bun tools/work-queue.ts --check` reports
 
 ## Adding a pack
 
-1. Create `spec/data/<id>/pack.json` with `"$schema": "../../schema/pack.schema.json"`
-   and the fields above (`bun tools/scaffold.ts pack <id>` will do this once
-   T-DATA-039 lands). Use the default file names.
-2. Add the data files and declare each under `files`.
-3. Add the `game:<id>` tag to `spec/knowledge/taxonomy.json`.
-4. For an official pack: catalog its sources (`DOCS/artifacts/source-catalog.json`),
-   add `spec/ingest/<id>.recipe.json`, `spec/provenance/<id>.json` and its
-   products in `spec/inventory.json`. With rules: `DOCS/rules/<id>.md`
-   (registered) and the transcripts.
+1. For an official or library pack, first catalog its sources
+   (`DOCS/artifacts/source-catalog.json`) and add `spec/ingest/<id>.recipe.json`;
+   for an official pack also its products in `spec/inventory.json`.
+2. `bun tools/scaffold.ts pack <id> --kind <kind> --depends <packs>` writes
+   `spec/data/<id>/pack.json` (with the inventory products of an official
+   kind) and its README and adds the `game:<id>` tag to
+   `spec/knowledge/taxonomy.json`; for an official kind it also writes
+   `spec/provenance/<id>.json` and, with `--rules-prefix`, the registered
+   `DOCS/rules/<id>.md` landing page. Add the transcripts to `rules.transcripts`.
+3. `bun tools/scaffold.ts pack-file <id> <collection>` per data file: it writes
+   the file under its default name (or the recipe target's), or adopts an
+   existing undeclared file there, and declares it under `files`. Set `defaultMode` once the modes file holds a mode.
+4. `bun tools/packs.ts check` (the same checks validate-spec runs) and
+   `bun tools/packs.ts closure <id>` (load order and manifest files).
 5. Run `bun tools/validate-spec.ts`, then `bun tools/build-knowledge.ts` and
    `bun tools/work-queue.ts`, and update [the domain model](domain-model.md).
 

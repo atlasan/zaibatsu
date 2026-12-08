@@ -263,7 +263,10 @@ blocks). Loaders verify the root's entry only. v1 is the frozen `provisional-v1`
 corpus only; both loaders reject a v1 entry beside a pack.json. No mirror reads
 pack-lib at runtime. The knowledge, coverage, docs and queue tools read the packs
 too (T-DATA-037): games, rule prefixes, rule docs, transcripts, provenance and
-data files come from the declarations.
+data files come from the declarations. The agent tooling is tools-only
+(T-DATA-039): `scaffold.ts pack`/`pack-file`, `packs.ts`, the `pack-file:` queue
+producer and fail-closed `promote.ts apply`; no mirror, loader or golden
+changes.
 
 ## Determinism contract
 

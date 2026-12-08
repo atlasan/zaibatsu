@@ -652,7 +652,7 @@ describe("pack-lib: recipe targets (T-DATA-034)", () => {
     const threats = { path: "spec/data/base/threats.json", collection: "threats", schema: COLLECTION_SCHEMA.threats };
     expect(recipeTargetErrors(registry(), [recipe([threats, threats])], () => false)).toEqual({ errors: [], undeclared: [] });
     expect(recipeTargetErrors(registry(), [recipe([threats, threats])], () => true)).toEqual({
-      errors: ["spec/ingest/base.recipe.json target spec/data/base/threats.json exists but pack base does not declare its threats file; declare it in spec/data/base/pack.json before importing records (see DOCS/work-queue.md#import-record)"],
+      errors: ["spec/ingest/base.recipe.json target spec/data/base/threats.json exists but pack base does not declare its threats file; declare it before importing records: bun tools/scaffold.ts pack-file base threats (see DOCS/work-queue.md#pack-file)"],
       undeclared: [threats],
     });
     expect(recipeTargetErrors(registry(), [recipe([threats], "nope")], () => true)).toEqual({ errors: [], undeclared: [] });

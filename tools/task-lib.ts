@@ -17,7 +17,7 @@ export const QUEUE_SCHEMA_PATH = "spec/schema/work-queue.schema.json";
 export const GUIDE_PATH = "DOCS/work-queue.md";
 
 export type QueueStatus = "open" | "blocked";
-export interface QueueRefs { coverage?: string; rule?: string; record?: string; asset?: string; artifact?: string; module?: string; anchor?: string; code?: string; op?: string }
+export interface QueueRefs { coverage?: string; rule?: string; record?: string; asset?: string; artifact?: string; module?: string; anchor?: string; code?: string; op?: string; pack?: string; collection?: string }
 export interface QueueSource { artifactId: string; locator: string }
 export interface QueueItem {
   id: string; type: string; title: string; game: string; priority: number; status: QueueStatus;
@@ -282,12 +282,10 @@ const REVIEW_KINDS = new Set(["pawn-sheet", "marker-sheet", "token-sheet", "supp
 
 /** A blockedBy entry that is not a queue id: the game declares no promotion target for this kind. */
 export const recipeTargetBlocker = (game: string, kind: string): string => `recipe-target:${game}/${kind}`;
-/**
- * A blockedBy entry that is not a queue id: the declared promotion target file does not exist yet, so neither
- * validate-spec, the validation manifest nor either loader would see an imported record. Creating it is
- * structural work (schema wiring, both loaders, DOCS/domain-model.md), not a queue item.
- */
-export const targetFileBlocker = (path: string): string => `target-file:${path}`;
+/** The queue id of the pack-file item that declares `collection` in content pack `pack` (T-DATA-039). Until the pack
+ *  declares the collection, validate-spec, the validation manifest and both loaders ignore its file, so an import
+ *  into it waits on this item. */
+export const packFileId = (pack: string, collection: string): string => `pack-file:${pack}/${collection}`;
 
 type Draft = Omit<QueueItem, "status" | "guide" | "tasks" | "blockedBy" | "sources"> & Partial<Pick<QueueItem, "tasks" | "blockedBy" | "sources">>;
 function item(draft: Draft): QueueItem {
@@ -381,8 +379,13 @@ function claimedAssets(ctx: ProducerContext): Map<string, string[]> {
   }
   return claimed;
 }
+/** Whether content pack `game` declares the recipe target's collection (a pack that does not exist declares nothing). */
+const declaresTarget = (ctx: ProducerContext, game: string, target: IngestTarget): boolean =>
+  ctx.packs().get(game)?.files[target.collection as PackCollection] !== undefined;
+/** An import waits on the recipe target (`recipe-target:`) and then on its pack declaring the target's collection
+ *  (the `pack-file:` queue item, so `next` hands out the declaration first). */
 const targetBlockers = (ctx: ProducerContext, game: string, kind: string, target: IngestTarget | null): string[] =>
-  !target ? [recipeTargetBlocker(game, kind)] : ctx.read.exists(target.path) ? [] : [targetFileBlocker(target.path)];
+  !target ? [recipeTargetBlocker(game, kind)] : declaresTarget(ctx, game, target) ? [] : [packFileId(game, target.collection)];
 
 export function importRecords(ctx: ProducerContext): QueueItem[] {
   const claimed = claimedAssets(ctx);
@@ -584,6 +587,33 @@ export function fixDrift(ctx: ProducerContext): QueueItem[] {
   }));
 }
 
+/**
+ * One item per recipe promotion target whose collection pack `<recipe.game>` does not declare (T-DATA-039): declare
+ * the collection with `bun tools/scaffold.ts pack-file <pack> <collection>`, which writes the empty file, its
+ * pack.json declaration and its provenance entry. The import-record and review-candidate items of that target are
+ * blocked by this item's id. Several profiles naming one collection give one item.
+ */
+export function packFileItems(ctx: ProducerContext): QueueItem[] {
+  const pending = new Map<string, { pack: string; collection: PackCollection; path: string }>();
+  for (const recipe of [...ctx.recipes()].sort((a, b) => compare(a.game, b.game))) {
+    for (const profile of recipe.profiles) {
+      const target = profile.target;
+      if (!target || declaresTarget(ctx, recipe.game, target)) continue;
+      if (!(PACK_COLLECTIONS as readonly string[]).includes(target.collection)) throw new Error(`spec/ingest/${recipe.game}.recipe.json: ${profile.role} target collection ${target.collection} is not a content-pack collection (${PACK_COLLECTIONS.join(", ")})`);
+      const id = packFileId(recipe.game, target.collection);
+      if (!pending.has(id)) pending.set(id, { pack: recipe.game, collection: target.collection as PackCollection, path: target.path });
+    }
+  }
+  return [...pending.entries()].map(([id, { pack, collection, path }]) => item({
+    id, type: "pack-file", game: pack, priority: 45,
+    title: `Declare the ${collection} file of pack ${pack}`,
+    refs: { pack, collection },
+    touches: [`spec/data/${pack}/pack.json`, path, `spec/provenance/${pack}.json`, "spec/validation/manifest.json", ...KNOWLEDGE_TOUCHES, QUEUE_PATH],
+    lane: `spec/data/${pack}/pack.json`,
+    acceptance: ["bun tools/validate-spec.ts", KNOWLEDGE_CHECK, "bun test impl/ts/src/data", "(cd impl/go && go test ./internal/data)", QUEUE_CHECK],
+  }));
+}
+
 export interface Producer { type: string; live: boolean; produce: (ctx: ProducerContext) => QueueItem[] }
 /** Ordered producer registry. New producers are appended; existing entries are never reordered. */
 export const PRODUCERS: Producer[] = [
@@ -598,6 +628,7 @@ export const PRODUCERS: Producer[] = [
   { type: "implement-op", live: false, produce: implementOps },
   { type: "review-candidate", live: true, produce: reviewCandidates },
   { type: "fix-drift", live: true, produce: fixDrift },
+  { type: "pack-file", live: false, produce: packFileItems },
 ];
 
 const byPriority = (a: QueueItem, b: QueueItem): number => a.priority - b.priority || compare(a.id, b.id);

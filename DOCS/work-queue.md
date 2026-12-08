@@ -43,6 +43,9 @@ bun tools/check-task.ts <id> [--dry-run] [--live]
 bun tools/scaffold.ts record <import-record id> [--force]
 bun tools/scaffold.ts golden <slug> [--rule <RULE-ID>]
 bun tools/scaffold.ts op <op-id> [--force]
+bun tools/scaffold.ts pack <id> --kind <kind> [--depends a,b] [--name "…"] [--rules-prefix XX]
+bun tools/scaffold.ts pack-file <pack> <collection>
+bun tools/packs.ts list [--json] | closure <id> | where <kind>/<id> | check
 ```
 
 `check-task` runs the item's distinct `acceptance` commands with `bash` from
@@ -64,33 +67,28 @@ an item that your change completed, after the regenerated queue dropped it.
 | `type` | one of the sections below; `guide` links to that section |
 | `game` | the content pack the item belongs to: any pack id with a `spec/data/<pack>/pack.json` ([content packs](content-packs.md)); `shared` for repository-wide work. The schema checks only the id's shape, and `--check` rejects a game that is not a pack |
 | `priority`, `status` | lower priority is sooner; `blocked` when `blockedBy` is not empty |
-| `refs` | `coverage`, `rule`, `record`, `asset`, `artifact`, `module`, `anchor`, `code`, `op` |
+| `refs` | `coverage`, `rule`, `record`, `asset`, `artifact`, `module`, `anchor`, `code`, `op`, `pack`, `collection` |
 | `sources` | `{artifactId, locator}` evidence to read first: the claim's `sources` in `spec/knowledge/implementation.json`, else the Source text split into one entry per backticked artifact id; a verify-record item without provenance falls back to its coverage entries. An empty list means no ledger names a source yet, so identify the printed component first |
 | `tasks` | backlog ids (`T-…`) cited by the item's gaps or marker |
-| `blockedBy` | queue ids (usually `gate:…` or `implement-op:…`), `recipe-target:<game>/<kind>`, `target-file:<path>` or `surface-hook:<surface>` strings |
+| `blockedBy` | queue ids (usually `gate:…`, `implement-op:…` or `pack-file:…`), `recipe-target:<game>/<kind>` or `surface-hook:<surface>` strings |
 | `touches` | repository paths the item may edit |
 | `lane` | the shared file or surface that serialises this work (`engine`, a data file, `spec/knowledge/implementation.json`, a rule module, `ops:<surface>`, `op:<id>`), or the item id |
 | `acceptance` | shell commands that must pass from the repository root |
 
-A `blockedBy` entry is a queue id or one of three structural strings:
+A `blockedBy` entry is a queue id or one of two structural strings:
 
 - `recipe-target:<game>/<kind>`: the game's recipe declares no promotion
-  target for that kind.
-- `target-file:<path>`: the recipe declares a target, but the file does not
-  exist yet. `tools/validate-spec.ts` validates and manifests only the files a
-  content pack declares, so records imported into an undeclared file would be
-  dead data. Once the file exists, `validate-spec` fails until
-  `spec/data/<game>/pack.json` declares it with the recipe's path and schema
-  ([content packs](content-packs.md), T-DATA-034).
+  target for that kind. Declaring one is structural recipe work, tracked in
+  `tasks/BACKLOG.md`, not by a queue item.
 - `surface-hook:<surface>`: `spec/engine/ops.json` still marks the effect
   surface `dispatch: "legacy"`, so its effects run on the old dispatcher and
   no op can be registered for it yet (see [implement-op](#implement-op)).
 
-The first two are resolved by structural work: declare the target in the recipe, create
-the file, wire it into `tools/validate-spec.ts` and both loaders
-(`impl/go/internal/data`, `impl/ts/src/data`), and update
-`DOCS/domain-model.md` and `DOCS/parity.md` as `AGENTS.md` requires. That work
-is tracked in `tasks/BACKLOG.md`, not by a synthetic queue item.
+When the recipe declares a target whose collection the game's content pack does
+not declare yet, the import is blocked by the queue id
+`pack-file:<pack>/<collection>` (see [pack-file](#pack-file)). That item is open,
+so `next` hands it out before the imports it unblocks. It replaced the
+`target-file:<path>` string (T-DATA-039).
 
 ## Lifecycle
 
@@ -207,8 +205,10 @@ records, and no record in its promotion target that references it yet. The lane
 is the target file, from `targetFor(game, kind)` in `tools/ingest-lib.ts`. When
 the recipe declares no target, the item is blocked by
 `recipe-target:<game>/<kind>`, and the tool does not invent a path. When the
-target file does not exist yet, the item is blocked by `target-file:<path>`
-(see [Item shape](#item-shape)).
+game's content pack does not declare the target's collection yet, the item is
+blocked by the [pack-file](#pack-file) item `pack-file:<pack>/<collection>`:
+validate-spec, the validation manifest and both loaders see only declared
+files, and `promote.ts apply` refuses an undeclared target.
 
 1. `bun tools/scaffold.ts record <id>` writes
    `tmp/patches/<assetId>.patch.json`. This is an editor patch (v4 for blocks,
@@ -351,6 +351,44 @@ record if the source confirms the candidate, or note why the detector is wrong.
 A verified record's drift (priority 15) fails `promote.ts drift --strict`. A
 provisional record's drift has priority 45.
 
+### pack-file
+
+A recipe promotion target whose collection its content pack does not declare
+yet (priority 45, lane `spec/data/<pack>/pack.json`, `refs` `{pack,
+collection}`). Several profiles naming the same collection give one item, and
+every import-record (and live review-candidate) item for that target is
+blocked by it. Today this is `pack-file:shadowraiders/blocks` and
+`pack-file:shadowraiders/cards`.
+
+1. `bun tools/scaffold.ts pack-file <pack> <collection>` writes the empty
+   file (the recipe target's file name, else the collection's default name),
+   declares it in `spec/data/<pack>/pack.json` with its pinned schema (in
+   canonical collection order) and, for a pack with provenance, adds
+   `files["data/<pack>/<file>"]` to `spec/provenance/<pack>.json` with
+   `candidateSources` from the catalogued artifacts whose recipe role maps to
+   the collection. Both entries are inserted as text, so the hand-aligned
+   `files` block and `\u` escapes keep their layout; a layout it does not
+   recognise is re-serialized with `JSON.stringify`, and the scaffold says so.
+   A file that already exists at that path but is undeclared (the case
+   validate-spec's recipe-target check reports) is adopted as is when it is a
+   JSON object with the collection's array. A `behaviours` file gets
+   one example behaviour (`<pack>-example`, provisional, no rules) that passes
+   the behaviour checks; replace it. A `mode` file is allowed only when the
+   pack declares neither `mode` nor `modes`, and holds `TODO(scaffold)` values
+   until filled in.
+2. `bun tools/validate-spec.ts` (writes the manifest entries that now list the
+   file), `bun tools/build-knowledge.ts` and `bun tools/work-queue.ts`: the
+   blocked imports become open.
+3. `bun tools/check-task.ts pack-file:<pack>/<collection>` when the
+   collection is a recipe promotion target, the only case with a queue item.
+   For any other declaration (a homebrew pack's `modes`, a `behaviours` file)
+   the scaffold prints `bun tools/packs.ts check` instead.
+
+The scaffold refuses a collection that is already declared, a library pack
+given anything but `behaviours`, and an existing file that is not JSON or
+lacks the collection's array. Start a new pack with
+`bun tools/scaffold.ts pack <id> --kind <kind>` ([content packs](content-packs.md)).
+
 ## Extending the queue
 
 Producers are registered in `PRODUCERS` in `tools/task-lib.ts`. Each has a
@@ -358,5 +396,5 @@ Producers are registered in `PRODUCERS` in `tools/task-lib.ts`. Each has a
 reads files through `InputReader`, which records each file as an input. A new
 producer is appended to `PRODUCERS` (existing entries are never reordered),
 adds its type to the schema enum and adds a section here with the same anchor,
-as `implement-op` did. Scaffolds are appended to `SCAFFOLDS` in
-`tools/scaffold.ts` (`record`, `golden`, `op`).
+as `implement-op` and `pack-file` did. Scaffolds are appended to `SCAFFOLDS` in
+`tools/scaffold.ts` (`record`, `golden`, `op`, `pack`, `pack-file`).
