@@ -76,9 +76,11 @@ call the runner instead of repeating commands.
 
 ```bash
 bun tools/verify.ts                  # everything except installs (~1 min with the browser suite)
-bun tools/verify.ts docs engines     # only some groups: python, docs, engines, types, generated, browser, install
+bun tools/verify.ts docs engines     # only some groups: python, docs, engines, types, lint, generated, browser, install
 bun tools/verify.ts quick            # python + engines + types, what setup runs
+bun tools/verify.ts lint             # Biome lint (TypeScript) and gofmt; format is configured but not enforced yet
 bun tools/verify.ts --list           # show the groups and their commands
+bun tools/verify.ts --install-hook   # opt-in git pre-commit hook running docs types lint (--uninstall-hook removes it)
 bun tools/status.ts                  # one-screen status: coverage, work queue, backlog, packs, mirrors
 ```
 
