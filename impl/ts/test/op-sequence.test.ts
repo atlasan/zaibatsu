@@ -106,7 +106,7 @@ test("op sequence: construction rejects unexecutable nodes",()=>{
     [{op:"sequence"},`composer "sequence" needs a non-empty steps list of effect nodes`],
     [{op:"sequence",params:{steps:[]}},`composer "sequence" needs a non-empty steps list of effect nodes`],
     [{op:"sequence",params:{steps:[{op:"area-attack"}],extra:1}},`composer "sequence" has no param "extra"`],
-    [step({op:"discard-per-controlled-pawn"}),`composer "sequence" step op "discard-per-controlled-pawn" suspends (batch); composer steps must never suspend`],
+    [step({op:"discard-per-controlled-pawn"}),`composer "sequence" step op "discard-per-controlled-pawn" suspends (batch); a composer step may suspend only through an effect choice`],
     [step({op:"area-attack",trigger:"inCybernet"}),`composer "sequence" step op "area-attack" must not carry a trigger`],
     [step({kind:"area-attack"}),`composer "sequence" steps: effect node: unknown field "kind"`],
     [step(step({op:"gain-bonus-all-players",params:{amount:1}})),`op "gain-bonus-all-players" is policed by the whole-block validator`],
@@ -125,7 +125,7 @@ test("op sequence: direct dispatch fails closed on an unexecutable node",()=>{
   // Mirrors TestOpSequenceDirectDispatchFailsClosed: the runtime adapter rejects what construction would.
   const gd=nodeData(),s=construct(gd);
   expect(()=>applyBlockEffect(s,gd,{q:0,r:0},{op:"no-such-op"})).toThrow(`unsupported effect op "no-such-op"`);
-  expect(()=>applyBlockEffect(s,gd,{q:0,r:0},{op:"sequence",params:{steps:[{op:"attack-pawn",params:{amount:1,scope:"adjacent-blocks",optional:true}}]}})).toThrow(`composer "sequence" step op "attack-pawn" suspends (pending-choice); composer steps must never suspend`);
+  expect(()=>applyBlockEffect(s,gd,{q:0,r:0},{op:"sequence",params:{steps:[{op:"attack-pawn",params:{amount:1,scope:"adjacent-blocks",optional:true}}]}})).toThrow(`composer "sequence" step op "attack-pawn" suspends (pending-choice); a composer step may suspend only through an effect choice`);
   expect(()=>nodeEffect("block",{op:"sequence",params:{steps:[{op:"area-attack"}]}})).not.toThrow();
   expect(nodeEffect("block",{op:"area-attack",params:{amount:2,text:"two skulls"}}).effect).toEqual({block:{kind:"area-attack",amount:2,text:"two skulls"},node:{op:"area-attack",params:{amount:2,text:"two skulls"}}});
   expect(nodeEffect("card",{op:"gain-bonus",trigger:"end-turn",params:{amount:3}}).effect).toEqual({card:{kind:"gain-bonus",amount:3,trigger:"end-turn"},node:{op:"gain-bonus",trigger:"end-turn",params:{amount:3}}});

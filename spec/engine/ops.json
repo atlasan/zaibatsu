@@ -364,7 +364,7 @@
       "id": "choice",
       "class": "composer",
       "status": "implemented",
-      "summary": "Ask the context actor (a block's controller in its underControl slot, or the playing player of a card) to pick one of the `options` effect nodes: open a PendingChoice of kind effect-choice whose effectId is the node address `<surface>:<recordId>:<trigger>#<json-pointer>`, re-resolved from GameData when answered. Responses are `option:<index>` for every option whose `when` holds and that resolves without error in a dry run on a cloned state; the choice cannot be declined, and with no option offered the node resolves to nothing. The chosen option resolves in the same context on the state the opening left. Options must never suspend.",
+      "summary": "Ask the context actor (a block's controller in its underControl slot, or the playing player of a card, or each actor a card's for-each selects) to pick one of the `options` effect nodes: open a PendingChoice of kind effect-choice whose effectId is the node address `<surface>:<recordId>:<trigger>#<json-pointer>`, re-resolved from GameData when answered. Responses are `option:<index>` for every option whose `when` holds and that resolves without error in a dry run on a cloned state; the choice cannot be declined, and with no option offered the node resolves to nothing. The chosen option resolves in the same context on the state the opening left. An option may itself open an effect choice; what remains of the enclosing resolutions waits on the effect continuation stack (T-DATA-024).",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -389,7 +389,7 @@
         "search": null
       },
       "demand": false,
-      "actorScoped": false,
+      "actorScoped": true,
       "suspends": "pending-choice",
       "resolution": "pending-effect-choice",
       "choice": "effect-choice",
@@ -1356,7 +1356,7 @@
       "id": "for-each",
       "class": "composer",
       "status": "implemented",
-      "summary": "Resolve the `steps` effect nodes once per actor the node `target` selects (each-player: every player in s.Players order; each-controlled-pawn: every player in s.Players order, once per pawn they control), rebinding only the actor. Steps must be actor-scoped and never suspend. Atomic: the actors, every step `when` and the summed step demand are read before anything changes, and a reserve shortfall rejects the whole effect; the resolution lists each non-nil step resolution in iteration order.",
+      "summary": "Resolve the `steps` effect nodes once per actor the node `target` selects (each-player: every player in s.Players order; each-controlled-pawn: every player in s.Players order, once per pawn they control), rebinding only the actor. Steps must be actor-scoped; a step may suspend only on an effect choice (on a card), and the remaining planned iterations then wait on the effect continuation stack (T-DATA-024). Atomic planning: the actors, every step `when` and the summed step demand are read before anything changes, and a reserve shortfall rejects the whole effect; the resolution lists each non-nil step resolution in iteration order.",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -1724,7 +1724,7 @@
       "id": "optional",
       "class": "composer",
       "status": "implemented",
-      "summary": "Let the context actor (a block's controller in its underControl slot, or the playing player of a card) resolve one of the `options` effect nodes or decline: open a PendingChoice of kind effect-choice addressed by the node, as `choice` does. Responses are `skip` and `option:<index>` for every option whose `when` holds and that resolves without error in a dry run on a cloned state; with no option offered the node resolves to nothing. Options must never suspend.",
+      "summary": "Let the context actor (a block's controller in its underControl slot, or the playing player of a card, or each actor a card's for-each selects) resolve one of the `options` effect nodes or decline: open a PendingChoice of kind effect-choice addressed by the node, as `choice` does. Responses are `skip` and `option:<index>` for every option whose `when` holds and that resolves without error in a dry run on a cloned state; with no option offered the node resolves to nothing. An option may itself open an effect choice; what remains of the enclosing resolutions waits on the effect continuation stack (T-DATA-024).",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -1749,7 +1749,7 @@
         "search": null
       },
       "demand": false,
-      "actorScoped": false,
+      "actorScoped": true,
       "suspends": "pending-choice",
       "resolution": "pending-effect-choice",
       "choice": "effect-choice",
@@ -2768,7 +2768,7 @@
       "id": "sequence",
       "class": "composer",
       "status": "implemented",
-      "summary": "Resolve the `steps` effect nodes in order on the same surface and context, stopping at the first error; the resolution lists each non-nil step resolution. Steps must never suspend.",
+      "summary": "Resolve the `steps` effect nodes in order on the same surface and context, stopping at the first error; the resolution lists each non-nil step resolution. A step may suspend only on an effect choice: the remaining steps then wait on the effect continuation stack and resolve once it is answered (T-DATA-024).",
       "params": {
         "type": "object",
         "additionalProperties": false,

@@ -6,8 +6,10 @@ import {resolveBlockDetach} from "./block-detach.ts";
 export {cybernetControlMarkerCount} from "./block-hand-discards.ts";
 import {resolveBlockAttack} from "./block-attacks.ts";
 import {resolveEffectChoice} from "./effect-choice.ts";
+import {resumeEffectContinuations} from "./effect-continuation.ts";
 export {blockAttackResponses} from "./block-attacks.ts";
 export {effectChoiceResponses} from "./effect-choice.ts";
+export {resumeEffectContinuations} from "./effect-continuation.ts";
 import {validateAbilityTurn,permittedAbilityTurn,permittedAttackAssignment} from "./ability-turns.ts";
 import {validatePawnPhaseEffects} from "./pawn-phase-effects.ts";
 export {pawnTheftResponses} from "./pawn-phase-effects.ts";
@@ -617,7 +619,7 @@ export function cloneGameState(s: GameState): GameState {
   cybernet.blocks = structuredClone(s.cybernet.blocks);
   cybernet.pawns = structuredClone(s.cybernet.pawns);
   cybernet.bonusIcons = structuredClone(s.cybernet.bonusIcons);
-  return { ...s, pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices),pendingBlockDiscards:structuredClone(s.pendingBlockDiscards),controlCardMarkers:structuredClone(s.controlCardMarkers),nativeUseMarkers:structuredClone(s.nativeUseMarkers),unresolvedUseCards:structuredClone(s.unresolvedUseCards),attachmentSerial:s.attachmentSerial,outOfGame:s.outOfGame?[...s.outOfGame]:undefined, decisionSerial:s.decisionSerial, pendingEliminations:structuredClone(s.pendingEliminations), reserve: s.reserve ? [...s.reserve] : undefined, pendingEffects: structuredClone(s.pendingEffects), pendingChoice: structuredClone(s.pendingChoice), controlCards: structuredClone(s.controlCards), players: structuredClone(s.players), deck: [...s.deck], discard: [...s.discard], playedCardOwners:s.playedCardOwners?[...s.playedCardOwners]:undefined,playedCards: [...s.playedCards ?? []], blockPile: [...s.blockPile], eliminated: [...s.eliminated], threats: structuredClone(s.threats), threatPile: s.threatPile ? [...s.threatPile] : undefined, clearedEvents: s.clearedEvents ? [...s.clearedEvents] : undefined, pendingAttack: structuredClone(s.pendingAttack), pendingThreats: structuredClone(s.pendingThreats), cybernet, rng: s.rng.clone() };
+  return { ...s, pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices),pendingBlockDiscards:structuredClone(s.pendingBlockDiscards),controlCardMarkers:structuredClone(s.controlCardMarkers),nativeUseMarkers:structuredClone(s.nativeUseMarkers),unresolvedUseCards:structuredClone(s.unresolvedUseCards),attachmentSerial:s.attachmentSerial,outOfGame:s.outOfGame?[...s.outOfGame]:undefined, decisionSerial:s.decisionSerial, pendingEliminations:structuredClone(s.pendingEliminations), reserve: s.reserve ? [...s.reserve] : undefined, pendingEffects: structuredClone(s.pendingEffects), pendingChoice: structuredClone(s.pendingChoice), effectContinuations: structuredClone(s.effectContinuations), controlCards: structuredClone(s.controlCards), players: structuredClone(s.players), deck: [...s.deck], discard: [...s.discard], playedCardOwners:s.playedCardOwners?[...s.playedCardOwners]:undefined,playedCards: [...s.playedCards ?? []], blockPile: [...s.blockPile], eliminated: [...s.eliminated], threats: structuredClone(s.threats), threatPile: s.threatPile ? [...s.threatPile] : undefined, clearedEvents: s.clearedEvents ? [...s.clearedEvents] : undefined, pendingAttack: structuredClone(s.pendingAttack), pendingThreats: structuredClone(s.pendingThreats), cybernet, rng: s.rng.clone() };
 }
 
 /** Remove fields created by a rejected resolution as well as restoring existing ones. */
@@ -685,7 +687,7 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       if(answered) resolveOpChoice(s,gd,answered.op,a,effects); // a registry op's choice (T-DATA-018), ahead of the legacy chain
       else if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
-      else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
+      else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumeEffectContinuations(s,gd,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-sacrifice") resolveBlockSacrifice(s,gd,a,effects);
       else if(choice.kind==="block-discard") resolveBlockDiscard(s,gd,a,effects);
       else if (choice.kind==="move-path") resolveMovementChoice(s,gd,a,effects);

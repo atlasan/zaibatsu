@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isObject, schemaErrors, type Json, type Schema } from "./schema-lib.ts";
 import { expandBehaviourEntry, parseBehaviours, type Behaviour, type BehaviourLibrary, type BehaviourSurface } from "../impl/ts/src/data/behaviours.ts";
-import { materializeAllModes, packFiles, readPackData, readPackRegistry, type PackData, type PackRegistry } from "./pack-lib.ts";
+import { packFiles, readPackData, readPackRegistry, type PackData, type PackRegistry } from "./pack-lib.ts";
 
 export const OPS_CATALOG_PATH = "spec/engine/ops.json";
 export const OPS_CATALOG_SCHEMA_PATH = "spec/schema/ops-catalog.schema.json";
@@ -345,12 +345,15 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
     for (const path of zeroValuePaths(whenParams, "when.params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
     for (const error of schemaErrors(whenParams, predicate.params)) errors.push(`${where} op ${id} when ${predicate.id} params: ${error}`);
   }
-  if (parent && op.suspends !== "never") errors.push(`${where} composer ${parent.id} step op ${id} suspends (${op.suspends}); composer steps must never suspend`);
+  // A composer step may suspend only through an effect choice, whose remainder the effect continuation stack resumes (T-DATA-024).
+  if (parent && op.suspends !== "never" && op.choice !== "effect-choice") errors.push(`${where} composer ${parent.id} step op ${id} suspends (${op.suspends}); a composer step may suspend only through an effect choice`);
   if (parent && parent.selectors?.length && !op.actorScoped) errors.push(`${where} composer ${parent.id} step op ${id} is not actor-scoped; its steps run once per selected actor`);
   if (parent && node.trigger !== undefined) errors.push(`${where} composer ${parent.id} step op ${id} must not carry a trigger`);
   if (!parent && surface === "block" && node.trigger !== undefined) errors.push(`${where} block slot effect node op ${id} must not carry a trigger`);
   // An effect choice (T-DATA-014) asks the source block's controller, whom only the underControl slot guarantees.
   if (op.class === "composer" && op.suspends === "pending-choice" && surface === "block" && trigger !== "underControl") errors.push(`${where} composer ${id} asks the source block's controller, so it belongs in the underControl slot`);
+  // Under a for-each it would ask each selected actor instead (T-DATA-024).
+  if (op.choice === "effect-choice" && surface === "block" && parent?.selectors?.length) errors.push(`${where} composer ${id} under ${parent.id} would ask each selected actor, but a block effect choice asks the source block's controller`);
   for (const path of zeroValuePaths(params, "params")) errors.push(`${where} op ${id} ${path} is 0, false or "", which the Go mirror reads as absent (T-DATA-016)`);
   for (const error of schemaErrors(params, op.params)) errors.push(`${where} does not match op ${id} params: ${error}`);
   if (record !== undefined && !op.data.includes(record)) errors.push(`${where} uses op ${id}, whose data list omits ${record}`);
@@ -565,7 +568,7 @@ export function checkOpsCatalog(read: FileReader, registry: PackRegistry = readP
       for (const name of op.nodeParams ?? []) if (!isObject(properties[name]) || properties[name].type !== "array") fail(`${where} node param ${name} must be an array property of its params`);
     } else if (op.nodeParams?.length) fail(`${where} is a primitive and cannot declare nodeParams`);
     // A composer suspends only by opening an effect choice (T-DATA-014): a PendingChoice of kind effect-choice
-    // whose resolution is pending-effect-choice. Its children never suspend (no continuation stack yet, T-DATA-024).
+    // whose resolution is pending-effect-choice. A child may suspend only through an effect choice (T-DATA-024).
     if (op.class === "composer" && op.suspends === "batch") fail(`${where} is a composer and can suspend only through an effect choice (pending-choice)`);
     if (op.class === "composer" && op.suspends === "pending-choice" && (op.choice !== "effect-choice" || op.resolution !== "pending-effect-choice")) fail(`${where} is a suspending composer, so its choice must be effect-choice and its resolution pending-effect-choice`);
     // Only a composer that iterates (for-each, T-DATA-013) takes a node target selector.
@@ -635,10 +638,6 @@ export function checkOpsCatalog(read: FileReader, registry: PackRegistry = readP
   // Every block effect in spec/data is typed (the engines reject string-form ids outside the
   // provisional-v1 fixture, T-DATA-009), bound on its slot and matches its op's params.
   const bindings = new Map(catalog.bindings.map((binding) => [bindingKey(binding), binding]));
-  // Block underControl nodes that suspend and card effects on on-icebreak: both engines reject the pair (T-DATA-014)
-  // within one GameData, so the pair is checked per composed play set once every block and card is read.
-  const suspendingUnderControl: Array<{ pack: string; where: string; op: CatalogOp }> = [];
-  const onIcebreak: Array<{ pack: string; card: string }> = [];
   for (const record of dataRecords(registry, data, "blocks")) {
     const block = record.tree;
     const effects = isObject(block.effects) ? block.effects : {};
@@ -651,7 +650,6 @@ export function checkOpsCatalog(read: FileReader, registry: PackRegistry = readP
       if (!isObject(effect)) continue;
       if ("op" in effect) {
         const op = ops.get(String(effect.op));
-        if (op && op.suspends !== "never" && trigger === "underControl") suspendingUnderControl.push({ pack: record.pack, where, op });
         for (const error of nodeErrors({ read, catalog, ops, surface: "block", trigger, record: record.dataId, where }, effect)) fail(error);
         continue;
       }
@@ -671,22 +669,17 @@ export function checkOpsCatalog(read: FileReader, registry: PackRegistry = readP
   const cardSurface = surfaces.get("card");
   for (const record of cardSurface ? dataRecords(registry, data, "cards") : []) {
     const card = record.tree;
-    // Each effect's trigger, and the suspending node ops: a suspending node (an effect choice, T-DATA-014) must be
-    // its trigger's last effect, as both engines enforce (no continuation stack yet, T-DATA-024).
-    const triggers: Array<string | undefined> = [];
-    const suspending: Array<{ index: number; where: string; op: CatalogOp; trigger: string | undefined }> = [];
+    // A suspending node (an effect choice, T-DATA-014) may precede other effects for its trigger, and a block
+    // underControl effect choice may coexist with on-icebreak card effects: the effect continuation stack defers
+    // what follows (T-DATA-024).
     for (const [index, authored] of (Array.isArray(card.effects) ? card.effects : []).entries()) {
       const where = `${record.label} card ${String(card.id)} effect ${index}`;
       const site = useSite(libraryOf(record.pack), authored, "card", where);
       for (const error of site.errors) fail(error);
       const effect = site.effect;
       if (!isObject(effect)) continue;
-      triggers[index] = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
-      if (triggers[index] === "on-icebreak") onIcebreak.push({ pack: record.pack, card: String(card.id) });
       if ("op" in effect) {
         const trigger = typeof effect.trigger === "string" ? effect.trigger : cardSurface!.defaultTrigger;
-        const op = ops.get(String(effect.op));
-        if (op && op.suspends !== "never") suspending.push({ index, where, op, trigger });
         for (const error of nodeErrors({ read, catalog, ops, surface: "card", trigger, record: record.dataId, where }, effect)) fail(error);
         continue;
       }
@@ -700,26 +693,6 @@ export function checkOpsCatalog(read: FileReader, registry: PackRegistry = readP
       const { kind: _kind, ...params } = effect;
       for (const error of schemaErrors(params, op.params)) fail(`${where} does not match op ${op.id} params: ${error}`);
       if (omits(record, op)) fail(`${where} uses op ${op.id}, whose data list omits ${String(record.dataId)}`);
-    }
-    for (const { index, where, op, trigger } of suspending) {
-      if (triggers.slice(index + 1).includes(trigger)) fail(`${where} op ${op.id} suspends (${op.suspends}), so it must be the last effect for trigger ${String(trigger)} (no continuation stack yet, T-DATA-024)`);
-    }
-  }
-  // A successful Icebreak resolves the block's underControl effect before the card's on-icebreak effects, so a
-  // suspending underControl node cannot coexist with any on-icebreak card effect in one play set (no continuation
-  // stack yet, T-DATA-024). Every record of a play pack is in play, so membership is the record's pack; a mode that
-  // does not compose is reported by pack-lib's materialization phase.
-  if (suspendingUnderControl.length && onIcebreak.length) {
-    const reported = new Set<string>();
-    for (const { composition } of [...materializeAllModes(data, registry).modes.values()]) {
-      const playing = new Set(composition.playPacks);
-      const card = onIcebreak.find((entry) => playing.has(entry.pack));
-      if (!card) continue;
-      for (const { pack, where, op } of suspendingUnderControl) {
-        if (!playing.has(pack)) continue;
-        const message = `${where} op ${op.id} suspends (${op.suspends}), so no card may have an on-icebreak effect (card ${card.card} resolves one after it; no continuation stack yet, T-DATA-024)`;
-        if (!reported.has(message)) { reported.add(message); fail(message); }
-      }
     }
   }
 

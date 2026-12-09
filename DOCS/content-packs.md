@@ -392,8 +392,8 @@ pack as load root (`materializeAllModes`; a pack without modes is composed only
 to surface its patch errors). Packs are composed in registry-wide dependency
 order. Each message is reported once, however many modes reach it; a dangling
 reference names every mode that reaches it. While a mode does not compose, its
-play-set checks (source rules, references, executable-mode rules and ops-lib's
-icebreak constraint) are skipped; the composition error stands in for them.
+play-set checks (source rules, references and executable-mode rules) are
+skipped; the composition error stands in for them.
 
 - `spec/data/<id>/pack.json: mode <m> does not compose: <composition message>; …`
   (`pack does not compose: …` for a pack without modes). The message is reported
@@ -420,9 +420,9 @@ icebreak constraint) are skipped; the composition error stands in for them.
 ops-lib checks the effects of every declared `blocks`, `pawns` and `cards` file
 and every extend result. Labels are the file path, or
 `spec/data/<P>/pack.json patches[<k>]` for an extend result. Each `{use}` resolves
-in the behaviour library of the record's pack closure. The "suspending
-underControl node vs any on-icebreak card" constraint is checked per composed
-play set, because the engines reject the pair per `GameData`. `behaviourErrors`
+in the behaviour library of the record's pack closure. (The former "suspending
+underControl node vs any on-icebreak card" play-set constraint was lifted with
+the continuation stack, T-DATA-024.) `behaviourErrors`
 checks every pack's behaviours file under its own path.
 
 ### Validation manifest and recipe targets (validate-spec)
@@ -510,11 +510,13 @@ engine, loader or tool change. It was built with these commands and edits only:
    `action-cards.json`: card `neon-heist-payday` (Icebreaker, movement 1),
    whose only effect is `{"use": "neon-heist-payout", "with": {"amount": 2}}`.
    `gain-bonus` is an implemented card op. The card is homebrew, so the official
-   op catalog does not list it (ADR-0028 decision 14). The effect deliberately
-   avoids `on-icebreak`: until the continuation stack lands (T-DATA-024), an
-   `on-icebreak` card effect cannot share a play set with a block whose
-   `underControl` node suspends, so a demo card on that trigger would block a
-   future suspending node on any Speedrunners block.
+   op catalog does not list it (ADR-0028 decision 14). The effect was authored
+   on `on-play` because, before the continuation stack (T-DATA-024), an
+   `on-icebreak` card effect could not share a play set with a block whose
+   `underControl` node suspends. That restriction is lifted: a successful
+   Icebreak now defers the card's `on-icebreak` effects behind such a node's
+   choice. The card keeps `on-play`, so the pack and its generated outputs are
+   unchanged; moving it to `on-icebreak` is now a one-key data change.
 6. `bun tools/validate-spec.ts && bun tools/build-knowledge.ts && bun
    tools/work-queue.ts`, then `bun tools/packs.ts check`.
 

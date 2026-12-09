@@ -219,10 +219,8 @@ func TestOpChoiceConstructionRejectsUnexecutableNodes(t *testing.T) {
 	pawn := `{"op":"place-pawn","params":{"target":"cracker"}}`
 	choice := func(options string) string { return `{"op":"choice","params":{"options":[` + options + `]}}` }
 	blockCases := []struct{ effect, want string }{
-		{choice(`{"op":"optional","params":{"options":[` + pawn + `]}}`), `block server-farm underControl: composer "choice" step op "optional" suspends (pending-choice); composer steps must never suspend`},
-		{choice(`{"op":"attack-pawn","params":{"amount":1,"scope":"adjacent-blocks","optional":true}}`), `composer "choice" step op "attack-pawn" suspends (pending-choice); composer steps must never suspend`},
-		{`{"op":"sequence","params":{"steps":[` + choice(pawn) + `]}}`, `composer "sequence" step op "choice" suspends (pending-choice); composer steps must never suspend`},
-		{`{"op":"for-each","target":"each-player","params":{"steps":[` + choice(pawn) + `]}}`, `composer "for-each" step op "choice" suspends (pending-choice); composer steps must never suspend`},
+		{choice(`{"op":"attack-pawn","params":{"amount":1,"scope":"adjacent-blocks","optional":true}}`), `block server-farm underControl: composer "choice" step op "attack-pawn" suspends (pending-choice); a composer step may suspend only through an effect choice`},
+		{`{"op":"for-each","target":"each-player","params":{"steps":[` + choice(pawn) + `]}}`, `block server-farm underControl: composer "choice" under "for-each" would ask each selected actor, but a block effect choice asks the source block's controller`},
 		{`{"op":"choice"}`, `composer "choice" needs a non-empty options list of effect nodes`},
 		{`{"op":"optional","params":{"options":[]}}`, `composer "optional" needs a non-empty options list of effect nodes`},
 		{`{"op":"choice","params":{"options":[` + pawn + `],"steps":[` + pawn + `]}}`, `composer "choice" has no param "steps"`},
@@ -239,27 +237,27 @@ func TestOpChoiceConstructionRejectsUnexecutableNodes(t *testing.T) {
 	if got := sequenceConstructionError(sequenceNodeData(t, choice(pawn))); got != `block server-farm inCybernet: composer "choice" asks the source block's controller, so it belongs in the underControl slot` {
 		t.Errorf("inCybernet choice: %q", got)
 	}
-	// A suspending card effect must be its trigger's last effect.
+	// An effect choice may nest in another composer, precede other effects for its card trigger and coexist
+	// with card on-icebreak effects: the effect continuation stack defers what follows (T-DATA-024).
 	gain := `{"kind":"gain-bonus","amount":1}`
-	if got := sequenceConstructionError(choiceNodeData(t, choiceBlockNode, optionalCardNode, gain)); got != `card move-1: effect op "optional" suspends (pending-choice), so it must be the last effect for trigger "on-play" (no continuation stack yet, T-DATA-024)` {
-		t.Errorf("optional before another on-play effect: %q", got)
-	}
-	for _, effects := range [][]string{{gain, optionalCardNode}, {optionalCardNode, `{"kind":"gain-bonus","amount":1,"trigger":"end-turn"}`}} {
-		if got := sequenceConstructionError(choiceNodeData(t, choiceBlockNode, effects...)); got != "ok" {
-			t.Errorf("%v: %q", effects, got)
-		}
-	}
-	// A successful Icebreak resolves the block's underControl effect before the card's on-icebreak effects.
 	icebreak := `{"op":"gain-bonus","trigger":"on-icebreak"}`
-	if got := sequenceConstructionError(choiceNodeData(t, choiceBlockNode, icebreak)); got != `block server-farm underControl: effect op "choice" suspends (pending-choice), so no card may have an on-icebreak effect (card move-1 resolves one after it; no continuation stack yet, T-DATA-024)` {
-		t.Errorf("underControl choice with an on-icebreak card effect: %q", got)
-	}
-	if got := sequenceConstructionError(choiceNodeData(t, `{"op":"place-pawn","params":{"target":"cracker"}}`, icebreak)); got != "ok" {
-		t.Errorf("non-suspending underControl node with an on-icebreak card effect: %q", got)
-	}
-	untriggered := `{"op":"choice","params":{"options":[{"op":"gain-bonus"}]}}`
-	if got := sequenceConstructionError(choiceNodeData(t, choiceBlockNode, untriggered, gain)); got != `card move-1: effect op "choice" suspends (pending-choice), so it must be the last effect for trigger "on-play" (no continuation stack yet, T-DATA-024)` {
-		t.Errorf("an absent card trigger is on-play: %q", got)
+	for _, c := range []struct {
+		underControl string
+		effects      []string
+	}{
+		{choice(`{"op":"optional","params":{"options":[` + pawn + `]}}`), []string{optionalCardNode}},
+		{`{"op":"sequence","params":{"steps":[` + choice(pawn) + `]}}`, []string{optionalCardNode}},
+		{choiceBlockNode, []string{optionalCardNode, gain}},
+		{choiceBlockNode, []string{gain, optionalCardNode}},
+		{choiceBlockNode, []string{optionalCardNode, `{"kind":"gain-bonus","amount":1,"trigger":"end-turn"}`}},
+		{choiceBlockNode, []string{`{"op":"choice","params":{"options":[{"op":"gain-bonus"}]}}`, gain}},
+		{choiceBlockNode, []string{`{"op":"for-each","target":"each-player","params":{"steps":[{"op":"optional","params":{"options":[{"op":"gain-bonus"}]}}]}}`}},
+		{choiceBlockNode, []string{icebreak}},
+		{pawn, []string{icebreak}},
+	} {
+		if got := sequenceConstructionError(choiceNodeData(t, c.underControl, c.effects...)); got != "ok" {
+			t.Errorf("%s with %v: %q", c.underControl, c.effects, got)
+		}
 	}
 }
 
@@ -337,12 +335,6 @@ func TestOpChoiceDirectDispatchFailsClosed(t *testing.T) {
 	}
 	if got := EffectChoiceResponses(s, gd); len(got) != 0 {
 		t.Errorf("responses with no effect choice pending: %+v", got)
-	}
-	// Unvalidated content (no construction) whose optional precedes another on-play effect: the callers'
-	// rollback undoes the opened choice.
-	unordered := choiceNodeData(t, choiceBlockNode, optionalCardNode, `{"kind":"gain-bonus","amount":1}`)
-	if _, err := ApplyCardEffectsForTrigger(s, unordered, "p1", sequenceCard, "on-play", nil); err == nil || err.Error() != `card move-1: effect op "optional" suspends (pending-choice), so it must be the last effect for trigger "on-play" (no continuation stack yet, T-DATA-024)` {
-		t.Errorf("unordered card effects: %v", err)
 	}
 }
 

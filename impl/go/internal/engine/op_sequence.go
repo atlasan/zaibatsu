@@ -5,8 +5,9 @@ import "fmt"
 // Effect op sequence (ADR-0027, T-DATA-011): a composer that resolves its `steps` child nodes in order
 // on the same surface and context (each step addressed by its own node address, T-DATA-014), stopping at the first error (the action's state rollback undoes
 // earlier steps). Its resolution lists the non-nil step resolutions; effectLeaves flattens them for
-// callers that emit caller events. Steps must never suspend (validateEffectNode; no continuation stack
-// yet, T-DATA-024). Catalog: spec/engine/ops.json (sequence). Mirror: impl/ts/src/engine/op-sequence.ts.
+// callers that emit caller events. A step may suspend only on an effect choice (composerStepError): the
+// sequence then stops and defers its remaining steps on the effect continuation stack, which resumes them
+// once the choice is answered (effect_continuation.go, T-DATA-024). Catalog: spec/engine/ops.json (sequence). Mirror: impl/ts/src/engine/op-sequence.ts.
 func init() {
 	registerOp(OpDef{
 		ID: "sequence", Status: OpImplemented,
@@ -23,21 +24,8 @@ func init() {
 				return nil, err
 			}
 			out := &EffectResolution{Kind: "sequence", Steps: []*EffectResolution{}}
-			for i, step := range steps {
-				if child := registeredOp(step.Op); child != nil {
-					if err := composerStepError(op, child); err != nil {
-						return nil, err
-					}
-				}
-				stepCtx := *ctx
-				stepCtx.Address = childNodeAddress(ctx.Address, "steps", i)
-				resolution, err := resolveEffectNode(&stepCtx, step)
-				if err != nil {
-					return nil, err
-				}
-				if resolution != nil {
-					out.Steps = append(out.Steps, resolution)
-				}
+			if err := resolveSequenceFrom(ctx, op, steps, 0, len(ctx.State.EffectContinuations), out); err != nil {
+				return nil, err
 			}
 			return out, nil
 		},

@@ -569,22 +569,26 @@ type GameState struct {
 	PendingPhase           string                  `json:"pendingPhase,omitempty"`
 	PendingEffects         []PendingEffect         `json:"pendingEffects,omitempty"`
 	PendingChoice          *PendingChoice          `json:"pendingChoice,omitempty"`
-	Players                []*Player               `json:"players"`
-	CurrentPlayer          int                     `json:"currentPlayer"`
-	Turn                   int                     `json:"turn"`
-	Phase                  Phase                   `json:"phase"`
-	Deck                   []string                `json:"deck"`
-	Discard                []string                `json:"discard"`
-	PlayedCards            []string                `json:"playedCards"`
-	PlayedCardOwners       []string                `json:"playedCardOwners,omitempty"`
-	ControlCards           []ControlCardState      `json:"controlCards,omitempty"`
-	Threats                []ThreatOnBoard         `json:"threats,omitempty"`
-	ThreatPile             []string                `json:"threatPile,omitempty"`
-	ClearedEvents          []string                `json:"clearedEvents,omitempty"`
-	PendingAttack          *PendingAttack          `json:"pendingAttack,omitempty"`
-	PendingThreats         *PendingThreatCombat    `json:"pendingThreats,omitempty"`
-	BlockPile              []string                `json:"blockPile"`
-	Cybernet               *Cybernet               `json:"cybernet"`
+	// EffectContinuations is the effect continuation stack (T-DATA-024), innermost frame last: the
+	// remainder of the effect resolutions an open effect choice suspended. Empty unless an effect choice
+	// opened inside a composer, a card trigger's effect list or a successful Icebreak.
+	EffectContinuations []EffectContinuation `json:"effectContinuations,omitempty"`
+	Players             []*Player            `json:"players"`
+	CurrentPlayer       int                  `json:"currentPlayer"`
+	Turn                int                  `json:"turn"`
+	Phase               Phase                `json:"phase"`
+	Deck                []string             `json:"deck"`
+	Discard             []string             `json:"discard"`
+	PlayedCards         []string             `json:"playedCards"`
+	PlayedCardOwners    []string             `json:"playedCardOwners,omitempty"`
+	ControlCards        []ControlCardState   `json:"controlCards,omitempty"`
+	Threats             []ThreatOnBoard      `json:"threats,omitempty"`
+	ThreatPile          []string             `json:"threatPile,omitempty"`
+	ClearedEvents       []string             `json:"clearedEvents,omitempty"`
+	PendingAttack       *PendingAttack       `json:"pendingAttack,omitempty"`
+	PendingThreats      *PendingThreatCombat `json:"pendingThreats,omitempty"`
+	BlockPile           []string             `json:"blockPile"`
+	Cybernet            *Cybernet            `json:"cybernet"`
 	// Eliminated holds pawn ids removed from the Cybernet. A Reboot re-enters one
 	// at the Central Core under the rebooting player's control.
 	Eliminated []string `json:"eliminated"`
@@ -632,6 +636,28 @@ type PendingMovement struct {
 	MovementKey   string         `json:"movementKey"`
 	Stealth       bool           `json:"stealth"`
 }
+
+// EffectContinuation is one frame of the effect continuation stack (T-DATA-024): what remains of an effect
+// resolution after a child suspended on an effect choice. Kind is "sequence" or "for-each" (Address is
+// the composer's node address) or "card-effects" (Address is "card:<cardId>:<trigger>#/effects", the
+// card's effect list for that trigger). Actor and Coord are the context the remainder resolves in. Next
+// is the next step index (sequence), the next position in the trigger's effect list (card-effects) or
+// the next entry of Iterations (for-each), which lists every iteration the for-each planned.
+type EffectContinuation struct {
+	Kind       string            `json:"kind"`
+	Address    string            `json:"address"`
+	Actor      string            `json:"actor"`
+	Coord      *Coord            `json:"coord,omitempty"`
+	Next       int               `json:"next"`
+	Iterations []EffectIteration `json:"iterations,omitempty"`
+}
+
+// EffectIteration is one planned for-each iteration: the actor it binds and the step index it resolves.
+type EffectIteration struct {
+	Actor string `json:"actor"`
+	Step  int    `json:"step"`
+}
+
 type PendingChoice struct {
 	ID        string           `json:"id"`
 	PlayerID  string           `json:"playerId"`

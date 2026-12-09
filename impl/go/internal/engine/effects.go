@@ -418,22 +418,8 @@ func applyCardEffect(s *domain.GameState, gd *domain.GameData, playerID, cardID,
 	return op.Resolve(ctx, OpEffect{Card: &effect})
 }
 
+// ApplyCardEffectsForTrigger resolves the card's effects for trigger in order. An effect that opens an
+// effect choice defers the trigger's later effects on the effect continuation stack (T-DATA-024).
 func ApplyCardEffectsForTrigger(s *domain.GameState, gd *domain.GameData, playerID, cardID, trigger string, coord *domain.Coord) ([]*EffectResolution, error) {
-	indices := cardEffectsForTrigger(gd, cardID, trigger)
-	out := make([]*EffectResolution, 0, len(indices))
-	for k, index := range indices {
-		effect := cardByID(gd, cardID).Effects[index]
-		resolution, err := applyCardEffect(s, gd, playerID, cardID, trigger, coord, index, effect)
-		if err != nil {
-			return nil, err
-		}
-		// An open effect choice must be the trigger's last effect (construction enforces it, T-DATA-014).
-		if resolution != nil && resolution.Kind == "pending-effect-choice" && k < len(indices)-1 {
-			return nil, fmt.Errorf("card %s: %w", cardID, suspendingCardEffectError(registeredOp(effect.Node.Op), trigger))
-		}
-		if resolution != nil {
-			out = append(out, resolution)
-		}
-	}
-	return out, nil
+	return applyCardEffectsFrom(s, gd, playerID, cardID, trigger, coord, 0)
 }

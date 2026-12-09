@@ -13,10 +13,13 @@ import (
 //   - each-controlled-pawn: every player in s.Players order, once per pawn they control (on the board
 //     or by a control card in their control zone; ControlledPawnCount).
 //
-// Steps must be actor-scoped primitives that never suspend (composerStepError). Resolution is atomic:
+// Steps must be actor-scoped (composerStepError); a step may suspend only on an effect choice, which asks
+// the iteration's actor (a card's for-each only: on a block an effect choice asks the controller). Planning is atomic:
 // the actors, every step's `when` and the reserve demand are all read from the state before anything
 // changes, the summed Demand of the steps that will run is checked with RequireBonusReserve, and only
-// then do the steps resolve, iteration by iteration. Its resolution lists the non-nil step resolutions
+// then do the steps resolve, iteration by iteration. When one suspends, the remaining planned iterations
+// are deferred on the effect continuation stack (T-DATA-024) and resolve, without re-planning, once the
+// choice is answered. Its resolution lists the non-nil step resolutions
 // in that order. Catalog: spec/engine/ops.json (for-each). Mirror: impl/ts/src/engine/op-for-each.ts.
 func init() {
 	registerOp(OpDef{
@@ -27,14 +30,6 @@ func init() {
 		Selectors:  []string{"each-controlled-pawn", "each-player"},
 		Resolve:    resolveForEach,
 	})
-}
-
-// forEachStep is one step resolution planned for one actor.
-type forEachStep struct {
-	actor   string
-	address string
-	op      *OpDef
-	effect  OpEffect
 }
 
 func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
@@ -50,7 +45,7 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 	if err != nil {
 		return nil, err
 	}
-	planned := []forEachStep{}
+	planned := []domain.EffectIteration{}
 	demand := 0
 	for _, actor := range actors {
 		iteration := *ctx
@@ -71,23 +66,15 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			if child.Demand != nil {
 				demand += child.Demand(ctx.State, effect)
 			}
-			planned = append(planned, forEachStep{actor: actor, address: childNodeAddress(ctx.Address, "steps", i), op: child, effect: effect})
+			planned = append(planned, domain.EffectIteration{Actor: actor, Step: i})
 		}
 	}
 	if err := RequireBonusReserve(ctx.State, demand); err != nil {
 		return nil, err
 	}
 	out := &EffectResolution{Kind: "for-each", Steps: []*EffectResolution{}}
-	for _, p := range planned {
-		iteration := *ctx
-		iteration.Actor, iteration.Address = p.actor, p.address
-		resolution, err := p.op.Resolve(&iteration, p.effect)
-		if err != nil {
-			return nil, err
-		}
-		if resolution != nil {
-			out.Steps = append(out.Steps, resolution)
-		}
+	if err := resolveForEachFrom(ctx, steps, planned, 0, len(ctx.State.EffectContinuations), out); err != nil {
+		return nil, err
 	}
 	return out, nil
 }

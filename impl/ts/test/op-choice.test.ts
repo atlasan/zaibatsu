@@ -121,10 +121,8 @@ test("op choice: construction rejects unexecutable nodes",()=>{
   expect(constructionError(choiceData())).toBe("ok");
   const choice=(...options:EffectNode[]):EffectNode=>({op:"choice",params:{options}});
   const cases:Array<[EffectNode,string]>=[
-    [choice({op:"optional",params:{options:[pawn]}}),`block server-farm underControl: composer "choice" step op "optional" suspends (pending-choice); composer steps must never suspend`],
-    [choice({op:"attack-pawn",params:{amount:1,scope:"adjacent-blocks",optional:true}}),`composer "choice" step op "attack-pawn" suspends (pending-choice); composer steps must never suspend`],
-    [{op:"sequence",params:{steps:[choice(pawn)]}},`composer "sequence" step op "choice" suspends (pending-choice); composer steps must never suspend`],
-    [{op:"for-each",target:"each-player",params:{steps:[choice(pawn)]}},`composer "for-each" step op "choice" suspends (pending-choice); composer steps must never suspend`],
+    [choice({op:"attack-pawn",params:{amount:1,scope:"adjacent-blocks",optional:true}}),`block server-farm underControl: composer "choice" step op "attack-pawn" suspends (pending-choice); a composer step may suspend only through an effect choice`],
+    [{op:"for-each",target:"each-player",params:{steps:[choice(pawn)]}},`block server-farm underControl: composer "choice" under "for-each" would ask each selected actor, but a block effect choice asks the source block's controller`],
     [{op:"choice"},`composer "choice" needs a non-empty options list of effect nodes`],
     [{op:"optional",params:{options:[]}},`composer "optional" needs a non-empty options list of effect nodes`],
     [{op:"choice",params:{options:[pawn],steps:[pawn]}},`composer "choice" has no param "steps"`],
@@ -135,15 +133,21 @@ test("op choice: construction rejects unexecutable nodes",()=>{
   for(const [effect,want] of cases)expect(constructionError(choiceData(effect))).toContain(want);
   // An effect choice asks the block's controller, so it belongs in the underControl slot.
   expect(constructionError(choiceData(choice(pawn),[optionalCardNode],true))).toBe(`block server-farm inCybernet: composer "choice" asks the source block's controller, so it belongs in the underControl slot`);
-  // A suspending card effect must be its trigger's last effect.
-  expect(constructionError(choiceData(choiceBlockNode,[optionalCardNode,gain]))).toBe(`card move-1: effect op "optional" suspends (pending-choice), so it must be the last effect for trigger "on-play" (no continuation stack yet, T-DATA-024)`);
-  for(const effects of [[gain,optionalCardNode],[optionalCardNode,{kind:"gain-bonus",amount:1,trigger:"end-turn"}]] as CardEffectEntry[][])expect(constructionError(choiceData(choiceBlockNode,effects))).toBe("ok");
-  // A successful Icebreak resolves the block's underControl effect before the card's on-icebreak effects.
+  // An effect choice may nest in another composer, precede other effects for its card trigger and coexist with card
+  // on-icebreak effects: the effect continuation stack defers what follows (T-DATA-024).
   const icebreak:CardEffectEntry={op:"gain-bonus",trigger:"on-icebreak"};
-  expect(constructionError(choiceData(choiceBlockNode,[icebreak]))).toBe(`block server-farm underControl: effect op "choice" suspends (pending-choice), so no card may have an on-icebreak effect (card move-1 resolves one after it; no continuation stack yet, T-DATA-024)`);
-  expect(constructionError(choiceData(pawn,[icebreak]))).toBe("ok");
-  // An absent card trigger is on-play.
-  expect(constructionError(choiceData(choiceBlockNode,[{op:"choice",params:{options:[{op:"gain-bonus"}]}},gain]))).toBe(`card move-1: effect op "choice" suspends (pending-choice), so it must be the last effect for trigger "on-play" (no continuation stack yet, T-DATA-024)`);
+  const allowed:Array<[EffectNode,CardEffectEntry[]]>=[
+    [choice({op:"optional",params:{options:[pawn]}}),[optionalCardNode]],
+    [{op:"sequence",params:{steps:[choice(pawn)]}},[optionalCardNode]],
+    [choiceBlockNode,[optionalCardNode,gain]],
+    [choiceBlockNode,[gain,optionalCardNode]],
+    [choiceBlockNode,[optionalCardNode,{kind:"gain-bonus",amount:1,trigger:"end-turn"}]],
+    [choiceBlockNode,[{op:"choice",params:{options:[{op:"gain-bonus"}]}},gain]],
+    [choiceBlockNode,[{op:"for-each",target:"each-player",params:{steps:[{op:"optional",params:{options:[{op:"gain-bonus"}]}}]}}]],
+    [choiceBlockNode,[icebreak]],
+    [pawn,[icebreak]],
+  ];
+  for(const [underControl,effects] of allowed)expect(constructionError(choiceData(underControl,effects))).toBe("ok");
 });
 
 test("op choice: offers only resolvable options",()=>{
@@ -181,10 +185,6 @@ test("op choice: direct dispatch fails closed",()=>{
   expect(thrown(()=>op.resolve({state:s,data:gd,surface:"card",trigger:"",sourceId:"",actor:"p1",events:[]},{node:optionalCardNode as EffectNode}))).toBe(`composer "optional" needs an addressable effect node (a block slot or card effect)`);
   expect(thrown(()=>op.resolve({state:s,data:gd,surface:"card",trigger:"",sourceId:"",actor:"",events:[]},{card:{kind:"gain-bonus"}}))).toBe(`composer "optional" resolves only an effect node`);
   expect(effectChoiceResponses(s,gd)).toEqual([]);
-  // Unvalidated content (no construction) whose optional precedes another on-play effect: the callers' rollback
-  // undoes the opened choice.
-  const unordered=choiceData(choiceBlockNode,[optionalCardNode,gain]);
-  expect(thrown(()=>applyCardEffectsForTrigger(s,unordered,"p1",NODE_CARD,"on-play"))).toBe(`card move-1: effect op "optional" suspends (pending-choice), so it must be the last effect for trigger "on-play" (no continuation stack yet, T-DATA-024)`);
 });
 
 test("effect node address: resolves from game data",()=>{
