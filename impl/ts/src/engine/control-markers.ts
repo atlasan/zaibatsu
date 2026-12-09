@@ -26,9 +26,9 @@ export function gainPawnControl(s: GameState, gd: GameData, pawnId: string, owne
   const effect=pawnById(gd,pawnId)?.controlMarkerEffect;
   const cards=(s.controlCards??[]).filter(c=>c.subject.kind==="pawn" && c.subject.id===pawnId);
   const marked=(s.controlCardMarkers??[]).filter(m=>cards.some(c=>c.cardId===m.cardId));
-  if(marked.length>1) throw new Error("duplicate control-card marker allocation");
   const op=effect && boundOp("control-marker",effect.kind);
   if(effect && (!op || effect.amount!==1)) throw new Error("unsupported control-marker effect");
+  if(marked.length>1) throw new Error("duplicate control-card marker allocation");
   if(effect && cards.length!==1) throw new Error("control-marker effect requires one physical control card");
   if(effect && cards[0]!.ownerId===ownerId) return; // zone synchronization never repeats the instruction
   if(marked.some(m=>m.playerId===ownerId)) throw new Error("reacquiring a common card with your own marker needs a source ruling");

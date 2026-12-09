@@ -88,7 +88,7 @@ const ROWS:readonly Row[]=[
   ["block","place-block-bonus","inCybernet",true,"","block-bonus","block bonus requires placement of one counter and collection on control",false],
   ["block","place-block-bonus","underControl",true,"","block-bonus","block bonus requires placement of one counter and collection on control",false],
   ["block","place-block-bonus","",true,"","block-bonus","no block counter placement effect",false],
-  // Known message divergence (T-DATA-016): Go reports its second guard, TS its combined first guard; both end "matching physical pawn/card".
+  // Guard messages are shared (T-DATA-016): both mirrors end "matching physical pawn/card".
   ["block","place-controlled-pawn","inCybernet",true,"","place-pawn","matching physical pawn/card",false],
   ["block","place-controlled-pawn","underControl",true,"","place-pawn","matching physical pawn/card",false],
   ["block","place-controlled-pawn","",true,"","place-pawn","matching physical pawn/card",false],

@@ -21,5 +21,5 @@ export function grantBonusCounters(s:GameState,playerId:string,amount:number):vo
  const player=s.players.find(p=>p.id===playerId);if(!player)throw new Error("unknown bonus-counter recipient");requireBonusReserve(s,amount);player.bonusCounters+=amount;
 }
 export function validateGlobalBonusEffect(block:Block,strict=false):void {
- for(const trigger of ["inCybernet","underControl"] as const) {const e=block.effects?.[trigger];if(!e || typeof e==="string" || e.kind!=="gain-bonus-all-players")continue;if(trigger!=="inCybernet" || !Number.isInteger(e.amount) || e.amount!<1 || e.target!==undefined || e.minimumControlledPawns!==undefined)throw new Error("unsupported all-player bonus award descriptor");if(strict)throw new Error("global bonus reserve shortfall policy remains unresolved in official content");}
+ for(const trigger of ["inCybernet","underControl"] as const) {const e=block.effects?.[trigger];if(!e || typeof e==="string" || e.kind!=="gain-bonus-all-players")continue;if(trigger!=="inCybernet" || !Number.isInteger(e.amount) || e.amount!<1 || !!e.target || e.minimumControlledPawns!==undefined)throw new Error("unsupported all-player bonus award descriptor");if(strict)throw new Error("global bonus reserve shortfall policy remains unresolved in official content");}
 }

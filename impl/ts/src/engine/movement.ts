@@ -288,8 +288,8 @@ export function canEndOn(
     : undefined;
 }
 
-/** The first space at coord that movingPawnId could end on, or undefined. */
-function firstOpenSpace(
+/** The first space (in block order) at coord that movingPawnId could end on, or undefined (SR-PAWN-011). */
+export function firstOpenSpace(
   gd: GameData,
   cy: Cybernet,
   coord: Coord,

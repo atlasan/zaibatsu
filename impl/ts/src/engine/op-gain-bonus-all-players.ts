@@ -6,13 +6,13 @@ import {grantBonusCounters,requireBonusReserve} from "./bonus-pool.ts";
 export const op=defineOp({
   id:"gain-bonus-all-players",status:"implemented",class:"primitive",suspends:"never",params:["amount","text"],
   bindings:[{surface:"block",kind:"gain-bonus-all-players",triggers:["inCybernet"]}],
-  // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist (TS presence semantics kept; T-DATA-016).
-  eligible:({effect})=>Number.isInteger(effect.amount) && effect.amount!>=1 && effect.target===undefined,
+  // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist (an empty target reads as absent in both mirrors; T-DATA-016).
+  eligible:({effect})=>Number.isInteger(effect.amount) && effect.amount!>=1 && !effect.target,
   // T-DATA-006: every player takes amount counters (moved from bonusPlacementError).
   demand:(s,e)=>s.players.length*e.block!.amount!,
   resolve:(ctx,e)=>{
     const s=ctx.state,effect=e.block!;
-    if(!Number.isInteger(effect.amount) || effect.amount!<1 || effect.target!==undefined)throw new Error("unsupported all-player bonus award descriptor");
+    if(!Number.isInteger(effect.amount) || effect.amount!<1 || !!effect.target)throw new Error("unsupported all-player bonus award descriptor");
     requireBonusReserve(s,s.players.length*effect.amount!);for(const p of s.players)grantBonusCounters(s,p.id,effect.amount!);return {kind:"gain-bonus-all-players",playerIds:s.players.map(p=>p.id),amount:effect.amount!};
   },
 });

@@ -7,7 +7,7 @@ export function validateMarkerHandDiscard(block:Block):void {
  for(const trigger of ["inCybernet","underControl"] as const) {
   const e=block.effects?.[trigger];if(!e || typeof e==="string")continue;
   if(e.kind!=="discard-hands-above-markers") {if(e.markerThreshold!==undefined)throw new Error("misplaced marker hand discard threshold");continue;}
-  if(trigger!=="underControl" || !Number.isInteger(e.markerThreshold) || e.markerThreshold!<1 || e.amount!==undefined || e.target!==undefined || e.scope!==undefined || e.optional!==undefined || e.minimumControlledPawns!==undefined)throw new Error("marker hand discard requires under-control timing and a positive exclusive threshold without other costs/targets");
+  if(trigger!=="underControl" || !Number.isInteger(e.markerThreshold) || e.markerThreshold!<1 || e.amount!==undefined || !!e.target || e.scope!==undefined || e.optional!==undefined || e.minimumControlledPawns!==undefined)throw new Error("marker hand discard requires under-control timing and a positive exclusive threshold without other costs/targets");
  }
 }
 

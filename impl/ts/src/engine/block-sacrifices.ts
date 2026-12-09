@@ -10,7 +10,7 @@ export function validateBlockSacrifices(block:Block,strict=false):void {
  for(const trigger of ["inCybernet","underControl"] as const) {
   const e=block.effects?.[trigger];if(!e || typeof e==="string")continue;
   if(e.kind!=="sacrifice-per-player") {if(e.minimumControlledPawns!==undefined)throw new Error("a sacrifice threshold requires a sacrifice-per-player effect");continue;}
-  if(trigger!=="inCybernet" || e.amount!==1 || !Number.isInteger(e.minimumControlledPawns) || e.minimumControlledPawns!<1 || e.target!==undefined)throw new Error("unsupported per-player sacrifice descriptor");
+  if(trigger!=="inCybernet" || e.amount!==1 || !Number.isInteger(e.minimumControlledPawns) || e.minimumControlledPawns!<1 || !!e.target)throw new Error("unsupported per-player sacrifice descriptor");
   if(strict)throw new Error("global sacrifice ordering and retained-pawn eligibility remain unresolved in official content");
  }
 }

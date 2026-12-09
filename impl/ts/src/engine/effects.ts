@@ -7,7 +7,6 @@ import { setPawnControl } from "./control.ts";
 import { gainPawnControl } from "./control-markers.ts";
 import type { Coord } from "../domain/hex.ts";
 import type { PawnOnBoard } from "../domain/pawn_board.ts";
-import { blockSpace } from "../domain/pawn_board.ts";
 import {
   blockById,
   pawnById,
@@ -22,7 +21,7 @@ import {
   type GameState,
 } from "../domain/types.ts";
 import type { DeleteAreaResult } from "./combat.ts";
-import { canEndOn } from "./movement.ts";
+import { canEndOn, firstOpenSpace } from "./movement.ts";
 
 export type BlockEffectTrigger = "inCybernet" | "underControl";
 export type EffectResolution =
@@ -56,23 +55,6 @@ export function effectLeaves(r:EffectResolution|undefined):EffectResolution[]{
   return r.kind==="sequence" || r.kind==="for-each"?r.steps.flatMap(effectLeaves):[r];
 }
 
-function firstOpenSpace(
-  s: GameState,
-  gd: GameData,
-  coord: Coord,
-  pawnId: string,
-): string | undefined {
-  const placed = s.cybernet.at(coord);
-  if (!placed) return undefined;
-  const block = blockById(gd, placed.blockId);
-  if (!block) return undefined;
-  for (const space of block.spaces ?? []) {
-    if (!blockSpace(block, space.id)) continue;
-    if (canEndOn(gd, s.cybernet, coord, space.id, pawnId) === undefined) return space.id;
-  }
-  return undefined;
-}
-
 export function placePawnEffect(
   s: GameState,
   gd: GameData,
@@ -82,7 +64,7 @@ export function placePawnEffect(
 ): EffectResolution | undefined {
   if (s.rulesVersion && pawnId && s.outOfGame?.includes(pawnId)) return undefined;
   if (!pawnId || !playerById(s, playerId) || !pawnById(gd, pawnId) || s.cybernet.pawnById(pawnId)) return undefined;
-  const spaceId = firstOpenSpace(s, gd, coord, pawnId);
+  const spaceId = firstOpenSpace(gd, s.cybernet, coord, pawnId);
   if (!spaceId) return undefined;
   const eliminatedIndex = s.eliminated.indexOf(pawnId);
   if (eliminatedIndex >= 0) s.eliminated.splice(eliminatedIndex, 1);

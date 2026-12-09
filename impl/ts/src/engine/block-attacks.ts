@@ -8,7 +8,7 @@ export function validateBlockAttack(block:Block):void {
  for(const trigger of ["inCybernet","underControl"] as const) {
   const e=block.effects?.[trigger];if(!e || typeof e==="string")continue;
   if(e.kind!=="attack-pawn") {if(e.scope && e.kind!=="discard-pawn-attachments" || e.optional)throw new Error("block attack scope/optionality belongs only to a targeted attack");continue;}
-  if(trigger!=="underControl" || e.scope!=="adjacent-blocks" || e.optional!==true || !Number.isInteger(e.amount) || e.amount!<1 || e.target!==undefined || (e.minimumControlledPawns??0)!==0)throw new Error("targeted block attack requires under-control timing, adjacent scope, optional choice and positive skulls");
+  if(trigger!=="underControl" || e.scope!=="adjacent-blocks" || e.optional!==true || !Number.isInteger(e.amount) || e.amount!<1 || !!e.target || (e.minimumControlledPawns??0)!==0)throw new Error("targeted block attack requires under-control timing, adjacent scope, optional choice and positive skulls");
  }
 }
 

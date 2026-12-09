@@ -6,7 +6,7 @@ import {discardAttachments} from "./attach.ts";
 export function validateBlockDetach(block:Block):void {
  for(const trigger of ["inCybernet","underControl"] as const) {
   const e=block.effects?.[trigger];if(!e || typeof e==="string" || e.kind!=="discard-pawn-attachments")continue;
-  if(trigger!=="underControl" || e.scope!=="cybernet" || e.optional!==undefined || e.amount!==undefined || e.target!==undefined || e.markerThreshold!==undefined || e.minimumControlledPawns!==undefined)throw new Error("pawn detachment requires mandatory under-control timing and Cybernet scope without extra costs or targets");
+  if(trigger!=="underControl" || e.scope!=="cybernet" || e.optional!==undefined || e.amount!==undefined || !!e.target || e.markerThreshold!==undefined || e.minimumControlledPawns!==undefined)throw new Error("pawn detachment requires mandatory under-control timing and Cybernet scope without extra costs or targets");
  }
 }
 export function beginBlockDetach(s:GameState,gd:GameData,coord:Coord):void {

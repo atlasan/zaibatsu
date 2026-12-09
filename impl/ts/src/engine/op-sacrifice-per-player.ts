@@ -7,6 +7,6 @@ export const op=defineOp({
   id:"sacrifice-per-player",status:"implemented",class:"primitive",suspends:"batch",params:["amount","minimumControlledPawns","text"],
   bindings:[{surface:"block",kind:"sacrifice-per-player",triggers:["inCybernet"]}],
   // T-DATA-006: search clause moved verbatim from the supportsSearchBlockEffect whitelist.
-  eligible:({effect})=>effect.amount===1 && Number.isInteger(effect.minimumControlledPawns) && effect.minimumControlledPawns!>=1 && effect.target===undefined,
+  eligible:({effect})=>effect.amount===1 && Number.isInteger(effect.minimumControlledPawns) && effect.minimumControlledPawns!>=1 && !effect.target,
   resolve:(ctx,e)=>{beginBlockSacrifices(ctx.state,ctx.data,ctx.coord!,e.block!);return {kind:"pending-sacrifice"};},
 });
