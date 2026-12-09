@@ -59,6 +59,8 @@ jobs:
       - name: 'engines: Go vet'
         run: go vet ./...
         working-directory: impl/go
+      - name: 'engines: Go/TS differential parity (mirror-diff)'
+        run: bun tools/mirror-diff.ts
       - name: 'types: engine typecheck'
         run: bun run typecheck
         working-directory: impl/ts
