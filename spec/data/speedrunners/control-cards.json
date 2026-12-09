@@ -95,6 +95,42 @@
         "kind": "pawn",
         "id": "cleaner-b"
       }
+    },
+    {
+      "id": "cleaner-a-control",
+      "name": "Cleaner A",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "pawn",
+        "id": "cleaner-a"
+      }
+    },
+    {
+      "id": "drone-hulk-control",
+      "name": "Drone Hulk",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "pawn",
+        "id": "drone-hulk"
+      }
+    },
+    {
+      "id": "cleaner-c-control",
+      "name": "Cleaner C",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "pawn",
+        "id": "cleaner-c"
+      }
+    },
+    {
+      "id": "cleaner-d-control",
+      "name": "Cleaner D",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "pawn",
+        "id": "cleaner-d"
+      }
     }
   ]
 }

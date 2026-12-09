@@ -24,11 +24,11 @@
     },
     {
       "path": "DOCS/rules/speedrunners/board-and-movement.md",
-      "sha256": "36b02d4f7199faf1a025ab4f7d0e451902a4a103a704f0e2af19e2f3f7897e47"
+      "sha256": "fec7b1abf44aeb44044509a04155b18002de88cfb9e8f82ccb8c5481e3d9cb47"
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "8db2b9b6e9b95f95859582560b0a1e83465a6d05ed9e7e34b0680f2215eb0e64"
+      "sha256": "f5bf97a3c24d92b88ea7ca3c9513853498f7f3a446aab71456060631fbf437ce"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -76,11 +76,11 @@
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
-      "sha256": "a4b3cdde5b165171529d7cf7e7273d360928118b314522f3ca5f3b25c19b2e03"
+      "sha256": "07f55073ae7f70080bce5b07c1b6c31f31b21388b54573b779a411bd3facfe2f"
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
-      "sha256": "a49478025b9035a640108437ab6d3288959758cd2e9c0be17f5ac757bd787561"
+      "sha256": "64f3848bbf6befd35373be92b60f24f237136506b9caa3de30a2953c9a6008e3"
     },
     {
       "path": "spec/data/speedrunners/mode.json",
@@ -96,11 +96,11 @@
     },
     {
       "path": "spec/data/speedrunners/pawns.json",
-      "sha256": "c3eacd92c77b4868c86c0d7e7c4d8294b4af102c796ed6e3bbec3cd5ac7a4f5c"
+      "sha256": "9d8dd15656daabccd59ed4e4fac04be9bea9d5ec5fc597c4d5dd09bc50e0c4e5"
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "a823e42bc5870c55db43860bcc14b9ab45e5182c4fd6356afec546526caeb96e"
+      "sha256": "5aab2600f690d1ed4368b43ca17d9564546fb38c3f35c5e112c79b39778b15fc"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "ec9c1602bc7d8125fcc6f0cfabb06590c26e78dcc3f0263875a94bd00a442e27"
+      "sha256": "25505c01ff87eb12e9de99bb236e93a2fa86151872a9960e211f65b25cd2fdf9"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "c2d5740fe7e8c032e2e76855c2cd39397418a2721176a8dbab6a39b06373d1c3"
+      "sha256": "170a5fbdea9f9808e2bbe7410f0711edd3fde2f111e5416905b03c56d47d959e"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "b2b54b79951ecf42cd3a4aec837b3939d13aceaaa2cc1548188ee2b42342f553"
+      "sha256": "76a648a00e6948168866a076904b1b79f2df30580f9cf83d1e4e9e690af5bb7f"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 18,
       "implement-mode": 8,
       "implement-rule": 51,
-      "import-record": 139,
+      "import-record": 131,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 158
+      "speedrunners": 150
     },
     "byStatus": {
-      "blocked": 140,
-      "open": 158
+      "blocked": 136,
+      "open": 154
     }
   },
   "items": [
@@ -11088,178 +11088,6 @@
       "guide": "DOCS/work-queue.md#import-record"
     },
     {
-      "id": "import-record:sp-en-blocks-a4-p06-c03",
-      "type": "import-record",
-      "title": "Import block record Cleaner (A) (sp-en-blocks-a4-p06-c03)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p06-c03",
-        "coverage": "asset/sp-en-blocks-a4-p06-c03"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 6; asset sp-en-blocks-a4-p06-c03"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-blocks-a4-p07-c01",
-      "type": "import-record",
-      "title": "Import block record Armament Research (sp-en-blocks-a4-p07-c01)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p07-c01",
-        "coverage": "asset/sp-en-blocks-a4-p07-c01"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 7; asset sp-en-blocks-a4-p07-c01"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-blocks-a4-p07-c02",
-      "type": "import-record",
-      "title": "Import block record Cleaner (C) (sp-en-blocks-a4-p07-c02)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p07-c02",
-        "coverage": "asset/sp-en-blocks-a4-p07-c02"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 7; asset sp-en-blocks-a4-p07-c02"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-blocks-a4-p07-c03",
-      "type": "import-record",
-      "title": "Import block record Cleaner (D) (sp-en-blocks-a4-p07-c03)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p07-c03",
-        "coverage": "asset/sp-en-blocks-a4-p07-c03"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 7; asset sp-en-blocks-a4-p07-c03"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
       "id": "import-record:sp-en-blocks-a4-p08-c01",
       "type": "import-record",
       "title": "Import block record Freeside (sp-en-blocks-a4-p08-c01)",
@@ -11389,50 +11217,6 @@
       "guide": "DOCS/work-queue.md#import-record"
     },
     {
-      "id": "import-record:sp-en-control-cards-p01-c03",
-      "type": "import-record",
-      "title": "Import control-card record Cleaner A (sp-en-control-cards-p01-c03)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p01-c03",
-        "coverage": "asset/sp-en-control-cards-p01-c03"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 1; asset sp-en-control-cards-p01-c03"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p01-c03",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
       "id": "import-record:sp-en-control-cards-p01-c07",
       "type": "import-record",
       "title": "Import control-card record Financial Sector (sp-en-control-cards-p01-c07)",
@@ -11477,94 +11261,6 @@
       "guide": "DOCS/work-queue.md#import-record"
     },
     {
-      "id": "import-record:sp-en-control-cards-p01-c08",
-      "type": "import-record",
-      "title": "Import control-card record Cleaner D (sp-en-control-cards-p01-c08)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p01-c08",
-        "coverage": "asset/sp-en-control-cards-p01-c08"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 1; asset sp-en-control-cards-p01-c08"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p01-c08",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-control-cards-p01-c09",
-      "type": "import-record",
-      "title": "Import control-card record Cleaner C (sp-en-control-cards-p01-c09)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p01-c09",
-        "coverage": "asset/sp-en-control-cards-p01-c09"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 1; asset sp-en-control-cards-p01-c09"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p01-c09",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
       "id": "import-record:sp-en-control-cards-p02-c01",
       "type": "import-record",
       "title": "Import control-card record Cracker (sp-en-control-cards-p02-c01)",
@@ -11598,50 +11294,6 @@
         "tasks/queue.json"
       ],
       "lane": "import-record:sp-en-control-cards-p02-c01",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-control-cards-p02-c05",
-      "type": "import-record",
-      "title": "Import control-card record Drone Hulk (sp-en-control-cards-p02-c05)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p02-c05",
-        "coverage": "asset/sp-en-control-cards-p02-c05"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 2; asset sp-en-control-cards-p02-c05"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p02-c05",
       "acceptance": [
         "bun tools/validate-spec.ts",
         "bun tools/build-knowledge.ts --check",

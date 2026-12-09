@@ -27,6 +27,7 @@ between vertex i and vertex (i+1) mod 6.
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass, field, asdict
 
 import cv2
@@ -62,6 +63,9 @@ class Tile:
     # printed ICE is an isometric-dice cluster at a hex corner (dice count ->
     # low/medium/high; a black die -> Black ICE). Review-required.
     iceCorner: dict | None = None
+    # White-fraction samples at the seven anchors. Low fractions are exclusion
+    # candidates for the review draft; they do not decide spaces by themselves.
+    zoneSamples: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -77,6 +81,8 @@ STANDARD_ZONE_ANCHORS: dict[str, tuple[float, float]] = {
     "h4": (0.674, 0.0), "h5": (0.337, 0.583), "h6": (-0.337, 0.583),
     "h7": (-0.674, 0.0),
 }
+# Clockwise entrances E1..E6, matching the standard layout's edge zone ids.
+EDGE_ZONE_IDS = ("h3", "h4", "h5", "h6", "h7", "h2")
 
 
 def suggest_zone_ids(space: Space) -> tuple[list[str], float]:
@@ -96,6 +102,101 @@ def standard_zone_centers(center: tuple[int, int], inradius: int) -> dict[str, t
     cx, cy = center
     return {zone_id: (int(round(cx + x * inradius)), int(round(cy + y * inradius)))
             for zone_id, (x, y) in STANDARD_ZONE_ANCHORS.items()}
+def sample_zones(bgr: np.ndarray, alpha: np.ndarray, center: tuple[int, int], inr: int, radius_frac: float = 0.08) -> list[dict]:
+    """Sample a small disk at each standard zone anchor.
+
+    A pixel counts as paper-white when every channel is at least 200. The
+    fraction is a review hint for playable interiors versus colored artwork.
+    It does not decide spaces, entrances, or bonus corners.
+    """
+    cx, cy = center
+    height, width = alpha.shape[:2]
+    radius = max(2, int(round(inr * radius_frac)))
+    samples = []
+    for zone, (ax, ay) in STANDARD_ZONE_ANCHORS.items():
+        px = int(round(cx + ax * inr))
+        py = int(round(cy + ay * inr))
+        total = white = 0
+        acc = np.zeros(3, np.float64)
+        for dy in range(-radius, radius + 1):
+            for dx in range(-radius, radius + 1):
+                if dx * dx + dy * dy > radius * radius:
+                    continue
+                x, y = px + dx, py + dy
+                if not (0 <= x < width and 0 <= y < height) or alpha[y, x] <= 10:
+                    continue
+                pixel = bgr[y, x].astype(np.int16)
+                total += 1
+                acc += pixel
+                if int(pixel.min()) >= 200:
+                    white += 1
+        mean = [int(round(v)) for v in (acc / total)] if total else [0, 0, 0]
+        samples.append({
+            "zone": zone,
+            "whiteFraction": round(white / total, 3) if total else 0.0,
+            "opaque": total,
+            "meanBgr": mean,
+        })
+    return samples
+
+
+def brief_text(tile: Tile, samples: list[dict]) -> str:
+    """One-tile review sheet. Candidates stay provisional until a person promotes them."""
+    edges = " ".join(
+        f"E{i + 1}/{EDGE_ZONE_IDS[i]}:{'open' if open_ else 'wall'}"
+        for i, open_ in enumerate(tile.edges)
+    )
+    zones = " ".join(f"{item['zone']}:{item['whiteFraction']:.2f}" for item in samples)
+    spaces = "; ".join(
+        f"{sp.kind} {'/'.join(sp.suggestedZoneIds) or '?'}" for sp in tile.spaces
+    ) or "none"
+    ice = tile.iceCorner or {}
+    ice_text = (
+        f"corner V{ice['corner'] + 1} dice {ice.get('dice')} black {bool(ice.get('black'))}"
+        if ice else "none"
+    )
+    bonus = " ".join(f"V{i + 1}:{'yes' if flag else 'no'}" for i, flag in enumerate(tile.bonusCorners))
+    return "\n".join([
+        f"asset {tile.asset}",
+        "review hint only; this does not promote block data",
+        f"edges {edges}",
+        f"zone white fraction {zones}",
+        f"spaces {spaces}",
+        f"ice {ice_text}",
+        f"bonus {bonus}",
+    ])
+
+
+def save_review_crops(bgr: np.ndarray, tile: Tile, directory: str) -> list[str]:
+    """Write vertex, inward-corner, and zone crops for one tile.
+
+    Corner windows sit 26% of the way from each vertex toward the center, the
+    same neighborhood the ICE candidate uses. These files are review hints.
+    They do not promote block data.
+    """
+    os.makedirs(directory, exist_ok=True)
+    height, width = bgr.shape[:2]
+    inr = max(8, int(tile.inradius))
+    written: list[str] = []
+
+    def crop(name: str, cx: float, cy: float, half: float) -> None:
+        x0, y0 = max(0, int(cx - half)), max(0, int(cy - half))
+        x1, y1 = min(width, int(cx + half)), min(height, int(cy + half))
+        if x1 <= x0 or y1 <= y0:
+            return
+        path = os.path.join(directory, f"{tile.asset}-{name}.png")
+        cv2.imwrite(path, bgr[y0:y1, x0:x1])
+        written.append(path)
+
+    cx, cy = tile.center
+    for index, (vx, vy) in enumerate(tile.vertices):
+        crop(f"v{index + 1}", vx, vy, inr * 0.22)
+        crop(f"corner{index + 1}", vx + (cx - vx) * 0.26, vy + (cy - vy) * 0.26, inr * 0.32)
+    for zone, (zx, zy) in standard_zone_centers(tile.center, tile.inradius).items():
+        crop(f"zone-{zone}", zx, zy, inr * 0.28)
+    return written
+
+
 def load_tile(path: str) -> tuple[np.ndarray, np.ndarray]:
     """Load a cut tile; returns (BGR composited over white, alpha mask uint8)."""
     img = cv2.imread(path, cv2.IMREAD_UNCHANGED)
@@ -435,6 +536,7 @@ def extract_tile(path: str, asset: str) -> Tile:
     ice_corner = detect_ice_corner(bgr, alpha, center, verts, inr)
     ice_idx = ice_corner["corner"] if ice_corner else None
     bonus = [w and i != ice_idx for i, w in enumerate(white_corners)]
+    samples = sample_zones(bgr, alpha, center, inr)
     return Tile(
         asset=asset,
         center=center,
@@ -446,6 +548,7 @@ def extract_tile(path: str, asset: str) -> Tile:
         spaces=detect_spaces(bgr, alpha, center, inr),
         iceDiceCandidates=classify_ice_dice(detect_ice_dice(bgr, alpha), center, verts, inr),
         iceCorner=ice_corner,
+        zoneSamples=samples,
     )
 
 
@@ -478,7 +581,7 @@ def draw_overlay(bgr: np.ndarray, tile: Tile) -> np.ndarray:
         x, y, w, h = die["box"]
         modifier = die.get("role") == "modifier"
         color = (0, 165, 255) if modifier else (200, 0, 200)  # orange modifier / magenta difficulty
-        label = f"ICEmod {die.get('zone', '?')}?{die['face']}" if modifier else f"ICE?{die['face']}"
+        label = f"DEF {die.get('zone', '?')}:{die['face']}" if modifier else f"corner-die?{die['face']}"
         cv2.rectangle(ov, (x, y), (x + w, y + h), color, 4)
         cv2.putText(ov, label, (x, max(24, y - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
     if tile.iceCorner is not None:

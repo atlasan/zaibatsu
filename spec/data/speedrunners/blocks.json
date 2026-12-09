@@ -2321,6 +2321,296 @@
       "assetRefs": [
         "sp-en-blocks-a4-p06-c02"
       ]
+    },
+    {
+      "id": "cleaner-a",
+      "name": "Cleaner (A)",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "high",
+      "iceFaces": [
+        6
+      ],
+      "edges": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "boundarySpaces": [
+        [
+          "upper-right"
+        ],
+        [
+          "two"
+        ],
+        [
+          "cleaner-a"
+        ],
+        [
+          "cleaner-a"
+        ],
+        [
+          "one"
+        ],
+        [
+          "upper-left"
+        ]
+      ],
+      "bonusFragments": 0,
+      "bonusCorners": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "nonPlayableZoneIds": [
+        "h1"
+      ],
+      "spaceArrows": [
+        {
+          "from": "one",
+          "to": "cleaner-a"
+        },
+        {
+          "from": "two",
+          "to": "upper-right"
+        }
+      ],
+      "spaces": [
+        {
+          "id": "upper-left",
+          "type": "normal",
+          "zoneIds": [
+            "h2"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-right",
+            "one"
+          ]
+        },
+        {
+          "id": "upper-right",
+          "type": "normal",
+          "zoneIds": [
+            "h3"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-left",
+            "two"
+          ]
+        },
+        {
+          "id": "two",
+          "type": "normal",
+          "zoneIds": [
+            "h4"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-right",
+            "cleaner-a"
+          ],
+          "modifier": {
+            "kind": "defense",
+            "dice": [
+              {
+                "value": 2,
+                "shielded": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "one",
+          "type": "normal",
+          "zoneIds": [
+            "h7"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-left",
+            "cleaner-a"
+          ],
+          "modifier": {
+            "kind": "defense",
+            "dice": [
+              {
+                "value": 1,
+                "shielded": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "cleaner-a",
+          "type": "pawn",
+          "pawnId": "cleaner-a",
+          "zoneIds": [
+            "h5",
+            "h6"
+          ],
+          "capacity": "unlimited",
+          "displayShape": "circle",
+          "neighbors": [
+            "one",
+            "two"
+          ]
+        }
+      ],
+      "effects": {
+        "underControl": {
+          "kind": "place-controlled-pawn",
+          "target": "cleaner-a"
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p06-c03"
+      ]
+    },
+    {
+      "id": "armament-research",
+      "name": "Armament Research",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "black",
+      "blackIce": true,
+      "iceFaces": [
+        6
+      ],
+      "edges": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "boundarySpaces": [
+        [],
+        [],
+        [
+          "hand"
+        ],
+        [],
+        [],
+        [
+          "drone-hulk"
+        ]
+      ],
+      "bonusFragments": 0,
+      "bonusCorners": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "nonPlayableZoneIds": [
+        "h3",
+        "h4",
+        "h6",
+        "h7"
+      ],
+      "spaces": [
+        {
+          "id": "drone-hulk",
+          "type": "pawn",
+          "pawnId": "drone-hulk",
+          "zoneIds": [
+            "h1",
+            "h2"
+          ],
+          "capacity": "unlimited",
+          "displayShape": "circle",
+          "neighbors": [
+            "hand"
+          ]
+        },
+        {
+          "id": "hand",
+          "type": "normal",
+          "zoneIds": [
+            "h5"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "drone-hulk"
+          ],
+          "modifier": {
+            "kind": "hand-size",
+            "amount": -1
+          }
+        }
+      ],
+      "effects": {
+        "underControl": {
+          "kind": "place-controlled-pawn",
+          "target": "drone-hulk"
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p07-c01"
+      ]
+    },
+    {
+      "id": "cleaner-c",
+      "name": "Cleaner (C)",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "high",
+      "iceFaces": [6],
+      "edges": [true, true, true, true, true, true],
+      "boundarySpaces": [["hand"], ["right"], ["cleaner-c"], ["cleaner-c"], ["two"], ["upper-left"]],
+      "bonusFragments": 1,
+      "bonusCorners": [true, false, false, false, false, false],
+      "nonPlayableZoneIds": ["h1"],
+      "spaceArrows": [
+        {"from": "two", "to": "upper-left"},
+        {"from": "hand", "to": "right"}
+      ],
+      "spaces": [
+        {"id": "upper-left", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["hand", "two"]},
+        {"id": "hand", "type": "normal", "zoneIds": ["h3"], "capacity": 1, "neighbors": ["upper-left", "right"], "modifier": {"kind": "hand-size", "amount": -1}},
+        {"id": "right", "type": "normal", "zoneIds": ["h4"], "capacity": 1, "neighbors": ["hand", "cleaner-c"]},
+        {"id": "two", "type": "normal", "zoneIds": ["h7"], "capacity": 1, "neighbors": ["upper-left", "cleaner-c"], "modifier": {"kind": "defense", "dice": [{"value": 2, "shielded": false}]}},
+        {"id": "cleaner-c", "type": "pawn", "pawnId": "cleaner-c", "zoneIds": ["h5", "h6"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["right", "two"]}
+      ],
+      "effects": {"underControl": {"kind": "place-controlled-pawn", "target": "cleaner-c"}},
+      "assetRefs": ["sp-en-blocks-a4-p07-c02"]
+    },
+    {
+      "id": "cleaner-d",
+      "name": "Cleaner (D)",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "high",
+      "iceFaces": [6],
+      "edges": [true, true, true, true, true, true],
+      "boundarySpaces": [["skull"], ["right"], ["cleaner-d"], ["cleaner-d"], ["one"], ["upper-left"]],
+      "bonusFragments": 4,
+      "bonusCorners": [true, false, true, false, true, true],
+      "nonPlayableZoneIds": ["h1"],
+      "spaceArrows": [
+        {"from": "skull", "to": "upper-left"},
+        {"from": "cleaner-d", "to": "right"}
+      ],
+      "spaces": [
+        {"id": "upper-left", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["skull", "one"]},
+        {"id": "skull", "type": "normal", "zoneIds": ["h3"], "capacity": 1, "neighbors": ["upper-left", "right"], "modifier": {"kind": "attack", "amount": 1}},
+        {"id": "right", "type": "normal", "zoneIds": ["h4"], "capacity": 1, "neighbors": ["skull", "cleaner-d"]},
+        {"id": "one", "type": "normal", "zoneIds": ["h7"], "capacity": 1, "neighbors": ["upper-left", "cleaner-d"], "modifier": {"kind": "defense", "dice": [{"value": 1, "shielded": false}]}},
+        {"id": "cleaner-d", "type": "pawn", "pawnId": "cleaner-d", "zoneIds": ["h5", "h6"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["right", "one"]}
+      ],
+      "effects": {"underControl": {"kind": "place-controlled-pawn", "target": "cleaner-d"}},
+      "assetRefs": ["sp-en-blocks-a4-p07-c03"]
     }
   ]
 }

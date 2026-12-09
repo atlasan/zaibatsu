@@ -144,6 +144,43 @@
               "type": "null"
             }
           ]
+        },
+        "zoneSamples": {
+          "description": "Colour samples at the seven standard zone anchors, read by the block draft compiler (python -m hexvision compile, T-HEX-001).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "zone",
+              "whiteFraction",
+              "opaque",
+              "meanBgr"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "zone": {
+                "type": "string",
+                "pattern": "^h[1-7]$"
+              },
+              "whiteFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "opaque": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "meanBgr": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
         }
       }
     },

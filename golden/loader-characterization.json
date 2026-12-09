@@ -28,7 +28,11 @@
           "combat-prototypes",
           "military-development",
           "arms-industry",
-          "cleaner-b"
+          "cleaner-b",
+          "cleaner-a",
+          "armament-research",
+          "cleaner-c",
+          "cleaner-d"
         ],
         "pawns": [
           "speedrunner-blue",
@@ -42,7 +46,11 @@
           "merc-cyberninja",
           "drone-mk-2",
           "drone-probe",
-          "cleaner-b"
+          "cleaner-b",
+          "cleaner-a",
+          "drone-hulk",
+          "cleaner-c",
+          "cleaner-d"
         ],
         "cards": [
           "move-1",
@@ -88,7 +96,11 @@
           "drone-mk-2-control",
           "drone-probe-control",
           "drone-turret-control",
-          "cleaner-b-control"
+          "cleaner-b-control",
+          "cleaner-a-control",
+          "drone-hulk-control",
+          "cleaner-c-control",
+          "cleaner-d-control"
         ],
         "threats": [],
         "missions": [],
@@ -131,7 +143,11 @@
           "combat-prototypes",
           "military-development",
           "arms-industry",
-          "cleaner-b"
+          "cleaner-b",
+          "cleaner-a",
+          "armament-research",
+          "cleaner-c",
+          "cleaner-d"
         ],
         "pawns": [
           "speedrunner-blue",
@@ -145,7 +161,11 @@
           "merc-cyberninja",
           "drone-mk-2",
           "drone-probe",
-          "cleaner-b"
+          "cleaner-b",
+          "cleaner-a",
+          "drone-hulk",
+          "cleaner-c",
+          "cleaner-d"
         ],
         "cards": [
           "move-1",
@@ -191,7 +211,11 @@
           "drone-mk-2-control",
           "drone-probe-control",
           "drone-turret-control",
-          "cleaner-b-control"
+          "cleaner-b-control",
+          "cleaner-a-control",
+          "drone-hulk-control",
+          "cleaner-c-control",
+          "cleaner-d-control"
         ],
         "threats": [],
         "missions": [],

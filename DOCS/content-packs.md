@@ -520,8 +520,8 @@ engine, loader or tool change. It was built with these commands and edits only:
 
 The result:
 
-- `loadMode("neon-heist", "neon-heist-run")` (also the pack's default) plays 22
-  blocks (the 21 Speedrunners blocks plus the extend) and the Speedrunners cards
+- `loadMode("neon-heist", "neon-heist-run")` (also the pack's default) plays 26
+  blocks (the 25 Speedrunners blocks plus the extend) and the Speedrunners cards
   plus Payday. `newGame` accepts it with `allowProvisional` (the experimental
   profile), and Payday's expanded effect resolves through the existing
   `gain-bonus` op. The mode being provisional is not enough on its own: strict

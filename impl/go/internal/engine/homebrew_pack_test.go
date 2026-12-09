@@ -35,7 +35,7 @@ func homebrewRecordIDs(gd *domain.GameData) []string {
 
 // TestHomebrewPackLoadsWithoutEngineChanges is the Phase 6 proof (T-DATA-042): the homebrew pack
 // spec/data/neon-heist, built only with the Phase 3 tools, loads and plays with no engine, loader or tool change.
-// Its mode neon-heist-run plays [speedrunners, neon-heist]: the 21 Speedrunners blocks plus the extend
+// Its mode neon-heist-run plays [speedrunners, neon-heist]: the 25 Speedrunners blocks plus the extend
 // neon-heist-data-vault (owned by neon-heist), and the Speedrunners cards plus neon-heist-payday, whose
 // {use: neon-heist-payout} reference expands to the implemented gain-bonus card op. Official play never sees the
 // pack (ADR-0028 D3). Loads the canonical data. Mirrors impl/ts/test/homebrew-pack.test.ts.
@@ -44,8 +44,8 @@ func TestHomebrewPackLoadsWithoutEngineChanges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gd.Mode.ID != "neon-heist-run" || len(gd.Blocks) != 22 {
-		t.Fatalf("neon-heist-run loaded mode %s with %d blocks, want neon-heist-run with 22", gd.Mode.ID, len(gd.Blocks))
+	if gd.Mode.ID != "neon-heist-run" || len(gd.Blocks) != 26 {
+		t.Fatalf("neon-heist-run loaded mode %s with %d blocks, want neon-heist-run with 26", gd.Mode.ID, len(gd.Blocks))
 	}
 	var vault *domain.Block
 	for i := range gd.Blocks {
@@ -108,7 +108,7 @@ func TestHomebrewPackLoadsWithoutEngineChanges(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		if ids := homebrewRecordIDs(official); len(ids) != 0 || len(official.Blocks) != 21 || strings.HasPrefix(official.Mode.ID, "neon-heist-") {
+		if ids := homebrewRecordIDs(official); len(ids) != 0 || len(official.Blocks) != 25 || strings.HasPrefix(official.Mode.ID, "neon-heist-") {
 			t.Fatalf("%s: mode %s, %d blocks, homebrew records %v", c.name, official.Mode.ID, len(official.Blocks), ids)
 		}
 	}

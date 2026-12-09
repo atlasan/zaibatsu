@@ -1019,6 +1019,114 @@
         }
       ],
       "note": "The English and Spanish page-1 card 6 are the same physical Cleaner B control card. Capture moves it from common to the block controller; elimination returns the non-Reboot piece and card to reserve/common."
+    },
+    "block/cleaner-a": {
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 6, tile 3 (Cleaner A)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 6, tile 3 (Cleaner A)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, control and cleanup)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, control and cleanup)"}
+      ],
+      "note": "One physical Cleaner (A) tile; language/layout sheets are aliases. H1 is the instruction banner and is not a space. Playable spaces are h2 and h3 normal medallions, h7 unshielded defense face 1, h4 unshielded defense face 2, and the unlimited Cleaner A home covering h5/h6. All six entrances connect. White ICE6 is at V3; no bonus fragment is printed. Arrows run from face 1 into the home and from face 2 into the upper-right space. ML-350 lettering and the barcode are artwork. Capture places the one physical Cleaner A and its control card; tile placement alone does not. The white faces are defense, not space ICE."
+    },
+    "pawn/cleaner-a": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 3 (Cleaner A)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 3 (Cleaner A)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 4; opposed faces assemble one Cleaner A"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 21–26, 33, 35, 38 (defense, card activation, slots and symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 21–26, 33, 35, 38 (defense, card activation, slots and symbols)"}
+      ],
+      "note": "One Cleaner A pawn and one control card. No class and no pawn ICE rhombi. Add-on, Weapon and Armor slots. Shielded defense1–3 and vulnerable4–6. Card-activated two-skull Delete and card-activated movement with no printed step count. No native Search, Icebreaker, Reboot, free movement or out-of-turn permission."
+    },
+    "control-card/cleaner-a-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 3 (Cleaner A)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 3 (Cleaner A)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 4; opposed faces assemble one Cleaner A"}
+      ],
+      "note": "The English and Spanish page-1 card 3 are the same physical Cleaner A control card. Capture moves it from common to the block controller; elimination returns the non-Reboot piece and card to reserve/common."
+    },
+    "block/armament-research": {
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 7, tile 1 (Armament Research)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 7, tile 1 (Armament Research)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, hand limit, control and cleanup)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, hand limit, control and cleanup)"}
+      ],
+      "note": "One physical Armament Research tile; language/layout sheets are aliases. Playable spaces are the unlimited Drone Hulk home covering h1/h2 and the h5 hand-size −1 circle. H3, h4, h6 and h7 are artwork and are not spaces. Entrances are E3 (hand) and E6 (home). Black ICE 6 is at V2; no bonus fragment is printed. The title, 07, warning, CYBERDYNE logo and the cyan plus inside the ring are artwork. Capture places the one physical Drone Hulk and its control card; tile placement alone does not."
+    },
+    "pawn/drone-hulk": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 5 (Drone Hulk)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2, center card (Drone Hulk)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 2, folded pawn unit 1; opposed faces assemble one Drone Hulk"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"}
+      ],
+      "note": "One Drone Hulk pawn and one control card. Class Drone. One Module slot. Exact ICE face 5. Shielded defense 1–5 and vulnerable 6. Card-activated four-skull Delete and once-per-turn hex movement. Paid card movement remains available after the native marker is spent. No native Search, Icebreaker, Reboot or out-of-turn permission."
+    },
+    "control-card/drone-hulk-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 5 (Drone Hulk)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2, center card (Drone Hulk)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 2, folded pawn unit 1; opposed faces assemble one Drone Hulk"}
+      ],
+      "note": "The English page-2 card 5 and the Spanish page-2 center card are the same physical Drone Hulk control card. Capture moves it from common to the block controller; elimination returns the non-Reboot piece and card to reserve/common."
+    },
+    "block/cleaner-c": {
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 7, tile 2 (Cleaner C)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 7, tile 2 (Cleaner C)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, hand limit and control)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, hand limit and control)"}
+      ],
+      "note": "One physical Cleaner (C) tile. H1 is the instruction banner and is not a space. Playable spaces are h2 normal, h3 hand-size −1, h4 normal, h7 unshielded defense face 2, and the unlimited Cleaner C home covering h5/h6. All six entrances connect. White ICE 6 is at V6; one bonus fragment is at V1. Arrows run from face 2 into the upper-left space and from the hand into the right space. Capture places the one physical Cleaner C and its control card; tile placement alone does not. The white face is defense, not space ICE."
+    },
+    "pawn/cleaner-c": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 9 (Cleaner C)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 9 (Cleaner C)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 2; opposed faces assemble one Cleaner C"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 21–26, 33, 35, 38 (defense, card activation, slots and symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 21–26, 33, 35, 38 (defense, card activation, slots and symbols)"}
+      ],
+      "note": "One Cleaner C pawn and one control card. No class and no pawn ICE rhombi. Add-on, Weapon and Armor slots. Shielded defense 1–2 and vulnerable 3–6. Card-activated two-skull Delete and card-activated movement with no printed step count. No native Search, Icebreaker, Reboot, free movement or out-of-turn permission."
+    },
+    "control-card/cleaner-c-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 9 (Cleaner C)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 9 (Cleaner C)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 2; opposed faces assemble one Cleaner C"}
+      ],
+      "note": "The English and Spanish page-1 card 9 are the same physical Cleaner C control card. Capture moves it from common to the block controller; elimination returns the non-Reboot piece and card to reserve/common."
+    },
+    "block/cleaner-d": {
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 7, tile 3 (Cleaner D)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 7, tile 3 (Cleaner D)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, attack and control)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, attack and control)"}
+      ],
+      "note": "One physical Cleaner (D) tile. H1 is the instruction banner and is not a space. Playable spaces are h2 normal, h3 attack +1 skull, h4 normal, h7 unshielded defense face 1, and the unlimited Cleaner D home covering h5/h6. All six entrances connect. White ICE 6 is at V2; bonus fragments are at V1, V3, V5 and V6. The corner die is not a fragment. Arrows run from the skull space into the upper-left space and from the home into the right space. Capture places the one physical Cleaner D and its control card; tile placement alone does not. The white face is defense, not space ICE."
+    },
+    "pawn/cleaner-d": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 8 (Cleaner D)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 8 (Cleaner D)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 1; opposed faces assemble one Cleaner D"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 21–26, 33, 35, 38 (defense, card activation, slots and symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 21–26, 33, 35, 38 (defense, card activation, slots and symbols)"}
+      ],
+      "note": "One Cleaner D pawn and one control card. No class and no pawn ICE rhombi. Add-on, Weapon and Armor slots. Shielded defense 1–3 and vulnerable 4–6. Card-activated one-skull Delete and card-activated movement with no printed step count. No native Search, Icebreaker, Reboot, free movement or out-of-turn permission."
+    },
+    "control-card/cleaner-d-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 8 (Cleaner D)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 8 (Cleaner D)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 1; opposed faces assemble one Cleaner D"}
+      ],
+      "note": "The English and Spanish page-1 card 8 are the same physical Cleaner D control card. Capture moves it from common to the block controller; elimination returns the non-Reboot piece and card to reserve/common."
     }
   }
 }

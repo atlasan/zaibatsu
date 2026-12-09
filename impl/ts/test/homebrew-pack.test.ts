@@ -13,13 +13,13 @@ const homebrewRecordIds=(data:GameData):string[]=>[
 ].map(record=>record.id).filter(id=>id.startsWith("neon-heist-"));
 
 test("homebrew pack loads without engine changes",()=>{
-  // Mirrors TestHomebrewPackLoadsWithoutEngineChanges: neon-heist-run plays [speedrunners, neon-heist]: the 21
+  // Mirrors TestHomebrewPackLoadsWithoutEngineChanges: neon-heist-run plays [speedrunners, neon-heist]: the 25
   // Speedrunners blocks plus the extend neon-heist-data-vault (owned by neon-heist), and the Speedrunners cards plus
   // neon-heist-payday, whose {use: neon-heist-payout} reference expands to the implemented gain-bonus card op.
   // Official play never sees the pack (ADR-0028 D3). Loads the canonical data.
   const data=loadMode("neon-heist","neon-heist-run");
   expect(data.mode.id).toBe("neon-heist-run");
-  expect(data.blocks).toHaveLength(22);
+  expect(data.blocks).toHaveLength(26);
   const vault=data.blocks.find(block=>block.id==="neon-heist-data-vault");
   expect(vault).toMatchObject({name:"Neon Heist Data Vault",expansion:"neon-heist",provisional:true});
   expect(vault?.assetRefs??[]).toEqual([]);
@@ -42,7 +42,7 @@ test("homebrew pack loads without engine changes",()=>{
   // Official play never sees the homebrew pack, even when it is the load root (ADR-0028 D3).
   for(const official of [loadDefault("speedrunners"),loadMode("neon-heist","speedrunners-quick-match")]){
     expect(homebrewRecordIds(official)).toEqual([]);
-    expect(official.blocks).toHaveLength(21);
+    expect(official.blocks).toHaveLength(25);
     expect(official.mode.id.startsWith("neon-heist-")).toBe(false);
   }
 });

@@ -346,3 +346,39 @@ Thirteen equivalent tests in each mirror and golden/drone-turret.json assert sou
 - **Rule:** One physical Cleaner B pawn and one matching control card. No class is printed. No ICE rhombi are printed. Slots are Add-on, Weapon and Armor. Delete is card-activated and one skull. Movement is card-activated steps with no printed step count, so a movement card supplies the distance. Defense is shielded on 1–4 and unshielded on 5–6. A defense space that names faces 1 and 2 overrides those faces to unshielded while the pawn stands there. No native Search, Icebreaker, Reboot, free movement or any-player-turn permission is printed. The folded standee is the same one piece; its artwork does not add abilities.
 
 Eight equivalent tests in each mirror and golden/cleaner-b.json cover the printed pawn facts, card movement, one-skull Delete payment, absent native abilities, Weapon attachment versus a rejected module, takeover refund and same-controller retention. Sandbox and editor paths use the existing engine options under SR-BOARD-022 and T-RULES-048. Full corpus and modes remain unaccepted.
+
+## SR-PAWN-010 — Cleaner A pawn and control card
+
+- **Source:** `sp-en-control-cards` — p.1 cell3; cross-check `sp-es-control-cards` p.1 cell3; `sp-en-pawns` p.1 folded unit4. Bilingual rulebooks pp.18, 20, 24, 26, 30, 33, 35, 38.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** One physical Cleaner A pawn and one matching control card. No class is printed. No ICE rhombi are printed. Slots are Add-on, Weapon and Armor. Delete is card-activated and two skulls. Movement is card-activated steps with no printed step count, so a movement card supplies the distance. Defense is shielded on 1–3 and unshielded on 4–6. The English and Spanish cards agree. A defense space that names face 1 or face 2 overrides that face to unshielded while the pawn stands there. No native Search, Icebreaker, Reboot, free movement or any-player-turn permission is printed. The folded standee is the same one piece; its artwork does not add abilities.
+
+Eight equivalent tests in each mirror and golden/cleaner-a.json cover the printed pawn facts, card movement, two-skull Delete payment, absent native abilities, Weapon attachment versus a rejected module, takeover refund and same-controller retention. Sandbox and editor paths use the existing engine options under SR-BOARD-023 and T-RULES-049. Full corpus and modes remain unaccepted.
+
+## SR-PAWN-011 — Drone Hulk pawn and control card
+
+- **Source:** `sp-en-control-cards` — p.2 cell5; cross-check `sp-es-control-cards` p.2 center card (Drone Hulk); `sp-en-pawns` p.2 folded unit1. Bilingual rulebooks pp.18, 20–26, 30, 33, 35, 38.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** One physical Drone Hulk pawn and one matching control card. Class is Drone. The slot is one Module. ICE is the exact face 5. Delete is card-activated and four skulls. Native movement is one hex, once per turn: the pawn moves onto one adjacent block and lands on that block’s first open space, ignoring the internal spaces of the block it leaves. A movement card is still offered after that native use and does not refresh the native marker. Defense is shielded on 1–5 and unshielded on 6. The English card, the Spanish center card and the folded standee agree. No native Search, Icebreaker, Reboot or any-player-turn permission is printed.
+
+Eight equivalent tests in each mirror and golden/armament-research.json cover the printed pawn facts, the once-per-turn hex separate from paid card steps, four-skull Delete payment, a rejected module-incompatible weapon, Module refund on takeover and retention for the same controller. Sandbox and editor paths use the existing engine options under SR-BOARD-024 and T-RULES-050. Full corpus and modes remain unaccepted.
+
+## SR-PAWN-012 — Cleaner C pawn and control card
+
+- **Source:** `sp-en-control-cards` — p.1 cell9; cross-check `sp-es-control-cards` p.1 cell9; `sp-en-pawns` p.1 folded unit2. Bilingual rulebooks pp.18, 20, 24, 26, 30, 33, 35, 38.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** One physical Cleaner C pawn and one matching control card. No class is printed. No ICE rhombi are printed. Slots are Add-on, Weapon and Armor. Delete is card-activated and two skulls. Movement is card-activated steps with no printed step count, so a movement card supplies the distance. Defense is shielded on 1–2 and unshielded on 3–6. The English and Spanish cards agree. The defense space that names face 2 overrides that face to unshielded while the pawn stands there. No native Search, Icebreaker, Reboot, free movement or any-player-turn permission is printed.
+
+Eight equivalent tests in each mirror and golden/cleaner-c.json cover the printed pawn facts, card movement, two-skull Delete payment, absent native abilities, Weapon attachment versus a rejected module, takeover refund and same-controller retention. The Test Lab path uses the existing engine options under SR-BOARD-025 and T-RULES-051. Full corpus and modes remain unaccepted.
+
+## SR-PAWN-013 — Cleaner D pawn and control card
+
+- **Source:** `sp-en-control-cards` — p.1 cell8; cross-check `sp-es-control-cards` p.1 cell8; `sp-en-pawns` p.1 folded unit1. Bilingual rulebooks pp.18, 20, 24, 26, 30, 33, 35, 38.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** One physical Cleaner D pawn and one matching control card. No class is printed. No ICE rhombi are printed. Slots are Add-on, Weapon and Armor. Delete is card-activated and one skull. Movement is card-activated steps with no printed step count, so a movement card supplies the distance. Defense is shielded on 1–3 and unshielded on 4–6. The English and Spanish cards agree. The defense space that names face 1 overrides that face to unshielded while the pawn stands there. Standing on the skull space adds one skull to that Delete roll. No native Search, Icebreaker, Reboot, free movement or any-player-turn permission is printed.
+
+Eight equivalent tests in each mirror and golden/cleaner-d.json cover the printed pawn facts, card movement, one-skull Delete payment, the skull-space extra die, absent native abilities, Weapon attachment versus a rejected module, takeover refund and same-controller retention. The Test Lab path uses the existing engine options under SR-BOARD-026 and T-RULES-052. Full corpus and modes remain unaccepted.

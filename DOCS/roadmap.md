@@ -64,4 +64,4 @@ Speedrunners now includes verified Military Development/Drone Turret, typed perm
 
 Arms Industry's funded physical block-counter lifecycle is implemented in both mirrors and sandbox, with reserve exhaustion explicitly provisional. The [remaining-work snapshot](remaining-work.md) inventories outstanding components, interpretations, all official modes and UI/acceptance gates; the backlog remains the ordered live list.
 
-Cleaner B at p6 tile2 is implemented in both mirrors and the sandbox: controlled placement of its one pawn and control card, the hand−1 space, unshielded defense faces 1 and 2, and the hand-to-circuit arrow. Next independent printed block is Cleaner A at p6 tile3. No official mode is accepted.
+Cleaner B at p6 tile2 is implemented in both mirrors and the sandbox: controlled placement of its one pawn and control card, the hand−1 space, unshielded defense faces 1 and 2, and the hand-to-circuit arrow. Cleaner A, Armament Research/Drone Hulk, Cleaner C and Cleaner D followed (source-v25). Next independent printed block is Freeside at p8 tile1. No official mode is accepted.

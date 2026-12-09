@@ -1956,7 +1956,11 @@
         "SR-BOARD-022"
       ],
       "data": [
+        "armament-research",
+        "cleaner-a",
         "cleaner-b",
+        "cleaner-c",
+        "cleaner-d",
         "combat-prototypes",
         "engineering-war",
         "military-development",
@@ -2862,7 +2866,9 @@
       "rules": [
         "SR-CARD-003"
       ],
-      "data": [],
+      "data": [
+        "cleaner-d"
+      ],
       "handlers": {
         "go": "impl/go/internal/engine/op_space_attack_bonus.go",
         "ts": "impl/ts/src/engine/op-space-attack-bonus.ts"
@@ -2956,7 +2962,10 @@
         "black-clinic",
         "chiba-city",
         "clandestine-broadcast",
+        "cleaner-a",
         "cleaner-b",
+        "cleaner-c",
+        "cleaner-d",
         "copyleft",
         "corporate-scandal",
         "electromagnetic-pulse",
@@ -3129,9 +3138,11 @@
         "SR-TURN-008"
       ],
       "data": [
+        "armament-research",
         "arms-industry",
         "black-clinic",
         "cleaner-b",
+        "cleaner-c",
         "military-development"
       ],
       "handlers": {

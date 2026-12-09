@@ -68,6 +68,22 @@ test("Military Development exact hand topology and physical Turret card reject p
  const b:any=structuredClone(blocks.blocks.find(b=>b.id==="military-development")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="drone-turret")).length).toBeGreaterThan(0);b.edges[0]=true;b.boundarySpaces[0]=["drone-turret"];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).length).toBeGreaterThan(0);
 });
 
+test("Cleaner D matching home, skull entrance, two arrows and physical card reject a reversed arrow and a missing card",()=>{
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="cleaner-d")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="cleaner-d")).length).toBeGreaterThan(0);b.spaceArrows=[{from:"upper-left",to:"skull"},{from:"skull",to:"upper-left"}];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("space arrows");
+});
+
+test("Cleaner C matching home, hand entrance, two arrows and physical card reject a reversed arrow and a missing card",()=>{
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="cleaner-c")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="cleaner-c")).length).toBeGreaterThan(0);b.spaceArrows=[{from:"upper-left",to:"two"},{from:"two",to:"upper-left"}];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("space arrows");
+});
+
+test("Armament Research matching home, hand entrance and physical Drone Hulk card reject a phantom entrance and a missing card",()=>{
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="armament-research")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="drone-hulk")).length).toBeGreaterThan(0);b.edges[0]=true;b.boundarySpaces[0]=["drone-hulk"];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("boundaries");
+});
+
+test("Cleaner A matching home, two arrows and physical card reject a reversed arrow and a missing card",()=>{
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="cleaner-a")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="cleaner-a")).length).toBeGreaterThan(0);b.spaceArrows=[{from:"cleaner-a",to:"one"},{from:"one",to:"cleaner-a"}];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("space arrows");
+});
+
 test("Cleaner B matching home, hand arrow and physical card reject a reversed arrow and a missing card",()=>{
  const b:any=structuredClone(blocks.blocks.find(b=>b.id==="cleaner-b")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="cleaner-b")).length).toBeGreaterThan(0);b.spaceArrows=[{from:"circuit",to:"hand"},{from:"hand",to:"circuit"}];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("space arrows");
 });

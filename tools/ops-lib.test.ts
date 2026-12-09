@@ -288,7 +288,7 @@ test("ops catalog: an unfinished scaffold cannot land (T-DATA-010)", () => {
 });
 
 test("ops catalog: spec/data effects on Phase-5 surfaces are bound and match their planned ops (T-DATA-010)", () => {
-  expect(errorsAfter((catalog) => { op(catalog, "space-hand-size").data = ["arms-industry", "cleaner-b", "military-development"]; })).toEqual([
+  expect(errorsAfter((catalog) => { op(catalog, "space-hand-size").data = ["armament-research", "arms-industry", "cleaner-b", "cleaner-c", "military-development"]; })).toEqual([
     `${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block black-clinic space hand modifier uses op space-hand-size, whose data list omits black-clinic`,
   ]);
   expect(errorsAfter((catalog) => { (op(catalog, "prevent-by-discarding-self").params as { required?: string[] }).required = ["amount"]; })).toEqual([
