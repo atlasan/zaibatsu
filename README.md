@@ -62,15 +62,29 @@ From the repository root, double-click or run these commands from `cmd.exe`:
 | `run-sandbox.bat` | Start the local Speedrunners tester at `http://localhost:4173/play/`. |
 | `run-editor.bat` | Start the local game-data editor at `http://localhost:4173/` (`/action-cards/` shares the same host). |
 | `stop-local-server.bat` | Stop the local tool process listening on port `4173`. |
-| `check-docs.bat` | Validate governed docs, rebuild knowledge, and validate specs/artifacts. |
+| `check-docs.bat` | Run the `docs` checks: governed docs, knowledge, specs, artifacts, coverage, fixtures, work queue. |
 | `setup.bat` | Install all toolchains and dependencies, then run the quick checks. |
-| `test-engines.bat` | Run the Bun and Go regression suites. |
+| `test-engines.bat` | Run the `engines` checks: the Bun and Go suites and `go vet`. |
+
+**Verify and status (any OS)**
 
 The full check list is [`.github/localonly_workflows/verify.yml`](.github/localonly_workflows/verify.yml).
 It stays outside `.github/workflows/`, so GitHub Actions does not run it.
-`check-docs.bat` and `test-engines.bat` cover the documentation and engine
-portions. The Python artifact tests, TypeScript check, generated-file diff,
-and block-editor browser suite are the remaining steps in that recipe.
+`bun tools/verify.ts` runs that recipe on Linux, macOS and Windows; every step
+is named `<group>: <description>`, and the Windows wrappers and setup scripts
+call the runner instead of repeating commands.
+
+```bash
+bun tools/verify.ts                  # everything except installs (~1 min with the browser suite)
+bun tools/verify.ts docs engines     # only some groups: python, docs, engines, types, generated, browser, install
+bun tools/verify.ts quick            # python + engines + types, what setup runs
+bun tools/verify.ts --list           # show the groups and their commands
+bun tools/status.ts                  # one-screen status: coverage, work queue, backlog, packs, mirrors
+```
+
+The browser suite runs Playwright on Bun's runtime, so Node.js is not
+required. On Linux/macOS, start the local tools with
+`cd tools/block-editor && bun run dev`.
 
 The two launchers run the same local host; use only one at a time. Before
 starting, each stops the process listening on local port `4173`, so relaunching
@@ -120,11 +134,8 @@ Use [the parity contract](DOCS/parity.md) for mirror evidence and
 run:
 
 ```bash
-bun tools/validate-docs.ts
-bun tools/verify-artifacts.ts
-bun tools/validate-spec.ts
-bun tools/work-queue.ts --check
-(cd impl/ts && bun run typecheck:tools)
+bun tools/verify.ts docs types      # docs, spec, artifacts, coverage, fixtures, queue, both typechecks
+bun tools/verify.ts engines         # both mirrors' suites
 ```
 
 To pick up queued work, use `bun tools/work-queue.ts next` and

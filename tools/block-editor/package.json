@@ -6,9 +6,9 @@
     "dev": "bun run server.ts",
     "start": "bun run server.ts",
     "test": "bun test",
-    "test:play": "playwright test",
-    "test:play:headed": "playwright test --headed",
-    "install:playwright": "playwright install chromium"
+    "test:play": "bunx --bun playwright test",
+    "test:play:headed": "bunx --bun playwright test --headed",
+    "install:playwright": "bunx --bun playwright install chromium"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1"

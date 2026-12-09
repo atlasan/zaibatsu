@@ -1,6 +1,12 @@
 # Local verification recipe. GitHub Actions only reads .github/workflows/,
 # so this file does not run on push or pull request. Keep the steps here and
-# run them on this machine. See README.md in this directory.
+# run them on this machine with `bun tools/verify.ts`. See README.md in this
+# directory.
+#
+# Every `run` step is named `<group>: <description>`. tools/verify.ts runs the
+# steps by group (install, python, docs, engines, types, generated, browser),
+# so a new check needs only a new named step here. Keep each command a plain
+# program plus arguments: no pipes, redirects, quoting or `&&`.
 name: Rules and engine verification
 on: [push, pull_request]
 permissions:
@@ -19,28 +25,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r tools/artifacts/requirements.txt
-      - run: python -m unittest discover -s tools/artifacts/tests
-      - run: bun install --frozen-lockfile
+      - name: 'install: Python tooling'
+        run: python -m pip install -r requirements.txt
+      - name: 'install: engine packages'
+        run: bun install --frozen-lockfile
         working-directory: impl/ts
-      - run: bun install --frozen-lockfile
+      - name: 'install: block-editor packages'
+        run: bun install --frozen-lockfile
         working-directory: tools/block-editor
-      - run: bun tools/validate-docs.ts
-      - run: bun tools/build-knowledge.ts
-      - run: bun tools/validate-spec.ts
-      - run: bun tools/verify-artifacts.ts
-      - run: bun tools/rules-coverage.ts --check
-      - run: bun tools/verify-regression.ts
-      - run: bun tools/work-queue.ts --check
-      - run: bun test
-      - run: go test ./...
+      - name: 'python: artifact tests'
+        run: python -m unittest discover -s tools/artifacts/tests
+      - name: 'python: hexvision tests'
+        run: python -m pytest -q tools/hexvision
+      - name: 'docs: validate governed docs'
+        run: bun tools/validate-docs.ts
+      - name: 'docs: rebuild knowledge'
+        run: bun tools/build-knowledge.ts
+      - name: 'docs: validate spec'
+        run: bun tools/validate-spec.ts
+      - name: 'docs: verify artifacts'
+        run: bun tools/verify-artifacts.ts
+      - name: 'docs: rules coverage is current'
+        run: bun tools/rules-coverage.ts --check
+      - name: 'docs: frozen regression fixture'
+        run: bun tools/verify-regression.ts
+      - name: 'docs: work queue is current'
+        run: bun tools/work-queue.ts --check
+      - name: 'engines: Bun suites (engine and tools)'
+        run: bun test
+      - name: 'engines: Go suite'
+        run: go test ./...
         working-directory: impl/go
-      - run: bun run typecheck
+      - name: 'engines: Go vet'
+        run: go vet ./...
+        working-directory: impl/go
+      - name: 'types: engine typecheck'
+        run: bun run typecheck
         working-directory: impl/ts
-      - run: bun run typecheck:tools
+      - name: 'types: tools typecheck'
+        run: bun run typecheck:tools
         working-directory: impl/ts
-      - run: git diff --exit-code -- spec/knowledge/catalog.json spec/knowledge/relations.json spec/validation/manifest.json
-      - run: bunx playwright install --with-deps chromium
+      - name: 'generated: knowledge and manifest are committed'
+        run: git diff --exit-code -- spec/knowledge/catalog.json spec/knowledge/relations.json spec/validation/manifest.json
+      - name: 'install: Playwright Chromium'
+        run: bunx playwright install --with-deps chromium
         working-directory: tools/block-editor
-      - run: bun run test:play
+      - name: 'browser: sandbox and editor suite'
+        run: bun run test:play
         working-directory: tools/block-editor

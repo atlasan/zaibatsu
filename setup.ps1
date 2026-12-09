@@ -78,12 +78,8 @@ if (Has tesseract) { Note "tesseract: ok (optional OCR)" } else { Note "tesserac
 
 if (-not $NoVerify) {
   Step "Quick checks"
-  Invoke-Checked { bun test } "bun test"
-  Push-Location impl/go; Invoke-Checked { go test ./... } "go test"; Pop-Location
-  Push-Location impl/ts; Invoke-Checked { bun run typecheck } "typecheck"; Pop-Location
-  Push-Location impl/ts; Invoke-Checked { bun run typecheck:tools } "tools typecheck"; Pop-Location
-  Invoke-Checked { & $venvPy -m pytest -q tools/hexvision } "hexvision tests"
-  Invoke-Checked { & $venvPy -m unittest discover -q -s tools/artifacts/tests } "artifacts tests"
+  # The python, engines and types groups of .github/localonly_workflows/verify.yml.
+  Invoke-Checked { bun tools/verify.ts quick } "quick checks"
 }
 
 Step "Done"

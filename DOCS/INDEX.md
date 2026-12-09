@@ -67,7 +67,9 @@ for operator-facing behavior, and the workstream plan for scope/boundaries.
 Windows contributors can use the root launchers documented in
 [the repository README](../README.md#quick-start): `run-sandbox.bat`,
 `run-editor.bat`, `stop-local-server.bat`, `check-docs.bat`, and
-`test-engines.bat`. The two start commands restart only the local process
+`test-engines.bat`. Every check command runs a group of
+`bun tools/verify.ts`, which works on any OS; `bun tools/status.ts` prints
+the project status. The two start commands restart only the local process
 listening on port `4173`. They are convenience wrappers only; they do not
 change the documentation, engine, or source-data obligations above.
 

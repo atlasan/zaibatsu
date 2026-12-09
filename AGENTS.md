@@ -51,10 +51,12 @@ in code. `DOCS/governance.md` defines authority and required updates.
 - **Tests:** every engine behavior has a test in both mirrors. Run `go test
   ./...` and `bun test`, plus `bun tools/validate-docs.ts`, `bun
   tools/verify-artifacts.ts`, and `bun tools/validate-spec.ts` for applicable
-  documentation, source, schema, or content changes. Prefer the repo-root
-  wrapper scripts `test-engines.bat` and `check-docs.bat` when they cover the
-  touched surface. The full recipe is `.github/localonly_workflows/verify.yml`.
-  It is outside `.github/workflows/`, so GitHub Actions does not run it.
+  documentation, source, schema, or content changes. `bun tools/verify.ts`
+  runs the full recipe, `.github/localonly_workflows/verify.yml`, on any OS;
+  pass groups (`docs`, `engines`, `types`, `python`, `generated`, `browser`) to
+  run part of it. Add a new check as a named step in the recipe, never in a
+  wrapper. GitHub Actions does not run the recipe. `bun tools/status.ts`
+  summarizes coverage, queue, backlog and mirror size.
 
 ## Conventions
 

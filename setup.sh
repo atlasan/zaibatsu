@@ -122,12 +122,8 @@ fi
 # ── Quick checks ────────────────────────────────────────────────
 if [ "$VERIFY" = 1 ]; then
   step "Quick checks"
-  bun test
-  (cd impl/go && go test ./...)
-  (cd impl/ts && bun run typecheck)
-  (cd impl/ts && bun run typecheck:tools)
-  .venv/bin/python -m pytest -q tools/hexvision
-  .venv/bin/python -m unittest discover -q -s tools/artifacts/tests
+  # The python, engines and types groups of .github/localonly_workflows/verify.yml.
+  bun tools/verify.ts quick
 fi
 
 step "Done"

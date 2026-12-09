@@ -11,17 +11,14 @@ and the block-editor browser suite. It does not need the ignored primary PDFs,
 generated page renders, or local OCR caches. An audit that requires the
 originals is `bun tools/verify-artifacts.ts --require-originals`.
 
-On this machine, `check-docs.bat` covers the documentation, knowledge, spec,
-coverage, work-queue freshness (`bun tools/work-queue.ts --check`),
-frozen-fixture, and artifact steps. `test-engines.bat` covers `bun
-test` and `go test ./...`. The recipe also runs:
-
-```bash
-python -m unittest discover -s tools/artifacts/tests
-cd impl/ts && bun run typecheck
-cd impl/ts && bun run typecheck:tools
-cd tools/block-editor && bunx playwright install --with-deps chromium && bun run test:play
-```
+Run it with `bun tools/verify.ts` on any OS. Each `run` step is named
+`<group>: <description>`; pass group names to run part of the recipe
+(`bun tools/verify.ts docs engines`), `quick` for python + engines + types, or
+`--list` to see every step. The `install` group runs only when named.
+`check-docs.bat` runs the `docs` group, `test-engines.bat` the `engines` group,
+and the setup scripts run `quick`. To add a check, add a named step here; the
+wrappers pick it up. Commands must be a plain program and arguments (no pipes,
+quoting or `&&`), and `python` resolves to the repository `.venv`.
 
 After `bun tools/build-knowledge.ts` and `bun tools/validate-spec.ts`,
 `spec/knowledge/catalog.json`, `spec/knowledge/relations.json`, and
