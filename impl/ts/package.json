@@ -12,6 +12,7 @@
     "typecheck:tools": "tsc -p ../../tools/tsconfig.json"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/bun": "latest",
     "typescript": "^5"
   }

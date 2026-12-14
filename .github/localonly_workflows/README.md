@@ -14,7 +14,13 @@ originals is `bun tools/verify-artifacts.ts --require-originals`.
 Run it with `bun tools/verify.ts` on any OS. Each `run` step is named
 `<group>: <description>`; pass group names to run part of the recipe
 (`bun tools/verify.ts docs engines`), `quick` for python + engines + types, or
-`--list` to see every step. The `install` group runs only when named.
+`--list` to see every step. The `lint` group runs Biome lint over
+`impl/ts` and `tools` (`biome.json`; Biome is pinned in `impl/ts`, so run
+`bun install` there first) and `bun tools/check-gofmt.ts`, which fails when
+gofmt would change a Go file. Biome formatting is configured but not enforced:
+the tree does not pass it yet. `bun tools/verify.ts --install-hook` writes a
+local `.git/hooks/pre-commit` running `docs types lint`; it refuses to replace a
+hook it did not write, and `--uninstall-hook` removes it. The `install` group runs only when named.
 `check-docs.bat` runs the `docs` group, `test-engines.bat` the `engines` group,
 and the setup scripts run `quick`. To add a check, add a named step here; the
 wrappers pick it up. Commands must be a plain program and arguments (no pipes,

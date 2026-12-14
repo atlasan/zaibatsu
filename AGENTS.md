@@ -53,8 +53,9 @@ in code. `DOCS/governance.md` defines authority and required updates.
   tools/verify-artifacts.ts`, and `bun tools/validate-spec.ts` for applicable
   documentation, source, schema, or content changes. `bun tools/verify.ts`
   runs the full recipe, `.github/localonly_workflows/verify.yml`, on any OS;
-  pass groups (`docs`, `engines`, `types`, `python`, `generated`, `browser`) to
-  run part of it. Add a new check as a named step in the recipe, never in a
+  pass groups (`docs`, `engines`, `types`, `lint`, `python`, `generated`, `browser`) to
+  run part of it. `bun tools/verify.ts --install-hook` opts in to a pre-commit
+  hook running `docs types lint`. Add a new check as a named step in the recipe, never in a
   wrapper. GitHub Actions does not run the recipe. `bun tools/status.ts`
   summarizes coverage, queue, backlog and mirror size.
 

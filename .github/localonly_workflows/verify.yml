@@ -4,7 +4,7 @@
 # directory.
 #
 # Every `run` step is named `<group>: <description>`. tools/verify.ts runs the
-# steps by group (install, python, docs, engines, types, generated, browser),
+# steps by group (install, python, docs, engines, types, lint, generated, browser),
 # so a new check needs only a new named step here. Keep each command a plain
 # program plus arguments: no pipes, redirects, quoting or `&&`.
 name: Rules and engine verification
@@ -65,6 +65,10 @@ jobs:
       - name: 'types: tools typecheck'
         run: bun run typecheck:tools
         working-directory: impl/ts
+      - name: 'lint: Biome lint (TypeScript)'
+        run: bun impl/ts/node_modules/@biomejs/biome/bin/biome lint --diagnostic-level=error
+      - name: 'lint: gofmt'
+        run: bun tools/check-gofmt.ts
       - name: 'generated: knowledge and manifest are committed'
         run: git diff --exit-code -- spec/knowledge/catalog.json spec/knowledge/relations.json spec/validation/manifest.json
       - name: 'install: Playwright Chromium'

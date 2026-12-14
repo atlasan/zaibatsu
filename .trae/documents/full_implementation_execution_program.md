@@ -1,3 +1,5 @@
+> Historical plan: its `d:\ZAIBATSU\...` paths and `test-engines.bat` / `check-docs.bat` commands are kept as written; today run `bun tools/verify.ts` (see `.github/localonly_workflows/README.md`).
+
 # Full Implementation Execution Program
 
 ## Summary
