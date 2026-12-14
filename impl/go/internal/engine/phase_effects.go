@@ -351,6 +351,9 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 	} else if choice.Kind == effectChoiceKind {
 		err = ResolveEffectChoice(s, gd, a, &effects)
 		if err == nil {
+			err = ResumeEffectContinuations(s, gd, &effects) // the suspended remainder first (T-DATA-024)
+		}
+		if err == nil {
 			err = ResumePhaseEffects(s, gd, &effects)
 		}
 	} else if choice.Kind == "block-sacrifice" {

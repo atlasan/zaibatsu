@@ -20,6 +20,7 @@ import type { PawnOnBoard } from "../domain/pawn_board.ts";
 import type { GameData, GameState, Player } from "../domain/types.ts";
 import { deleteAbility, deleteArea, deleteMulti, type DeleteMultiResult, type DeleteAreaResult, type DeleteResult } from "./combat.ts";
 import { applyCardEffectsForTrigger } from "./effects.ts";
+import { continuationDepth, deferIcebreakCardEffects } from "./effect-continuation.ts";
 import { icebreakBlock, icebreakPawn, type IcebreakResult } from "./icebreaker.ts";
 import { search } from "./abilities.ts";
 import { reboot } from "./abilities.ts";
@@ -157,8 +158,11 @@ export function playIcebreakBlock(
   if (!cardInHand(p, cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   if (!cardActivates(gd, cardId, "icebreaker")) throw new Error(`card "${cardId}" cannot activate Icebreaker`);
   requireOwnedActor(s, playerId, attackerId);
+  const base = continuationDepth(s);
   const res = icebreakBlock(s, gd, attackerId, coord, extraRollDice,events,s.rulesVersion?()=>consumeCard(s,p,cardId):undefined);
-  if (res.success) applyCardEffectsForTrigger(s, gd, playerId, cardId, "on-icebreak", coord);
+  // An effect choice opened by the block's underControl effect defers the card's on-icebreak effects after the
+  // underControl remainder (T-DATA-024).
+  if (res.success && !deferIcebreakCardEffects(s, gd, base, playerId, cardId, coord)) applyCardEffectsForTrigger(s, gd, playerId, cardId, "on-icebreak", coord);
   if(!s.rulesVersion)consumeCard(s, p, cardId);
   return res;
 }

@@ -4,18 +4,21 @@
 //   - each-player: every player once, in s.players order;
 //   - each-controlled-pawn: every player in s.players order, once per pawn they control (on the board or by a
 //     control card in their control zone; controlledPawnCount).
-// Steps must be actor-scoped primitives that never suspend (composerStepError). Resolution is atomic: the actors,
+// Steps must be actor-scoped (composerStepError); a step may suspend only on an effect choice, which asks the
+// iteration's actor (a card's for-each only: on a block an effect choice asks the controller). Planning is atomic: the actors,
 // every step's `when` and the reserve demand are all read from the state before anything changes, the summed
 // demand of the steps that will run is checked with requireBonusReserve, and only then do the steps resolve,
-// iteration by iteration. Its resolution lists the defined step resolutions in that order.
+// iteration by iteration. When one suspends, the remaining planned iterations are deferred on the effect continuation
+// stack (T-DATA-024) and resolve, without re-planning, once the choice is answered. Its resolution lists the defined
+// step resolutions in that order.
 // Catalog: spec/engine/ops.json (for-each). Mirror: impl/go/internal/engine/op_for_each.go.
-import {defineOp,type OpContext,type OpDef,type OpEffect} from "./ops-define.ts";
+import {defineOp,type OpContext} from "./ops-define.ts";
 import {composerSteps,nodeEffect,type EffectResolution} from "./effects.ts";
 import {composerStepError,conditionHolds,registeredOp} from "./ops-registry.ts";
 import {requireBonusReserve} from "./bonus-pool.ts";
 import {controlledPawnCount} from "./block-discards.ts";
-import {childNodeAddress} from "./effect-choice.ts";
-import type {GameState} from "../domain/types.ts";
+import {continuationDepth,resolveForEachFrom} from "./effect-continuation.ts";
+import type {EffectIteration,GameState} from "../domain/types.ts";
 
 /** The actor of each iteration a for-each selector picks, in order. Mirror: forEachActors in op_for_each.go. */
 export function forEachActors(s:GameState,selector:string|undefined):string[]{
@@ -31,7 +34,7 @@ export const op=defineOp({
   resolve:(ctx,e)=>{
     if(!e.node)throw new Error(`composer "for-each" resolves only an effect node`);
     const self=registeredOp("for-each")!,steps=composerSteps(self,e.node),actors=forEachActors(ctx.state,e.node.target);
-    const planned:Array<{actor:string;address:string;op:OpDef;effect:OpEffect}>=[];
+    const planned:EffectIteration[]=[];
     let demand=0;
     for(const actor of actors){
       const iteration:OpContext={...ctx,actor};
@@ -41,15 +44,12 @@ export const op=defineOp({
         if(stepError)throw stepError;
         if(!conditionHolds(iteration,step))continue;
         if(child.demand)demand+=child.demand(ctx.state,effect);
-        planned.push({actor,address:childNodeAddress(ctx.address,"steps",i),op:child,effect});
+        planned.push({actor,step:i});
       }
     }
     requireBonusReserve(ctx.state,demand);
     const out:EffectResolution[]=[];
-    for(const p of planned){
-      const resolution=p.op.resolve({...ctx,actor:p.actor,address:p.address},p.effect);
-      if(resolution)out.push(resolution);
-    }
+    resolveForEachFrom(ctx,steps,planned,0,continuationDepth(ctx.state),out);
     return {kind:"for-each",steps:out};
   },
 });

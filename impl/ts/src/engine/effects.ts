@@ -1,7 +1,8 @@
 import type {EngineEvent} from "./index.ts";
 import {DELEGATED_OP_KINDS,boundOp,checkCondition,conditionHolds,registeredOp} from "./ops-registry.ts";
 import type {OpContext,OpDef,OpEffect,OpSurface} from "./ops-define.ts";
-import {blockSlotAddress,cardEffectAddress,suspendingCardEffectError} from "./effect-choice.ts";
+import {blockSlotAddress,cardEffectAddress} from "./effect-choice.ts";
+import {applyCardEffectsFrom} from "./effect-continuation.ts";
 import {decodeEffectNode} from "../domain/effect-node.ts";
 import { setPawnControl } from "./control.ts";
 import { gainPawnControl } from "./control-markers.ts";
@@ -225,7 +226,7 @@ export function applyBlockEffectForTrigger(
 }
 
 /** The indices of the card's effects for trigger (absent: "on-play"), in order. */
-function cardEffectsForTrigger(
+export function cardEffectsForTrigger(
   gd: GameData,
   cardId: string,
   trigger: CardEffectTrigger,
@@ -241,7 +242,7 @@ function cardEffectsForTrigger(
  * closed (T-DATA-009). A vocabulary node resolves through
  * resolveEffectNode (T-DATA-011), addressed by the effect's index (T-DATA-014).
  */
-function applyCardEffect(
+export function applyCardEffect(
   s: GameState,
   gd: GameData,
   playerId: string,
@@ -261,6 +262,10 @@ function applyCardEffect(
   return op.resolve(ctx,{card:effect});
 }
 
+/**
+ * Resolves the card's effects for trigger in order. An effect that opens an effect choice defers the trigger's later
+ * effects on the effect continuation stack (T-DATA-024).
+ */
 export function applyCardEffectsForTrigger(
   s: GameState,
   gd: GameData,
@@ -269,13 +274,5 @@ export function applyCardEffectsForTrigger(
   trigger: CardEffectTrigger,
   coord?: Coord,
 ): EffectResolution[] {
-  const indices = cardEffectsForTrigger(gd, cardId, trigger), out: EffectResolution[] = [];
-  for (const [k, index] of indices.entries()) {
-    const effect = gd.cards.find((entry) => entry.id === cardId)!.effects![index]!;
-    const resolution = applyCardEffect(s, gd, playerId, cardId, trigger, coord, index, effect);
-    // An open effect choice must be the trigger's last effect (construction enforces it, T-DATA-014).
-    if (resolution?.kind === "pending-effect-choice" && k < indices.length - 1) throw new Error(`card ${cardId}: ${suspendingCardEffectError(registeredOp(effect.op!)!, trigger).message}`);
-    if (resolution) out.push(resolution);
-  }
-  return out;
+  return applyCardEffectsFrom(s, gd, playerId, cardId, trigger, coord, 0);
 }

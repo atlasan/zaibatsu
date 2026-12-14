@@ -67,7 +67,8 @@ const (
 )
 
 // OpSuspension mirrors the catalog `suspends`: whether resolving the op can leave the game waiting
-// on a decision. Composer steps must be OpSuspendsNever (no continuation stack yet, T-DATA-024).
+// on a decision. A composer step may suspend only through an effect choice, whose remainder the effect
+// continuation stack resumes (T-DATA-024).
 type OpSuspension string
 
 const (
@@ -502,13 +503,15 @@ func conditionHolds(ctx *OpContext, node *domain.EffectNode) (bool, error) {
 	return p.Test(ctx, node.When.Params), nil
 }
 
-// composerStepError rejects a composer step op the composer cannot run: one that can suspend (no
-// continuation stack yet, T-DATA-024), or, under a composer that iterates a selector and rebinds the
-// actor per iteration (for-each), one that is not actor-scoped (T-DATA-013).
+// composerStepError rejects a composer step op the composer cannot run: one that can suspend other than
+// through an effect choice (`choice`, `optional`), whose remainder the effect continuation stack resumes
+// (T-DATA-024; no other suspension resumes a composer), or, under a composer that iterates a selector and
+// rebinds the actor per iteration (for-each), one that is not actor-scoped (T-DATA-013).
 func composerStepError(parent, step *OpDef) error {
+	_, effectChoice := effectChoiceComposers[step.ID]
 	switch {
-	case step.Suspends != OpSuspendsNever:
-		return fmt.Errorf("composer %q step op %q suspends (%s); composer steps must never suspend", parent.ID, step.ID, step.Suspends)
+	case step.Suspends != OpSuspendsNever && !effectChoice:
+		return fmt.Errorf("composer %q step op %q suspends (%s); a composer step may suspend only through an effect choice", parent.ID, step.ID, step.Suspends)
 	case len(parent.Selectors) > 0 && !step.ActorScoped:
 		return fmt.Errorf("composer %q step op %q is not actor-scoped; its steps run once per selected actor", parent.ID, step.ID)
 	}
@@ -528,9 +531,9 @@ func opBindingAllows(op *OpDef, surface OpSurface, kind, trigger string) bool {
 // validateDeclaredOps fails closed on content the engine cannot execute (T-DATA-009): a block slot
 // whose kind has no bound op (reserved or unknown) or whose binding does not list that slot, a
 // legacy string-form block effect id (supported only by the provisional-v1 fixture), and a card
-// effect kind that is neither bound nor delegated, a card effect node that can suspend (an effect
-// choice, T-DATA-014) followed by another effect for its trigger, and a block underControl effect choice
-// alongside any card on-icebreak effect (effectChoiceIcebreakError). Card triggers are not checked here: attachment
+// effect kind that is neither bound nor delegated. A suspending card effect node may precede other effects
+// for its trigger, and a block underControl effect choice may coexist with card on-icebreak effects: the
+// effect continuation stack defers what follows (T-DATA-024). Card triggers are not checked here: attachment
 // timing stays governed by SupportsAttachmentTiming. NewGame calls it outside the regression
 // fixture, in every mode. Mirror: validateDeclaredOps in impl/ts/src/engine/ops-registry.ts.
 func validateDeclaredOps(gd *domain.GameData) error {
@@ -559,13 +562,10 @@ func validateDeclaredOps(gd *domain.GameData) error {
 		}
 	}
 	for _, card := range gd.Cards {
-		for i, e := range card.Effects {
+		for _, e := range card.Effects {
 			if e.Node != nil {
 				if err := validateEffectNode(OpSurfaceCard, e.Trigger, e.Node, nil); err != nil {
 					return fmt.Errorf("card %s: %w", card.ID, err)
-				}
-				if op := registeredOp(e.Node.Op); op.Suspends != OpSuspendsNever && laterCardEffectForTrigger(card, i) {
-					return fmt.Errorf("card %s: %w", card.ID, suspendingCardEffectError(op, cardEffectTrigger(e)))
 				}
 				continue
 			}
@@ -574,7 +574,7 @@ func validateDeclaredOps(gd *domain.GameData) error {
 			}
 		}
 	}
-	return effectChoiceIcebreakError(gd)
+	return nil
 }
 
 // cardEffectTrigger is a card effect's trigger, "on-play" when absent.
@@ -583,16 +583,6 @@ func cardEffectTrigger(e domain.CardEffect) string {
 		return "on-play"
 	}
 	return e.Trigger
-}
-
-// laterCardEffectForTrigger reports whether card has an effect after index i with the same trigger.
-func laterCardEffectForTrigger(card domain.ActionCard, i int) bool {
-	for _, later := range card.Effects[i+1:] {
-		if cardEffectTrigger(later) == cardEffectTrigger(card.Effects[i]) {
-			return true
-		}
-	}
-	return false
 }
 
 // blockValidatorOwning names the whole-block constructor validator that owns op id, or "".
@@ -611,7 +601,8 @@ func blockValidatorOwning(id string) string {
 // rejects: an unregistered op; a composer step the composer cannot run (composerStepError: it can
 // suspend, or it is not actor-scoped under for-each); a trigger on a block slot node or on a composer
 // step; an effect choice (`choice`, `optional`) on a block slot other than underControl
-// (effectChoiceSlotError, T-DATA-014); a `when` the engine cannot evaluate or a `target` outside the op's selectors (nodeEffect,
+// (effectChoiceSlotError, T-DATA-014) or, on a block, under a for-each (it would ask each selected actor
+// instead of the block's controller, T-DATA-024); a `when` the engine cannot evaluate or a `target` outside the op's selectors (nodeEffect,
 // T-DATA-013); a primitive not bound on the surface, or (block) not bound on the slot; a primitive owned by a
 // whole-block constructor validator, which reads the legacy slot descriptor and so cannot police a
 // node (the ops it owns re-read that descriptor when they resolve); a primitive bound on card-attach
@@ -636,6 +627,9 @@ func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNo
 	}
 	if err := effectChoiceSlotError(op, surface, trigger); err != nil {
 		return err
+	}
+	if _, effectChoice := effectChoiceComposers[op.ID]; effectChoice && surface == OpSurfaceBlock && parent != nil && len(parent.Selectors) > 0 {
+		return fmt.Errorf("composer %q under %q would ask each selected actor, but a block effect choice asks the source block's controller", op.ID, parent.ID)
 	}
 	if _, _, err := nodeEffect(surface, node); err != nil {
 		return err

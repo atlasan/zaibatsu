@@ -16,7 +16,9 @@ import (
 // relative to the authored record (a block slot is "/effects/<slot>", a card effect "/effects/<index>",
 // a child node appends "/params/<name>/<index>"). The response re-resolves the node from GameData by
 // that address, so the state gains no field. Responses are `option:<index>` for each offered option and,
-// for `optional` only, `skip`. Options must never suspend (no continuation stack yet, T-DATA-024).
+// for `optional` only, `skip`. An option may itself suspend on an effect choice (an effect choice nests
+// in another, directly or in a sequence); the effect continuation stack resumes the remainder of the
+// enclosing resolutions once the innermost choice is answered (effect_continuation.go, T-DATA-024).
 // Mirror: impl/ts/src/engine/effect-choice.ts.
 
 const effectChoiceKind = "effect-choice"
@@ -129,42 +131,11 @@ func effectChoiceSlotError(op *OpDef, surface OpSurface, trigger string) error {
 	return nil
 }
 
-// suspendingCardEffectError rejects a suspending card effect followed by another effect for the same
-// trigger: that effect would resolve before the choice is answered (no continuation stack yet, T-DATA-024).
-func suspendingCardEffectError(op *OpDef, trigger string) error {
-	return fmt.Errorf("effect op %q suspends (%s), so it must be the last effect for trigger %q (no continuation stack yet, T-DATA-024)", op.ID, op.Suspends, trigger)
-}
-
-// effectChoiceIcebreakError rejects data pairing a block whose underControl slot opens an effect choice with
-// any card effect on "on-icebreak": a successful Icebreak resolves the block's underControl effect before the
-// card's on-icebreak effects (PlayIcebreakBlock), so those would resolve before the choice is answered, or,
-// when one is itself an effect choice, fail to open and reject the Icebreak. Rejected at construction until
-// the continuation stack can defer them (T-DATA-024). Mirror: effectChoiceIcebreakError in effect-choice.ts.
-func effectChoiceIcebreakError(gd *domain.GameData) error {
-	for _, block := range gd.Blocks {
-		slot := block.Effects.UnderControl
-		if slot == nil || slot.Node == nil {
-			continue
-		}
-		op := registeredOp(slot.Node.Op)
-		if op == nil || op.Suspends == OpSuspendsNever {
-			continue
-		}
-		for _, card := range gd.Cards {
-			for _, e := range card.Effects {
-				if e.Trigger == "on-icebreak" {
-					return fmt.Errorf("block %s underControl: effect op %q suspends (%s), so no card may have an on-icebreak effect (card %s resolves one after it; no continuation stack yet, T-DATA-024)", block.ID, op.ID, op.Suspends, card.ID)
-				}
-			}
-		}
-	}
-	return nil
-}
-
 // effectChoiceOptions decodes an effect choice's options and lists, in order, the indices it offers in
 // ctx: every option whose `when` holds and that resolves without error (optionResolves), so every offered
 // response is a legal move and a `choice` (no `skip`) cannot strand its chooser. An option that can
-// suspend is an error (composerStepError).
+// suspend other than through an effect choice is an error (composerStepError). The dry run covers the
+// option only, not the remainder deferred on the effect continuation stack.
 func effectChoiceOptions(ctx *OpContext, op *OpDef, node *domain.EffectNode) ([]*domain.EffectNode, []int, error) {
 	options, err := composerSteps(op, node)
 	if err != nil {
@@ -228,7 +199,7 @@ func beginEffectChoice(ctx *OpContext, e OpEffect, id string) (*EffectResolution
 	if err != nil || len(offered) == 0 {
 		return nil, err
 	}
-	if s.PendingChoice != nil || s.PendingAttack != nil || s.PendingThreats != nil || len(s.PendingEliminations) > 0 || s.PendingBlockSacrifices != nil || s.PendingBlockDiscards != nil {
+	if effectResolutionPending(s) {
 		return nil, fmt.Errorf("finish pending resolution before opening an effect choice")
 	}
 	s.DecisionSerial++

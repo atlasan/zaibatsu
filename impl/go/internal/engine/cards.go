@@ -250,11 +250,14 @@ func PlayIcebreakBlock(s *domain.GameState, gd *domain.GameData, playerID, cardI
 	if s.RulesVersion != "" {
 		payment = func() error { return consumeCard(s, player, cardID) }
 	}
+	base := len(s.EffectContinuations)
 	res, err := icebreakBlockWithPayment(s, gd, attackerID, coord, extraRollDice, payment, sinks...)
 	if err != nil {
 		return res, err
 	}
-	if res.Success {
+	// An effect choice opened by the block's underControl effect defers the card's on-icebreak effects
+	// after the underControl remainder (T-DATA-024).
+	if res.Success && !deferIcebreakCardEffects(s, gd, base, playerID, cardID, coord) {
 		if _, err := ApplyCardEffectsForTrigger(s, gd, playerID, cardID, "on-icebreak", &coord); err != nil {
 			return res, err
 		}

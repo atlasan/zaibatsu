@@ -7,7 +7,7 @@ import {UNANSWERED,type OpChoice,type OpContext,type OpDef,type OpQueryName,type
 import {builtinOps,builtinPredicates} from "./ops-index.ts";
 import {BLOCK_CONTENT_VALIDATORS} from "./block-validation.ts";
 import {composerSteps,nodeEffect} from "./effects.ts";
-import {effectChoiceIcebreakError,effectChoiceSlotError,suspendingCardEffectError} from "./effect-choice.ts";
+import {effectChoiceSlotError,isEffectChoiceOp} from "./effect-choice.ts";
 
 /** choices: PendingChoice kind to the op whose choices answer it (T-DATA-017). */
 export interface OpIndex{readonly ops:ReadonlyMap<string,OpDef>;readonly bindings:ReadonlyMap<string,OpDef>;readonly choices:ReadonlyMap<string,OpDef>;}
@@ -107,12 +107,13 @@ export function conditionHolds(ctx:OpContext,node:EffectNode):boolean{
 }
 
 /**
- * Rejects a composer step op the composer cannot run: one that can suspend (no continuation stack yet,
- * T-DATA-024), or, under a composer that iterates a selector and rebinds the actor per iteration (for-each),
+ * Rejects a composer step op the composer cannot run: one that can suspend other than through an effect choice
+ * (`choice`, `optional`), whose remainder the effect continuation stack resumes (T-DATA-024; no other suspension
+ * resumes a composer), or, under a composer that iterates a selector and rebinds the actor per iteration (for-each),
  * one that is not actor-scoped (T-DATA-013). Mirror: composerStepError in ops_registry.go.
  */
 export function composerStepError(parent:OpDef,step:OpDef):Error|undefined{
-  if(step.suspends!=="never")return new Error(`composer "${parent.id}" step op "${step.id}" suspends (${step.suspends}); composer steps must never suspend`);
+  if(step.suspends!=="never" && !isEffectChoiceOp(step.id))return new Error(`composer "${parent.id}" step op "${step.id}" suspends (${step.suspends}); a composer step may suspend only through an effect choice`);
   if(parent.selectors?.length && !step.actorScoped)return new Error(`composer "${parent.id}" step op "${step.id}" is not actor-scoped; its steps run once per selected actor`);
   return undefined;
 }
@@ -133,9 +134,9 @@ export function opBindingAllows(op:OpDef,surface:OpSurface,kind:string,trigger:s
  * Fails closed on content the engine cannot execute (T-DATA-009): a block slot whose kind has no
  * bound op (reserved or unknown) or whose binding does not list that slot, a legacy string-form
  * block effect id (supported only by the provisional-v1 fixture), and a card effect kind that is
- * neither bound nor delegated, a card effect node that can suspend (an effect choice, T-DATA-014) followed by
- * another effect for its trigger, and a block underControl effect choice alongside any card on-icebreak effect
- * (effectChoiceIcebreakError). Card triggers are not checked here: attachment timing stays governed
+ * neither bound nor delegated. A suspending card effect node may precede other effects for its trigger, and a block
+ * underControl effect choice may coexist with card on-icebreak effects: the effect continuation stack defers what
+ * follows (T-DATA-024). Card triggers are not checked here: attachment timing stays governed
  * by supportsAttachmentTiming. newGame calls it outside the regression fixture, in every mode.
  * Throws the same messages as Go validateDeclaredOps (impl/go/internal/engine/ops_registry.go).
  */
@@ -152,17 +153,13 @@ export function validateDeclaredOps(gd:GameData):void{
       if(!op || !opBindingAllows(op,"block",effect.kind,trigger))throw new Error(`unsupported block effect "${effect.kind}" on ${trigger}`);
     }
   }
-  for(const card of gd.cards)for(const [i,effect] of (card.effects??[]).entries()){
+  for(const card of gd.cards)for(const effect of card.effects??[]){
     if(effect.op!==undefined){
       try{validateEffectNode("card",effect.trigger??"",effect);}catch(error){throw new Error(`card ${card.id}: ${(error as Error).message}`);}
-      const op=registeredOp(effect.op)!,trigger=effect.trigger||"on-play";
-      if(op.suspends!=="never" && card.effects!.slice(i+1).some(later=>(later.trigger||"on-play")===trigger))throw new Error(`card ${card.id}: ${suspendingCardEffectError(op,trigger).message}`);
       continue;
     }
     if(!boundOp("card",effect.kind) && !DELEGATED_OP_KINDS.get(bindingKey("card",effect.kind)))throw new Error(`unsupported card effect "${effect.kind??""}"`);
   }
-  const icebreakError=effectChoiceIcebreakError(gd);
-  if(icebreakError)throw icebreakError;
 }
 
 /** The whole-block constructor validator that owns op id, or undefined. */
@@ -176,7 +173,8 @@ function blockValidatorOwning(id:string):string|undefined{
  * composer whose step the node is, or undefined for a slot or card effect. It rejects: an unregistered op;
  * a composer step the composer cannot run (composerStepError: it can suspend, or it is not actor-scoped under
  * for-each); a trigger on a block slot node or on a composer step; an effect choice (`choice`, `optional`) on a
- * block slot other than underControl (effectChoiceSlotError, T-DATA-014); a `when` the engine cannot evaluate or a
+ * block slot other than underControl (effectChoiceSlotError, T-DATA-014) or, on a block, under a for-each (it would
+ * ask each selected actor instead of the block's controller, T-DATA-024); a `when` the engine cannot evaluate or a
  * `target` outside the op's selectors (nodeEffect, T-DATA-013); a primitive not bound on the surface, or
  * (block) not bound on the slot; a primitive owned by a whole-block constructor validator, which reads the
  * legacy slot descriptor and so cannot police a node (the ops it owns re-read that descriptor when they
@@ -194,6 +192,7 @@ export function validateEffectNode(surface:OpSurface,trigger:string,node:EffectN
   if(!parent && surface==="block" && node.trigger)throw new Error(`block slot effect node op "${op.id}" must not carry a trigger`);
   const slotError=effectChoiceSlotError(op,surface,trigger);
   if(slotError)throw slotError;
+  if(isEffectChoiceOp(op.id) && surface==="block" && parent?.selectors?.length)throw new Error(`composer "${op.id}" under "${parent.id}" would ask each selected actor, but a block effect choice asks the source block's controller`);
   nodeEffect(surface,node);
   if(op.class==="composer"){
     for(const step of composerSteps(op,node))validateEffectNode(surface,trigger,step,op);

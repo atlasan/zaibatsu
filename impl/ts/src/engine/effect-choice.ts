@@ -3,18 +3,23 @@
 // node, "<surface>:<recordId>:<trigger>#<json-pointer>" with the pointer relative to the authored record (a block
 // slot is "/effects/<slot>", a card effect "/effects/<index>", a child node appends "/params/<name>/<index>"). The
 // response re-resolves the node from GameData by that address, so the state gains no field. Responses are
-// `option:<index>` for each offered option and, for `optional` only, `skip`. Options must never suspend (no
-// continuation stack yet, T-DATA-024). Mirror: impl/go/internal/engine/effect_choice.go.
+// `option:<index>` for each offered option and, for `optional` only, `skip`. An option may itself suspend on an
+// effect choice (an effect choice nests in another, directly or in a sequence); the effect continuation stack resumes
+// the remainder of the enclosing resolutions once the innermost choice is answered (effect-continuation.ts,
+// T-DATA-024). Mirror: impl/go/internal/engine/effect_choice.go.
 import {blockById,type EffectNode,type GameData,type GameState,type PendingChoice} from "../domain/types.ts";
 import {decodeEffectNode} from "../domain/effect-node.ts";
 import {cloneGameState,type Action,type EngineEvent} from "./index.ts";
 import type {OpContext,OpDef,OpEffect,OpSurface} from "./ops-define.ts";
 import {composerSteps,nodeEffect,resolveEffectNode,type EffectResolution} from "./effects.ts";
 import {composerStepError,conditionHolds,registeredOp} from "./ops-registry.ts";
+import {effectResolutionPending} from "./effect-continuation.ts";
 
 export const EFFECT_CHOICE_KIND="effect-choice";
 /** The composers that open an effect choice; the value is whether the player may decline it (`skip`). */
 const EFFECT_CHOICE_COMPOSERS:ReadonlyMap<string,boolean>=new Map([["choice",false],["optional",true]]);
+/** Whether op id is an effect-choice composer (Go: a key of effectChoiceComposers). */
+export function isEffectChoiceOp(id:string):boolean{return EFFECT_CHOICE_COMPOSERS.has(id);}
 
 /** The node address of a block slot effect. */
 export const blockSlotAddress=(blockId:string,trigger:string):string=>`block:${blockId}:${trigger}#/effects/${trigger}`;
@@ -73,37 +78,10 @@ export function effectChoiceSlotError(op:OpDef,surface:OpSurface,trigger:string)
 }
 
 /**
- * Rejects a suspending card effect followed by another effect for the same trigger: that effect would resolve
- * before the choice is answered (no continuation stack yet, T-DATA-024).
- */
-export function suspendingCardEffectError(op:OpDef,trigger:string):Error{
-  return new Error(`effect op "${op.id}" suspends (${op.suspends}), so it must be the last effect for trigger "${trigger}" (no continuation stack yet, T-DATA-024)`);
-}
-
-/**
- * Rejects data pairing a block whose underControl slot opens an effect choice with any card effect on "on-icebreak":
- * a successful Icebreak resolves the block's underControl effect before the card's on-icebreak effects
- * (playIcebreakBlock), so those would resolve before the choice is answered, or, when one is itself an effect
- * choice, fail to open and reject the Icebreak. Rejected at construction until the continuation stack can defer them
- * (T-DATA-024). Mirror: effectChoiceIcebreakError in effect_choice.go.
- */
-export function effectChoiceIcebreakError(gd:GameData):Error|undefined{
-  for(const block of gd.blocks){
-    const slot=block.effects?.underControl;
-    if(slot==null || typeof slot==="string" || slot.op===undefined)continue;
-    const op=registeredOp(slot.op);
-    if(!op || op.suspends==="never")continue;
-    for(const card of gd.cards)for(const effect of card.effects??[]){
-      if(effect.trigger==="on-icebreak")return new Error(`block ${block.id} underControl: effect op "${op.id}" suspends (${op.suspends}), so no card may have an on-icebreak effect (card ${card.id} resolves one after it; no continuation stack yet, T-DATA-024)`);
-    }
-  }
-  return undefined;
-}
-
-/**
  * An effect choice's options and, in order, the indices it offers in ctx: every option whose `when` holds and that
  * resolves without error (optionResolves), so every offered response is a legal move and a `choice` (no `skip`)
- * cannot strand its chooser. An option that can suspend throws.
+ * cannot strand its chooser. An option that can suspend other than through an effect choice throws. The dry run
+ * covers the option only, not the remainder deferred on the effect continuation stack.
  */
 function effectChoiceOptions(ctx:OpContext,op:OpDef,node:EffectNode):{options:EffectNode[];offered:number[]}{
   const options=composerSteps(op,node),offered:number[]=[];
@@ -142,7 +120,7 @@ export function beginEffectChoice(ctx:OpContext,e:OpEffect,id:string):EffectReso
   if(!s.players.some(p=>p.id===ctx.actor))throw new Error(`composer "${id}" needs a choosing player`);
   if(!ctx.address)throw new Error(`composer "${id}" needs an addressable effect node (a block slot or card effect)`);
   if(!effectChoiceOptions(ctx,op,e.node).offered.length)return undefined;
-  if(s.pendingChoice || s.pendingAttack || s.pendingThreats || s.pendingEliminations?.length || s.pendingBlockSacrifices || s.pendingBlockDiscards)throw new Error("finish pending resolution before opening an effect choice");
+  if(effectResolutionPending(s))throw new Error("finish pending resolution before opening an effect choice");
   s.decisionSerial=(s.decisionSerial??0)+1;
   const choice:PendingChoice={id:`effect-choice-${s.decisionSerial}`,playerId:ctx.actor,kind:EFFECT_CHOICE_KIND,effectId:ctx.address,pawnId:"",cardId:ctx.surface==="card"?ctx.sourceId:""};
   if(ctx.surface==="block")choice.blockId=ctx.sourceId;

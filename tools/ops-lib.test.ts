@@ -365,7 +365,7 @@ test("ops catalog: spec/data effect nodes follow the node rules (T-DATA-011)", (
     [{ op: "area-attack", params: { amount: "2" } }, `${where} does not match op area-attack params: $.amount must be an integer`],
     [{ op: "gain-bonus" }, `${where} op gain-bonus is not bound on the block surface`],
     [{ op: "gain-bonus-all-players", params: { amount: 1 } }, `${where} op gain-bonus-all-players is policed by a whole-block validator and cannot be authored as an effect node yet`],
-    [{ op: "sequence", params: { steps: [{ op: "discard-per-controlled-pawn" }] } }, `${where} steps[0] composer sequence step op discard-per-controlled-pawn suspends (batch); composer steps must never suspend`],
+    [{ op: "sequence", params: { steps: [{ op: "discard-per-controlled-pawn" }] } }, `${where} steps[0] composer sequence step op discard-per-controlled-pawn suspends (batch); a composer step may suspend only through an effect choice`],
     [{ op: "sequence", params: { steps: [{ op: "area-attack", trigger: "inCybernet" }] } }, `${where} steps[0] composer sequence step op area-attack must not carry a trigger`],
     [{ op: "sequence", params: { steps: [] } }, `${where} does not match op sequence params: $.steps must have at least 1 item(s)`],
     // A composer step is shape-checked against spec/schema/effect.schema.json, as the engines' strict decoders check it.
@@ -439,14 +439,18 @@ test("ops catalog: effect choices sit in underControl or last on their card trig
   expect(errorsAfter(listData, withCardEffects([{ kind: "gain-bonus", amount: 1 }, optional, { kind: "gain-bonus", amount: 1, trigger: "end-turn" }]))).toEqual([]);
   const block = `${OPS_CATALOG_PATH}: ${blocksPath} block server-farm`;
   expect(errorsAfter(listData, withBlockNode(choice, "inCybernet"))).toContain(`${block} inCybernet composer choice asks the source block's controller, so it belongs in the underControl slot`);
-  expect(errorsAfter(listData, withBlockNode({ op: "sequence", params: { steps: [choice] } }, "underControl"))).toContain(`${block} underControl steps[0] composer sequence step op choice suspends (pending-choice); composer steps must never suspend`);
-  expect(errorsAfter(listData, withBlockNode({ op: "optional", params: { options: [choice] } }, "underControl"))).toContain(`${block} underControl options[0] composer optional step op choice suspends (pending-choice); composer steps must never suspend`);
+  // An effect choice may nest in a composer (T-DATA-024), except under a for-each on a block, where it would ask each selected actor.
+  expect(errorsAfter(listData, withBlockNode({ op: "sequence", params: { steps: [choice] } }, "underControl"))).toEqual([]);
+  expect(errorsAfter(listData, withBlockNode({ op: "optional", params: { options: [choice] } }, "underControl"))).toEqual([]);
+  expect(errorsAfter((catalog) => { listData(catalog); (op(catalog, "for-each").data as string[]).push("server-farm"); }, withBlockNode({ op: "for-each", target: "each-player", params: { steps: [choice] } }, "underControl"))).toContain(`${block} underControl steps[0] composer choice under for-each would ask each selected actor, but a block effect choice asks the source block's controller`);
+  expect(errorsAfter(listData, withBlockNode({ op: "sequence", params: { steps: [{ op: "attack-pawn", params: { amount: 1, scope: "adjacent-blocks", optional: true } }] } }, "underControl"))).toContain(`${block} underControl steps[0] composer sequence step op attack-pawn suspends (pending-choice); a composer step may suspend only through an effect choice`);
   expect(errorsAfter(listData, withBlockNode({ op: "choice", params: { options: [] } }, "underControl"))).toContain(`${block} underControl does not match op choice params: $.options must have at least 1 item(s)`);
-  expect(errorsAfter(listData, withCardEffects([optional, { kind: "gain-bonus", amount: 1 }]))).toEqual([`${OPS_CATALOG_PATH}: ${cardsPath} card move-1 effect 0 op optional suspends (pending-choice), so it must be the last effect for trigger on-play (no continuation stack yet, T-DATA-024)`]);
-  // A block underControl effect choice cannot coexist with a card on-icebreak effect, which a successful Icebreak resolves after it.
+  // A suspending card effect may precede other effects for its trigger, and a block underControl effect choice may
+  // coexist with a card on-icebreak effect: the effect continuation stack defers what follows (T-DATA-024).
+  expect(errorsAfter(listData, withCardEffects([optional, { kind: "gain-bonus", amount: 1 }]))).toEqual([]);
   const icebreak = withCardEffects([{ op: "gain-bonus", trigger: "on-icebreak" }]);
   expect(errorsAfter(listData, icebreak)).toEqual([]);
-  expect(errorsAfter(listData, { ...withBlockNode(choice, "underControl"), ...icebreak })).toEqual([`${block} underControl op choice suspends (pending-choice), so no card may have an on-icebreak effect (card move-1 resolves one after it; no continuation stack yet, T-DATA-024)`]);
+  expect(errorsAfter(listData, { ...withBlockNode(choice, "underControl"), ...icebreak })).toEqual([]);
   expect(errorsAfter((catalog) => { op(catalog, "choice").choice = null; })).toContain(`${OPS_CATALOG_PATH}: op choice is a suspending composer, so its choice must be effect-choice and its resolution pending-effect-choice`);
   expect(errorsAfter((catalog) => { op(catalog, "optional").suspends = "batch"; })).toContain(`${OPS_CATALOG_PATH}: op optional is a composer and can suspend only through an effect choice (pending-choice)`);
 });
@@ -585,15 +589,13 @@ test("ops catalog: spec/data is walked through the content packs (T-DATA-034)", 
     'spec/data/brew/behaviours.json: behaviour brew-boost example 0 expands on card to {"amount":2,"kind":"gain-bonus"}, not its expands',
   ]);
 
-  // The suspending-underControl / on-icebreak pair is an engine constraint of one GameData, so it is checked per
-  // composed play set: a homebrew on-icebreak card breaks only the modes that play it beside the block.
+  // A homebrew on-icebreak card may play beside a suspending underControl block: since T-DATA-024 the pair is no
+  // constraint, so no play set reports it.
   const choice = { op: "choice", params: { options: [place, { op: "area-attack" }] } };
   const blocks = JSON.parse(base(blocksPath)!) as { blocks: Array<{ id: string; effects?: Record<string, unknown> }> };
   blocks.blocks.find((entry) => entry.id === "server-farm")!.effects = { underControl: choice };
   const listData = (catalog: Catalog) => { for (const id of ["choice", "place-pawn", "area-attack"]) (op(catalog, id).data as string[]).push("server-farm"); };
   const icebreak = [{ id: "brew-trap", effects: [{ kind: "gain-bonus", amount: 1, trigger: "on-icebreak" }] }];
   expect(run(withBrew(), { [blocksPath]: canonical(blocks), ...brewFiles(icebreak, ["brew"]) }, listData)).toEqual([]);
-  expect(run(withBrew(), { [blocksPath]: canonical(blocks), ...brewFiles(icebreak) }, listData)).toEqual([
-    `${OPS_CATALOG_PATH}: ${blocksPath} block server-farm underControl op choice suspends (pending-choice), so no card may have an on-icebreak effect (card brew-trap resolves one after it; no continuation stack yet, T-DATA-024)`,
-  ]);
+  expect(run(withBrew(), { [blocksPath]: canonical(blocks), ...brewFiles(icebreak) }, listData)).toEqual([]);
 });

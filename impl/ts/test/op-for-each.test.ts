@@ -146,7 +146,7 @@ test("op for-each: construction rejects unexecutable nodes",()=>{
     [{op:"for-each",params:{steps:[pawn]}},`effect node op "for-each" needs a target selector (each-controlled-pawn, each-player)`],
     [each("cybernet",pawn),`effect node op "for-each" target "cybernet" is not one of its selectors (each-controlled-pawn, each-player)`],
     [each("each-player",{op:"area-attack"}),`composer "for-each" step op "area-attack" is not actor-scoped; its steps run once per selected actor`],
-    [each("each-player",{op:"sacrifice-per-player",params:{amount:1,minimumControlledPawns:1}}),`composer "for-each" step op "sacrifice-per-player" suspends (batch); composer steps must never suspend`],
+    [each("each-player",{op:"sacrifice-per-player",params:{amount:1,minimumControlledPawns:1}}),`composer "for-each" step op "sacrifice-per-player" suspends (batch); a composer step may suspend only through an effect choice`],
     [each("each-player",{op:"sequence",params:{steps:[pawn]}}),`composer "for-each" step op "sequence" is not actor-scoped`],
     [each("each-player",{op:"place-pawn",trigger:"inCybernet",params:{target:"cracker"}}),`composer "for-each" step op "place-pawn" must not carry a trigger`],
     [{op:"for-each",target:"each-player"},`composer "for-each" needs a non-empty steps list of effect nodes`],

@@ -258,7 +258,7 @@ func TestOpSequenceConstructionRejectsUnexecutableNodes(t *testing.T) {
 		{`{"op":"sequence"}`, `composer "sequence" needs a non-empty steps list of effect nodes`},
 		{`{"op":"sequence","params":{"steps":[]}}`, `composer "sequence" needs a non-empty steps list of effect nodes`},
 		{`{"op":"sequence","params":{"steps":[{"op":"area-attack"}],"extra":1}}`, `composer "sequence" has no param "extra"`},
-		{step(`{"op":"discard-per-controlled-pawn"}`), `composer "sequence" step op "discard-per-controlled-pawn" suspends (batch); composer steps must never suspend`},
+		{step(`{"op":"discard-per-controlled-pawn"}`), `composer "sequence" step op "discard-per-controlled-pawn" suspends (batch); a composer step may suspend only through an effect choice`},
 		{step(`{"op":"area-attack","trigger":"inCybernet"}`), `composer "sequence" step op "area-attack" must not carry a trigger`},
 		{step(`{"kind":"area-attack"}`), `composer "sequence" steps: effect node: unknown field "kind"`},
 		{step(step(`{"op":"gain-bonus-all-players","params":{"amount":1}}`)), `op "gain-bonus-all-players" is policed by the whole-block validator`},
@@ -314,7 +314,7 @@ func TestOpSequenceDirectDispatchFailsClosed(t *testing.T) {
 		t.Errorf("unknown op: %v", err)
 	}
 	attack := `{"op":"sequence","params":{"steps":[{"op":"attack-pawn","params":{"amount":1,"scope":"adjacent-blocks","optional":true}}]}}`
-	if _, err := ApplyBlockEffect(s, gd, domain.Coord{}, node(attack)); err == nil || err.Error() != `composer "sequence" step op "attack-pawn" suspends (pending-choice); composer steps must never suspend` {
+	if _, err := ApplyBlockEffect(s, gd, domain.Coord{}, node(attack)); err == nil || err.Error() != `composer "sequence" step op "attack-pawn" suspends (pending-choice); a composer step may suspend only through an effect choice` {
 		t.Errorf("suspending step: %v", err)
 	}
 	op, effect, err := nodeEffect(OpSurfaceBlock, node(`{"op":"area-attack","params":{"amount":2,"text":"two skulls"}}`).Node)

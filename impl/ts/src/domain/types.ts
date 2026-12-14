@@ -462,6 +462,12 @@ export interface GameState {
   pendingPhase?: "beginning" | "action";
   pendingEffects?: PendingEffect[];
   pendingChoice?: PendingChoice;
+  /**
+   * The effect continuation stack (T-DATA-024), innermost frame last: the remainder of the effect resolutions an
+   * open effect choice suspended. Absent unless an effect choice opened inside a composer, a card trigger's effect
+   * list or a successful Icebreak.
+   */
+  effectContinuations?: EffectContinuation[];
   pendingEliminations?: PendingElimination[];
   decisionSerial?: number;
   threats?: ThreatOnBoard[];
@@ -499,6 +505,18 @@ export interface PendingElimination {
   playerId: string;
   cause: "attack" | "black-ice" | "sacrifice";
 }
+
+/**
+ * One frame of the effect continuation stack (T-DATA-024): what remains of an effect resolution after a child
+ * suspended on an effect choice. kind is "sequence" or "for-each" (address is the composer's node address) or
+ * "card-effects" (address is "card:<cardId>:<trigger>#/effects", the card's effect list for that trigger). actor
+ * and coord are the context the remainder resolves in. next is the next step index (sequence), the next position in
+ * the trigger's effect list (card-effects) or the next entry of iterations (for-each), which lists every iteration
+ * the for-each planned. Mirror: domain.EffectContinuation.
+ */
+export interface EffectContinuation {kind:"sequence"|"for-each"|"card-effects";address:string;actor:string;coord?:import("./hex.ts").Coord;next:number;iterations?:EffectIteration[];}
+/** One planned for-each iteration: the actor it binds and the step index it resolves. */
+export interface EffectIteration {actor:string;step:number;}
 
 export interface PendingChoice {
   spaceId?:string;

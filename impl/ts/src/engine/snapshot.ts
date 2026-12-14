@@ -71,6 +71,7 @@ export function snapshot(s: GameState): string {
     ...(s.pendingPhase ? {pendingPhase:s.pendingPhase} : {}),
     ...(s.pendingEffects?.length ? {pendingEffects:s.pendingEffects.map(e=>({trigger:e.trigger,kind:e.kind,...(e.amount?{amount:e.amount}:{}),...(e.threatMode?{threatMode:e.threatMode}:{}),id:e.id,playerId:e.playerId,pawnId:e.pawnId,cardId:e.cardId,...(e.source?{source:e.source}:{}),...(e.scope?{scope:e.scope}:{}),...(e.target?{target:e.target}:{}),...(e.optional?{optional:e.optional}:{})}))} : {}),
     ...(s.pendingChoice ? {pendingChoice:s.pendingChoice} : {}),
+    ...(s.effectContinuations?.length ? {effectContinuations:s.effectContinuations.map(c=>({kind:c.kind,address:c.address,actor:c.actor,...(c.coord?{coord:{q:c.coord.q,r:c.coord.r}}:{}),next:c.next,...(c.iterations?.length?{iterations:c.iterations.map(i=>({actor:i.actor,step:i.step}))}:{})}))} : {}),
     ...(s.pendingEliminations?.length ? {pendingEliminations:s.pendingEliminations} : {}),
     ...(s.decisionSerial ? {decisionSerial:s.decisionSerial} : {}),
     ...(s.threats?.length ? { threats: s.threats } : {}),

@@ -82,6 +82,7 @@ type snapshotDTO struct {
 	PendingPhase           string                         `json:"pendingPhase,omitempty"`
 	PendingEffects         []domain.PendingEffect         `json:"pendingEffects,omitempty"`
 	PendingChoice          *domain.PendingChoice          `json:"pendingChoice,omitempty"`
+	EffectContinuations    []domain.EffectContinuation    `json:"effectContinuations,omitempty"`
 	PendingEliminations    []domain.PendingElimination    `json:"pendingEliminations,omitempty"`
 	DecisionSerial         int                            `json:"decisionSerial,omitempty"`
 	Threats                []domain.ThreatOnBoard         `json:"threats,omitempty"`
@@ -129,7 +130,7 @@ func Snapshot(s *domain.GameState) string {
 	dto := snapshotDTO{
 		PendingEliminations: s.PendingEliminations, DecisionSerial: s.DecisionSerial,
 		RulesVersion: s.RulesVersion, BonusCounterSupply: s.BonusCounterSupply,
-		PendingBlockSacrifices: s.PendingBlockSacrifices, PendingBlockDiscards: s.PendingBlockDiscards, PendingPhase: s.PendingPhase, PendingEffects: s.PendingEffects, PendingChoice: s.PendingChoice,
+		PendingBlockSacrifices: s.PendingBlockSacrifices, PendingBlockDiscards: s.PendingBlockDiscards, PendingPhase: s.PendingPhase, PendingEffects: s.PendingEffects, PendingChoice: s.PendingChoice, EffectContinuations: s.EffectContinuations,
 		ControlCards: s.ControlCards, ControlCardMarkers: s.ControlCardMarkers,
 		Threats: s.Threats, ThreatPile: s.ThreatPile, ClearedEvents: s.ClearedEvents, PendingAttack: s.PendingAttack, PendingThreats: s.PendingThreats,
 		Turn:             s.Turn,
