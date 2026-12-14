@@ -76,4 +76,5 @@ change the documentation, engine, or source-data obligations above.
 Original upstream assets are ignored under `DOCS/Original/`; their identities
 and checksums are cataloged in
 [artifacts/source-catalog.json](artifacts/source-catalog.json). Tracked
-transcripts are review artifacts, not canonical gameplay data.
+transcripts are review artifacts, not canonical gameplay data. To check a machine's copy, restore it, or see what still works without
+it, read [Source availability](artifacts/source-availability.md).

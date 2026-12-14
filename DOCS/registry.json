@@ -273,6 +273,19 @@
       ]
     },
     {
+      "id": "artifacts-source-availability",
+      "path": "DOCS/artifacts/source-availability.md",
+      "title": "Source availability",
+      "class": "source-guide",
+      "canonical": true,
+      "owner": "sources",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "DOCS/artifacts/source-catalog.json",
+        "tools/verify-artifacts.ts"
+      ]
+    },
+    {
       "id": "artifacts-traceability",
       "path": "DOCS/artifacts/traceability.md",
       "title": "Initial traceability matrix",

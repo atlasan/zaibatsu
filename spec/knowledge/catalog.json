@@ -9596,6 +9596,30 @@
       }
     },
     {
+      "entryId": "doc/docs/artifacts/source-availability.md",
+      "kind": "doc",
+      "localId": "docs/artifacts/source-availability.md",
+      "title": "Source availability",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/artifacts/source-availability.md"
+        ],
+        "docPaths": [
+          "DOCS/artifacts/source-availability.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "doc/docs/artifacts/toolset.md",
       "kind": "doc",
       "localId": "docs/artifacts/toolset.md",
