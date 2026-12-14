@@ -1,0 +1,17 @@
+{
+  "firstOpenSpace": {
+    "free": "a",
+    "occupied": "b",
+    "self": "a",
+    "full": "",
+    "noBlock": ""
+  },
+  "controlledPlacementGuards": {
+    "noBlock": "controlled placement needs a controlled block",
+    "noRules": "controlled placement needs a controlled block and matching physical pawn/card",
+    "unowned": "controlled placement needs a controlled block and matching physical pawn/card",
+    "unknownPawn": "controlled placement needs a controlled block and matching physical pawn/card",
+    "noSpaceOrCard": "controlled placement needs a matching physical pawn/card"
+  },
+  "gainPawnControlGuardOrder": "unsupported control-marker effect"
+}

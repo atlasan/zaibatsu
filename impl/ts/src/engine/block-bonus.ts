@@ -9,7 +9,7 @@ export function validateBlockBonus(block:Block,strict=false):void {
  const kinds=[first,second].filter(e=>e && typeof e!=="string").map(e=>(e as Exclude<typeof first,string|undefined>).kind);
  if(!kinds.some(kind=>kind==="place-block-bonus" || kind==="collect-block-bonus"))return;
  if(!first || typeof first==="string" || first.kind!=="place-block-bonus" || first.amount!==1 || !second || typeof second==="string" || second.kind!=="collect-block-bonus" || second.amount!==undefined)throw new Error("block bonus requires placement of one counter and collection on control");
- for(const effect of [first,second])if(effect.target!==undefined || effect.scope!==undefined || effect.optional!==undefined || effect.minimumControlledPawns!==undefined || effect.markerThreshold!==undefined)throw new Error("block bonus cannot add a target, optional policy or other costs");
+ for(const effect of [first,second])if(!!effect.target || effect.scope!==undefined || effect.optional!==undefined || effect.minimumControlledPawns!==undefined || effect.markerThreshold!==undefined)throw new Error("block bonus cannot add a target, optional policy or other costs");
  if(strict)throw new Error("block bonus reserve shortfall policy remains unresolved in official content");
 }
 

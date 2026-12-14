@@ -1999,7 +1999,6 @@
         "golden/engineering-war.json",
         "golden/gynoid.json"
       ],
-      "knownDivergence": "Guard order differs in the rejection message only: Go checks the controlled block first and the matching pawn/card second, TS combines both guards under the first message. Copied verbatim per mirror; T-DATA-016.",
       "vectors": [
         {
           "name": "printed-pink-district",
@@ -2261,7 +2260,6 @@
       "goldens": [
         "golden/idoru-control-markers.json"
       ],
-      "knownDivergence": "Shell guard order differs in the rejection message only: Go GainPawnControl rejects an unsupported control-marker effect before a duplicate control-card allocation, TS gainPawnControl rejects the duplicate allocation first. Copied verbatim per mirror; T-DATA-016.",
       "vectors": [],
       "port": {
         "surface": "control-marker",
@@ -2353,7 +2351,6 @@
         "golden/prevention.events.json",
         "golden/prevention.snap"
       ],
-      "knownDivergence": "TS firstOpenSpace skips spaces failing blockSpace() (effects.ts); Go firstOpenSpace (movement.go) relies on CanEndOn. Copied verbatim per mirror; T-DATA-015.",
       "vectors": [
         {
           "name": "in-cybernet",

@@ -15,7 +15,9 @@ export function validateControlledPlacement(block:Block,gd:GameData):void {
 export function placeControlledPawn(s:GameState,gd:GameData,coord:Coord,pawnId:string|undefined,events:EngineEvent[]) {
  const placed=s.cybernet.at(coord),block=gd.blocks.find(b=>b.id===placed?.blockId),owner=s.players.find(p=>p.id===placed?.ownerId),definition=pawnId&&pawnById(gd,pawnId);
  const spaces=block?.spaces?.filter(sp=>sp.type==="pawn" && sp.pawnId===pawnId)??[],cards=s.controlCards?.filter(c=>c.subject.kind==="pawn" && c.subject.id===pawnId)??[];
- if(!s.rulesVersion || !owner || !definition || spaces.length!==1 || cards.length!==1)throw new Error("controlled placement needs a controlled block and matching physical pawn/card");
+ if(!placed)throw new Error("controlled placement needs a controlled block");
+ if(!s.rulesVersion || !block || !owner || !definition)throw new Error("controlled placement needs a controlled block and matching physical pawn/card");
+ if(spaces.length!==1 || cards.length!==1)throw new Error("controlled placement needs a matching physical pawn/card");
  const existing=s.cybernet.pawnById(pawnId!),card=cards[0]!,reserve=(s.reserve??[]).filter(id=>id===pawnId).length,retained=s.eliminated.filter(id=>id===pawnId).length;
  if(s.outOfGame?.includes(pawnId!) || s.cybernet.pawns.filter(p=>p.pawnId===pawnId).length+reserve+retained!==1 || (reserve && (card.zone!=="common" || card.ownerId)) || (existing && (card.ownerId!==existing.ownerId || card.zone!==(existing.ownerId?"control":"common"))) || (retained && (card.zone!=="control" || !s.players.some(p=>p.id===card.ownerId))))throw new Error("controlled placement physical pool/control-card mismatch");
  const spaceId=spaces[0]!.id,error=canEndOn(gd,s.cybernet,coord,spaceId,pawnId!);if(error)throw new Error(error);
