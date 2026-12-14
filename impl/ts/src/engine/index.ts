@@ -72,6 +72,7 @@ export * from "./options.ts";
 // Internal attach-phase helpers (discardSource, sacrifice, openPhaseChoice, ...) are shared with the op modules only.
 export {phaseChoiceTargets,resolvePhaseChoice,resumePhaseEffects,startPhaseEffects,validatePhaseEffect} from "./phase-effects.ts";
 export * from "./snapshot.ts";
+export * from "./canonical.ts";
 export * from "./search-choice.ts";
 export * from "./movement-choice.ts";
 export * from "./use-markers.ts";

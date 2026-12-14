@@ -207,6 +207,28 @@ _Implemented:_ pawn/block attachments and placed bonus icons/counters. Complete 
 - `common` (uncontrolled control cards), `reserve` (unused pieces)
 - `rng` (seeded), `winnerId?`
 
+#### Canonical JSON encoding
+
+The canonical state is the cross-mirror wire form of a `GameState`
+(`engine.CanonicalState` / `canonicalState`). It takes the existing snapshot
+projection (`Snapshot` / `snapshot`: which fields appear, empty lists as `[]`,
+optional source fields omitted when unset, set-like maps such as
+`oncePerTurn` as sorted lists, RNG internals excluded) and re-emits it as:
+
+- every object's keys sorted by UTF-8 byte order (Go `sort.Strings`; the TS
+  writer sorts explicitly, since JS objects list integer-like keys first);
+- array order unchanged, because deck, hand, pile and board order is game state;
+- compact separators, no whitespace, numbers as decimal integers;
+- string escaping exactly as `JSON.stringify` (`\"`, `\\`, `\b \f \n \r \t`,
+  other control characters as `\u00xx`; no HTML or U+2028 escaping).
+
+Actions use the same writer with *empty members dropped* (`""`, `0`, `false`,
+`null`, `[]`, `{}`), so Go's zero-valued fields and TS's absent fields encode
+identically. `golden/game1.canonical.json` pins the encoding in both mirrors;
+the byte-compatible `golden/*.snap` files keep the struct-order snapshot. The
+differential harness that streams this encoding is described in
+`DOCS/parity.md` ("Differential parity harness").
+
 ### Live transition and trace interfaces
 
 `AdvancePhase` / `advancePhase` advances exactly one phase: `beginning` clears
@@ -242,6 +264,8 @@ inputs; it is a local tooling format rather than shared runtime game data.
 - Opening hand deal is asymmetric (starting player gets fewer). The exact table
   is source-verified as p1→3, p2→4, p3→5, p4→5; see
   `DOCS/rules/speedrunners/setup-and-victory.md` (`SR-SETUP-003`). After turn 1 everyone draws to max normally.
+- Setup draws from the seed's RNG stream in a fixed order, the setup RNG
+  protocol in `DOCS/parity.md` ("Setup RNG protocol").
 
 ## Win condition
 

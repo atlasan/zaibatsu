@@ -104,6 +104,8 @@ keeps them aligned. Update it whenever you add or rename a concept in either.
 | Effective classes | `engine.EffectivePawnClasses(...)` | `effectivePawnClasses(...)` |
 | Effective slots | `engine.EffectivePawnSlots(...)` | `effectivePawnSlots(...)` |
 | Canonical state snapshot | `engine.Snapshot(state)` | `snapshot(state)` |
+| Canonical state JSON (sorted keys) | `engine.CanonicalState(state)` / `engine.CanonicalJSON(raw, dropEmpty)` / `engine.CanonicalValue(v, dropEmpty)` | `canonicalState(state)` / `canonicalJson(value, dropEmpty)` (`canonical.ts`) |
+| Differential play CLI | `cmd/mirror-play` (`candidates`) | `src/mirror-play.ts` (`candidates`) |
 | Win check / winner | `engine` (internal `checkWin`) / `engine.Winner` | `win.ts` `checkWin` / `winner` ² |
 | Effect op definition | `engine.OpDef` | `OpDef` (`ops-define.ts`) |
 | Effect op context / effect / binding | `engine.OpContext` / `engine.OpEffect` / `engine.OpBinding` | `OpContext` / `OpEffect` / `OpBinding` |
@@ -281,6 +283,76 @@ divergence here and compare states *modulo* RNG-internal fields.
 > `domain` in each impl) so sequences match. Shuffle uses Fisher–Yates driven by
 > that RNG.
 
+### Setup RNG protocol
+
+`NewGame` / `newGame` creates one RNG from `Config.seed` (`NewRNG(seed)`: the
+state is the seed, then advanced once) and consumes it in this order and no
+other. Each shuffle is the mirrored Fisher–Yates: for `i` from `len-1` down to
+`1`, swap `i` with `Intn(i+1)`, where `Intn(n)` is the next 32-bit LCG output
+modulo `n`.
+
+1. **Starter pawns.** The `isStarter` pawn ids in data (pack load) order are
+   shuffled; seat `i` takes element `i`.
+2. **Action deck.** Every card id is repeated `max(copies, 1)` times in data
+   order, then shuffled.
+3. **Block pile.** The non–Central Core block ids in data order are shuffled.
+4. **Threat pile** (only when the play set has threats). Every `token` threat id
+   is repeated `max(copies, 1)` times in data order, then shuffled. Threat
+   deployment pops from the end of that pile and draws no random numbers.
+5. **Opening deal.** No shuffle: seat by seat, each player draws
+   `startingHand[i]` (else `maxHandSize`) cards, each popped from the **end** of
+   the deck. The discard pile is empty during setup, so a short deck deals
+   fewer cards and never triggers the discard reshuffle.
+
+Validation, control-card assignment and source-state fields draw nothing. A
+new setup step that needs randomness must be appended after step 5 (or
+documented here as an explicit protocol change with refreshed goldens), so
+existing seeds keep their games. `TestSetupShuffleProtocol` and the TS `setup
+RNG protocol` test replay steps 1–5 with a bare RNG and also check that the
+next draw from the game's RNG matches, so an extra or reordered draw fails in
+both mirrors.
+
+## Differential parity harness
+
+The shared goldens prove parity on scripted games. The differential harness
+checks it on generated ones. `impl/go/cmd/mirror-play` and
+`impl/ts/src/mirror-play.ts` take the same flags (`--pack`, `--mode`,
+`--regression`, `--seed`, `--players`, `--steps`), set up a game with
+`allowProvisional`, and play a seeded random-legal game:
+
+1. Expand `AvailableActions` into concrete candidates in template order:
+   listed `responses`; one action per legal `direction`; a one-space `path` per
+   `target` (for a `resolve-choice`, also that target as `coord` + `spaceId`
+   with option `relocate` when unset); a concentrated `assign-delete` per
+   non-attacking pawn and then per live threat at the pending attack; for a
+   bare `resolve-choice`, the template, then a `discard` of the responder's
+   first `max(amount, 1)` hand cards, then `sacrifice` (each only when the
+   template's option allows it); otherwise the template itself. Templates with
+   `unresolvedTargets` are skipped.
+2. Keep the candidates a cloned state accepts, then add "advance the phase" when
+   a clone accepts it. Nothing legal ends the run with a `stuck` record.
+3. Pick with a separate policy RNG, `NewRNG(seed + 0x5EED)`, and apply it.
+
+Each step prints one canonical NDJSON record: `accepted`, `action` (canonical,
+empty members dropped, or `null` for a phase advance), `candidates`, `legal`,
+`events` (event types), `kind`, `state` (canonical state) and `step`. Step 0 is
+the setup state. A game stops at a winner, at `stuck`, or after `--steps`.
+Candidate counts and legality are part of the record, so an option-list or
+validation divergence shows up as well as a state divergence.
+
+`bun tools/mirror-diff.ts` builds the Go command, runs both commands over a
+matrix (default: the official-pack `source` profile and the frozen `regression`
+corpus, seeds 1–8, players 2–4, 300 steps), and compares the streams byte by
+byte. For each diverging run it prints the first diverging step, every differing
+JSON path with both values, and a reproducing command, then exits 1. Use
+`--seeds 1-200 --steps 800`, `--players`, `--mode`, `--pack`, `--source` or
+`--regression` for wider sweeps. The default matrix runs in the `engines` group
+of the verify recipe, in about 10 seconds.
+
+The policy explores only what the option API offers, so a mechanic with no
+template completion (for example a multi-step path or a split dice assignment)
+is reached only through the scripted goldens.
+
 ## Parity status
 
 | Feature | Go | TS | Notes |
@@ -293,8 +365,9 @@ divergence here and compare states *modulo* RNG-internal fields.
 | Live phase transitions + structured events | ✅ | ✅ | action-phase gate; rolls, draws, eliminations, control changes, winners, and validation failures are structured |
 | Unified action reducer | ✅ | ✅ | `Apply` dispatches every ability/card/attach action; `RunTurn` drives a turn; identical (seed 123 delete) |
 | Canonical snapshot + golden games | ✅ | ✅ | byte-identical snapshots; both mirrors assert the SAME `golden/*.snap` fixtures (whole-game + combat scenario) |
+| Canonical state JSON + differential harness | ✅ | ✅ | sorted-key canonical encoding (`golden/game1.canonical.json`); `mirror-play` CLIs compared by `tools/mirror-diff.ts` in the verify recipe |
 | Win detection | ✅ | ✅ | |
-| Seeded RNG + shuffle | ✅ | ✅ | LCG, Fisher–Yates |
+| Seeded RNG + shuffle | ✅ | ✅ | LCG, Fisher–Yates; documented setup RNG protocol with replay tests |
 | Hex model + tile placement | ✅ | ✅ | axial coords; edge-connectivity + valid-orientation (Search) |
 | Pawn positions + occupancy | ✅ | ✅ | pawns on core at setup; explicit capacity with legacy type fallback |
 | Movement budget + activation | ✅ | ✅ | fixed/d6/2d6/hex + modifiers; card/once-per-turn/none gating |
