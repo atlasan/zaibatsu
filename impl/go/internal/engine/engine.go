@@ -6,6 +6,8 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
@@ -260,7 +262,11 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			}
 		}
 		if !allowed {
-			return nil, fmt.Errorf("mode %q does not support player count %d", mode.ID, n)
+			counts := make([]string, len(mode.AllowedPlayerCounts))
+			for i, count := range mode.AllowedPlayerCounts {
+				counts[i] = strconv.Itoa(count)
+			}
+			return nil, fmt.Errorf("mode %q supports player counts %s, got %d", mode.ID, strings.Join(counts, ", "), n)
 		}
 	}
 	// Provisional content is checked after the player count in both mirrors (T-DATA-008).

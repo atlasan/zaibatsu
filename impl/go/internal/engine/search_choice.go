@@ -105,6 +105,10 @@ func SearchPlacementResponses(s *domain.GameState, gd *domain.GameData) []Action
 	if choice == nil || choice.Kind != "place-block" || choice.Reference == nil || choice.BlockID == "" {
 		return out
 	}
+	// Offer only responses ResolveSearchPlacement can accept: an unsupported placement effect rejects every one.
+	if block, ok := gd.BlockByID(choice.BlockID); ok && !SupportsSearchBlockEffect(block) {
+		return out
+	}
 	for _, p := range ValidPlacements(s.Cybernet, gd, *choice.Reference, choice.BlockID) {
 		if BonusPlacementError(s, gd, &domain.PlacedBlock{BlockID: choice.BlockID, Coord: choice.Reference.Neighbor(p.Dir), Rotation: p.Rotation}) != nil {
 			continue

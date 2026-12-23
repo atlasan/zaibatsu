@@ -92,7 +92,8 @@ test("Source Search: placement creates bonus geometry and deploys threats only a
 
 test("Source Search: unsupported topology and placement effects fail explicitly without losing the revealed tile",()=>{
   const f=fixture();f.gd.blocks.at(-1)!.edges=[false,false,false,false,false,false];reject(f,{type:"play-search",pawnId:f.actor,cardId:"move-1"});f.gd.blocks.at(-1)!.edges=[true,false,false,false,false,false];
-  f.gd.blocks.at(-1)!.effects={inCybernet:{kind:"custom",text:"Unimplemented fixture"}};expect(f.begin().accepted).toBe(true);const response=responses(f)[0]!;expect(reject(f,response).error).toContain("unsupported");expect(f.s.discard).toEqual(["move-1"]);expect(f.s.pendingChoice!.blockId).toBe("fixture-search-tile");
+  f.gd.blocks.at(-1)!.effects={inCybernet:{kind:"custom",text:"Unimplemented fixture"}};expect(f.begin().accepted).toBe(true);expect(responses(f)).toEqual([]);
+  const effects=f.gd.blocks.at(-1)!.effects;delete f.gd.blocks.at(-1)!.effects;const response=responses(f)[0]!;f.gd.blocks.at(-1)!.effects=effects;expect(reject(f,response).error).toContain("unsupported");expect(f.s.discard).toEqual(["move-1"]);expect(f.s.pendingChoice!.blockId).toBe("fixture-search-tile");
   expect(()=>newGame({data:f.gd,playerNames:["A","B"],seed:42})).toThrow(/unsupported block placement/);
   delete f.gd.blocks.at(-1)!.effects;expect(applyActionWithEvents(f.s,f.gd,response).accepted).toBe(true);
 });

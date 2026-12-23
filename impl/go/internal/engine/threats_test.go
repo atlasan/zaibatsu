@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"github.com/zaibatsu/zaibatsu-go/internal/data"
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"os"
@@ -63,8 +64,8 @@ func TestDeployThreatEventsAndModeCount(t *testing.T) {
 		t.Fatal("duplicate event deployment", err)
 	}
 	gd.Mode.AllowedPlayerCounts = []int{2, 4}
-	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B", "C"}, Seed: 4}); err == nil {
-		t.Fatal("odd teams accepted")
+	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B", "C"}, Seed: 4}); err == nil || err.Error() != fmt.Sprintf("mode %q supports player counts 2, 4, got 3", gd.Mode.ID) {
+		t.Fatal("odd teams accepted or message diverges from TS (T-DATA-025)", err)
 	}
 }
 

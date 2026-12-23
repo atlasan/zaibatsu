@@ -48,6 +48,8 @@ export function beginSearch(s:GameState,gd:GameData,playerId:string,pawnId:strin
 
 export function searchPlacementResponses(s:GameState,gd:GameData):Action[] {
   const choice=s.pendingChoice;if(choice?.kind!=="place-block" || !choice.reference || !choice.blockId) return [];
+  // Offer only responses resolveSearchPlacement can accept: an unsupported placement effect rejects every one.
+  const block=blockById(gd,choice.blockId);if(block && !supportsSearchBlockEffect(block)) return [];
   return validPlacements(s.cybernet,gd,choice.reference,choice.blockId).filter(p=>!bonusPlacementError(s,gd,{blockId:choice.blockId!,coord:neighbor(choice.reference!,p.dir),rotation:p.rotation})).map(p=>({type:"resolve-choice",playerId:choice.playerId,choiceId:choice.id,optionId:`place:${p.dir}:${p.rotation}`}));
 }
 

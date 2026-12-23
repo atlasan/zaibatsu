@@ -117,7 +117,7 @@ export function recipeErrors(root = repoRoot): string[] {
   const catalog = loadCatalog(root);
   const games = new Set<string>();
   for (const path of recipeFiles(root)) {
-    const label = path.slice(root.length + 1);
+    const label = path.slice(root.length + 1).replaceAll("\\", "/");
     const recipe = readJson<IngestRecipe>(path);
     for (const message of schemaErrors(recipe, schema)) errors.push(`${label}: ${message}`);
     if (!Array.isArray(recipe.profiles) || !Array.isArray(recipe.core)) continue;

@@ -128,5 +128,5 @@ test("event spaces deploy finite seeded tokens once; mode player counts reject o
   expect(s.threats).toHaveLength(2);
   expect(s.threatPile).toHaveLength(2);
   gd.mode.allowedPlayerCounts = [2,4];
-  expect(() => newGame({data:gd,playerNames:["A","B","C"],seed:4})).toThrow("supports player counts");
+  expect(() => newGame({data:gd,playerNames:["A","B","C"],seed:4})).toThrow(`mode "${gd.mode.id}" supports player counts 2, 4, got 3`);
 });

@@ -327,7 +327,13 @@ func TestSourceSearchUnsupportedDefinitionKeepsPendingTile(t *testing.T) {
 	if !sourceSearchBegin(f).Accepted {
 		t.Fatal("reveal unsupported effect")
 	}
+	if got := sourceSearchResponses(f); len(got) != 0 {
+		t.Fatal("unsupported tile offers placements that every resolution rejects", got)
+	}
+	effect := tile.Effects.InCybernet
+	tile.Effects.InCybernet = nil
 	response := sourceSearchResponses(f)[0]
+	tile.Effects.InCybernet = effect
 	if !strings.Contains(rejectSearch(t, f, response).Error, "unsupported") || !slices.Equal(f.s.Discard, []string{"move-1"}) || f.s.PendingChoice.BlockID != "fixture-search-tile" {
 		t.Fatal("unsupported tile lost")
 	}
