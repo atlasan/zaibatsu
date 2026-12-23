@@ -81,3 +81,4 @@ Update this table when you check a machine.
 | Machine | Date | `DOCS/Original/` | `tmp/artifacts/build/` | Notes |
 |---|---|---|---|---|
 | Linux workstation | 2026-12-14 | 0 / 55 present | absent | Freeside (Speedrunners blocks p8 tile1) is waiting on the source. Check other machines. |
+| Windows workstation (D:\ZAIBATSU) | 2026-12-23 | 55 / 55 present, `--require-originals` passes | present | Print verification can continue here, starting with Freeside (Speedrunners blocks p8 tile1). |
