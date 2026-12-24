@@ -1,5 +1,6 @@
 // Kamikaze sacrifice attack (SR-CARD-030, ADR-0030). Mirror: impl/go/internal/engine/kamikaze_test.go.
 import {test,expect} from "bun:test";
+import {newRng} from "../src/domain/rng.ts";
 import {loadDefault} from "../src/data/index.ts";
 import {applyActionWithEvents,newGame,cloneGameState} from "../src/engine/index.ts";
 import {availableActions} from "../src/engine/options.ts";
@@ -20,9 +21,10 @@ test("Kamikaze: bilingual record and its offered activation",()=>{
 });
 
 test("Kamikaze: sacrifices its pawn, then attacks each pawn left in the block",()=>{
- const f=kamikaze(),r=applyActionWithEvents(f.s,f.gd,{type:"activate-attachment",pawnId:f.pawnId,cardId:"kamikaze"});
+ const f=kamikaze();f.s.rng=newRng(7); // pinned apart from the deck shuffle, so new cards do not move the roll
+ const r=applyActionWithEvents(f.s,f.gd,{type:"activate-attachment",pawnId:f.pawnId,cardId:"kamikaze"});
  expect(r.accepted).toBe(true);
- expect(r.events.filter(e=>e.type==="roll"||e.type==="elimination")).toEqual([{type:"elimination",pawnId:f.pawnId},{type:"roll",playerId:"p1",cardId:"kamikaze",roll:[3,2]},{type:"elimination",pawnId:f.target}]);
+ expect(r.events.filter(e=>e.type==="roll"||e.type==="elimination")).toEqual([{type:"elimination",pawnId:f.pawnId},{type:"roll",playerId:"p1",cardId:"kamikaze",roll:[6,1]},{type:"elimination",pawnId:f.target}]);
  expect(f.s.discard).toContain("kamikaze");expect(f.s.cybernet.pawnById(f.pawnId)).toBeUndefined();expect(f.s.cybernet.pawnById(f.target)).toBeUndefined();
  const g=kamikaze(),bare=cloneGameState(g.s);bare.cybernet.pawnById(g.pawnId)!.attachments=[];
  expect(applyActionWithEvents(bare,g.gd,{type:"activate-attachment",pawnId:g.pawnId,cardId:"kamikaze"}).error).toContain("carries no activatable card");

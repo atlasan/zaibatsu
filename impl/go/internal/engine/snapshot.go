@@ -46,12 +46,13 @@ type snapBlock struct {
 }
 
 type snapPawn struct {
-	PawnID      string    `json:"pawnId"`
-	OwnerID     string    `json:"ownerId"`
-	Q           int       `json:"q"`
-	R           int       `json:"r"`
-	SpaceID     string    `json:"spaceId"`
-	Attachments []snapAtt `json:"attachments"`
+	PawnID       string    `json:"pawnId"`
+	OwnerID      string    `json:"ownerId"`
+	Q            int       `json:"q"`
+	R            int       `json:"r"`
+	SpaceID      string    `json:"spaceId"`
+	Attachments  []snapAtt `json:"attachments"`
+	AddOnsBanned bool      `json:"addOnsBanned,omitempty"`
 }
 
 type snapshotDTO struct {
@@ -189,7 +190,7 @@ func Snapshot(s *domain.GameState) string {
 		for _, pw := range s.Cybernet.Pawns {
 			dto.Pawns = append(dto.Pawns, snapPawn{
 				PawnID: pw.PawnID, OwnerID: pw.OwnerID, Q: pw.Coord.Q, R: pw.Coord.R,
-				SpaceID: pw.SpaceID, Attachments: snapAtts(pw.Attachments),
+				SpaceID: pw.SpaceID, Attachments: snapAtts(pw.Attachments), AddOnsBanned: pw.AddOnsBanned,
 			})
 		}
 	}

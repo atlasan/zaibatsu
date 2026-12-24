@@ -2709,20 +2709,39 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 2; asset sp-en-action-cards-p02-c07",
       "sourceStatus": "verified",
-      "runtime": "planned",
+      "runtime": "implemented",
       "mechanics": [
+        "enemy-attachment",
         "attachment-discard",
-        "persistent-slot-ban"
+        "attachment-ban"
       ],
-      "records": [],
+      "records": [
+        "action-card/spammer"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsSpammerDiscardsAllThenBans"
+          },
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsBannedPawnRefusesAddOns"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: Spammer discards every attachment, itself included, then bans Add-ons"
+          },
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: a banned pawn refuses Add-ons but accepts other attachment types"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "T-RULES-015: all-attached-cards discard includes no self-exception; continuing Add-on ban lacks an accepted lifetime/reset policy."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p02-c08",
@@ -8626,7 +8645,7 @@
     },
     {
       "id": "rule/SR-CARD-016",
-      "title": "Spammer discard and continuing ban remain unresolved",
+      "title": "Spammer discard and continuing ban",
       "game": "speedrunners",
       "kind": "rule",
       "source": "sp-en-action-cards",
@@ -8643,9 +8662,7 @@
         "ts": []
       },
       "sandbox": "planned",
-      "gaps": [
-        "T-RULES-015: all-attached-cards discard includes no self-exception; continuing Add-on ban lacks an accepted lifetime/reset policy."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-017",

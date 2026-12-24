@@ -252,7 +252,7 @@ test("editor effect-kind lists are read from the spec/engine/ops.json bindings a
  const blockSchema=await import("../../spec/schema/block.schema.json"),cardSchema=await import("../../spec/schema/action-card.schema.json");
  const sorted=(values:readonly string[])=>[...values].sort();
  expect(EFFECT_KINDS.block).toEqual(sorted((blockSchema.$defs.effect.oneOf[1] as any).properties.kind.enum));
- expect(EFFECT_KINDS.card).toEqual(sorted([...cardSchema.$defs.genericCardEffect.properties.kind.enum,cardSchema.$defs.cardEffect.oneOf[0]!.properties.kind.const]));
+ expect(EFFECT_KINDS.card).toEqual(sorted([...cardSchema.$defs.genericCardEffect.properties.kind.enum,...cardSchema.$defs.cardEffect.oneOf[0]!.properties.kind.enum]));
  expect(EFFECT_KINDS.attachPhase).toEqual(sorted(cardSchema.properties.attach.properties.phaseEffects.items.oneOf.flatMap((branch:any)=>branch.properties.kind.enum)));
  expect(EFFECT_KINDS.spaceModifier).toEqual(sorted(blockSchema.$defs.space.properties.modifier.properties.kind.enum));
  expect(EFFECT_KINDS.spaceEffect).toEqual(["discard-attachment"]);

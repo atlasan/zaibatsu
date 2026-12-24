@@ -165,6 +165,7 @@ export interface CardEffect {
   kind:
     | "gain-control-card"
     | "gain-target-control"
+    | "ban-target-add-ons"
     | "place-pawn"
     | "area-attack"
     | "all-players"

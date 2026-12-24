@@ -140,6 +140,7 @@ function attachToPawnElement(s: GameState, gd: GameData, p: Player, card: Action
   if(!supportsAttachmentTiming(card)) throw new Error("attachment-time effects require unsupported placement/choice resolution");
   const slot = card.attach?.slot;
   if (!slot) throw new Error(`card "${card.id}" has no slot to attach into`);
+  if (tgt.addOnsBanned && card.type === "add-on") throw new Error("this pawn can no longer attach Add-on cards");
   if (gd.regressionFixture !== "provisional-v1") {
     const classes = effectivePawnClasses(gd, tgt);
     if (card.attach?.forbiddenClasses?.some(value => classes.includes(value))) throw new Error(`card "${card.id}" forbids the target pawn's class`);

@@ -15,12 +15,12 @@ func SupportsAttachmentTiming(card *domain.ActionCard) bool {
 	if len(effects) == 0 {
 		return true
 	}
-	return len(effects) == 1 && effects[0].Kind == "gain-target-control" && card.Attach != nil && card.Attach.As == "enemy" && card.Attach.Cost == 0 && effects[0].Amount == 0 && effects[0].Target == ""
+	return len(effects) == 1 && (effects[0].Kind == "gain-target-control" || effects[0].Kind == "ban-target-add-ons") && card.Attach != nil && card.Attach.As == "enemy" && card.Attach.Cost == 0 && effects[0].Amount == 0 && effects[0].Target == ""
 }
 func ValidateAttachmentRules(card *domain.ActionCard) error {
 	for _, effect := range card.Effects {
-		if effect.Kind == "gain-target-control" && (effect.Trigger != "on-attach" || !SupportsAttachmentTiming(card)) {
-			return fmt.Errorf("unsupported gain-target-control timing, target, cost or sequencing")
+		if (effect.Kind == "gain-target-control" || effect.Kind == "ban-target-add-ons") && (effect.Trigger != "on-attach" || !SupportsAttachmentTiming(card)) {
+			return fmt.Errorf("unsupported %s timing, target, cost or sequencing", effect.Kind)
 		}
 	}
 	if card.Attach != nil {

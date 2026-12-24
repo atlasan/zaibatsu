@@ -8,6 +8,7 @@ import {op as areaAttack} from "./op-area-attack.ts";
 import {op as attackChosenBlock} from "./op-attack-chosen-block.ts";
 import {op as attackCybernet} from "./op-attack-cybernet.ts";
 import {op as attackPawn} from "./op-attack-pawn.ts";
+import {op as banTargetAddOns} from "./op-ban-target-add-ons.ts";
 import {op as choice} from "./op-choice.ts";
 import {op as collectBlockBonus} from "./op-collect-block-bonus.ts";
 import {op as controllerCore} from "./op-controller-core.ts";
@@ -58,6 +59,7 @@ export function builtinOps():readonly OpDef[]{
     attackChosenBlock,
     attackCybernet,
     attackPawn,
+    banTargetAddOns,
     choice,
     collectBlockBonus,
     controllerCore,

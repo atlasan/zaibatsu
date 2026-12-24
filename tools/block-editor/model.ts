@@ -90,7 +90,7 @@ export type GrantableAbility = CardAbility | "move";
 export type CardSlot = "add-on" | "gadget" | "weapon" | "armor" | "module" | "mission";
 export interface MovementValue { type: "fixed" | "d6" | "2d6" | "hex"; amount?: number; stealth?: boolean; }
 export interface AbilityUse { ability: GrantableAbility; perTurn?: number; dice?: "d6"; activation?: "card" | "once-per-turn"; }
-export type CardEffectKind = "gain-control-card" | "gain-target-control" | "place-pawn" | "area-attack" | "all-players" | "modify-ice" | "draw-cards" | "gain-bonus" | "sacrifice-pawn" | "custom";
+export type CardEffectKind = "gain-control-card" | "gain-target-control" | "ban-target-add-ons" | "place-pawn" | "area-attack" | "all-players" | "modify-ice" | "draw-cards" | "gain-bonus" | "sacrifice-pawn" | "custom";
 export interface CardEffect { kind: CardEffectKind; amount?: number; target?: string; text?: string; trigger?: "on-attach" | "on-play" | "begin-turn" | "end-turn" | "on-control" | "on-icebreak" | "continuous"; }
 export interface CardAttach {
   delete?:{skulls:number;activation?:"card"|"once-per-turn"};
@@ -259,7 +259,7 @@ function validActionCard(card: ActionCardRecord): boolean {
   if (card.movements && (!Array.isArray(card.movements) || card.movements.some((movement) => !validMovement(movement)))) return false;
   if (card.effects && (!Array.isArray(card.effects) || card.effects.some((effect) => !validCardEffect(effect)))) return false;
   const attach = card.attach;
-  const control=card.effects?.filter(effect=>effect.kind==="gain-target-control")??[];
+  const control=card.effects?.filter(effect=>effect.kind==="gain-target-control" || effect.kind==="ban-target-add-ons")??[];
   if(control.length && (control.length!==1 || control[0]!.trigger!=="on-attach" || control[0]!.amount!==undefined || control[0]!.target!==undefined || attach?.as!=="enemy" || !!attach.cost || card.effects!.filter(effect=>effect.trigger==="on-attach").length!==1)) return false;
   if (!attach) return true;
   if (Object.keys(attach).some((key) => !["delete", "eliminationPrevention", "phaseEffects", "as", "slot", "class", "forbiddenClasses", "forbiddenDestinations", "controllerHand", "grants", "removes", "grantsMovement", "grantsStealth", "ignoresDirectionArrows", "deleteImmune", "skipsBeginningPhase", "icebreakAdjacent", "sacrificeAttack", "movementModifier", "grantsSlot", "abilityUses", "icebreakerModifier", "iceModifier", "defenseOverride", "nullifiesIce", "drawModifier", "handModifier", "attackModifier", "blockSpace", "effectText", "effectTrigger", "cost"].includes(key))) return false;

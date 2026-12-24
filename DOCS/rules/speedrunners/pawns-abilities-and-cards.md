@@ -240,14 +240,14 @@ Both mirrors assert physical-card conservation, costs/refunds, legal gained clas
 
 Entry restrictions are typed categories (`forbiddenDestinations: [central-core]`), not prose or hardcoded block ids. Engine target/path/hex queries and execution share the same check. Capacity/occupancy and explicit placement remain separate. Relocation with an explicit normal-movement policy observes the restriction; explicit placement bypasses it. If the source has not settled move versus placement (Jetpack, T-RULES-008), a restricted Core destination is withheld and rejects as an unresolved interpretation. Evaluate restrictions after a relocation's required attachment discard, including dependent cleanup, before deciding whether its subsequent move is legal. Query previews use independent copies and preserve live state/RNG.
 
-## SR-CARD-016 — Spammer discard and continuing ban remain unresolved
+## SR-CARD-016 — Spammer discard and continuing ban
 
 - **Source:** `sp-en-action-cards` — page 2, cell 7; cross-check `sp-es-action-cards`, page 2, cell 6. Attachment lifecycle: both rulebooks pp.33–34.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
-- **Rule:** Spammer instructs the pawn to discard all attached cards and says it can no longer attach Add-on cards. Its persistence and exact self-discard treatment are not yet accepted for execution.
+- **Maturity:** implemented.
+- **Rule:** Spammer instructs the pawn to discard all attached cards and says it can no longer attach Add-on cards.
 
-**Unresolved interpretation (T-RULES-015):** Evidence: both languages say all attached cards without excluding Spammer, while the continuing prohibition has no stated end/reset condition. Proposed readings are (1) discard Spammer with the other cards and keep a pawn-level ban, whose lifetime still needs evidence, or (2) treat Spammer as remaining attached to carry a continuous ban, which would require an exception to the printed all-cards wording. A partial interpretation that discards Spammer and immediately forgets the ban is unsupported. T-RULES-015 owns this dependency, including provider-slot cascades, refunds, takeover/elimination and later reserve/re-entry. No canonical Spammer runtime record is promoted. Continue independent Trojan visibility work and other settled content.
+**Settled (T-RULES-015, [ADR-0032](../../adr/0032-spammer-add-on-ban.md)):** Both languages say all attached cards without excluding Spammer, and the ban has no stated end. Attaching Spammer discards every attachment of the target pawn, Spammer included, refunding paid counters, through the card-attach op `ban-target-add-ons`. The pawn then cannot attach Add-on cards, whoever controls it, until it leaves the board; a pawn that re-enters starts without the ban. Other attachment types stay allowed. Both mirrors test the discard, the refund, the refused Add-on and an allowed non-Add-on.
 
 ## SR-CARD-017 — Trojan controller hand reveal
 

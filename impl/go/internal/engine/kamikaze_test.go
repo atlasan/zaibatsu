@@ -42,6 +42,7 @@ func TestKamikazeRecordAndOfferedActivation(t *testing.T) {
 
 func TestKamikazeSacrificesThenAttacksTheBlock(t *testing.T) {
 	gd, s, pawnID, target := kamikazeGame(t)
+	s.RNG = domain.NewRNG(7) // pinned apart from the deck shuffle, so new cards do not move the roll
 	r := ApplyWithEvents(s, gd, Action{Type: ActActivateAttachment, PawnID: pawnID, CardID: "kamikaze"})
 	if !r.Accepted {
 		t.Fatal(r.Error)
@@ -52,7 +53,7 @@ func TestKamikazeSacrificesThenAttacksTheBlock(t *testing.T) {
 			got = append(got, e)
 		}
 	}
-	want := []EngineEvent{{Type: EventElimination, PawnID: pawnID}, {Type: EventRoll, PlayerID: "p1", CardID: "kamikaze", Roll: []int{3, 2}}, {Type: EventElimination, PawnID: target}}
+	want := []EngineEvent{{Type: EventElimination, PawnID: pawnID}, {Type: EventRoll, PlayerID: "p1", CardID: "kamikaze", Roll: []int{6, 1}}, {Type: EventElimination, PawnID: target}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("events = %+v", got)
 	}

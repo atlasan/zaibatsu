@@ -27,6 +27,8 @@ export interface PawnOnBoard {
   coord: Coord;
   spaceId: string;
   attachments?: Attachment[];
+  /** Bars Add-on attachments while the pawn stays on the board (Spammer, ADR-0032). */
+  addOnsBanned?: true;
 }
 
 /** Historical type-level occupancy query. Source capacity uses physical slot queries. */

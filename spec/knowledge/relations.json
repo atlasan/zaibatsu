@@ -253,6 +253,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/spammer",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/toxin",
       "to": "game/speedrunners"
     },
@@ -1950,6 +1955,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-en-rulebook",
+      "locator": "page 2, cell 7 (Spammer) <-> pages 32–34, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
       "locator": "page 4, cell 1 (Phase-Loop) <-> pages 29, 32–33, 37–38"
     },
     {
@@ -2190,6 +2201,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
+      "locator": "page 2, cell 7 (Spammer) <-> page 2, cell 6 (Spammer)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
       "locator": "page 3, card 6 <-> page 3, card 6"
     },
     {
@@ -2359,6 +2376,12 @@
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
       "locator": "page 6, cell 9 (Coffin) <-> page 6, cell 9 (Coffin)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 2, cell 7 (Spammer) <-> pages 32–34, 36–38"
     },
     {
       "type": "cross-checks-with",
@@ -3474,6 +3497,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/simstim-record",
       "to": "asset/sp-en-action-cards-p01-c02"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/spammer",
+      "to": "asset/sp-en-action-cards-p02-c07"
     },
     {
       "type": "depicted-by-asset",
@@ -7143,6 +7171,76 @@
     {
       "type": "documented-by",
       "from": "action-card/simstim-record",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/spammer",
       "to": "doc/readme.md"
     },
     {
@@ -14837,6 +14935,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/spammer",
+      "to": "asset/sp-en-action-cards-p02-c07"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/toxin",
       "to": "asset/sp-en-action-cards-p02-c02"
     },
@@ -15895,6 +15998,30 @@
       "type": "evidenced-by-source",
       "from": "action-card/simstim-record",
       "to": "source/sp-en-rulebook"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/spammer",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 2, cell 7 (Spammer)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/spammer",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 32–34, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/spammer",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 2, cell 6 (Spammer)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/spammer",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 32–34, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -19199,6 +19326,12 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/rods-from-god",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/spammer",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

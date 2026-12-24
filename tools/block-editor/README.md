@@ -471,3 +471,5 @@ The **Skips its controller's beginning phase** toggle sets `attach.skipsBeginnin
 The **Icebreaks adjacent blocks** toggle sets `attach.icebreakAdjacent` (Navi, SR-CARD-029); the model accepts only `true`.
 
 The sandbox lists **Activate <card>: sacrifice and attack the block** for each controlled pawn carrying an `attach.sacrificeAttack` card (Kamikaze, SR-CARD-030, provisional). It sends the engine's `activate-attachment` action. The action-card form sets it with **Sacrifice-attack skulls** (0 leaves it off).
+
+The card effect kind **ban-target-add-ons** (Spammer, SR-CARD-016, ADR-0032) follows the Virus contract: one `on-attach` effect on a costless enemy attachment. Attaching it discards every attachment of the target pawn and bans Add-ons on that pawn while it stays on the board.

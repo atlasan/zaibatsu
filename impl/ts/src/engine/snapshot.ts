@@ -65,6 +65,7 @@ export function snapshot(s: GameState): string {
       r: pw.coord.r,
       spaceId: pw.spaceId,
       attachments: snapAtts(pw.attachments),
+      ...(pw.addOnsBanned?{addOnsBanned:true}:{}),
     })),
     ...(s.controlCards?.length ? { controlCards: s.controlCards.map(card => ({ subject: {kind: card.subject.kind, id: card.subject.id}, cardId: card.cardId, ownerId: card.ownerId,...(card.zone?{zone:card.zone}:{}) })) } : {}),
     ...(s.pendingBlockSacrifices?{pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices)}:{}),

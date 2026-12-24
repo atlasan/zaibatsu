@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "d8ffdf4b01d4e7a244e0142ac098ee1be9bab74acdec90f47bf683f3c9d7d79f"
+      "sha256": "9a2fd4de9556cb68fc32d528e77f05f96ef2f787ee7aa60e37209d62b22815f7"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "b90fb74580f6208d074d94524243f76021dd957518d84794dfc936d50051f713"
+      "sha256": "a2f15004c0dececb3ee6b9347552d22913ce0528600bff6571776d3770c4eff5"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "9d624f6411a53fb7a90a7bab35322e92f084b02ca18dff28dbbd2b4850f785ed"
+      "sha256": "cf5e012d0578ea9b2f3cb9caa4469231d5df5023c02e1df6ae413673e8786050"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "90e6426b9dd53205eaf7769c69e58baafc675549c8d92829d906179529af8bb5"
+      "sha256": "116eee7ce07891a99083a523da523f6617bb13269fdb67e09dea1b7b1043f10d"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "d36a95839c28c98c7264e17bdaeada556c04b6ddd0731bfc609b9a17c6cdeb0f"
+      "sha256": "ee3666c1ad22a42a6f5f495e2a7797244458651d6c4e4a9988bf216160d80546"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "056d5bf88e3bf531f69990a88beb1acec3ae188def548a16e11125d09badd1da"
+      "sha256": "ef8db4a432cbfb58feb2dc3ff02808be6beaed01784a4eb44ac358a48cc9d479"
     }
   ],
   "counts": {
@@ -132,8 +132,8 @@
       "close-gap": 13,
       "implement-mode": 8,
       "implement-rule": 49,
-      "import-record": 100,
-      "interpretation-gate": 7,
+      "import-record": 99,
+      "interpretation-gate": 6,
       "pack-file": 2,
       "review-component": 36,
       "verify-record": 24
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 99
+      "speedrunners": 97
     },
     "byStatus": {
-      "blocked": 122,
-      "open": 117
+      "blocked": 121,
+      "open": 116
     }
   },
   "items": [
@@ -270,44 +270,6 @@
       ],
       "tasks": [
         "T-RULES-004"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
-    {
-      "id": "gate:T-RULES-015",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation T-RULES-015 (SR-CARD-016)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-card-016-spammer-discard-and-continuing-ban-remain-unresolved",
-        "code": "T-RULES-015",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-CARD-016"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 2, cell 7"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 2, cell 6. Attachment lifecycle: both rulebooks pp.33–34."
-        }
-      ],
-      "tasks": [
-        "T-RULES-015"
       ],
       "blockedBy": [],
       "touches": [
@@ -3677,12 +3639,12 @@
     {
       "id": "implement-rule:SR-CARD-016",
       "type": "implement-rule",
-      "title": "Implement SR-CARD-016: Spammer discard and continuing ban remain unresolved",
+      "title": "Implement SR-CARD-016: Spammer discard and continuing ban",
       "game": "speedrunners",
       "priority": 30,
-      "status": "blocked",
+      "status": "open",
       "refs": {
-        "anchor": "sr-card-016-spammer-discard-and-continuing-ban-remain-unresolved",
+        "anchor": "sr-card-016-spammer-discard-and-continuing-ban",
         "coverage": "rule/SR-CARD-016",
         "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
         "rule": "SR-CARD-016"
@@ -3697,12 +3659,8 @@
           "locator": "page 2, card 6"
         }
       ],
-      "tasks": [
-        "T-RULES-015"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-015"
-      ],
+      "tasks": [],
+      "blockedBy": [],
       "touches": [
         "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
         "impl/go/internal/engine",
@@ -9224,55 +9182,6 @@
         "bun tools/validate-spec.ts",
         "bun tools/build-knowledge.ts --check",
         "bun tools/promote.ts drift --game shadowraiders --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p02-c07",
-      "type": "import-record",
-      "title": "Import action-card record Spammer (sp-en-action-cards-p02-c07)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p02-c07",
-        "coverage": "asset/sp-en-action-cards-p02-c07"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 2, card 7"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 2, card 6"
-        }
-      ],
-      "tasks": [
-        "T-RULES-015"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
         "bun tools/rules-coverage.ts --check",
         "bun test impl/ts/test/content_inventory.test.ts",
         "bun tools/work-queue.ts --check"

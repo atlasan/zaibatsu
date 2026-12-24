@@ -1282,3 +1282,7 @@ Both mirrors cap the `discard-cards` choice amount at the hand size when the cho
 ## Deja Vu (T-RULES-070, SR-CARD-031)
 
 Op `activate-block-effect` lives in `op_activate_block_effect.go` / `op-activate-block-effect.ts` and calls `ApplyBlockEffectForTrigger` / `applyBlockEffectForTrigger` with the in-Cybernet trigger after `discardPhaseSource` / `discardSource`. `phaseDecisionPending` / `decisionPending` pause the drain. `BeginBlockDiscards` / `beginBlockDiscards` and `BeginBlockSacrifices` / `beginBlockSacrifices` no longer refuse a pending phase, and their answers call `ResumePhaseEffects` / `resumePhaseEffects`. The Go and TS tests share golden/op-activate-block-effect.json.
+
+## Spammer (T-RULES-015, ADR-0032)
+
+Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add-ons.ts` (card and card-attach surfaces, `on-attach`). `PawnOnBoard.AddOnsBanned` / `addOnsBanned` is set by the op, serialized in snapshots and player views only when true, and checked in `attachToPawnElementWithEvents` / `attachToPawnElement` against cards of type `add-on`. `SupportsAttachmentTiming` / `supportsAttachmentTiming` accept it like `gain-target-control`. The Go and TS tests mirror each other by name.

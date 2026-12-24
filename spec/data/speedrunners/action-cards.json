@@ -726,6 +726,33 @@
       ]
     },
     {
+      "id": "spammer",
+      "name": "Spammer",
+      "type": "add-on",
+      "class": [
+        "malware"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "enemy",
+        "slot": "add-on"
+      },
+      "effects": [
+        {
+          "kind": "ban-target-add-ons",
+          "trigger": "on-attach",
+          "text": "This pawn discards all attached cards. This pawn can no longer attach Add-On cards."
+        }
+      ],
+      "assetRefs": [
+        "sp-en-action-cards-p02-c07"
+      ]
+    },
+    {
       "id": "phase-loop",
       "name": "Phase-Loop",
       "type": "gadget",

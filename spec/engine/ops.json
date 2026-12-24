@@ -30,7 +30,7 @@
       "defaultTrigger": "on-play",
       "schemaKinds": [
         "spec/schema/action-card.schema.json#/$defs/genericCardEffect/properties/kind/enum",
-        "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/const"
+        "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/enum"
       ],
       "actor": "playing player",
       "coord": "caller-supplied, may be absent"
@@ -42,7 +42,7 @@
         "on-attach"
       ],
       "schemaKinds": [
-        "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/const"
+        "spec/schema/action-card.schema.json#/$defs/cardEffect/oneOf/0/properties/kind/enum"
       ],
       "actor": "player attaching the card",
       "coord": "none; the target pawn is the attachment target"
@@ -605,6 +605,83 @@
           }
         }
       ]
+    },
+    {
+      "id": "ban-target-add-ons",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Attaching the card discards every attachment of the target pawn, itself included, and bars that pawn from attaching Add-on cards while it stays on the board (Spammer).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "on-attach"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-016"
+      ],
+      "data": [
+        "spammer"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_ban_target_add_ons.go",
+        "ts": "impl/ts/src/engine/op-ban-target-add-ons.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsSpammerDiscardsAllThenBans"
+          },
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsBannedPawnRefusesAddOns"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: Spammer discards every attachment, itself included, then bans Add-ons"
+          },
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: a banned pawn refuses Add-ons but accepts other attachment types"
+          }
+        ]
+      },
+      "goldens": [],
+      "vectors": []
     },
     {
       "id": "choice",
@@ -4415,6 +4492,16 @@
     },
     {
       "surface": "card",
+      "kind": "ban-target-add-ons",
+      "triggers": [
+        "on-attach"
+      ],
+      "disposition": "op",
+      "op": "ban-target-add-ons",
+      "note": "Spammer: resolved when the card is attached (card-attach); on the card surface the op resolves nothing"
+    },
+    {
+      "surface": "card",
       "kind": "custom",
       "triggers": [
         "on-play",
@@ -4527,6 +4614,15 @@
       ],
       "disposition": "reserved",
       "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
+    },
+    {
+      "surface": "card-attach",
+      "kind": "ban-target-add-ons",
+      "triggers": [
+        "on-attach"
+      ],
+      "disposition": "op",
+      "op": "ban-target-add-ons"
     },
     {
       "surface": "card-attach",

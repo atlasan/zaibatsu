@@ -158,6 +158,9 @@ func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, pla
 	if _, ok := gd.PawnByID(tgt.PawnID); !ok {
 		return fmt.Errorf("unknown pawn %q", tgt.PawnID)
 	}
+	if tgt.AddOnsBanned && card.Type == "add-on" {
+		return fmt.Errorf("this pawn can no longer attach Add-on cards")
+	}
 	if gd.RegressionFixture != "provisional-v1" {
 		classes := EffectivePawnClasses(gd, tgt)
 		for _, class := range card.Attach.ForbiddenClasses {

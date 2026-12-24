@@ -170,12 +170,15 @@ const at = (catalog: Catalog, surface: string, kind: string) => catalog.bindings
 function preCardAttachHook(catalog: Catalog): void {
   const owner = { go: "impl/go/internal/engine/attach.go", ts: "impl/ts/src/engine/attach.ts" };
   Object.assign(surfaceOf(catalog, "card-attach"), { dispatch: "legacy", legacyOwner: owner });
-  at(catalog, "card-attach", "gain-target-control").disposition = "legacy";
-  const card = at(catalog, "card", "gain-target-control");
-  card.disposition = "delegated";
-  delete card.op;
-  card.owner = owner;
-  Object.assign(op(catalog, "gain-target-control"), { status: "planned", handlers: null });
+  // Spammer's op (ADR-0032) shares Virus's card-attach contract, so it takes the same pre-hook form.
+  for (const kind of ["gain-target-control", "ban-target-add-ons"]) {
+    at(catalog, "card-attach", kind).disposition = "legacy";
+    const card = at(catalog, "card", kind);
+    card.disposition = "delegated";
+    delete card.op;
+    card.owner = owner;
+    Object.assign(op(catalog, kind), { status: "planned", handlers: null });
+  }
 }
 
 test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are linted (T-DATA-010)", () => {
@@ -184,9 +187,10 @@ test("ops catalog: legacy surfaces, legacy bindings and planned-op naming are li
   // pawn-phase (T-DATA-018) served here before it.
   expect(errorsAfter(preCardAttachHook)).toEqual([]);
   const legacy = (edit: (catalog: Catalog) => void) => (catalog: Catalog) => { preCardAttachHook(catalog); edit(catalog); };
-  expect(errorsAfter(legacy((catalog) => { delete surfaceOf(catalog, "card-attach").legacyOwner; }))).toEqual([`${OPS_CATALOG_PATH}: binding card-attach/gain-target-control is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface card-attach has dispatch legacy and must name its legacyOwner dispatcher files`]);
+  expect(errorsAfter(legacy((catalog) => { delete surfaceOf(catalog, "card-attach").legacyOwner; }))).toEqual([`${OPS_CATALOG_PATH}: binding card-attach/ban-target-add-ons is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: binding card-attach/gain-target-control is legacy and must name its owner files (or its surface a legacyOwner)`, `${OPS_CATALOG_PATH}: surface card-attach has dispatch legacy and must name its legacyOwner dispatcher files`]);
   // (attach.go also owns the delegated card binding gain-target-control.)
   expect(errorsAfter(preCardAttachHook, { "impl/go/internal/engine/attach.go": undefined })).toEqual([
+    `${OPS_CATALOG_PATH}: binding card/ban-target-add-ons owner impl/go/internal/engine/attach.go does not exist`,
     `${OPS_CATALOG_PATH}: binding card/gain-target-control owner impl/go/internal/engine/attach.go does not exist`,
     `${OPS_CATALOG_PATH}: surface card-attach legacyOwner impl/go/internal/engine/attach.go does not exist`,
     `${OPS_CATALOG_PATH}: op gain-target-control port legacy file impl/go/internal/engine/attach.go does not exist`,

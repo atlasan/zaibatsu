@@ -776,3 +776,5 @@ Cleaner (D) reuses the same `place-controlled-pawn` handler with target `cleaner
 A `discard-cards` phase choice carries `amount = min(printed amount, hand size)` when it opens (ADR-0030).
 
 Free once-per-turn badges are cumulative (ADR-0031): each physical source (native control card, then attached badge cards) carries its own use marker, and a free activation spends the first unspent one.
+
+`PawnOnBoard.addOnsBanned` (Spammer, ADR-0032) bars attaching cards of type `add-on` to that pawn while it stays on the board. A pawn that leaves and re-enters starts without it.

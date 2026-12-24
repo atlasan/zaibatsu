@@ -2341,36 +2341,7 @@
         "ts": []
       },
       "sandbox": "planned",
-      "gaps": [
-        "T-RULES-015: all-attached-cards discard includes no self-exception; continuing Add-on ban lacks an accepted lifetime/reset policy."
-      ]
-    },
-    {
-      "id": "asset/sp-en-action-cards-p02-c07",
-      "runtime": "planned",
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 2, card 7"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 2, card 6"
-        }
-      ],
-      "records": [],
-      "mechanics": [
-        "attachment-discard",
-        "persistent-slot-ban"
-      ],
-      "tests": {
-        "go": [],
-        "ts": []
-      },
-      "sandbox": "planned",
-      "gaps": [
-        "T-RULES-015: all-attached-cards discard includes no self-exception; continuing Add-on ban lacks an accepted lifetime/reset policy."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p02-c08",
@@ -6091,6 +6062,22 @@
       "tests": {
         "go": [{"path": "impl/go/internal/engine/op_activate_block_effect_test.go", "contains": "TestOpActivateBlockEffectDejaVuActivatesItsBlock"}, {"path": "impl/go/internal/engine/op_activate_block_effect_test.go", "contains": "TestOpActivateBlockEffectDecisionsPauseThePhase"}],
         "ts": [{"path": "impl/ts/test/op-activate-block-effect.test.ts", "contains": "op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect"}, {"path": "impl/ts/test/op-activate-block-effect.test.ts", "contains": "op activate-block-effect: a block effect that needs decisions pauses the phase until they are answered"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p02-c07",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 2, cell 7 (Spammer)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 2, cell 6 (Spammer)"}
+      ],
+      "records": ["action-card/spammer"],
+      "mechanics": ["enemy-attachment", "attachment-discard", "attachment-ban"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_ban_target_add_ons_test.go", "contains": "TestOpBanTargetAddOnsSpammerDiscardsAllThenBans"}, {"path": "impl/go/internal/engine/op_ban_target_add_ons_test.go", "contains": "TestOpBanTargetAddOnsBannedPawnRefusesAddOns"}],
+        "ts": [{"path": "impl/ts/test/op-ban-target-add-ons.test.ts", "contains": "op ban-target-add-ons: Spammer discards every attachment, itself included, then bans Add-ons"}, {"path": "impl/ts/test/op-ban-target-add-ons.test.ts", "contains": "op ban-target-add-ons: a banned pawn refuses Add-ons but accepts other attachment types"}]
       },
       "sandbox": "supported",
       "gaps": []

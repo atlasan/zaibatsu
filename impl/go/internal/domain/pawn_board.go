@@ -23,6 +23,8 @@ type PawnOnBoard struct {
 	Coord       Coord        `json:"coord"`
 	SpaceID     string       `json:"spaceId"`
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// AddOnsBanned bars Add-on attachments while the pawn stays on the board (Spammer, ADR-0032).
+	AddOnsBanned bool `json:"addOnsBanned,omitempty"`
 }
 
 // HasSlotFilled is historical type-level occupancy. Source capacity uses physical slot queries.

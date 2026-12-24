@@ -525,7 +525,10 @@
           ],
           "properties": {
             "kind": {
-              "const": "gain-target-control"
+              "enum": [
+                "gain-target-control",
+                "ban-target-add-ons"
+              ]
             },
             "trigger": {
               "const": "on-attach"

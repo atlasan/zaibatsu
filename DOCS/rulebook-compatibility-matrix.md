@@ -372,3 +372,5 @@ Delivery note (ADR-0030): Insider Trading, Jetpack, Black Cube and Kamikaze are 
 Delivery note (ADR-0031): free activation badges are cumulative; Servocanon is no longer provisional and SR-ABILITY-004 and SR-CARD-013 are implemented.
 
 Delivery note (T-RULES-070): Deja Vu (SR-CARD-031) is imported and implemented in both engines.
+
+Delivery note (ADR-0032): Spammer (SR-CARD-016) is imported and implemented in both engines.
