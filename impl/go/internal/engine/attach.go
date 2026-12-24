@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
@@ -249,7 +250,10 @@ func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, pla
 }
 
 // AttachToBlock attaches a `block` card to the block an acting pawn occupies.
-func AttachToBlock(s *domain.GameState, gd *domain.GameData, playerID, cardID, actorPawnID string, coord domain.Coord) error {
+// side is the grid direction of the edge the card sits against (ADR-0035); it must be one of BlockAttachmentSides.
+// An on-attach place-pawn effect (Gentleman Loser) then places its pawn on the added space under the player's
+// control.
+func AttachToBlock(s *domain.GameState, gd *domain.GameData, playerID, cardID, actorPawnID string, coord domain.Coord, side int, events ...*[]EngineEvent) error {
 	if err := RequireResolvedCardReuse(s, cardID); err != nil {
 		return err
 	}
@@ -285,10 +289,12 @@ func AttachToBlock(s *domain.GameState, gd *domain.GameData, playerID, cardID, a
 	if len(IceFaces(def.IceValue)) == 0 {
 		return fmt.Errorf("cannot attach to block %q: it has no ICE value", pb.BlockID)
 	}
-	for _, effect := range card.Effects {
-		if effect.Trigger == "on-attach" {
-			return fmt.Errorf("attachment-time effects require unsupported placement/choice resolution")
-		}
+	if !SupportsAttachmentTiming(card) {
+		return fmt.Errorf("attachment-time effects require unsupported placement/choice resolution")
+	}
+	sided := gd.RegressionFixture != "provisional-v1"
+	if sided && !slices.Contains(BlockAttachmentSides(gd, s.Cybernet, coord), side) {
+		return fmt.Errorf("the card cannot attach to side %d: it needs an edge with a space facing an empty location", side)
 	}
 	paid, err := payAttachCost(player, card.Attach)
 	if err != nil {
@@ -302,7 +308,29 @@ func AttachToBlock(s *domain.GameState, gd *domain.GameData, playerID, cardID, a
 	if s.RulesVersion != "" {
 		att.InstanceID = NewAttachmentInstance(s)
 	}
+	if sided {
+		att.Side = &side
+	}
 	pb.Attachments = append(pb.Attachments, att)
+	// On-attach effects resolve through the card surface (place-pawn, ADR-0035) at the block's coordinate.
+	for i, effect := range card.Effects {
+		if effect.Trigger != "on-attach" {
+			continue
+		}
+		op := boundOp(OpSurfaceCard, effect.Kind)
+		if op == nil {
+			continue
+		}
+		sink := &[]EngineEvent{}
+		if len(events) > 0 && events[0] != nil {
+			sink = events[0]
+		}
+		at := coord
+		ctx := &OpContext{State: s, Data: gd, Surface: OpSurfaceCard, Trigger: "on-attach", SourceID: card.ID, Actor: playerID, Coord: &at, Events: sink}
+		if _, err := op.Resolve(ctx, OpEffect{Card: &card.Effects[i]}); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

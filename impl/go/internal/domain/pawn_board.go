@@ -14,6 +14,9 @@ type Attachment struct {
 	Slot       string      `json:"slot,omitempty"`
 	SlotRef    string      `json:"slotRef,omitempty"`
 	BonusPaid  int         `json:"bonusPaid,omitempty"`
+	// Side is the grid direction of the block edge a block attachment sits against (ADR-0035); nil for pawn
+	// attachments and legacy block attachments. The card covers the neighbouring cell and adds one space.
+	Side *int `json:"side,omitempty"`
 }
 
 // PawnOnBoard is a pawn instance positioned in the Cybernet.

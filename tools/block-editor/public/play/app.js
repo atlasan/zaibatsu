@@ -656,13 +656,19 @@ function tile(placed) {
     const [left, top] = spacePosition(definition, space.id, placed.rotation);
     button.append(el("span", { class: "zone", style: { left: `${left}%`, top: `${top}%` }, title: `${space.id}: capacity ${space.capacity || 1}` }, space.id));
   });
+  // A card attached to a side (ADR-0035) adds one space just outside that edge.
+  for (const att of (placed.attachments || []).filter((a) => a.side !== undefined)) {
+    const [left, top] = attachedSpacePosition(att.side);
+    button.append(el("span", { class: "zone attached-space", style: { left: `${left}%`, top: `${top}%` }, title: `${att.cardId}: attached card space, capacity 1` }, "card"));
+  }
   (definition?.edges || []).forEach((open, index) => { const pos = [[75,14],[96,50],[75,86],[25,86],[4,50],[25,14]][(index + placed.rotation) % 6]; button.append(el("span", { class: `edge ${open ? "" : "closed"}`, style: { left: `${pos[0]}%`, top: `${pos[1]}%` } }, open ? "" : "×")); });
   if (placed.ownerId) button.append(el("span", { class: "control" }, `${player(placed.ownerId)?.name || placed.ownerId} control`));
   const residents = session.state.pawns.filter((pawn) => pawn.q === placed.q && pawn.r === placed.r);
   residents.forEach((pawn) => {
     const peers = residents.filter((other) => other.spaceId === pawn.spaceId);
     const index = peers.indexOf(pawn);
-    const [left, top] = spacePosition(definition, pawn.spaceId, placed.rotation);
+    const side = (placed.attachments || []).find((a) => a.side !== undefined && `attached:${a.cardId}` === pawn.spaceId)?.side;
+    const [left, top] = side === undefined ? spacePosition(definition, pawn.spaceId, placed.rotation) : attachedSpacePosition(side);
     const owner = player(pawn.ownerId);
     const token = el("button", { class: `pawn ${selected?.kind === "pawn" && selected.id === pawn.pawnId ? "selected" : ""}`, style: { left: `${left + (index - (peers.length - 1) / 2) * 15}%`, top: `${top}%`, "--pawn-color": owner?.color || "#aaa" }, "aria-label": `Pawn ${pawnData(pawn.pawnId)?.name || pawn.pawnId}`, title: `${owner?.name || "Uncontrolled"} · ${pawn.spaceId}` }, el("span", { class: "pawn-base" }), pawnPiece(pawnData(pawn.pawnId)), el("span", { class: "pawn-caption" }, pawnData(pawn.pawnId)?.name || pawn.pawnId));
     token.addEventListener("click", () => { selected = { kind: "pawn", id: pawn.pawnId }; selectedActionIndex = 0; movementPath = []; movementPreview = null; gameScreen(); });
@@ -674,6 +680,12 @@ function tile(placed) {
     button.append(el("span", { class: `threat-token ${threat.status}`, style: { left: `${left}%`, top: `${top}%` }, title: `${def?.name || threat.threatId}: ${threat.status}`, "aria-label": `${def?.name || "Threat"} ${threat.status}` }, threat.status === "eliminated" ? "×" : String(def?.attackDie || "!")));
   }
   return button;
+}
+
+/** Position of a block attachment's added space, past the edge facing grid direction side (ADR-0035). */
+function attachedSpacePosition(side) {
+  const [x, y] = [[75,14],[96,50],[75,86],[25,86],[4,50],[25,14]][side];
+  return [50 + (x - 50) * 0.85, 50 + (y - 50) * 0.85]; // inside the tile clip, next to that edge
 }
 
 function spacePosition(definition, spaceId, rotation = 0) {

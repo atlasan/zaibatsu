@@ -21,6 +21,7 @@ type snapAtt struct {
 	BonusPaid  int                `json:"bonusPaid"`
 	InstanceID string             `json:"instanceId,omitempty"`
 	UseMarkers []domain.UseMarker `json:"useMarkers,omitempty"`
+	Side       *int               `json:"side,omitempty"`
 }
 
 type snapPlayer struct {
@@ -111,7 +112,7 @@ func strSlice(xs []string) []string {
 func snapAtts(atts []domain.Attachment) []snapAtt {
 	out := make([]snapAtt, 0, len(atts))
 	for _, a := range atts {
-		out = append(out, snapAtt{CardID: a.CardID, Slot: a.Slot, SlotRef: a.SlotRef, BonusPaid: a.BonusPaid, InstanceID: a.InstanceID, UseMarkers: a.UseMarkers})
+		out = append(out, snapAtt{CardID: a.CardID, Slot: a.Slot, SlotRef: a.SlotRef, BonusPaid: a.BonusPaid, InstanceID: a.InstanceID, UseMarkers: a.UseMarkers, Side: a.Side})
 	}
 	return out
 }

@@ -67,7 +67,7 @@ The main unresolved rule gates are:
 | T-RULES-005 /003 /035 | Source-backed simultaneous phase-effect ordering and composition, including Gynoid plus attachment effects. Single-effect execution does not settle ordering. |
 | T-RULES-007 /026 | Underfilled mandatory discard and accepted all-player Sprawl commitment/timing policy. Sufficient-hand examples already run. |
 | T-RULES-008 | Jetpack move-versus-placement reading against threats and the resulting combat timing. |
-| T-RULES-010 /009 | Sacrifice/prevention interactions and simultaneous replacement order; full lifecycle exceptions beyond supported Dummy attack/Black ICE windows. |
+| T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
 | T-RULES-011 /022 | Printed starting-player rolls, tied-high treatment, seat order, exact full setup and physical marker accounting. Current names are supplied in starting-seat order. |
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
@@ -76,7 +76,7 @@ The main unresolved rule gates are:
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-029 | Electromagnetic Pulse global sacrifice order, retained-pawn selection and Dummy composition. |
 | T-RULES-030 /031 /047 | Finite reserve exhaustion or partial fulfillment for Bonus allocation/awards. Copyleft and Arms Industry run funded cases; strict official construction remains gated. |
-| T-RULES-012 /013 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser's Block attachment and Cracker placement. |
+| T-RULES-012 /071 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; ChatsuBo and Automata import (Gentleman Loser executes under ADR-0035). |
 
 An ambiguous interpretation needs its evidence, proposed reading, rationale, affected behavior and dependency recorded in the owning rule module. Do not silently implement a convenient ruling or clear provisional flags to bypass a strict gate. Continue independent components while a ruling is open.
 
@@ -143,17 +143,11 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-021: discarded attached-card use-marker lifetime and full physical copy reuse.
 - T-RULES-003: phase effects and pending decisions.
 - T-RULES-009: source lifecycle and elimination prevention.
-- T-RULES-010: prevention/sacrifice and simultaneous replacement order.
 - T-RULES-011: complete official setup procedure.
-- T-RULES-022: starting-roll ties.
 - T-RULES-023: complete Idoru pawn/control-card behavior.
 - T-RULES-025: settle Idoru marker repeat/lifecycle before Hacktivism.
 - T-RULES-012: attachment class/slot lifecycle.
-- T-RULES-015: Spammer self-discard and persistent Add-on prohibition.
-- T-RULES-014: resolve once-per-turn ability stacking conflict.
-- T-RULES-013: Gentleman Loser and block-attachment placement.
-- T-RULES-007: mandatory discard with an underfilled hand.
-- T-RULES-008: Jetpack relocation against threats.
+- T-RULES-071: import ChatsuBo and the Automata pawn (block attachment from ADR-0035).
 - T-RULES-026: Sprawl all-player discard acceptance.
 - T-RULES-006: replace revoked page-one block interpretations.
 - T-RULES-005: resolve simultaneous phase-effect ordering.

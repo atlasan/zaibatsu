@@ -486,7 +486,7 @@ function executeAction(s: GameState, gd: GameData, a: Action, effects:EngineEven
       attachToEnemy(s, gd, pid, a.cardId!, a.pawnId!, a.targetId!, a.slotRef,effects);
       return;
     case "attach-block":
-      attachToBlock(s, gd, pid, a.cardId!, a.pawnId!, coord());
+      attachToBlock(s, gd, pid, a.cardId!, a.pawnId!, coord(), a.dir ?? 0, effects);
       return;
     case "activate-attachment":
       activateSacrificeAttack(s, gd, pid, a.pawnId!, a.cardId!, effects);

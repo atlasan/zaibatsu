@@ -287,7 +287,7 @@ func SpaceCapacityAt(gd *domain.GameData, coord domain.Coord, spaceID string, cy
 	if pb == nil {
 		return 0, fmt.Errorf("no block at %v", coord)
 	}
-	block, ok := gd.BlockByID(pb.BlockID)
+	block, ok := placedBlockDef(gd, pb)
 	if !ok {
 		return 0, fmt.Errorf("unknown block %q", pb.BlockID)
 	}
@@ -330,7 +330,7 @@ func firstOpenSpace(gd *domain.GameData, cy *domain.Cybernet, coord domain.Coord
 	if pb == nil {
 		return ""
 	}
-	block, ok := gd.BlockByID(pb.BlockID)
+	block, ok := placedBlockDef(gd, pb)
 	if !ok {
 		return ""
 	}
@@ -409,7 +409,7 @@ func StepTargets(gd *domain.GameData, cy *domain.Cybernet, coord domain.Coord, s
 	if pb == nil {
 		return nil
 	}
-	block, ok := gd.BlockByID(pb.BlockID)
+	block, ok := placedBlockDef(gd, pb)
 	if !ok {
 		return nil
 	}

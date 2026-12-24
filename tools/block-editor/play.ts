@@ -13,6 +13,7 @@ import { join, resolve } from "node:path";
 import { loadDefault, loadRegression, loadMode, loadThreats } from "../../impl/ts/src/data/index.ts";
 import { validSearchPlacements } from "../../impl/ts/src/engine/abilities.ts";
 import { effectivePawnClasses, targetIceNullified } from "../../impl/ts/src/engine/attach.ts";
+import { blockAttachmentSides } from "../../impl/ts/src/engine/block-attachment-space.ts";
 import { pawnAttachmentSlots } from "../../impl/ts/src/engine/attachment-slots.ts";
 import { advancePhase, applyActionWithEvents, cloneGameState, controlMarkersFor, gainPawnControl,newGame, availableActions, movementStepModifier, type Action, type TransitionResult,eliminatePawn } from "../../impl/ts/src/engine/index.ts";
 import { effectiveAbility } from "../../impl/ts/src/engine/combat.ts";
@@ -688,7 +689,11 @@ function legalOptions(state: GameState, gd: GameData, scenarioId?: string) {
         try { addAction("play-search", `Play ${card.name}: Search`, { cardId, pawnId: pawn.pawnId, placements: validSearchPlacements(state, gd, pawn.pawnId) }); } catch { /* no legal placement */ }
       }
       if (card.attach?.as === "enemy" && colocated.some((other) => other.ownerId !== player.id)) addAction("attach-enemy", `Attach ${card.name} to enemy`, { cardId, pawnId: pawn.pawnId, targetIds: colocated.filter((other) => other.ownerId !== player.id).map((other) => other.pawnId) });
-      if (card.attach?.as === "block") addAction("attach-block", `Attach ${card.name} to block`, { cardId, pawnId: pawn.pawnId, coord: pawn.coord });
+      // One action per free side with a connecting space (ADR-0035); the regression fixture stays sideless.
+      if (card.attach?.as === "block") {
+        if (gd.regressionFixture === "provisional-v1") addAction("attach-block", `Attach ${card.name} to block`, { cardId, pawnId: pawn.pawnId, coord: pawn.coord });
+        else for (const side of blockAttachmentSides(gd, state.cybernet, pawn.coord)) addAction("attach-block", `Attach ${card.name} to block side ${side}`, { cardId, pawnId: pawn.pawnId, coord: pawn.coord, dir: side });
+      }
     }
     if (card.attach?.as === "pawn" && owned.length) addAction("attach-pawn", `Attach ${card.name} to pawn`, { cardId, targetIds: owned.map((pawn) => pawn.pawnId) });
   }

@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "6f7f7620da9a17a9fede3bab7dadd7008347afaf1cee9530ca5e2de414a56a07"
+      "sha256": "dcf0d5483e1a2e8f8f062c3cb12e744e599755b6b3c1c8ef0dec9a0b8bb86339"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "80eb61bd89c107d5c8835aaa9fc72b4fa30ade334e0510f1623bd4c8fa8175a9"
+      "sha256": "65a7c8466dd4d0275f6ac07bd3ea5ace8b5f32fdc3d4bbaa642365ce5fffce71"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "f2f9976de2d3b6ffd1dcc78ff1ebb953db51d9056c8a9a4ee8aa6e7276e0c632"
+      "sha256": "56fe59898e784f480d568235f0706b3cd72e2dad0646161ed0d9e5a9fdcaf4ae"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "e8b06fc1f8012c4ece39f28c3ecae9370c04c79ed2e54bfb4d081e088bc0535c"
+      "sha256": "fecef999af9647c1761205077e3ad6045ad0b335b603328b3d84b39cd837e082"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "f80e557672ee9ff36e85b9c0611cadabb17f20fa0f6d48debf9716186543e508"
+      "sha256": "5c71b59bcd04087a8cf6a961d2da4e5dca708da2a6926cf5730c9ef14856f69e"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -129,23 +129,23 @@
   ],
   "counts": {
     "byType": {
-      "close-gap": 9,
+      "close-gap": 8,
       "implement-mode": 8,
-      "implement-rule": 45,
+      "implement-rule": 44,
       "import-record": 99,
       "interpretation-gate": 4,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 23
+      "verify-record": 22
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 86
+      "speedrunners": 83
     },
     "byStatus": {
       "blocked": 112,
-      "open": 114
+      "open": 111
     }
   },
   "items": [
@@ -920,71 +920,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-CARD-009",
-      "type": "implement-rule",
-      "title": "Implement SR-CARD-009: Gentleman Loser belongs to the attachment use",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-card-009-gentleman-loser-belongs-to-the-attachment-use",
-        "coverage": "rule/SR-CARD-009",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-CARD-009"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 9 (Gentleman Loser)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 9 (Gentleman Loser)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-013"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "implement-rule:SR-MOVE-005",
       "type": "implement-rule",
       "title": "Implement SR-MOVE-005: Physical ability-marker identity and unresolved discard lifetime",
@@ -1282,71 +1217,6 @@
       "blockedBy": [
         "gate:SIMSTIM-COUNTER-LIFETIME"
       ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-action-cards-p01-c09",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Gentleman Loser (sp-en-action-cards-p01-c09)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p01-c09",
-        "coverage": "asset/sp-en-action-cards-p01-c09",
-        "record": "action-card/cracker"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 9 (Gentleman Loser)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 9 (Gentleman Loser)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-013"
-      ],
-      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "impl/go/internal/engine",
@@ -8720,52 +8590,6 @@
       },
       "sources": [],
       "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:action-card/cracker",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Gentleman Loser against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "asset": "sp-en-action-cards-p01-c09",
-        "coverage": "asset/sp-en-action-cards-p01-c09",
-        "record": "action-card/cracker"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 9 (Gentleman Loser)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 9 (Gentleman Loser)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-013"
-      ],
       "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",

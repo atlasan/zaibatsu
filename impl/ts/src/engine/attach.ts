@@ -27,6 +27,7 @@ import { slotFilled, type Attachment, type PawnOnBoard } from "../domain/pawn_bo
 import { blockById, pawnById, type ActionCard, type CardEffect, type DefenseDie, type GameData, type GameState, type Player } from "../domain/types.ts";
 import { availableAttachmentSlots, pawnAttachmentSlots } from "./attachment-slots.ts";
 import { iceFaces } from "./icebreaker.ts";
+import { blockAttachmentSides } from "./block-attachment-space.ts";
 
 function player(s: GameState, playerId: string): Player {
   const p = s.players.find((pl) => pl.id === playerId);
@@ -218,6 +219,8 @@ export function attachToBlock(
   cardId: string,
   actorPawnId: string,
   coord: Coord,
+  side = 0,
+  events: EngineEvent[] = [],
 ): void {
   const p = player(s, playerId);
   if (!p.hand.includes(cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
@@ -236,6 +239,9 @@ export function attachToBlock(
     throw new Error(`cannot attach to block "${pb.blockId}": it has no ICE value`);
   }
   if(!supportsAttachmentTiming(card)) throw new Error("attachment-time effects require unsupported placement/choice resolution");
+  // side: the grid direction of the edge the card sits against (ADR-0035); the regression fixture stays sideless.
+  const sided=gd.regressionFixture!=="provisional-v1";
+  if(sided && !blockAttachmentSides(gd,s.cybernet,coord).includes(side)) throw new Error(`the card cannot attach to side ${side}: it needs an edge with a space facing an empty location`);
   const paid = payAttachCost(p, card.attach.cost ?? 0);
   try {
     removeCardFromHand(p, card.id);
@@ -243,7 +249,12 @@ export function attachToBlock(
     p.bonusCounters += paid;
     throw e;
   }
-  (pb.attachments ??= []).push({ cardId: card.id, slot: card.attach.slot, bonusPaid: paid,...(s.rulesVersion?{instanceId:newAttachmentInstance(s)}:{}) });
+  (pb.attachments ??= []).push({ cardId: card.id, slot: card.attach.slot, bonusPaid: paid,...(s.rulesVersion?{instanceId:newAttachmentInstance(s)}:{}),...(sided?{side}:{}) });
+  // On-attach effects resolve through the card surface (place-pawn) at the block's coordinate.
+  for(const effect of card.effects??[]){
+    if(effect.trigger!=="on-attach" || effect.kind===undefined)continue;
+    boundOp("card",effect.kind)?.resolve({state:s,data:gd,surface:"card",trigger:"on-attach",sourceId:card.id,actor:playerId,coord:{...coord},events},{card:effect});
+  }
 }
 
 /** The pawn's base classes plus any granted by attached cards (deduplicated). */

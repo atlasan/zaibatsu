@@ -85,8 +85,9 @@ export class Cybernet {
     return this.blocks.find((pb) => coordEqual(pb.coord, c));
   }
 
+  /** A block, or a card attached to a neighbouring block's side, holds cell c (ADR-0035). */
   occupied(c: Coord): boolean {
-    return this.at(c) !== undefined;
+    return this.at(c) !== undefined || this.blocks.some((pb) => (pb.attachments ?? []).some((att) => att.side !== undefined && coordEqual(neighbor(pb.coord, att.side), c)));
   }
 
   pawnById(pawnId: string): PawnOnBoard | undefined {

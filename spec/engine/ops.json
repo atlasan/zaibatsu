@@ -2994,7 +2994,7 @@
       "callerEvents": [],
       "rng": false,
       "rules": [],
-      "provenance": "legacy provisional-v1 fixture (blocks idoru/chiba-city underControl, card on-icebreak); cracker on-attach is blocked by SupportsAttachmentTiming",
+      "provenance": "legacy provisional-v1 fixture (blocks idoru/chiba-city underControl, card on-icebreak); Gentleman Loser on-attach places its pawn on the space its block attachment adds (ADR-0035)",
       "data": [
         "cracker"
       ],
@@ -3011,6 +3011,10 @@
           {
             "path": "impl/go/internal/engine/prevention_test.go",
             "contains": "TestLifecycleReservePlacementAndCommonCard"
+          },
+          {
+            "path": "impl/go/internal/engine/source_attachment_classes_test.go",
+            "contains": "TestGentlemanLoserAttachesToASideAndPlacesCracker"
           }
         ],
         "ts": [
@@ -3021,6 +3025,10 @@
           {
             "path": "impl/ts/test/prevention.test.ts",
             "contains": "lifecycle: typed placement consumes reserve"
+          },
+          {
+            "path": "impl/ts/test/source-attachment-classes.test.ts",
+            "contains": "Gentleman Loser attaches to a side and places Cracker"
           }
         ]
       },

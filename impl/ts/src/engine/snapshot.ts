@@ -8,8 +8,8 @@
 import type { GameState } from "../domain/types.ts";
 import type { Attachment } from "../domain/pawn_board.ts";
 
-function snapAtts(atts: Attachment[] | undefined): Array<{ cardId: string; slot: string; slotRef?:string; bonusPaid: number;instanceId?:string;useMarkers?:import("../domain/types.ts").UseMarker[] }> {
-  return (atts ?? []).map((a) => ({ cardId: a.cardId, slot: a.slot ?? "", ...(a.slotRef?{slotRef:a.slotRef}:{}), bonusPaid: a.bonusPaid ?? 0,...(a.instanceId?{instanceId:a.instanceId}:{}),...(a.useMarkers?.length?{useMarkers:a.useMarkers}:{}) }));
+function snapAtts(atts: Attachment[] | undefined): Array<{ cardId: string; slot: string; slotRef?:string; bonusPaid: number;instanceId?:string;useMarkers?:import("../domain/types.ts").UseMarker[];side?:number }> {
+  return (atts ?? []).map((a) => ({ cardId: a.cardId, slot: a.slot ?? "", ...(a.slotRef?{slotRef:a.slotRef}:{}), bonusPaid: a.bonusPaid ?? 0,...(a.instanceId?{instanceId:a.instanceId}:{}),...(a.useMarkers?.length?{useMarkers:a.useMarkers}:{}),...(a.side!==undefined?{side:a.side}:{}) }));
 }
 
 function sortedKeys(m: Record<string, boolean>): string[] {

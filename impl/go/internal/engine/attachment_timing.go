@@ -15,6 +15,9 @@ func SupportsAttachmentTiming(card *domain.ActionCard) bool {
 	if len(effects) == 0 {
 		return true
 	}
+	if len(effects) == 1 && effects[0].Kind == "place-pawn" && card.Attach != nil && card.Attach.As == "block" && card.Attach.Cost == 0 && effects[0].Amount == 0 && effects[0].Target != "" {
+		return true // Gentleman Loser: place the pawn on the space the card adds (ADR-0035)
+	}
 	return len(effects) == 1 && (effects[0].Kind == "gain-target-control" || effects[0].Kind == "ban-target-add-ons") && card.Attach != nil && card.Attach.As == "enemy" && card.Attach.Cost == 0 && effects[0].Amount == 0 && effects[0].Target == ""
 }
 func ValidateAttachmentRules(card *domain.ActionCard) error {

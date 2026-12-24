@@ -155,10 +155,12 @@ Shared data now records these printed names/classes. Both mirrors fold `ActionCa
 
 - **Source:** `sp-en-action-cards` — page 1, card 9; cross-check `sp-es-action-cards`, page 1, card 9. Block attachment rules: English rulebook p.32.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** The printed card is Gentleman Loser, a Block attachment. Its instruction places Cracker in that block under the controller's control when resolving the attachment. Its separate action strip supplies one movement step or Icebreaker activation; playing that strip does not activate the attachment's placement text.
 
-The canonical record retains historical id `cracker` as an alias but restores its printed title/type and encodes placement as `on-attach`. The earlier successful-Icebreaker placement interpretation and verified provenance were revoked. Canonical attachment attempts reject before payment with an explicit unsupported-placement/choice error. Official constructors also reject unsupported attachment-time content even if a caller clears provisional flags. Exact block-extension geometry, attachment edge/placement and destination decisions remain T-RULES-013. Do not substitute the old regression effect for this rule.
+The canonical record retains historical id `cracker` as an alias, its printed title and type, and encodes placement as `on-attach`. The earlier successful-Icebreaker placement interpretation stays revoked.
+
+**Interpretation ([ADR-0035](../../adr/0035-block-attachment-geometry.md)):** the attaching player chooses a side whose block edge has a connecting space and faces an empty cell (the p.15 test). The card covers that cell, so no block or other card may use it, and adds one normal space for one pawn, adjacent only to the block's spaces on that edge. Cracker is placed on that space under the attaching player's control; if Cracker is unavailable, nothing is placed. The engines offer one `attach-block` action per legal side (`dir`), record it as the attachment's `side`, and read movement, capacity and placement through the block's extended spaces. The Cracker pawn record itself stays provisional. Mirrored tests cover the offered side, the covered cell, the added space's adjacency and capacity, Cracker's placement and control, and the refusal on a block with no free side.
 
 ## SR-CARD-010 — Malware target exclusions and continuous penalties
 

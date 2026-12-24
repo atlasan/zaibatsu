@@ -1,4 +1,5 @@
 import {arrowAllowsStep} from "./space-arrows.ts";
+import {placedBlockDef} from "./block-attachment-space.ts";
 // Movement resolution: step budgets, activation gating, occupancy, and hex
 // (block-to-block) execution. Mirrors impl/go/internal/engine/movement.go. See
 // DOCS/rules/speedrunners/board-and-movement.md ("SR-MOVE-001") and DOCS/domain-model.md.
@@ -259,7 +260,7 @@ export function spaceCapacityAt(
 ): number {
   const pb = cy.at(coord);
   if (!pb) throw new Error(`no block at (${coord.q},${coord.r})`);
-  const block = blockById(gd, pb.blockId);
+  const block = placedBlockDef(gd, pb);
   if (!block) throw new Error(`unknown block "${pb.blockId}"`);
   const sp = blockSpace(block, spaceId);
   if (!sp) throw new Error(`block "${pb.blockId}" has no space "${spaceId}"`);
@@ -297,7 +298,7 @@ export function firstOpenSpace(
 ): string | undefined {
   const pb = cy.at(coord);
   if (!pb) return undefined;
-  const block = blockById(gd, pb.blockId);
+  const block = placedBlockDef(gd, pb);
   if (!block) return undefined;
   for (const sp of block.spaces ?? []) {
     if (canEndOn(gd, cy, coord, sp.id, movingPawnId) === undefined) return sp.id;
@@ -337,7 +338,7 @@ export function stepTargets(
 ): SpaceRef[] {
   const pb = cy.at(coord);
   if (!pb) return [];
-  const block = blockById(gd, pb.blockId);
+  const block = placedBlockDef(gd, pb);
   if (!block) return [];
   const sp = blockSpace(block, spaceId);
   if (!sp) return [];

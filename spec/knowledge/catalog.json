@@ -697,16 +697,16 @@
       "kind": "action-card",
       "localId": "cracker",
       "title": "Gentleman Loser",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:icebreaker",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed block attachment. Its Cracker placement belongs to attachment resolution, not Icebreaker activation. Block attachment geometry and target-space choice remain unsupported/provisional; attachment attempts reject.",
+      "summary": "Printed block attachment. It sits against a free edge of the occupied block, covers the neighbouring cell and adds one space, where it places Cracker under the attaching player's control (ADR-0035). Its action strip is a separate use.",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",

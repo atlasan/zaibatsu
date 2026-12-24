@@ -1403,7 +1403,7 @@
     },
     {
       "id": "asset/sp-en-action-cards-p01-c09",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1430,7 +1430,11 @@
           },
           {
             "path": "impl/go/internal/engine/source_attachment_classes_test.go",
-            "contains": "TestSourceUnsupportedAttachmentTimeGate"
+            "contains": "TestSourceBlockAttachmentNeedsAFreeSide"
+          },
+          {
+            "path": "impl/go/internal/engine/source_attachment_classes_test.go",
+            "contains": "TestGentlemanLoserAttachesToASideAndPlacesCracker"
           }
         ],
         "ts": [
@@ -1440,18 +1444,20 @@
           },
           {
             "path": "impl/ts/test/source-attachment-classes.test.ts",
-            "contains": "unsupported block attachment resolution rejects"
+            "contains": "a block attachment needs a free side with a space"
+          },
+          {
+            "path": "impl/ts/test/source-attachment-classes.test.ts",
+            "contains": "Gentleman Loser attaches to a side and places Cracker"
           }
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-013: exact block-extension placement and pawn destination decisions are not implemented. Attachment attempts reject before payment; old Icebreaker placement was revoked."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-009",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1478,7 +1484,11 @@
           },
           {
             "path": "impl/go/internal/engine/source_attachment_classes_test.go",
-            "contains": "TestSourceUnsupportedAttachmentTimeGate"
+            "contains": "TestSourceBlockAttachmentNeedsAFreeSide"
+          },
+          {
+            "path": "impl/go/internal/engine/source_attachment_classes_test.go",
+            "contains": "TestGentlemanLoserAttachesToASideAndPlacesCracker"
           }
         ],
         "ts": [
@@ -1488,14 +1498,16 @@
           },
           {
             "path": "impl/ts/test/source-attachment-classes.test.ts",
-            "contains": "unsupported block attachment resolution rejects"
+            "contains": "a block attachment needs a free side with a space"
+          },
+          {
+            "path": "impl/ts/test/source-attachment-classes.test.ts",
+            "contains": "Gentleman Loser attaches to a side and places Cracker"
           }
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-013: exact block-extension placement and pawn destination decisions are not implemented. Attachment attempts reject before payment; old Icebreaker placement was revoked."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p02-c03",

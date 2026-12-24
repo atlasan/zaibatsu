@@ -71,6 +71,11 @@ func effectLeaves(r *EffectResolution) []*EffectResolution {
 }
 
 func placePawnEffect(s *domain.GameState, gd *domain.GameData, playerID string, coord domain.Coord, pawnID string) (*EffectResolution, error) {
+	return placePawnEffectOn(s, gd, playerID, coord, "", pawnID)
+}
+
+// placePawnEffectOn places on spaceID, or on the first open space when spaceID is "".
+func placePawnEffectOn(s *domain.GameState, gd *domain.GameData, playerID string, coord domain.Coord, spaceID, pawnID string) (*EffectResolution, error) {
 	if s.RulesVersion != "" && containsString(s.OutOfGame, pawnID) {
 		return nil, nil
 	}
@@ -80,7 +85,11 @@ func placePawnEffect(s *domain.GameState, gd *domain.GameData, playerID string, 
 	if _, ok := gd.PawnByID(pawnID); !ok || s.Cybernet.PawnByID(pawnID) != nil {
 		return nil, nil
 	}
-	spaceID := firstOpenSpace(gd, s.Cybernet, coord, pawnID)
+	if spaceID == "" {
+		spaceID = firstOpenSpace(gd, s.Cybernet, coord, pawnID)
+	} else if CanEndOn(gd, s.Cybernet, coord, spaceID, pawnID) != nil {
+		spaceID = ""
+	}
 	if spaceID == "" {
 		return nil, nil
 	}

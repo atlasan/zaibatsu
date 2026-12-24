@@ -90,9 +90,20 @@ func (cy *Cybernet) At(c Coord) *PlacedBlock {
 	return nil
 }
 
-// Occupied reports whether cell c holds a block.
+// Occupied reports whether cell c holds a block or is covered by a card attached to a neighbouring block's side
+// (ADR-0035).
 func (cy *Cybernet) Occupied(c Coord) bool {
-	return cy.At(c) != nil
+	if cy.At(c) != nil {
+		return true
+	}
+	for _, pb := range cy.Blocks {
+		for _, att := range pb.Attachments {
+			if att.Side != nil && pb.Coord.Neighbor(*att.Side) == c {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // place adds a block instance (no validation — callers validate first).

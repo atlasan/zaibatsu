@@ -112,7 +112,7 @@ func TestAttachToBlockSuccessAndNoIce(t *testing.T) {
 	coord := origin.Neighbor(0)
 	s.Cybernet.PlacePawn(&domain.PawnOnBoard{PawnID: "speedrunner-red", OwnerID: "p1", Coord: coord, SpaceID: "a"})
 	s.PlayerByID("p1").Hand = []string{"blk-card"}
-	if err := AttachToBlock(s, gd, "p1", "blk-card", "speedrunner-red", coord); err != nil {
+	if err := AttachToBlock(s, gd, "p1", "blk-card", "speedrunner-red", coord, 0); err != nil { // the regression fixture keeps sideless attachments
 		t.Fatalf("AttachToBlock: %v", err)
 	}
 	if len(s.Cybernet.At(coord).Attachments) != 1 {
@@ -121,7 +121,7 @@ func TestAttachToBlockSuccessAndNoIce(t *testing.T) {
 	// The Central Core has no ICE value → rejected.
 	s.Cybernet.PlacePawn(&domain.PawnOnBoard{PawnID: "speedrunner-blue", OwnerID: "p1", Coord: origin, SpaceID: "core"})
 	s.PlayerByID("p1").Hand = []string{"blk-card"}
-	if err := AttachToBlock(s, gd, "p1", "blk-card", "speedrunner-blue", origin); err == nil {
+	if err := AttachToBlock(s, gd, "p1", "blk-card", "speedrunner-blue", origin, 0); err == nil {
 		t.Error("expected error: cannot attach to the ICE-less Central Core")
 	}
 }

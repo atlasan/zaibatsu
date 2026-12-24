@@ -259,6 +259,11 @@ show movement, activations, attachment slots and costs. Split Delete assigns
 individual dice, including concentration on one target. Reboot spends four
 selected hand entries, including duplicate copies.
 
+A Block card such as Gentleman Loser offers one **Attach … to block side N**
+action per free side with a connecting space (ADR-0035). The attached card's
+space is drawn as a "card" zone next to that edge, and pawns on it, such as
+the placed Cracker, appear there.
+
 **End turn** handles the implemented phases and hides the next player's hand
 until **I'm ready**. Combat rolls and the cumulative event log explain results.
 Victory freezes the match. Browser-local replay saves enable **Resume saved

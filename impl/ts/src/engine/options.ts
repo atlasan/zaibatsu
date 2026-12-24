@@ -21,6 +21,7 @@ import { targetIceNullified } from "./attach.ts";
 import { attachedFreeIcebreaker, icebreaksAdjacent } from "./icebreaker.ts";
 import { sacrificeAttackCard } from "./sacrifice-attack.ts";
 import { PHASE_ORDER_CHOICE_KIND, phaseOrderResponses } from "./phase-effects.ts";
+import { blockAttachmentSides } from "./block-attachment-space.ts";
 
 export interface AvailableAction {
   action: Action;
@@ -143,7 +144,10 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
         if(gd.regressionFixture==="provisional-v1") probe({type:"attach-pawn",cardId,targetId:pawn.id});
         else for(const slot of availableAttachmentSlots(gd,placed,attach.slot)) probe({type:"attach-pawn",cardId,targetId:pawn.id,slotRef:slot.ref});
       }
-      if (attach?.as==="block") probe({type:"attach-block",cardId,pawnId:pawn.id,coord:placed.coord});
+      if (attach?.as==="block") {
+        if (gd.regressionFixture==="provisional-v1") probe({type:"attach-block",cardId,pawnId:pawn.id,coord:placed.coord});
+        else for (const side of blockAttachmentSides(gd,s.cybernet,placed.coord)) probe({type:"attach-block",cardId,pawnId:pawn.id,coord:placed.coord,dir:side});
+      }
       if (attach?.as==="enemy") for (const target of targets) {
         if(gd.regressionFixture==="provisional-v1") probe({type:"attach-enemy",cardId,pawnId:pawn.id,targetId:target.pawnId});
         else for(const slot of availableAttachmentSlots(gd,target,attach.slot)) probe({type:"attach-enemy",cardId,pawnId:pawn.id,targetId:target.pawnId,slotRef:slot.ref});

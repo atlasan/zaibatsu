@@ -64,10 +64,12 @@ export function placePawnEffect(
   playerId: string,
   coord: Coord,
   pawnId: string | undefined,
+  onSpace?: string,
 ): EffectResolution | undefined {
   if (s.rulesVersion && pawnId && s.outOfGame?.includes(pawnId)) return undefined;
   if (!pawnId || !playerById(s, playerId) || !pawnById(gd, pawnId) || s.cybernet.pawnById(pawnId)) return undefined;
-  const spaceId = firstOpenSpace(gd, s.cybernet, coord, pawnId);
+  // onSpace: a block attachment's added space (ADR-0035); otherwise the first open space.
+  const spaceId = onSpace ? (canEndOn(gd, s.cybernet, coord, onSpace, pawnId) === undefined ? onSpace : undefined) : firstOpenSpace(gd, s.cybernet, coord, pawnId);
   if (!spaceId) return undefined;
   const eliminatedIndex = s.eliminated.indexOf(pawnId);
   if (eliminatedIndex >= 0) s.eliminated.splice(eliminatedIndex, 1);

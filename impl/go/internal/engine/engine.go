@@ -657,7 +657,7 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 		if err != nil {
 			return nil, err
 		}
-		return nil, AttachToBlock(s, gd, pid, a.CardID, a.PawnID, c)
+		return nil, AttachToBlock(s, gd, pid, a.CardID, a.PawnID, c, a.Dir, effects)
 	case ActActivateAttachment:
 		return nil, ActivateSacrificeAttack(s, gd, pid, a.PawnID, a.CardID, effects)
 	default:

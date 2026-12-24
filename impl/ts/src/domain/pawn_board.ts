@@ -18,6 +18,8 @@ export interface Attachment {
   /** Stable physical location: pawn:add-on, then /weapon for granted slots. */
   slotRef?: string;
   bonusPaid?: number;
+  /** Grid direction of the block edge a block attachment sits against (ADR-0035); the card covers that neighbour. */
+  side?: number;
 }
 
 /** A pawn instance positioned in the Cybernet. */

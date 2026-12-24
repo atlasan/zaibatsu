@@ -18,6 +18,16 @@ func init() {
 			if ctx.Coord == nil || ctx.Actor == "" {
 				return nil, nil
 			}
+			// A block attachment's on-attach placement uses the space the card adds (ADR-0035).
+			if ctx.Trigger == "on-attach" {
+				if pb := ctx.State.Cybernet.At(*ctx.Coord); pb != nil {
+					for _, att := range pb.Attachments {
+						if att.CardID == ctx.SourceID && att.Side != nil {
+							return placePawnEffectOn(ctx.State, ctx.Data, ctx.Actor, *ctx.Coord, BlockAttachmentSpaceID(att.CardID), e.Target())
+						}
+					}
+				}
+			}
 			return placePawnEffect(ctx.State, ctx.Data, ctx.Actor, *ctx.Coord, e.Target())
 		},
 	})

@@ -418,7 +418,13 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 					}
 				}
 			case "block":
-				probe(Action{Type: ActAttachBlock, CardID: cardID, PawnID: pawn.ID, Coord: func() *domain.Coord { coord := placed.Coord; return &coord }()})
+				if gd.RegressionFixture == "provisional-v1" {
+					probe(Action{Type: ActAttachBlock, CardID: cardID, PawnID: pawn.ID, Coord: func() *domain.Coord { coord := placed.Coord; return &coord }()})
+				} else {
+					for _, side := range BlockAttachmentSides(gd, s.Cybernet, placed.Coord) {
+						probe(Action{Type: ActAttachBlock, CardID: cardID, PawnID: pawn.ID, Coord: func() *domain.Coord { coord := placed.Coord; return &coord }(), Dir: side})
+					}
+				}
 			case "enemy":
 				for _, target := range targets {
 					if gd.RegressionFixture == "provisional-v1" {
