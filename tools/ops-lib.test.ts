@@ -129,13 +129,18 @@ test("ops catalog: validate vectors and validator wiring are linted (T-DATA-007)
 
 test("ops catalog: the shared block validator order is linted (T-DATA-008)", () => {
   type Ordered = Catalog & { blockValidatorOrder: Array<{ go: string; ts: string }> };
+  // Positions come from the live catalog so adding a validator does not rewrite this test.
+  const order0 = (JSON.parse(base(OPS_CATALOG_PATH)!) as Ordered).blockValidatorOrder;
+  const at = (go: string) => order0.findIndex((entry) => entry.go === go);
+  const attack = at("ValidateBlockAttack"), effects = at("ValidateSpaceEffects"), arrows = at("ValidateSpaceArrows");
+  expect(arrows).toBe(effects + 1);
   const goList = base(BLOCK_VALIDATION_PATHS.go)!.replace(`"ValidateBlockAttack"`, `"ValidateBlockAttackRenamed"`);
-  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.go]: goList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[5] validator ValidateBlockAttack is not listed in ${BLOCK_VALIDATION_PATHS.go}`]);
+  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.go]: goList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[${attack}] validator ValidateBlockAttack is not listed in ${BLOCK_VALIDATION_PATHS.go}`]);
   const tsList = base(BLOCK_VALIDATION_PATHS.ts)!.replace(`"validateSpaceArrows"`, `"validateSpaceArrowz"`);
-  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.ts]: tsList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[11] validator validateSpaceArrows is not listed in ${BLOCK_VALIDATION_PATHS.ts}`]);
+  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.ts]: tsList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[${arrows}] validator validateSpaceArrows is not listed in ${BLOCK_VALIDATION_PATHS.ts}`]);
   expect(errorsAfter((catalog) => { const order = (catalog as Ordered).blockValidatorOrder; order.push({ ...order[0]! }); })).toEqual([
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[13] repeats validator ValidateControlledPlacement`,
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[13] repeats validator validateControlledPlacement`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[${order0.length}] repeats validator ValidateControlledPlacement`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[${order0.length}] repeats validator validateControlledPlacement`,
   ]);
   expect(errorsAfter((catalog) => { (catalog as Ordered).blockValidatorOrder = (catalog as Ordered).blockValidatorOrder.filter((entry) => entry.go !== "ValidateBlockAttack"); })).toEqual([
     `${OPS_CATALOG_PATH}: op attack-pawn validator ValidateBlockAttack/validateBlockAttack is not in blockValidatorOrder`,
@@ -143,10 +148,10 @@ test("ops catalog: the shared block validator order is linted (T-DATA-008)", () 
   // Swapping the TS column of two op-less validators would let the mirrors run them in opposite orders.
   expect(errorsAfter((catalog) => {
     const order = (catalog as Ordered).blockValidatorOrder;
-    [order[10]!.ts, order[11]!.ts] = [order[11]!.ts, order[10]!.ts];
+    [order[effects]!.ts, order[arrows]!.ts] = [order[arrows]!.ts, order[effects]!.ts];
   })).toEqual([
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[10] pairs Go ValidateSpaceEffects with TS validateSpaceArrows; the TS name must be the Go name with a lower-case first letter`,
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[11] pairs Go ValidateSpaceArrows with TS validateSpaceEffects; the TS name must be the Go name with a lower-case first letter`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[${effects}] pairs Go ValidateSpaceEffects with TS validateSpaceArrows; the TS name must be the Go name with a lower-case first letter`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[${arrows}] pairs Go ValidateSpaceArrows with TS validateSpaceEffects; the TS name must be the Go name with a lower-case first letter`,
   ]);
   expect(errorsAfter((catalog) => { delete (catalog as Partial<Ordered>).blockValidatorOrder; })[0]).toContain("blockValidatorOrder");
 });

@@ -20,6 +20,9 @@ var blockContentValidators = []blockContentValidator{
 	{Name: "ValidateControlledPlacement", Ops: []string{"place-controlled-pawn"}, Run: func(b *domain.Block, gd *domain.GameData, _ bool) error {
 		return ValidateControlledPlacement(b, gd)
 	}},
+	{Name: "ValidateBlockControlCard", Ops: []string{"gain-control-card"}, Run: func(b *domain.Block, gd *domain.GameData, _ bool) error {
+		return ValidateBlockControlCard(b, gd)
+	}},
 	{Name: "ValidateExtraControlMarker", Ops: []string{"place-additional-control-marker"}, Run: func(b *domain.Block, _ *domain.GameData, _ bool) error {
 		return ValidateExtraControlMarker(b)
 	}},

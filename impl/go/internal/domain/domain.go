@@ -388,13 +388,15 @@ type ActionCard struct {
 
 // ControlCard is a physical card that controls a pawn or block.
 type ControlCard struct {
-	ID          string      `json:"id"`
-	Name        string      `json:"name"`
-	Expansion   Expansion   `json:"expansion"`
-	LayoutID    string      `json:"layoutId,omitempty"`
-	Subject     CardSubject `json:"subject"`
-	IsStarter   bool        `json:"isStarter,omitempty"`
-	Provisional bool        `json:"provisional,omitempty"`
+	ID        string      `json:"id"`
+	Name      string      `json:"name"`
+	Expansion Expansion   `json:"expansion"`
+	LayoutID  string      `json:"layoutId,omitempty"`
+	Subject   CardSubject `json:"subject"`
+	// HandSize is the printed signed hand-size change for the player holding a block control card (SR-BOARD-028).
+	HandSize    int  `json:"handSize,omitempty"`
+	IsStarter   bool `json:"isStarter,omitempty"`
+	Provisional bool `json:"provisional,omitempty"`
 }
 
 type CardSubject struct {

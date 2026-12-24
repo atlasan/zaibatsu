@@ -29,6 +29,7 @@ export type EffectResolution =
   | {kind:"block-bonus"}
   | {kind:"marker-hand-discard"}
   | {kind:"extra-control-marker"}
+  | {kind:"block-control-card"}
   | {kind:"pending-block-detach"}
   | {kind:"pending-block-attack"}
   | {kind:"controller-core"}

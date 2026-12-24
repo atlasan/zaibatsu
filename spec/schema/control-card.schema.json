@@ -18,6 +18,7 @@
         "id": { "type": "string" }
       }
     },
+    "handSize": { "type": "integer", "not": { "const": 0 }, "description": "Printed signed hand-size change for the player holding this block control card (SR-BOARD-028)." },
     "isStarter": { "type": "boolean", "default": false },
     "provisional": { "type": "boolean", "default": false }
   }

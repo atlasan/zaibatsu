@@ -10,6 +10,7 @@ import {validateBlockDetach} from "./block-detach.ts";
 import {validateHandSizeSpaces} from "./hand-size.ts";
 import {validateMarkerHandDiscard} from "./block-hand-discards.ts";
 import {validateExtraControlMarker} from "./block-extra-markers.ts";
+import {validateBlockControlCard} from "./block-control-card.ts";
 import {validateControllerCore} from "./reboot-destinations.ts";
 import {validateControlledPlacement} from "./controlled-placement.ts";
 import {validateSpaceEffects} from "./space-effects.ts";
@@ -31,6 +32,7 @@ const validator=(name:string,ops:readonly string[],run:BlockContentValidator["ru
 /** The shared constructor order, equal to spec/engine/ops.json `blockValidatorOrder` and the Go list (T-DATA-008). */
 export const BLOCK_CONTENT_VALIDATORS:readonly BlockContentValidator[]=Object.freeze([
   validator("validateControlledPlacement",["place-controlled-pawn"],(block,gd)=>validateControlledPlacement(block,gd)),
+  validator("validateBlockControlCard",["gain-control-card"],(block,gd)=>validateBlockControlCard(block,gd)),
   validator("validateExtraControlMarker",["place-additional-control-marker"],block=>validateExtraControlMarker(block)),
   validator("validateMarkerHandDiscard",["discard-hands-above-markers"],block=>validateMarkerHandDiscard(block)),
   validator("validateBlockDetach",["discard-pawn-attachments"],block=>validateBlockDetach(block)),

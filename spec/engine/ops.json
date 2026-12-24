@@ -1642,6 +1642,104 @@
       "provisional": true
     },
     {
+      "id": "gain-control-card",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The source block's controller takes the block's one physical control card into their control zone; a takeover resolves it again, so the card follows control of the block and its printed hand-size amount applies to its holder.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBlockControlCard",
+        "ts": "validateBlockControlCard"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "block-control-card",
+      "choice": null,
+      "events": [
+        "control-changed"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-028"
+      ],
+      "data": [
+        "financial-sector"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_gain_control_card.go",
+        "ts": "impl/ts/src/engine/op-gain-control-card.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/financial_sector_test.go",
+            "contains": "TestFinancialSectorCaptureTakesControlCard"
+          },
+          {
+            "path": "impl/go/internal/engine/financial_sector_test.go",
+            "contains": "TestFinancialSectorTakeoverMovesCardAndHandSize"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/financial-sector.test.ts",
+            "contains": "Financial Sector: capture takes the control card"
+          },
+          {
+            "path": "impl/ts/test/financial-sector.test.ts",
+            "contains": "Financial Sector: takeover moves the card and its hand size"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/financial-sector.json"
+      ],
+      "vectors": [
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "validate": "a block control card requires under-control timing without amounts, targets or options"
+          }
+        },
+        {
+          "name": "with-target",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "target": "self"
+          },
+          "expect": {
+            "validate": "a block control card requires under-control timing without amounts, targets or options"
+          }
+        },
+        {
+          "name": "no-control-card",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {},
+          "expect": {
+            "validate": "block vector needs exactly one control card for its gain-control-card effect"
+          }
+        }
+      ]
+    },
+    {
       "id": "gain-target-control",
       "class": "primitive",
       "status": "implemented",
@@ -3615,11 +3713,10 @@
       "surface": "block",
       "kind": "gain-control-card",
       "triggers": [
-        "inCybernet",
         "underControl"
       ],
-      "disposition": "reserved",
-      "note": "schema enum only: rejected at construction and dispatch (T-DATA-009)"
+      "disposition": "op",
+      "op": "gain-control-card"
     },
     {
       "surface": "block",
@@ -3961,6 +4058,10 @@
     {
       "go": "ValidateControlledPlacement",
       "ts": "validateControlledPlacement"
+    },
+    {
+      "go": "ValidateBlockControlCard",
+      "ts": "validateBlockControlCard"
     },
     {
       "go": "ValidateExtraControlMarker",

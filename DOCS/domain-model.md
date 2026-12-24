@@ -676,6 +676,8 @@ Military Development has the exact three-space/two-entrance geometry, ICE4/6 at 
 
 ## Physical Bonus counters on blocks
 
+ControlCard.handSize / domain.ControlCard.HandSize is a block control card's printed signed hand-size change (Financial Sector +2, SR-BOARD-028). A block whose under-control effect is `gain-control-card` moves its one control card to each new controller; the holder's hand-size profile reports the sum as `controlCards`.
+
 PlacedBlock.extraMarkers / domain.PlacedBlock.ExtraMarkers counts the owner's control markers on a block beyond the ordinary one (Freeside, SR-BOARD-027). It is omitted when zero, counts toward victory and public marker allocations, and returns to the previous owner with the ordinary marker on takeover.
 
 PlacedBlock.bonusCounter / domain.PlacedBlock.BonusCounter is a public optional allocation. Presence with no collectedBy means one physical counter held on that block; collectedBy is a persistent first-recipient receipt after transfer. It is separate from the three-block BonusIcon zone. Snapshots, clones and player views include a detached record; the center storage area creates no gameplay space. bonusCounterPool/BonusCounterPool onBoard now includes both held block counters and uncollected icons, preserving supply = reserve + free + invested + onBoard. Unknown recipients/over-allocation reject.

@@ -9,7 +9,9 @@ type HandSizeProfile struct {
 	Base        int `json:"base"`
 	Attachments int `json:"attachments"`
 	Spaces      int `json:"spaces"`
-	Maximum     int `json:"maximum"`
+	// ControlCards is the sum of held block control cards' printed hand-size amounts (SR-BOARD-028).
+	ControlCards int `json:"controlCards,omitempty"`
+	Maximum      int `json:"maximum"`
 }
 
 func ValidateHandSizeSpaces(block *domain.Block) error {
@@ -58,6 +60,9 @@ func HandSizeProfileFor(s *domain.GameState, gd *domain.GameData, playerID strin
 			}
 		}
 	}
-	profile.Maximum = max(0, profile.Base+profile.Attachments+profile.Spaces)
+	if s.RulesVersion != "" {
+		profile.ControlCards = ControlCardHandSize(s, gd, playerID)
+	}
+	profile.Maximum = max(0, profile.Base+profile.Attachments+profile.Spaces+profile.ControlCards)
 	return profile, nil
 }

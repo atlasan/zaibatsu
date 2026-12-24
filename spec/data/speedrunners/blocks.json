@@ -2632,6 +2632,27 @@
       ],
       "effects": {"underControl": {"kind": "place-additional-control-marker", "amount": 1, "text": "Place an additional control marker on this block."}},
       "assetRefs": ["sp-en-blocks-a4-p08-c01"]
+    },
+    {
+      "id": "financial-sector",
+      "name": "Financial Sector",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "black",
+      "blackIce": true,
+      "iceFaces": [6],
+      "edges": [true, false, true, false, false, true],
+      "boundarySpaces": [["dial"], [], ["towers"], [], [], ["logo"]],
+      "bonusFragments": 3,
+      "bonusCorners": [true, true, false, false, true, false],
+      "nonPlayableZoneIds": ["h4", "h6", "h7"],
+      "spaces": [
+        {"id": "logo", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["dial", "towers"]},
+        {"id": "dial", "type": "normal", "zoneIds": ["h3"], "capacity": 1, "neighbors": ["logo", "towers"]},
+        {"id": "towers", "type": "special", "zoneIds": ["h1", "h5"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["logo", "dial"]}
+      ],
+      "effects": {"underControl": {"kind": "gain-control-card", "text": "Place the Financial Sector card under your control."}},
+      "assetRefs": ["sp-en-blocks-a4-p08-c03"]
     }
   ]
 }

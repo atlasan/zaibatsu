@@ -1,7 +1,9 @@
 import {blockById,playerById,type Block,type GameData,type GameState} from "../domain/types.ts";
 import {playerAttachmentModifiers} from "./attach.ts";
 import {querySpaceModifier} from "./ops-registry.ts";
-export interface HandSizeProfile {base:number;attachments:number;spaces:number;maximum:number;}
+import {controlCardHandSize} from "./block-control-card.ts";
+/** controlCards: held block control cards' printed hand-size sum (SR-BOARD-028), present only when nonzero. */
+export interface HandSizeProfile {base:number;attachments:number;spaces:number;controlCards?:number;maximum:number;}
 export function validateHandSizeSpaces(block:Block):void {
  for(const space of block.spaces??[]) {const m=space.modifier;if(m?.kind==="hand-size" && (!Number.isInteger(m.amount) || m.amount===0 || m.dice!==undefined))throw new Error("hand-size space requires a nonzero signed amount without defense dice");}
 }
@@ -17,5 +19,6 @@ export function handSizeProfile(s:GameState,gd:GameData,playerId:string):HandSiz
   const block=blockById(gd,s.cybernet.at(pawn.coord)?.blockId??""),answer=querySpaceModifier("hand-size",block?.spaces?.find(sp=>sp.id===pawn.spaceId)?.modifier);
   if(answer.answered) {validateHandSizeSpaces(block!);spaces+=answer.amount;}
  }
- return {base:player.maxHandSize,attachments,spaces,maximum:Math.max(0,player.maxHandSize+attachments+spaces)};
+ const controlCards=s.rulesVersion?controlCardHandSize(s,gd,playerId):0;
+ return {base:player.maxHandSize,attachments,spaces,...(controlCards?{controlCards}:{}),maximum:Math.max(0,player.maxHandSize+attachments+spaces+controlCards)};
 }

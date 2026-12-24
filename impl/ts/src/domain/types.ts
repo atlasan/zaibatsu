@@ -342,6 +342,8 @@ export interface ControlCard {
   name: string;
   expansion: Expansion;
   subject: { kind: "pawn" | "block"; id: string };
+  /** Printed signed hand-size change for the player holding a block control card (SR-BOARD-028). */
+  handSize?: number;
   isStarter?: boolean;
   provisional?: boolean;
 }

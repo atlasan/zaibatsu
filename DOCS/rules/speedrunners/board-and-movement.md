@@ -379,3 +379,16 @@ English says “Place an additional Control marker on this block”; Spanish say
 **Interpretation note.** The moon artwork has no ring frame, but it is the only white floor under the tower, it uses the same broad-circle treatment as Financial Sector's large space, and the rulebook makes every large space special. A measured disc fit covers the centres of h1 and h6 but not h5, which matches the review's four open edges. Revisit if a primary clarification shows the moon is artwork.
 
 Mirrored tests and golden/freeside.json assert the geometry, Search, capture with two markers, takeover returning both markers, victory on the extra marker, and validator rejection. The source protocol stays `source-v25`: no accepted behaviour of earlier content changes.
+
+## SR-BOARD-028 — Financial Sector control card
+
+- **Source:** `sp-en-blocks-a4` — p.8 tile3; cross-check `sp-es-blocks-a4` p.8 tile3; `sp-en-control-cards` and `sp-es-control-cards` p.1 card 7; bilingual rulebooks pp.12–14 (block effects, control cards, space types, connections), 22–23 (Icebreaker control) and 31 (hand size).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Financial Sector has three playable spaces. The upper-left logo disc (h2) and the upper-right dial (h3) are single normal spaces. The broad tower disc covering h1 and h5 is a large space, so it is special and unlimited. H4 carries the vertical slogan, and h6/h7 the instruction banner and effect badge; none is a space. Entrances are therefore E1 (dial), E3 (towers) and E6 (logo); E2, E4 and E5 are walls. Every pair of spaces touches. Own ICE is one Black ICE die, face 6, at V6. Bonus fragments are printed at V1, V2 and V5.
+
+English says “Place the Financial Sector card under your control”; the Spanish tile gives the same instruction. The under-control badge means it resolves each time a player obtains control (p.12): `gain-control-card` moves the block's one physical control card, which starts in the common area, into the new controller's control zone. A takeover resolves it again, so the card follows control of the block. The card prints hand size +2 in both languages: its holder's maximum hand size rises by two (`ControlCard.handSize`, reported as the hand-size profile's `controlCards` amount). The card carries no pawn, ability or defense row.
+
+**Interpretation note.** The tower disc fit (centre between h1 and h5) covers all of h5 and most of h1, but only about half of h4 and h6, whose centres sit on its rim. H4 is the slogan strip and h6 lies under the instruction banner, so the space is read as h1/h5, the same two-zone treatment as Freeside's moon. Revisit if a primary clarification puts an entrance on E2 or E4.
+
+Mirrored tests and golden/financial-sector.json assert the geometry, Search, capture taking the card, the +2 hand size, takeover moving the card and validator rejection. The source protocol stays `source-v25`: no accepted behaviour of earlier content changes.

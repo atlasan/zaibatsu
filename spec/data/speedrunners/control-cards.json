@@ -131,6 +131,16 @@
         "kind": "pawn",
         "id": "cleaner-d"
       }
+    },
+    {
+      "id": "financial-sector-control",
+      "name": "Financial Sector",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "block",
+        "id": "financial-sector"
+      },
+      "handSize": 2
     }
   ]
 }
