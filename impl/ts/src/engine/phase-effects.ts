@@ -106,7 +106,6 @@ export function startPhaseEffects(s: GameState, gd: GameData, phase: "beginning"
   for (const pawn of s.cybernet.pawns.filter(p=>p.ownerId===currentPlayer(s).id)) for (const [index,att] of (pawn.attachments??[]).entries()) {
     for (const [effectIndex,effect] of (gd.cards.find(c=>c.id===att.cardId)?.attach?.phaseEffects??[]).entries()) if (effect.trigger===trigger) {
       validatePhaseEffect(effect);
-      if (effect.kind === "discard-cards" && currentPlayer(s).hand.length < effect.amount!) throw new Error("forced discard shortfall interpretation is unresolved; this combination remains provisional");
       effects.push({...effect,id:`${s.turn}:${phase}:${pawn.pawnId}:${index}:${effectIndex}`,playerId:pawn.ownerId,pawnId:pawn.pawnId,cardId:att.cardId});
     }
   }

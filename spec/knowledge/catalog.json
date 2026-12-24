@@ -518,7 +518,7 @@
         "status:verified",
         "workflow:canonical-data"
       ],
-      "summary": "Add-on: while you control it, skip your beginning-of-turn phase. Provisional: skipping the whole phase also keeps start-of-turn markers in place (T-RULES-065).",
+      "summary": "Add-on: while you control it, skip your beginning-of-turn phase, start-of-turn marker removal included (ADR-0030).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -1480,16 +1480,16 @@
       "kind": "action-card",
       "localId": "insider-trading",
       "title": "Insider Trading",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:delete",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed single beginning effect supported. Simultaneous phase ordering remains unresolved. Underfilled forced discard remains unresolved.",
+      "summary": "Printed beginning effect: discard two hand cards; a smaller hand discards every card it holds (ADR-0030).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -1525,16 +1525,16 @@
       "kind": "action-card",
       "localId": "jetpack",
       "title": "Jetpack",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:delete",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed single beginning effect supported. Simultaneous phase ordering remains unresolved. Threat activation during relocation remains unresolved.",
+      "summary": "Printed beginning effect: discard this card and move the pawn to an available space. The move is ordinary movement and wakes threats (ADR-0030).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -1579,7 +1579,7 @@
         "status:verified",
         "workflow:canonical-data"
       ],
-      "summary": "Explosive add-on: sacrifice this pawn to attack each pawn in its block with two skulls. Provisional: activated as a free action in its controller's action phase (T-RULES-067).",
+      "summary": "Explosive add-on: sacrifice this pawn to attack each pawn in its block with two skulls, as a free action in its controller's action phase (ADR-0030).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",

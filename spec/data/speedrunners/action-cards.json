@@ -466,15 +466,15 @@
         "phaseEffects": [
           {
             "trigger": "begin-turn",
-            "kind": "discard-and-relocate"
+            "kind": "discard-and-relocate",
+            "threatMode": "normal-movement"
           }
         ]
       },
       "assetRefs": [
         "sp-en-action-cards-p03-c03"
       ],
-      "provisional": true,
-      "summary": "Printed single beginning effect supported. Simultaneous phase ordering remains unresolved. Threat activation during relocation remains unresolved.",
+      "summary": "Printed beginning effect: discard this card and move the pawn to an available space. The move is ordinary movement and wakes threats (ADR-0030).",
       "type": "add-on"
     },
     {
@@ -501,8 +501,7 @@
       "assetRefs": [
         "sp-en-action-cards-p03-c05"
       ],
-      "provisional": true,
-      "summary": "Printed single beginning effect supported. Simultaneous phase ordering remains unresolved. Underfilled forced discard remains unresolved.",
+      "summary": "Printed beginning effect: discard two hand cards; a smaller hand discards every card it holds (ADR-0030).",
       "type": "add-on",
       "class": [
         "trade-secret"
@@ -1601,8 +1600,7 @@
       "assetRefs": [
         "sp-en-action-cards-p05-c04"
       ],
-      "provisional": true,
-      "summary": "Add-on: while you control it, skip your beginning-of-turn phase. Provisional: skipping the whole phase also keeps start-of-turn markers in place (T-RULES-065)."
+      "summary": "Add-on: while you control it, skip your beginning-of-turn phase, start-of-turn marker removal included (ADR-0030)."
     },
     {
       "id": "navi",
@@ -1653,8 +1651,7 @@
       "assetRefs": [
         "sp-en-action-cards-p05-c07"
       ],
-      "provisional": true,
-      "summary": "Explosive add-on: sacrifice this pawn to attack each pawn in its block with two skulls. Provisional: activated as a free action in its controller's action phase (T-RULES-067)."
+      "summary": "Explosive add-on: sacrifice this pawn to attack each pawn in its block with two skulls, as a free action in its controller's action phase (ADR-0030)."
     }
   ]
 }

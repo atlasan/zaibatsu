@@ -53,10 +53,16 @@ test("phase cards: Insider Trading selects exactly two physical copies and retai
   expect(s.players[0]!.bonusCounters).toBe(0);expect(s.players[0]!.oncePerTurnUsed).toEqual({});expect(s.phase).toBe("action");
 });
 
-test("phase cards: underfilled mandatory discard remains an explicit atomic source gap",()=>{
-  const {gd,s}=phaseCard("insider-trading");s.players[0]!.hand=["dj"];
-  const before=snapshot(s),rng=s.rng.clone();const result=advancePhase(s,gd);
-  expect(result.accepted).toBe(false);expect(result.error).toContain("shortfall interpretation is unresolved");expect(snapshot(s)).toBe(before);expect(s.rng.intn(1000)).toBe(rng.intn(1000));
+// ADR-0030. Mirror: TestPhaseInsiderTradingShortfallDiscardsWhatRemains.
+test("phase cards: an underfilled mandatory discard pays with every card in hand",()=>{
+  for (const hand of [["dj"],[]]) {
+    const {gd,s}=phaseCard("insider-trading");s.players[0]!.hand=[...hand];
+    expect(advancePhase(s,gd).accepted).toBe(true);expect(s.pendingChoice?.kind).toBe("discard-cards");expect(s.pendingChoice?.amount).toBe(hand.length);
+    const before=snapshot(s);
+    expect(applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"discard",cardIds:["dj","dj"]}).accepted).toBe(false);expect(snapshot(s)).toBe(before);
+    expect(applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"discard",cardIds:[...hand]}).accepted).toBe(true);
+    expect(s.players[0]!.hand).toEqual([]);expect(s.discard).toEqual(hand);expect(s.phase).toBe("action");
+  }
 });
 
 test("phase cards: Jetpack offers free destinations, rejects occupied spaces and refunds only on resolution",()=>{
@@ -75,8 +81,11 @@ test("phase cards: Jetpack offers free destinations, rejects occupied spaces and
   expect([started.events,resolved.events]).toEqual(JSON.parse(golden("phase-relocation.events.json")));expect(s.rng.intn(1000)).toBe(rng.intn(1000));
 });
 
-test("phase cards: Jetpack threat destinations stay isolated until move-versus-place wording is resolved",()=>{
-  const {gd,s}=phaseCard("jetpack");s.threats=[{id:"guard",threatId:"guard",coord:{q:8,r:0},spaceId:"free",status:"inactive"}];
+test("phase cards: an unset relocation threat mode keeps threat destinations isolated",()=>{
+  const {gd,s}=phaseCard("jetpack");
+  // Synthetic: canonical Jetpack is normal movement (ADR-0030); an unset threat mode stays gated.
+  delete gd.cards.find(c=>c.id==="jetpack")!.attach!.phaseEffects![0]!.threatMode;
+  s.threats=[{id:"guard",threatId:"guard",coord:{q:8,r:0},spaceId:"free",status:"inactive"}];
   advancePhase(s,gd);const before=snapshot(s),rng=s.rng.clone();
   expect(availableActions(s,gd)[0]!.targets!.some(t=>t.coord.q===8)).toBe(false);
   const result=applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"relocate",coord:{q:8,r:0},spaceId:"free"});
@@ -86,8 +95,8 @@ test("phase cards: Jetpack threat destinations stay isolated until move-versus-p
 test("phase cards: explicitly normal-movement effect pauses for public combat, then resumes beginning bookkeeping",()=>{
   for (const defeatsThreat of [false,true]) {
     const {gd,s,pawnId}=phaseCard("jetpack");
-    // Synthetic effect contract; canonical Jetpack deliberately does not opt into this unresolved reading.
-    gd.cards.find(c=>c.id==="jetpack")!.attach!.phaseEffects![0]!.threatMode="normal-movement";
+    // Canonical Jetpack is normal movement (ADR-0030).
+    expect(gd.cards.find(c=>c.id==="jetpack")!.attach!.phaseEffects![0]!.threatMode).toBe("normal-movement");
     gd.pawns.find(p=>p.id===pawnId)!.abilities!.push({ability:"delete",activation:"card",skulls:1});
     gd.threats=[{id:"test",name:"Synthetic threat",type:"token",attackDie:5,defense:[1,2,3,4,5,6].map(value=>({value,shielded:!defeatsThreat}))}];
     s.threats=[{id:"test",threatId:"test",coord:{q:8,r:0},spaceId:"free",status:"inactive"}];s.players[0]!.hand=["electric-sheep"];

@@ -177,9 +177,6 @@ func StartPhaseEffects(s *domain.GameState, gd *domain.GameData, phase string, s
 					if err := ValidatePhaseEffect(effect); err != nil {
 						return err
 					}
-					if effect.Kind == "discard-cards" && len(s.CurrentPlayerPtr().Hand) < effect.Amount {
-						return fmt.Errorf("forced discard shortfall interpretation is unresolved; this combination remains provisional")
-					}
 					effects = append(effects, domain.PendingEffect{PhaseEffect: effect, ID: fmt.Sprintf("%d:%s:%s:%d:%d", s.Turn, phase, pawn.PawnID, index, effectIndex), PlayerID: pawn.OwnerID, PawnID: pawn.PawnID, CardID: att.CardID})
 				}
 			}

@@ -1270,3 +1270,7 @@ Both mirrors carry `Attach.SacrificeAttack` / `attach.sacrificeAttack` and the a
 Both mirrors drop phase effects whose source left play, then open `PhaseOrderChoiceKind` / `PHASE_ORDER_CHOICE_KIND` (`phase-order`) when two or more remain and the head is not `chosen`. The choice id is `<turn>:<phase>:order:<remaining>`, and its responses come from `PhaseOrderResponses` / `phaseOrderResponses` in queue order. `ResolvePhaseOrder` / `resolvePhaseOrder` move the answer to the front with `chosen` set and resume the drain. `TestPhaseOrderChoice` and "phase effects: the active player orders simultaneous effects" mirror each other, as do the updated Gynoid combined-effect assertions.
 
 Both mirrors also drop the strict native-phase gate from `ValidatePawnPhaseEffects` / `validatePawnPhaseEffects`; the Gynoid strict-construction tests now expect success.
+
+## Card gate readings (ADR-0030)
+
+Both mirrors cap the `discard-cards` choice amount at the hand size when the choice opens (`op_discard_cards.go` / `op-discard-cards.ts`) and drop the start-time shortfall refusal. Canonical Jetpack data sets `threatMode: normal-movement`; the unset-mode tests now set the mode to empty explicitly. `TestPhaseInsiderTradingShortfallDiscardsWhatRemains` mirrors "phase cards: an underfilled mandatory discard pays with every card in hand". Black Cube and Kamikaze record tests no longer expect `provisional`.

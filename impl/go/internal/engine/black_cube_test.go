@@ -7,7 +7,7 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
-// Black Cube skips the beginning phase (SR-CARD-028, provisional). Mirror: impl/ts/test/black-cube.test.ts.
+// Black Cube skips the beginning phase (SR-CARD-028, ADR-0030). Mirror: impl/ts/test/black-cube.test.ts.
 
 // blackCubeGame: player 1's pawn carries Black Cube and Cardboard Box (a begin-turn discard), plus a spent native use marker.
 func blackCubeGame(t *testing.T) (*domain.GameData, *domain.GameState, string) {
@@ -22,10 +22,10 @@ func blackCubeGame(t *testing.T) (*domain.GameData, *domain.GameState, string) {
 	return gd, s, pawnID
 }
 
-func TestBlackCubeBilingualProvisionalRecord(t *testing.T) {
+func TestBlackCubeBilingualRecord(t *testing.T) {
 	gd, _, _ := blackCubeGame(t)
 	card := cardByID(gd, "black-cube")
-	want := domain.ActionCard{ID: "black-cube", Name: "Black Cube", Type: "add-on", Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", SkipsBeginningPhase: true}, AssetRefs: []string{"sp-en-action-cards-p05-c04"}, Provisional: true, Summary: card.Summary}
+	want := domain.ActionCard{ID: "black-cube", Name: "Black Cube", Type: "add-on", Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", SkipsBeginningPhase: true}, AssetRefs: []string{"sp-en-action-cards-p05-c04"}, Summary: card.Summary}
 	if !reflect.DeepEqual(*card, want) {
 		t.Fatalf("record = %+v", *card)
 	}

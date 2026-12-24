@@ -314,8 +314,9 @@ func TestAntroRelocationPhasePauseAndUndefinedPolicy(t *testing.T) {
 		antroStart(t, f)
 		f.take(t, 0, "jetpack")
 		antroAccept(t, f, Action{Type: ActAttachPawn, CardID: "jetpack", TargetID: f.actor})
-		if explicit {
-			cardByID(f.gd, "jetpack").Attach.PhaseEffects[0].ThreatMode = "normal-movement"
+		if !explicit {
+			// Synthetic: canonical Jetpack is normal movement (ADR-0030); an unset threat mode stays gated.
+			cardByID(f.gd, "jetpack").Attach.PhaseEffects[0].ThreatMode = ""
 		}
 		f.s.Phase = domain.PhaseBeginning
 		if r := AdvancePhase(f.s, f.gd); !r.Accepted {

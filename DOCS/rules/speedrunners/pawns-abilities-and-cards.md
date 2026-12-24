@@ -405,12 +405,12 @@ Tests in both mirrors check the printed record, the Drone class and Module slot,
 
 - **Source:** `sp-en-action-cards` — page 5, cell 4; cross-check `sp-es-action-cards`, page 5, cell 4. Both rulebooks pp.8–10 (turn phases and the beginning-of-turn phase), 18 (start-of-turn markers), 32–33 (attachment) and 36–38 (Add-ons and symbols).
 - **Applies to:** Speedrunners.
-- **Maturity:** provisional.
+- **Maturity:** implemented.
 - **Rule:** Black Cube is a one-copy Add-on with no printed cost, attached to a controlled pawn. "As long as you control this card, skip the beginning of your turn phase". Its action strip gives three movement steps or Delete activation.
 
 The typed `attach.skipsBeginningPhase` makes the controller's beginning phase advance straight to the action phase. No begin-turn effects resolve, so Hazards, Cardboard Box's discard and Berserker's sacrifice wait, and no threat reset happens.
 
-**Interpretation (T-RULES-065):** p.8 places start-of-turn marker removal inside the beginning phase, and the card skips the phase without exception. The engine therefore also keeps start-of-turn markers in place: once-per-turn abilities used on an earlier turn stay spent while the cube is controlled. The alternative reading, which skips only the phase's effects and still removes markers, has no printed support. The record stays provisional until a ruling confirms one of the two.
+**Interpretation (T-RULES-065):** p.8 places start-of-turn marker removal inside the beginning phase, and the card skips the phase without exception. The engine therefore also keeps start-of-turn markers in place: once-per-turn abilities used on an earlier turn stay spent while the cube is controlled. The alternative reading, which skips only the phase's effects and still removes markers, has no printed support. [ADR-0030](../../adr/0030-speedrunners-card-gate-readings.md) accepts the literal reading, and the record is no longer provisional.
 
 Tests in both mirrors check the printed record, the skipped begin-turn effect, the kept markers, and the normal beginning once the cube is gone.
 
@@ -429,12 +429,12 @@ Tests in both mirrors check the printed record, the adjacent option and its card
 
 - **Source:** `sp-en-action-cards` — page 5, cell 7; cross-check `sp-es-action-cards`, page 5, cell 7. Both rulebooks pp.10 (action phase), 21–23 (attacks, area attacks, sacrifice and elimination), 32–33 (attachment) and 36–38 (Add-ons, classes and symbols).
 - **Applies to:** Speedrunners.
-- **Maturity:** provisional.
+- **Maturity:** partial.
 - **Rule:** Kamikaze is a one-copy Explosive Add-on with no printed cost, attached to a controlled pawn. "Sacrifice this pawn: Attack each pawn in this block with" two skulls. Its action strip gives three movement steps or Delete activation.
 
 The typed `attach.sacrificeAttack` (`skulls` 2) is offered as the `activate-attachment` action. The pawn is sacrificed first as the cost, and elimination cleanup discards Kamikaze and the pawn's other attachments. Then one seeded two-skull roll applies to every pawn left in that block as a p.23 area attack, eliminating each pawn it defeats in board order. A sacrifice or a defeat that an attached prevention card may stop is refused before any change, as for the other area attacks (PREVENTION-SIMULTANEOUS).
 
-**Interpretation (T-RULES-067):** the card prints no battery and no timing word. The colon form reads as an activated cost and effect, so the engine offers it during its controller's action phase as a free action, needing no action card and no once-per-turn marker; the sacrifice cost limits it to one use. The record stays provisional until a ruling confirms this timing.
+**Interpretation (T-RULES-067):** the card prints no battery and no timing word. The colon form reads as an activated cost and effect, so the engine offers it during its controller's action phase as a free action, needing no action card and no once-per-turn marker; the sacrifice cost limits it to one use. [ADR-0030](../../adr/0030-speedrunners-card-gate-readings.md) accepts this timing, and the record is no longer provisional.
 
 Tests in both mirrors check the printed record, the offered activation, the pinned seeded sacrifice and attack, and the refusals for a pawn without the card and for another player's pawn.
 

@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "61eb3ec809fb467d4e1f07ebd9a66fb578600be63a672e00a02761149288aec4"
+      "sha256": "558de47651054fb6e4e5769a2735bccacff20319ff7d2bef7fd93cab0764b356"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -36,7 +36,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/turns-and-actions.md",
-      "sha256": "d393f1e3a4a79eaa690c9b0b64d4468a46dcf7419fda912b37593c2c2cb00558"
+      "sha256": "afe89327cdff01401fad1cc2d7efb798ebeaa26ed0b35df545adf040e60b8bc8"
     },
     {
       "path": "spec/data/neon-heist/pack.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "185db7072e87ef7fd6ced0edfb541aba9f65dc91541314e93768ba4a9e9b691d"
+      "sha256": "ef6fa7ace23c9a114d5502ba145d3305999e5b0b0028f07bce1ec06938ce688a"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "3fa015e587c1fdcf0f5da2ce735ea16b7b39ca62c16645f2ab896964461d9e6e"
+      "sha256": "2f064c2aeaa377162ef6e46d767ea3a1bd10082b06cc5d6ec8a019addf8e2c63"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "43050a95fdbdf9d505b2ac51b8ae9727bdf63625af4f2b30a3df1dbaa8247bcc"
+      "sha256": "4fed8b494b0c21184b06f3262fcc1f8721bb729eac377ca8698ed0f9f126c12f"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -129,102 +129,26 @@
   ],
   "counts": {
     "byType": {
-      "close-gap": 17,
+      "close-gap": 14,
       "implement-mode": 8,
-      "implement-rule": 53,
+      "implement-rule": 51,
       "import-record": 101,
-      "interpretation-gate": 10,
+      "interpretation-gate": 8,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 29
+      "verify-record": 25
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 116
+      "speedrunners": 105
     },
     "byStatus": {
-      "blocked": 132,
-      "open": 124
+      "blocked": 126,
+      "open": 119
     }
   },
   "items": [
-    {
-      "id": "gate:FORCED-DISCARD-SHORTFALL",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation FORCED-DISCARD-SHORTFALL (SR-TURN-007)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-turn-007-sacrificedraw-relocation-and-required-hand-choices",
-        "code": "FORCED-DISCARD-SHORTFALL",
-        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
-        "rule": "SR-TURN-007"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, cards 2, 3 and 5"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.8, beginning phase and marker removal."
-        }
-      ],
-      "tasks": [
-        "T-RULES-007"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/turns-and-actions.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/turns-and-actions.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
-    {
-      "id": "gate:JETPACK-THREAT-ACTIVATION",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation JETPACK-THREAT-ACTIVATION (SR-TURN-007)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-turn-007-sacrificedraw-relocation-and-required-hand-choices",
-        "code": "JETPACK-THREAT-ACTIVATION",
-        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
-        "rule": "SR-TURN-007"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, cards 2, 3 and 5"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.8, beginning phase and marker removal."
-        }
-      ],
-      "tasks": [
-        "T-RULES-008"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/turns-and-actions.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/turns-and-actions.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
     {
       "id": "gate:PREVENTION-SACRIFICE",
       "type": "interpretation-gate",
@@ -1591,79 +1515,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-CARD-028",
-      "type": "implement-rule",
-      "title": "Implement SR-CARD-028: Black Cube skips the beginning phase",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-card-028-black-cube-skips-the-beginning-phase",
-        "coverage": "rule/SR-CARD-028",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-CARD-028"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 5, cell 4 (Black Cube)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 5, cell 4 (Black Cube)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 8–10, 18, 32–33, 36–38 (turn phases, start-of-turn markers, attachments, Add-ons)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 8–10, 18, 32–33, 36–38 (turn phases, start-of-turn markers, attachments, Add-ons)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-065"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "implement-rule:SR-CARD-030",
       "type": "implement-rule",
       "title": "Implement SR-CARD-030: Kamikaze sacrifice attack",
@@ -1694,9 +1545,7 @@
           "locator": "pages 10, 21–23, 32–33, 36–38 (action phase, attacks, area attacks, sacrifice, attachments, Add-ons)"
         }
       ],
-      "tasks": [
-        "T-RULES-067"
-      ],
+      "tasks": [],
       "blockedBy": [
         "gate:PREVENTION-SIMULTANEOUS"
       ],
@@ -2010,76 +1859,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-TURN-007",
-      "type": "implement-rule",
-      "title": "Implement SR-TURN-007: Sacrifice/draw, relocation and required hand choices",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-turn-007-sacrificedraw-relocation-and-required-hand-choices",
-        "coverage": "rule/SR-TURN-007",
-        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
-        "rule": "SR-TURN-007"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, cards 2, 3, 5"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, cards 2, 3, 5"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005",
-        "T-RULES-007",
-        "T-RULES-008"
-      ],
-      "blockedBy": [
-        "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION"
-      ],
-      "touches": [
-        "DOCS/rules/speedrunners/turns-and-actions.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "close-gap:sp-en-action-cards-p01-c02",
       "type": "close-gap",
       "title": "Close runtime gaps for Simstim Record (sp-en-action-cards-p01-c02)",
@@ -2282,136 +2061,6 @@
       "guide": "DOCS/work-queue.md#close-gap"
     },
     {
-      "id": "close-gap:sp-en-action-cards-p03-c03",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Jetpack (sp-en-action-cards-p03-c03)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p03-c03",
-        "coverage": "asset/sp-en-action-cards-p03-c03",
-        "record": "action-card/jetpack"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 3"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 2"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "gate:JETPACK-THREAT-ACTIVATION"
-      ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-action-cards-p03-c05",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Insider Trading (sp-en-action-cards-p03-c05)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p03-c05",
-        "coverage": "asset/sp-en-action-cards-p03-c05",
-        "record": "action-card/insider-trading"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 5"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 5"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "gate:FORCED-DISCARD-SHORTFALL"
-      ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
       "id": "close-gap:sp-en-action-cards-p03-c08",
       "type": "close-gap",
       "title": "Close runtime gaps for Servocanon (sp-en-action-cards-p03-c08)",
@@ -2487,71 +2136,6 @@
       "guide": "DOCS/work-queue.md#close-gap"
     },
     {
-      "id": "close-gap:sp-en-action-cards-p05-c04",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Black Cube (sp-en-action-cards-p05-c04)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c04",
-        "coverage": "asset/sp-en-action-cards-p05-c04",
-        "record": "action-card/black-cube"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 5, cell 4 (Black Cube)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 5, cell 4 (Black Cube)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-065"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
       "id": "close-gap:sp-en-action-cards-p05-c07",
       "type": "close-gap",
       "title": "Close runtime gaps for Kamikaze (sp-en-action-cards-p05-c07)",
@@ -2574,9 +2158,7 @@
           "locator": "page 5, cell 7 (Kamikaze)"
         }
       ],
-      "tasks": [
-        "T-RULES-067"
-      ],
+      "tasks": [],
       "blockedBy": [
         "gate:PREVENTION-SIMULTANEOUS"
       ],
@@ -10201,60 +9783,6 @@
       "guide": "DOCS/work-queue.md#verify-record"
     },
     {
-      "id": "verify-record:action-card/black-cube",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Black Cube against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "asset": "sp-en-action-cards-p05-c04",
-        "coverage": "asset/sp-en-action-cards-p05-c04",
-        "record": "action-card/black-cube"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 5, cell 4 (Black Cube)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 5, cell 4 (Black Cube)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 8–10, 18, 32–33, 36–38"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 8–10, 18, 32–33, 36–38"
-        }
-      ],
-      "tasks": [
-        "T-RULES-065"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
       "id": "verify-record:action-card/cracker",
       "type": "verify-record",
       "title": "Verify provisional action-card Gentleman Loser against its sources",
@@ -10374,188 +9902,6 @@
       "sources": [],
       "tasks": [],
       "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:action-card/insider-trading",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Insider Trading against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "asset": "sp-en-action-cards-p03-c05",
-        "coverage": "asset/sp-en-action-cards-p03-c05",
-        "record": "action-card/insider-trading"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 5"
-        },
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, cards 2, 3, 5"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.34, attached card class-type"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 5"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, cards 2, 3, 5"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.34, Clase de carta anexa"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005",
-        "T-RULES-007",
-        "T-RULES-008"
-      ],
-      "blockedBy": [
-        "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION"
-      ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:action-card/jetpack",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Jetpack against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "asset": "sp-en-action-cards-p03-c03",
-        "coverage": "asset/sp-en-action-cards-p03-c03",
-        "record": "action-card/jetpack"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 3"
-        },
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, cards 2, 3, 5"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 2"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, cards 2, 3, 5"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005",
-        "T-RULES-007",
-        "T-RULES-008"
-      ],
-      "blockedBy": [
-        "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION"
-      ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:action-card/kamikaze",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Kamikaze against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "asset": "sp-en-action-cards-p05-c07",
-        "coverage": "asset/sp-en-action-cards-p05-c07",
-        "record": "action-card/kamikaze"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 5, cell 7 (Kamikaze)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 5, cell 7 (Kamikaze)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 10, 21–23, 32–33, 36–38"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 10, 21–23, 32–33, 36–38"
-        }
-      ],
-      "tasks": [
-        "T-RULES-067"
-      ],
-      "blockedBy": [
-        "gate:PREVENTION-SIMULTANEOUS"
-      ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "spec/provenance/speedrunners.json",

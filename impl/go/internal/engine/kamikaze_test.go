@@ -9,7 +9,7 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
-// Kamikaze sacrifice attack (SR-CARD-030, provisional). Mirror: impl/ts/test/kamikaze.test.ts.
+// Kamikaze sacrifice attack (SR-CARD-030, ADR-0030). Mirror: impl/ts/test/kamikaze.test.ts.
 
 // kamikazeGame: both starters share the Central Core in player 1's action phase; player 1's pawn carries Kamikaze.
 func kamikazeGame(t *testing.T) (*domain.GameData, *domain.GameState, string, string) {
@@ -25,7 +25,7 @@ func kamikazeGame(t *testing.T) (*domain.GameData, *domain.GameState, string, st
 func TestKamikazeRecordAndOfferedActivation(t *testing.T) {
 	gd, s, pawnID, _ := kamikazeGame(t)
 	card := cardByID(gd, "kamikaze")
-	want := domain.ActionCard{ID: "kamikaze", Name: "Kamikaze", Type: "add-on", Class: []string{"explosive"}, Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", SacrificeAttack: &domain.SacrificeAttack{Skulls: 2}}, AssetRefs: []string{"sp-en-action-cards-p05-c07"}, Provisional: true, Summary: card.Summary}
+	want := domain.ActionCard{ID: "kamikaze", Name: "Kamikaze", Type: "add-on", Class: []string{"explosive"}, Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", SacrificeAttack: &domain.SacrificeAttack{Skulls: 2}}, AssetRefs: []string{"sp-en-action-cards-p05-c07"}, Summary: card.Summary}
 	if !reflect.DeepEqual(*card, want) {
 		t.Fatalf("record = %+v", *card)
 	}

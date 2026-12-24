@@ -1,4 +1,4 @@
-// Black Cube skips the beginning phase (SR-CARD-028, provisional). Mirror: impl/go/internal/engine/black_cube_test.go.
+// Black Cube skips the beginning phase (SR-CARD-028, ADR-0030). Mirror: impl/go/internal/engine/black_cube_test.go.
 import {test,expect} from "bun:test";
 import {loadDefault} from "../src/data/index.ts";
 import {advancePhase,newGame} from "../src/engine/index.ts";
@@ -14,9 +14,9 @@ function cube(){
  return {gd,s,pawnId};
 }
 
-test("Black Cube: bilingual provisional record",()=>{
+test("Black Cube: bilingual record",()=>{
  const f=cube(),card=f.gd.cards.find(c=>c.id==="black-cube")!;
- expect(card).toEqual({id:"black-cube",name:"Black Cube",type:"add-on",copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",skipsBeginningPhase:true},assetRefs:["sp-en-action-cards-p05-c04"],provisional:true,summary:card.summary});
+ expect(card).toEqual({id:"black-cube",name:"Black Cube",type:"add-on",copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",skipsBeginningPhase:true},assetRefs:["sp-en-action-cards-p05-c04"],summary:card.summary});
 });
 
 test("Black Cube: the controller's beginning phase is skipped whole until the cube is gone",()=>{

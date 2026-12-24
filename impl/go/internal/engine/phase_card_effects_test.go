@@ -123,14 +123,26 @@ func TestPhaseInsiderTradingPhysicalDiscardsAndBenefit(t *testing.T) {
 	}
 }
 
-func TestPhaseInsiderTradingShortfallSourceGap(t *testing.T) {
-	gd, s, _ := phaseCardGame(t, "insider-trading")
-	s.Players[0].Hand = []string{"dj"}
-	before := Snapshot(s)
-	rng := *s.RNG
-	r := AdvancePhase(s, gd)
-	if r.Accepted || !strings.Contains(r.Error, "shortfall interpretation is unresolved") || Snapshot(s) != before || s.RNG.Intn(1000) != rng.Intn(1000) {
-		t.Fatal(r)
+// TestPhaseInsiderTradingShortfallDiscardsWhatRemains: a hand under the printed two discards every card it
+// holds, and an empty hand confirms an empty discard (ADR-0030). Mirror: "phase cards: an underfilled
+// mandatory discard pays with every card in hand".
+func TestPhaseInsiderTradingShortfallDiscardsWhatRemains(t *testing.T) {
+	for _, hand := range [][]string{{"dj"}, {}} {
+		gd, s, _ := phaseCardGame(t, "insider-trading")
+		s.Players[0].Hand = hand
+		if r := AdvancePhase(s, gd); !r.Accepted || s.PendingChoice == nil || s.PendingChoice.Kind != "discard-cards" || s.PendingChoice.Amount != len(hand) {
+			t.Fatal(r, s.PendingChoice)
+		}
+		before := Snapshot(s)
+		if r := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID, OptionID: "discard", CardIDs: []string{"dj", "dj"}}); r.Accepted || Snapshot(s) != before {
+			t.Fatal("over-discard accepted")
+		}
+		if r := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID, OptionID: "discard", CardIDs: hand}); !r.Accepted {
+			t.Fatal(r.Error)
+		}
+		if len(s.Players[0].Hand) != 0 || !slices.Equal(s.Discard, hand) || s.Phase != domain.PhaseAction {
+			t.Fatalf("hand %v discard %v phase %s", s.Players[0].Hand, s.Discard, s.Phase)
+		}
 	}
 }
 
@@ -187,6 +199,8 @@ func TestPhaseJetpackDestinationsRefundAndGolden(t *testing.T) {
 
 func TestPhaseJetpackThreatInterpretationIsolated(t *testing.T) {
 	gd, s, _ := phaseCardGame(t, "jetpack")
+	// Synthetic: canonical Jetpack is normal movement (ADR-0030); an unset threat mode stays gated.
+	cardByID(gd, "jetpack").Attach.PhaseEffects[0].ThreatMode = ""
 	s.Threats = []domain.ThreatOnBoard{{ID: "guard", ThreatID: "guard", Coord: domain.Coord{Q: 8}, SpaceID: "free", Status: "inactive"}}
 	AdvancePhase(s, gd)
 	before := Snapshot(s)
@@ -205,8 +219,10 @@ func TestPhaseJetpackThreatInterpretationIsolated(t *testing.T) {
 func TestPhaseExplicitNormalMovementCombatResumption(t *testing.T) {
 	for _, defeatsThreat := range []bool{false, true} {
 		gd, s, id := phaseCardGame(t, "jetpack")
-		// Synthetic effect contract: canonical Jetpack leaves the disputed threat reading unset.
-		cardByID(gd, "jetpack").Attach.PhaseEffects[0].ThreatMode = "normal-movement"
+		// Canonical Jetpack is normal movement (ADR-0030).
+		if cardByID(gd, "jetpack").Attach.PhaseEffects[0].ThreatMode != "normal-movement" {
+			t.Fatal("canonical Jetpack is not normal movement")
+		}
 		pawn, _ := gd.PawnByID(id)
 		pawn.Abilities = append(pawn.Abilities, domain.Ability{Ability: "delete", Activation: "card", Skulls: 1})
 		defense := []domain.DefenseDie{}

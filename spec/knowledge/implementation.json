@@ -1109,7 +1109,7 @@
     },
     {
       "id": "asset/sp-en-action-cards-p03-c03",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1144,14 +1144,11 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations remain unresolved; component stays provisional.",
-        "JETPACK-THREAT-ACTIVATION: EN move versus ES placement; threatening destinations are excluded/rejected pending authority."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c05",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1185,14 +1182,11 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations remain unresolved; component stays provisional.",
-        "FORCED-DISCARD-SHORTFALL: fewer than two hand cards rejects atomically pending source clarification."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-TURN-007",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1229,9 +1223,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER; FORCED-DISCARD-SHORTFALL; JETPACK-THREAT-ACTIVATION remain open under T-RULES-005/007/008."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c01",
@@ -5975,7 +5967,7 @@
     },
     {
       "id": "rule/SR-CARD-028",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 4 (Black Cube)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 4 (Black Cube)"},
@@ -5989,11 +5981,11 @@
         "ts": [{"path": "impl/ts/test/black-cube.test.ts", "contains": "Black Cube: the controller's beginning phase is skipped whole until the cube is gone"}]
       },
       "sandbox": "partial",
-      "gaps": ["Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c04",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 4 (Black Cube)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 4 (Black Cube)"}
@@ -6005,7 +5997,7 @@
         "ts": [{"path": "impl/ts/test/black-cube.test.ts", "contains": "Black Cube: the controller's beginning phase is skipped whole until the cube is gone"}]
       },
       "sandbox": "partial",
-      "gaps": ["Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-029",
@@ -6057,7 +6049,7 @@
         "ts": [{"path": "impl/ts/test/kamikaze.test.ts", "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"}]
       },
       "sandbox": "supported",
-      "gaps": ["The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.", "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
     },
     {
       "id": "asset/sp-en-action-cards-p05-c07",
@@ -6073,7 +6065,7 @@
         "ts": [{"path": "impl/ts/test/kamikaze.test.ts", "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"}]
       },
       "sandbox": "supported",
-      "gaps": ["The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.", "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
     }
   ]
 }

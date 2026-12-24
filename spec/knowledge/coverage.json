@@ -2883,7 +2883,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c03",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-phase",
         "destination-choice",
@@ -2908,10 +2908,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations remain unresolved; component stays provisional.",
-        "JETPACK-THREAT-ACTIVATION: EN move versus ES placement; threatening destinations are excluded/rejected pending authority."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c04",
@@ -2954,7 +2951,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c05",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-phase",
         "physical-card-discard-choice",
@@ -2978,10 +2975,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations remain unresolved; component stays provisional.",
-        "FORCED-DISCARD-SHORTFALL: fewer than two hand cards rejects atomically pending source clarification."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c06",
@@ -3536,7 +3530,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c04",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "skip-beginning-phase",
         "start-of-turn-markers",
@@ -3560,9 +3554,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c05",
@@ -3665,7 +3657,6 @@
       },
       "sandbox": "supported",
       "gaps": [
-        "The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.",
         "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
       ]
     },
@@ -6450,7 +6441,7 @@
       "source": "sp-en-action-cards",
       "locator": "page 3, cards 2, 3 and 5; `sp-en-rulebook` — p.8, beginning phase and marker removal.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "sacrifice-and-draw",
         "physical-card-discard-choice",
@@ -6477,9 +6468,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER; FORCED-DISCARD-SHORTFALL; JETPACK-THREAT-ACTIVATION remain open under T-RULES-005/007/008."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-TURN-008",
@@ -9144,7 +9133,7 @@
       "source": "sp-en-action-cards",
       "locator": "page 5, cell 4; cross-check `sp-es-action-cards`, page 5, cell 4. Both rulebooks pp.8–10 (turn phases and the beginning-of-turn phase), 18 (start-of-turn markers), 32–33 (attachment) and 36–38 (Add-ons and symbols).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "skip-beginning-phase",
         "start-of-turn-markers",
@@ -9168,9 +9157,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-029",
@@ -9240,7 +9227,6 @@
       },
       "sandbox": "supported",
       "gaps": [
-        "The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.",
         "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
       ]
     },
