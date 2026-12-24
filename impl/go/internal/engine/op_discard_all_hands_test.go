@@ -28,13 +28,21 @@ func hazardGame(t *testing.T) (*domain.GameData, *domain.GameState) {
 	return gd, s
 }
 
+// hazardDeckTake takes one physical copy of an action card out of the deck or, failing that, any hand, so a
+// fixture can place it elsewhere without duplicating it. Mirror: pullCard in impl/ts/test/physical-card.ts.
 func hazardDeckTake(t *testing.T, s *domain.GameState, id string) {
 	t.Helper()
-	at := slices.Index(s.Deck, id)
-	if at < 0 {
-		t.Fatalf("%s is not in the deck", id)
+	if at := slices.Index(s.Deck, id); at >= 0 {
+		s.Deck = slices.Delete(s.Deck, at, at+1)
+		return
 	}
-	s.Deck = slices.Delete(s.Deck, at, at+1)
+	for i := range s.Players {
+		if at := slices.Index(s.Players[i].Hand, id); at >= 0 {
+			s.Players[i].Hand = slices.Delete(s.Players[i].Hand, at, at+1)
+			return
+		}
+	}
+	t.Fatalf("%s is neither in the deck nor in a hand", id)
 }
 
 // financialCrisis: player 1's pawn carries Financial Crisis; both hands hold known cards when player 1's turn begins.

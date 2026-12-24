@@ -4,6 +4,7 @@ import {deleteActivationOptions,requireDeleteActivation} from "./delete-profile.
 import type { EngineEvent } from "./index.ts";
 import { offerEliminationPrevention } from "./prevention.ts";
 import { setPawnControl } from "./control.ts";
+import type { PawnOnBoard } from "../domain/pawn_board.ts";
 import {querySpaceModifier} from "./ops-registry.ts";
 // Combat: attack rolls, the Delete ability, and pawn elimination. Mirrors
 // impl/go/internal/engine/combat.go. See DOCS/rules/speedrunners/pawns-abilities-and-cards.md ("SR-ABILITY-002
@@ -127,6 +128,7 @@ export function deleteAbility(
   if (atkPob.coord.q !== tgtPob.coord.q || atkPob.coord.r !== tgtPob.coord.r) {
     throw new Error("attacker and target are not in the same block");
   }
+  if (deleteImmune(gd, tgtPob)) throw new Error(`target "${targetId}" cannot be targeted by Delete abilities`);
 
   const atk = pawnById(gd, attackerId);
   if (!atk) throw new Error(`unknown attacker pawn "${attackerId}"`);
@@ -285,6 +287,7 @@ export function deleteMulti(
     if (tPob.coord.q !== atkPob.coord.q || tPob.coord.r !== atkPob.coord.r) {
       throw new Error(`target "${tid}" is not in the same block`);
     }
+    if (deleteImmune(gd, tPob)) throw new Error(`target "${tid}" cannot be targeted by Delete abilities`);
   }
 
   if(s.rulesVersion && ability.activation==="once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
@@ -351,4 +354,9 @@ export function deleteArea(
   const result = resolveDeleteAreaAtCoord(s, gd, atkPob.coord, skulls);
   if (!s.rulesVersion && ability.activation === "once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
   return result;
+}
+
+/** An attachment forbids Delete abilities from targeting the pawn (Cardboard Box, SR-CARD-025); area attacks do not target. */
+export function deleteImmune(gd: GameData, pob: PawnOnBoard): boolean {
+  return (pob.attachments ?? []).some((a) => gd.cards.find((c) => c.id === a.cardId)?.attach?.deleteImmune === true);
 }

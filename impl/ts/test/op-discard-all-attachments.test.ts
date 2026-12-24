@@ -3,12 +3,13 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {runOpVectors} from "./ops-vectors.ts";
 import {loadDefault} from "../src/data/index.ts";
 import {advancePhase,newGame,snapshot} from "../src/engine/index.ts";
+import {pullCard} from "./physical-card.ts";
 // Zero-Day Attack (SR-CARD-022). Mirrors impl/go/internal/engine/op_discard_all_attachments_test.go.
 test("op discard-all-attachments: catalog vectors",()=>{expect(runOpVectors("discard-all-attachments")).toEqual([]);});
 // Player 1's pawn carries Zero-Day Attack and Phase-Loop; player 2's pawn carries Hyper; each paid one counter.
 function zeroDay(){
  const gd=loadDefault("speedrunners"),s=newGame({allowProvisional:true,data:gd,playerNames:["A","B"],seed:42});
- for(const id of ["zero-day-attack","phase-loop","hyper-accelerator"])s.deck.splice(s.deck.indexOf(id),1);
+ for(const id of ["zero-day-attack","phase-loop","hyper-accelerator"])pullCard(s,id);
  const own=s.cybernet.pawnById(s.players[0]!.pawnId)!,other=s.cybernet.pawnById(s.players[1]!.pawnId)!;
  own.attachments=[{cardId:"zero-day-attack",slot:"add-on",bonusPaid:1},{cardId:"phase-loop",slot:"gadget",bonusPaid:1}];other.attachments=[{cardId:"hyper-accelerator",slot:"add-on",bonusPaid:1}];
  for(const p of s.players)p.bonusCounters=0;

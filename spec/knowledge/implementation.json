@@ -5884,6 +5884,40 @@
       },
       "sandbox": "partial",
       "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+    },
+    {
+      "id": "rule/SR-CARD-025",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 4 (Cardboard Box)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 4 (Cardboard Box)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 21–23, 27, 32–33, 36–38 (beginning phase, defense, attacks, Delete targets, attachments, Armor)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 21–23, 27, 32–33, 36–38 (beginning phase, defense, attacks, Delete targets, attachments, Armor)"}
+      ],
+      "records": ["action-card/cardboard-box"],
+      "mechanics": ["delete-target-immunity", "armor-defense-override", "beginning-discard-self", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cardboard_box_test.go", "contains": "TestCardboardBoxDeleteImmunityUntilTurnBeginning"}],
+        "ts": [{"path": "impl/ts/test/cardboard-box.test.ts", "contains": "Cardboard Box: Delete cannot target the pawn until the box is discarded"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c04",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 4 (Cardboard Box)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 4 (Cardboard Box)"}
+      ],
+      "records": ["action-card/cardboard-box"],
+      "mechanics": ["delete-target-immunity", "armor-defense-override", "beginning-discard-self", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cardboard_box_test.go", "contains": "TestCardboardBoxDeleteImmunityUntilTurnBeginning"}],
+        "ts": [{"path": "impl/ts/test/cardboard-box.test.ts", "contains": "Cardboard Box: Delete cannot target the pawn until the box is discarded"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

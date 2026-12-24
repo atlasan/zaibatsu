@@ -1423,6 +1423,58 @@
         "sp-en-action-cards-p05-c08"
       ],
       "summary": "Explosive add-on: at the beginning of your turn discard this card, then one one-skull attack roll applies to every pawn in any one block you choose; costs two bonus counters."
+    },
+    {
+      "id": "cardboard-box",
+      "name": "Cardboard Box",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 1,
+        "deleteImmune": true,
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "discard-self"
+          }
+        ],
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": false
+          },
+          {
+            "value": 2,
+            "shielded": false
+          },
+          {
+            "value": 3,
+            "shielded": false
+          },
+          {
+            "value": 4,
+            "shielded": false
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c04"
+      ],
+      "summary": "Armor: this pawn cannot be targeted by Delete abilities; discard it at the beginning of your turn; all six defense dice unshielded; costs one bonus counter."
     }
   ]
 }

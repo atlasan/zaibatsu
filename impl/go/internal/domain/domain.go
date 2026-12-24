@@ -364,6 +364,7 @@ type Attach struct {
 	GrantsMovement         []MovementGrant        `json:"grantsMovement,omitempty"`
 	GrantsStealth          bool                   `json:"grantsStealth,omitempty"`
 	IgnoresDirectionArrows bool                   `json:"ignoresDirectionArrows,omitempty"`
+	DeleteImmune           bool                   `json:"deleteImmune,omitempty"`
 	MovementModifier       int                    `json:"movementModifier,omitempty"`
 	GrantsSlot             []string               `json:"grantsSlot,omitempty"`
 	AbilityUses            []AbilityUse           `json:"abilityUses,omitempty"`

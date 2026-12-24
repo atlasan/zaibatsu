@@ -342,6 +342,10 @@
         "ignoresDirectionArrows": {
           "type": "boolean"
         },
+        "deleteImmune": {
+          "const": true,
+          "description": "The attached pawn cannot be targeted by Delete abilities (Cardboard Box, SR-CARD-025). Area attacks do not target and still apply."
+        },
         "movementModifier": {
           "type": "integer"
         },

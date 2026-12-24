@@ -685,6 +685,15 @@
       ],
       "note": "One physical Rods from God Explosive Add-on; English and Spanish page-5 cell 8 print the same text, one skull and two-counter cost (SR-CARD-024)."
     },
+    "action-card/cardboard-box": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 4 (Cardboard Box)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 4 (Cardboard Box)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 21–23, 27, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 21–23, 27, 32–33, 36–38"}
+      ],
+      "note": "One physical Cardboard Box Armor card; English and Spanish page-6 cell 4 print the same text, all-white defense row and one-counter cost (SR-CARD-025)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

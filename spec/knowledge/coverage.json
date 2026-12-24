@@ -3809,18 +3809,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c04",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "delete-target-immunity",
+        "armor-defense-override",
+        "beginning-discard-self",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/cardboard-box"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cardboard_box_test.go",
+            "contains": "TestCardboardBoxDeleteImmunityUntilTurnBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cardboard-box.test.ts",
+            "contains": "Cardboard Box: Delete cannot target the pawn until the box is discarded"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c05",
@@ -8915,6 +8930,41 @@
       "gaps": [
         "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
       ]
+    },
+    {
+      "id": "rule/SR-CARD-025",
+      "title": "Cardboard Box Delete immunity",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 6, cell 4; cross-check `sp-es-action-cards`, page 6, cell 4. Both rulebooks pp.8–10 (beginning-of-turn phase), 21–23 (defense dice, attacks and area attacks), 27 (Delete targets), 32–33 (attachment and cost) and 36–38 (Armor and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "delete-target-immunity",
+        "armor-defense-override",
+        "beginning-discard-self",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/cardboard-box"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cardboard_box_test.go",
+            "contains": "TestCardboardBoxDeleteImmunityUntilTurnBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cardboard-box.test.ts",
+            "contains": "Cardboard Box: Delete cannot target the pawn until the box is discarded"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "rule/SR-PAWN-005",

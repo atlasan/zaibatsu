@@ -1240,3 +1240,7 @@ Both mirrors register op `attack-cybernet` (`op_attack_cybernet.go` / `op-attack
 ## Rods from God chosen-block attack (T-RULES-061)
 
 Both mirrors register op `attack-chosen-block` (`op_attack_chosen_block.go` / `op-attack-chosen-block.ts`) with choice `attack-block`: `attackBlockResponses` lists one `attack` per placed block in board order with its `coord`, and `resolveAttackBlock` rejects other options, a missing or empty coordinate, a space or cards, then discards the source and calls `phaseAreaAttack` (shared with `attack-cybernet`). `op_attack_chosen_block_test.go` and `op-attack-chosen-block.test.ts` share vectors, the offer/rejection/attack test and `golden/op-attack-chosen-block.json`.
+
+## Cardboard Box Delete immunity (T-RULES-062)
+
+Both mirrors carry `Attach.DeleteImmune` / `attach.deleteImmune` and check it with `DeleteImmune` / `deleteImmune` right after the co-location check in `Delete` / `deleteAbility` and for each target of `DeleteMulti` / `deleteMulti`, with the same error text. `cardboard_box_test.go` and `cardboard-box.test.ts` run the same two tests.

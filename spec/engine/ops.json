@@ -1619,6 +1619,7 @@
         "SR-TURN-006"
       ],
       "data": [
+        "cardboard-box",
         "selective-disclosure"
       ],
       "handlers": {

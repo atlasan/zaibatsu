@@ -6,13 +6,14 @@ import {newRng} from "../src/domain/rng.ts";
 import {advancePhase,applyActionWithEvents,availableActions,cloneGameState,newGame,snapshot,type Action} from "../src/engine/index.ts";
 import {attackRoll,defeats} from "../src/engine/combat.ts";
 import {defenseProfile} from "../src/engine/defense.ts";
+import {pullCard} from "./physical-card.ts";
 // Rods from God (SR-CARD-024). Mirrors impl/go/internal/engine/op_attack_chosen_block_test.go.
 test("op attack-chosen-block: catalog vectors",()=>{expect(runOpVectors("attack-chosen-block")).toEqual([]);});
 // Player 1's pawn carries Rods from God (two counters paid); player 1's turn begins and opens the choice. The seed is
 // then the first whose one-skull roll defeats player 2's pawn.
 function rodsFromGod(){
  const gd=loadDefault("speedrunners"),s=newGame({allowProvisional:true,data:gd,playerNames:["A","B"],seed:42});
- s.deck.splice(s.deck.indexOf("rods-from-god"),1);
+ pullCard(s,"rods-from-god");
  s.cybernet.pawnById(s.players[0]!.pawnId)!.attachments=[{cardId:"rods-from-god",slot:"add-on",bonusPaid:2}];
  for(const p of s.players)p.bonusCounters=0;
  const begun=advancePhase(s,gd);if(!begun.accepted)throw new Error(begun.error);

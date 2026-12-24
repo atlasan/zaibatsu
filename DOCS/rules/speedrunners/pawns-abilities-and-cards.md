@@ -368,6 +368,17 @@ The attach-phase kind `attack-chosen-block` (with `amount` 1) binds to op `attac
 
 Tests in both mirrors cover the printed record, the offered responses, rejection of malformed and stale answers, a seeded attack with eliminations and the resumed action phase, and shared golden evidence.
 
+## SR-CARD-025 — Cardboard Box Delete immunity
+
+- **Source:** `sp-en-action-cards` — page 6, cell 4; cross-check `sp-es-action-cards`, page 6, cell 4. Both rulebooks pp.8–10 (beginning-of-turn phase), 21–23 (defense dice, attacks and area attacks), 27 (Delete targets), 32–33 (attachment and cost) and 36–38 (Armor and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Cardboard Box is a one-copy Armor card attached to a controlled pawn for one bonus counter. Its printed defense row is all six faces unshielded. "This pawn cannot be targeted by Delete abilities." At the beginning of its controller's turn, the card is discarded. Its action strip gives three movement steps or Reboot activation.
+
+The typed `attach.deleteImmune` rejects the box's pawn as the target of a Delete ability, single or split across several targets, without changing state. Area attacks (p.23) and block effects do not target a pawn and still apply to it, now against the all-unshielded row. The existing `discard-self` phase effect discards the box and refunds its counter when its controller's turn begins, so the protection lasts until then.
+
+Tests in both mirrors check the printed record, the replaced defense row, the rejection of single and multi-target Delete, and the beginning-of-turn discard that lifts the immunity.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

@@ -336,3 +336,7 @@ Delivery note (Speedrunners): SR-CARD-023 imports Tsar Bomba (action cards p5 ce
 ## Rods from God chosen-block attack (T-RULES-061)
 
 Delivery note (Speedrunners): SR-CARD-024 imports Rods from God (action cards p5 cell 8) and implements its beginning-of-turn chosen-block one-skull area attack in both mirrors; recorded partial for the PREVENTION-SIMULTANEOUS refusal.
+
+## Cardboard Box Delete immunity (T-RULES-062)
+
+Delivery note (Speedrunners): SR-CARD-025 imports Cardboard Box (action cards p6 cell 4) and implements its Delete-target immunity and beginning-of-turn discard in both mirrors.

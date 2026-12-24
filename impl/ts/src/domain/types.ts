@@ -294,6 +294,8 @@ export interface Attach {
   /** The attachment grants stealth-capable movement to its target. */
   grantsStealth?: boolean;
   ignoresDirectionArrows?: boolean;
+  /** The attached pawn cannot be targeted by Delete abilities (SR-CARD-025). */
+  deleteImmune?: true;
   movementModifier?: number;
   phaseEffects?: PhaseEffect[];
   eliminationPrevention?: {kind:"discard-self"};

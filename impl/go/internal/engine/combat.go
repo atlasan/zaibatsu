@@ -158,6 +158,9 @@ func Delete(s *domain.GameState, gd *domain.GameData, attackerID, targetID strin
 	if atkPob.Coord != tgtPob.Coord {
 		return res, fmt.Errorf("attacker and target are not in the same block")
 	}
+	if DeleteImmune(gd, tgtPob) {
+		return res, fmt.Errorf("target %q cannot be targeted by Delete abilities", targetID)
+	}
 
 	atk, ok := gd.PawnByID(attackerID)
 	if !ok {
@@ -408,6 +411,9 @@ func DeleteMulti(s *domain.GameState, gd *domain.GameData, attackerID string, ta
 		if tPob.Coord != atkPob.Coord {
 			return res, fmt.Errorf("target %q is not in the same block", tid)
 		}
+		if DeleteImmune(gd, tPob) {
+			return res, fmt.Errorf("target %q cannot be targeted by Delete abilities", tid)
+		}
 	}
 
 	if s.RulesVersion != "" && ability.Activation == "once-per-turn" {
@@ -498,4 +504,15 @@ func DeleteArea(s *domain.GameState, gd *domain.GameData, attackerID string, ext
 		SpendAbilityUse(s, gd, owner, attackerID, "delete")
 	}
 	return res, nil
+}
+
+// DeleteImmune reports whether an attachment forbids Delete abilities from targeting the pawn (Cardboard Box,
+// SR-CARD-025). Area attacks do not target and are unaffected.
+func DeleteImmune(gd *domain.GameData, pob *domain.PawnOnBoard) bool {
+	for _, card := range attachmentCards(gd, pob.Attachments) {
+		if card.Attach != nil && card.Attach.DeleteImmune {
+			return true
+		}
+	}
+	return false
 }

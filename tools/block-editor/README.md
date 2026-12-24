@@ -459,3 +459,5 @@ In the editor set **Under control: place-controlled-pawn**, target `cleaner-b`. 
 The browser author-approval test supplies synthetic vision candidates, and the tile-layering test supplies a synthetic SVG. These UI checks therefore run without ignored local OCR/artwork caches in a fresh checkout. Source geometry/rule verification remains in the primary-evidence workflow; these fixtures do not certify artwork identity.
 
 Fresh checkouts use the registered canonical layout when local image dimensions/vision are unavailable. Geometry tests compare that actual API projection; source-specific expectations apply only when source geometry exists. Entrance labels keep placement centers clickable in both projections. The authoring controls and game semantics are unchanged by the checkout-portability repair.
+
+The action-card form has a **Cannot be targeted by Delete abilities** toggle for `attach.deleteImmune` (Cardboard Box, SR-CARD-025). The model accepts only `true`; leave it off for every other card.
