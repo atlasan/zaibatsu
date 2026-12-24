@@ -700,8 +700,8 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       else if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumeEffectContinuations(s,gd,effects);resumePhaseEffects(s,gd,effects);}
-      else if(choice.kind==="block-sacrifice") resolveBlockSacrifice(s,gd,a,effects);
-      else if(choice.kind==="block-discard") resolveBlockDiscard(s,gd,a,effects);
+      else if(choice.kind==="block-sacrifice") {resolveBlockSacrifice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
+      else if(choice.kind==="block-discard") {resolveBlockDiscard(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if (choice.kind==="move-path") resolveMovementChoice(s,gd,a,effects);
       else if (choice.kind==="place-block") resolveSearchPlacement(s,gd,a,effects);
       else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,effects);

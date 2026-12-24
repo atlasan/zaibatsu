@@ -3507,18 +3507,39 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c03",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "phase-effect",
+        "block-effect-reactivation"
+      ],
+      "records": [
+        "action-card/deja-vu"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectDejaVuActivatesItsBlock"
+          },
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectDecisionsPauseThePhase"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect"
+          },
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: a block effect that needs decisions pauses the phase until they are answered"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c04",
@@ -9223,6 +9244,47 @@
       "gaps": [
         "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
       ]
+    },
+    {
+      "id": "rule/SR-CARD-031",
+      "title": "Deja Vu block re-activation",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 5, cell 3; cross-check `sp-es-action-cards`, page 5 (Deja Vu). Both rulebooks pp.8–10 (beginning of turn), 14–15 (block effects) and 32–33, 36–38 (attachment and Add-ons).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "phase-effect",
+        "block-effect-reactivation"
+      ],
+      "records": [
+        "action-card/deja-vu"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectDejaVuActivatesItsBlock"
+          },
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectDecisionsPauseThePhase"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect"
+          },
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: a block effect that needs decisions pauses the phase until they are answered"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "rule/SR-PAWN-005",

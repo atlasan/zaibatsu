@@ -81,8 +81,13 @@ func finishPhaseEffects(s *domain.GameState) {
 	s.PendingChoice = nil
 }
 
+// phaseDecisionPending reports a decision or combat that must finish before the phase continues.
+func phaseDecisionPending(s *domain.GameState) bool {
+	return s.PendingChoice != nil || s.PendingAttack != nil || s.PendingThreats != nil || s.PendingBlockSacrifices != nil || s.PendingBlockDiscards != nil
+}
+
 func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]EngineEvent) error {
-	if s.PendingChoice != nil || s.PendingAttack != nil || s.PendingThreats != nil {
+	if phaseDecisionPending(s) {
 		return nil
 	}
 	for len(s.PendingEffects) > 0 {
@@ -110,6 +115,9 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 			return nil // the op opened its choice; its surface shell retires the effect once it is answered
 		}
 		s.PendingEffects = s.PendingEffects[1:]
+		if phaseDecisionPending(s) {
+			return nil // a nested effect (Deja Vu's block effect) waits for a decision; its answer resumes the phase
+		}
 	}
 	finishPhaseEffects(s)
 	return nil
@@ -118,7 +126,7 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 // ResumePhaseEffects continues after a choice or combat interruption.
 func ResumePhaseEffects(s *domain.GameState, gd *domain.GameData, sinks ...*[]EngineEvent) error {
 	events := phaseEventSink(sinks)
-	if s.PendingPhase != "" && s.PendingChoice == nil && s.PendingAttack == nil && s.PendingThreats == nil {
+	if s.PendingPhase != "" && !phaseDecisionPending(s) {
 		return drainPhaseEffects(s, gd, events)
 	}
 	return nil
@@ -358,8 +366,14 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 		}
 	} else if choice.Kind == "block-sacrifice" {
 		err = ResolveBlockSacrifice(s, gd, a, &effects)
+		if err == nil {
+			err = ResumePhaseEffects(s, gd, &effects)
+		}
 	} else if choice.Kind == "block-discard" {
 		err = ResolveBlockDiscard(s, gd, a, &effects)
+		if err == nil {
+			err = ResumePhaseEffects(s, gd, &effects)
+		}
 	} else if choice.Kind == "move-path" {
 		err = ResolveMovementChoice(s, gd, a, &effects)
 	} else if choice.Kind == "place-block" {

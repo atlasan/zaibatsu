@@ -370,3 +370,5 @@ Delivery note (T-RULES-069): Toxin, Rootkit, Selective Disclosure and Electric S
 Delivery note (ADR-0030): Insider Trading, Jetpack, Black Cube and Kamikaze are no longer provisional; SR-TURN-007 and SR-CARD-028 are implemented. Kamikaze keeps the PREVENTION-SIMULTANEOUS gap.
 
 Delivery note (ADR-0031): free activation badges are cumulative; Servocanon is no longer provisional and SR-ABILITY-004 and SR-CARD-013 are implemented.
+
+Delivery note (T-RULES-070): Deja Vu (SR-CARD-031) is imported and implemented in both engines.

@@ -438,6 +438,17 @@ The typed `attach.sacrificeAttack` (`skulls` 2) is offered as the `activate-atta
 
 Tests in both mirrors check the printed record, the offered activation, the pinned seeded sacrifice and attack, and the refusals for a pawn without the card and for another player's pawn.
 
+## SR-CARD-031 — Deja Vu block re-activation
+
+- **Source:** `sp-en-action-cards` — page 5, cell 3; cross-check `sp-es-action-cards`, page 5 (Deja Vu). Both rulebooks pp.8–10 (beginning of turn), 14–15 (block effects) and 32–33, 36–38 (attachment and Add-ons).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Deja Vu is a one-copy Add-on with no printed class or cost, attached to a controlled pawn. "Discard this card at the beginning of your turn: Activate this block's" in-Cybernet effect. Spanish names the block "where this pawn is located". Its action strip gives three movement steps or Delete activation.
+
+The begin-turn phase effect `activate-block-effect` discards Deja Vu, then activates the in-Cybernet effect of the block its pawn occupies, as if the block had just been placed. A block with no in-Cybernet effect does nothing more. Like the Hazard cards, the effect is mandatory. An effect that needs decisions (Chiba City discards, the EMP sacrifices) pauses the beginning phase; answering the last decision resumes it. Simultaneous phase effects follow ADR-0029.
+
+Tests in both mirrors check the printed record, an immediate effect (every player gains a bonus counter) and an effect whose discards pause and then resume the phase.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

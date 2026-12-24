@@ -93,6 +93,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/deja-vu",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/dj",
       "to": "game/speedrunners"
     },
@@ -2011,6 +2016,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-en-rulebook",
+      "locator": "page 5, cell 3 (Deja Vu) <-> pages 8–10, 14–15, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
       "locator": "page 5, cell 4 (Black Cube) <-> pages 8–10, 18, 32–33, 36–38"
     },
     {
@@ -2257,6 +2268,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
+      "locator": "page 5, cell 3 (Deja Vu) <-> page 5 (Deja vu)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
       "locator": "page 5, cell 4 (Black Cube) <-> page 5, cell 4 (Black Cube)"
     },
     {
@@ -2408,6 +2425,12 @@
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 5, cell 2 (Zero-Day Attack) <-> pages 8–10, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 5, cell 3 (Deja Vu) <-> pages 8–10, 14–15, 32–33, 36–38"
     },
     {
       "type": "cross-checks-with",
@@ -3316,6 +3339,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/cyberspace-vii",
       "to": "asset/sp-en-action-cards-p04-c07"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/deja-vu",
+      "to": "asset/sp-en-action-cards-p05-c03"
     },
     {
       "type": "depicted-by-asset",
@@ -4915,6 +4943,76 @@
     {
       "type": "documented-by",
       "from": "action-card/cyberspace-vii",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/deja-vu",
       "to": "doc/readme.md"
     },
     {
@@ -14604,6 +14702,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/deja-vu",
+      "to": "asset/sp-en-action-cards-p05-c03"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/dj",
       "to": "asset/sp-en-action-cards-p01-c03"
     },
@@ -15258,6 +15361,30 @@
       "from": "action-card/cyberspace-vii",
       "to": "source/sp-es-rulebook",
       "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/deja-vu",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 5, cell 3 (Deja Vu)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/deja-vu",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 8–10, 14–15, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/deja-vu",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 5 (Deja vu)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/deja-vu",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 8–10, 14–15, 32–33, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -18958,6 +19085,12 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/cyberspace-vii",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/deja-vu",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

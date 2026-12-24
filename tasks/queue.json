@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "3f7cb7d9acd826b8ada26c5fbfcb78dfc89d09776da50080bf1c1da5e992c502"
+      "sha256": "d8ffdf4b01d4e7a244e0142ac098ee1be9bab74acdec90f47bf683f3c9d7d79f"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "3064fbb5bd198fcf8e777a7d858f7d671c9a662376d887b50232704194243956"
+      "sha256": "b90fb74580f6208d074d94524243f76021dd957518d84794dfc936d50051f713"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "fb3e7e8061025365e5db2a008d5ac52e177a10a9d83201de0a28ebe5c6a6fab1"
+      "sha256": "9d624f6411a53fb7a90a7bab35322e92f084b02ca18dff28dbbd2b4850f785ed"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "697156c18e9eb0aeb424a2e5897700525900d7078e392c1d555000f0d246df12"
+      "sha256": "90e6426b9dd53205eaf7769c69e58baafc675549c8d92829d906179529af8bb5"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "d6a3a31a91c4a04fdef214f412e5a08f0d5d728852ff1528609ab50f044e1aaa"
+      "sha256": "d36a95839c28c98c7264e17bdaeada556c04b6ddd0731bfc609b9a17c6cdeb0f"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "ad33dc8d093692d693aae4c88486e8f13acef6a8aa121a6f719e612da7512555"
+      "sha256": "056d5bf88e3bf531f69990a88beb1acec3ae188def548a16e11125d09badd1da"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 13,
       "implement-mode": 8,
       "implement-rule": 49,
-      "import-record": 101,
+      "import-record": 100,
       "interpretation-gate": 7,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 100
+      "speedrunners": 99
     },
     "byStatus": {
       "blocked": 122,
-      "open": 118
+      "open": 117
     }
   },
   "items": [
@@ -9295,49 +9295,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 3; asset sp-en-action-cards-p03-c09"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c03",
-      "type": "import-record",
-      "title": "Import action-card record Deja Vu (sp-en-action-cards-p05-c03)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c03",
-        "coverage": "asset/sp-en-action-cards-p05-c03"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c03"
         }
       ],
       "tasks": [],

@@ -6060,6 +6060,40 @@
       },
       "sandbox": "supported",
       "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+    },
+    {
+      "id": "rule/SR-CARD-031",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 3 (Deja Vu)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5 (Deja vu)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 14–15, 32–33, 36–38 (beginning of turn, block effects, attachments, Add-ons)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 14–15, 32–33, 36–38 (beginning of turn, block effects, attachments, Add-ons)"}
+      ],
+      "records": ["action-card/deja-vu"],
+      "mechanics": ["phase-effect", "block-effect-reactivation"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_activate_block_effect_test.go", "contains": "TestOpActivateBlockEffectDejaVuActivatesItsBlock"}, {"path": "impl/go/internal/engine/op_activate_block_effect_test.go", "contains": "TestOpActivateBlockEffectDecisionsPauseThePhase"}],
+        "ts": [{"path": "impl/ts/test/op-activate-block-effect.test.ts", "contains": "op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect"}, {"path": "impl/ts/test/op-activate-block-effect.test.ts", "contains": "op activate-block-effect: a block effect that needs decisions pauses the phase until they are answered"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c03",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 3 (Deja Vu)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5 (Deja vu)"}
+      ],
+      "records": ["action-card/deja-vu"],
+      "mechanics": ["phase-effect", "block-effect-reactivation"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_activate_block_effect_test.go", "contains": "TestOpActivateBlockEffectDejaVuActivatesItsBlock"}, {"path": "impl/go/internal/engine/op_activate_block_effect_test.go", "contains": "TestOpActivateBlockEffectDecisionsPauseThePhase"}],
+        "ts": [{"path": "impl/ts/test/op-activate-block-effect.test.ts", "contains": "op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect"}, {"path": "impl/ts/test/op-activate-block-effect.test.ts", "contains": "op activate-block-effect: a block effect that needs decisions pauses the phase until they are answered"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

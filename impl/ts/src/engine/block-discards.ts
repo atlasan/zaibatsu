@@ -14,7 +14,7 @@ export function blockDiscardChoice(s:GameState,id?:string):PendingChoice|undefin
 }
 
 export function beginBlockDiscards(s:GameState,gd:GameData,coord:Coord):void {
- if(!s.rulesVersion || s.pendingChoice || s.pendingBlockDiscards || s.pendingPhase || s.pendingAttack || s.pendingThreats) throw new Error("block discard requires an independent source resolution window");
+ if(!s.rulesVersion || s.pendingChoice || s.pendingBlockDiscards || s.pendingAttack || s.pendingThreats) throw new Error("block discard requires an independent source resolution window");
  const blockId=s.cybernet.at(coord)?.blockId;if(!blockId) throw new Error("block discard requires a placed block");
  const counts=s.players.map(p=>({playerId:p.id,amount:controlledPawnCount(s,p.id)}));
  if(counts.some(c=>s.players.find(p=>p.id===c.playerId)!.hand.length<c.amount)) throw new Error("Sprawl hand shortfall is unresolved; preserve the pending Search placement for source review");

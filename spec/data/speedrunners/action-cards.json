@@ -1361,6 +1361,30 @@
       "summary": "Hazard add-on: at the beginning of your turn discard this card, and every pawn discards all attached cards; costs one bonus counter."
     },
     {
+      "id": "deja-vu",
+      "name": "Deja Vu",
+      "type": "add-on",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "activate-block-effect"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c03"
+      ],
+      "summary": "Add-on: at the beginning of your turn discard this card, then activate the in-Cybernet effect of the block its pawn occupies; no bonus-counter cost."
+    },
+    {
       "id": "tsar-bomba",
       "name": "Tsar Bomba",
       "type": "add-on",

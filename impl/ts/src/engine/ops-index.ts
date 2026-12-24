@@ -3,6 +3,7 @@
 // builtinPredicates() are called lazily by ops-registry.ts.
 import type {OpDef,PredicateDef} from "./ops-define.ts";
 // ops:imports:begin
+import {op as activateBlockEffect} from "./op-activate-block-effect.ts";
 import {op as areaAttack} from "./op-area-attack.ts";
 import {op as attackChosenBlock} from "./op-attack-chosen-block.ts";
 import {op as attackCybernet} from "./op-attack-cybernet.ts";
@@ -52,6 +53,7 @@ import {predicate as actorControlsPawns} from "./predicate-actor-controls-pawns.
 export function builtinOps():readonly OpDef[]{
   return [
     // ops:list:begin
+    activateBlockEffect,
     areaAttack,
     attackChosenBlock,
     attackCybernet,

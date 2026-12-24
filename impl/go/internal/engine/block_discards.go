@@ -35,7 +35,7 @@ func BlockDiscardChoice(s *domain.GameState, id string) *domain.PendingChoice {
 }
 
 func BeginBlockDiscards(s *domain.GameState, gd *domain.GameData, coord domain.Coord) error {
-	if s.RulesVersion == "" || s.PendingChoice != nil || s.PendingBlockDiscards != nil || s.PendingPhase != "" || s.PendingAttack != nil || s.PendingThreats != nil {
+	if s.RulesVersion == "" || s.PendingChoice != nil || s.PendingBlockDiscards != nil || s.PendingAttack != nil || s.PendingThreats != nil {
 		return fmt.Errorf("block discard requires an independent source resolution window")
 	}
 	block := s.Cybernet.At(coord)

@@ -499,7 +499,7 @@ export interface GameState {
 
 export interface PhaseEffect {
   trigger: "begin-turn" | "end-action";
-  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "discard-all-hands" | "discard-all-attachments" | "sacrifice-self" | "attack-cybernet" | "attack-chosen-block" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck";
+  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "discard-all-hands" | "discard-all-attachments" | "sacrifice-self" | "attack-cybernet" | "attack-chosen-block" | "activate-block-effect" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck";
   amount?: number;
   threatMode?: "normal-movement" | "placement";
 }

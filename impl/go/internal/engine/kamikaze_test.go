@@ -52,7 +52,7 @@ func TestKamikazeSacrificesThenAttacksTheBlock(t *testing.T) {
 			got = append(got, e)
 		}
 	}
-	want := []EngineEvent{{Type: EventElimination, PawnID: pawnID}, {Type: EventRoll, PlayerID: "p1", CardID: "kamikaze", Roll: []int{4, 3}}, {Type: EventElimination, PawnID: target}}
+	want := []EngineEvent{{Type: EventElimination, PawnID: pawnID}, {Type: EventRoll, PlayerID: "p1", CardID: "kamikaze", Roll: []int{3, 2}}, {Type: EventElimination, PawnID: target}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("events = %+v", got)
 	}

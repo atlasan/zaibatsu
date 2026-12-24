@@ -391,7 +391,8 @@
                       "discard-or-sacrifice",
                       "discard-all-hands",
                       "discard-all-attachments",
-                      "sacrifice-self"
+                      "sacrifice-self",
+                      "activate-block-effect"
                     ]
                   }
                 }

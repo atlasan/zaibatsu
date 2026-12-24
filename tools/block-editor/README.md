@@ -464,6 +464,8 @@ The action-card form has a **Cannot be targeted by Delete abilities** toggle for
 
 The attach-phase kind **Sacrifice this pawn** (`sacrifice-self`, Berserker, SR-CARD-026) takes no amount and runs at the beginning of the turn only.
 
+The attach-phase kind **Discard this attachment, then activate this block's in-Cybernet effect** (`activate-block-effect`, Deja Vu, SR-CARD-031) takes no amount and runs at the beginning of the turn only. A block effect that needs decisions pauses the phase until they are answered.
+
 The **Skips its controller's beginning phase** toggle sets `attach.skipsBeginningPhase` (Black Cube, SR-CARD-028, provisional); the model accepts only `true`.
 
 The **Icebreaks adjacent blocks** toggle sets `attach.icebreakAdjacent` (Navi, SR-CARD-029); the model accepts only `true`.

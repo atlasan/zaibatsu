@@ -43,7 +43,7 @@ func BlockSacrificeChoice(s *domain.GameState, id string) *domain.PendingChoice 
 	return nil
 }
 func BeginBlockSacrifices(s *domain.GameState, gd *domain.GameData, coord domain.Coord, effect *domain.BlockEffect) error {
-	if s.RulesVersion == "" || s.PendingChoice != nil || s.PendingBlockDiscards != nil || s.PendingBlockSacrifices != nil || s.PendingPhase != "" || s.PendingAttack != nil || s.PendingThreats != nil {
+	if s.RulesVersion == "" || s.PendingChoice != nil || s.PendingBlockDiscards != nil || s.PendingBlockSacrifices != nil || s.PendingAttack != nil || s.PendingThreats != nil {
 		return fmt.Errorf("block sacrifice requires an independent source resolution window")
 	}
 	placed := s.Cybernet.At(coord)

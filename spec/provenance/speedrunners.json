@@ -739,6 +739,15 @@
       ],
       "note": "One physical Kamikaze Explosive Add-on with no printed cost; English and Spanish page-5 cell 7 print the same sacrifice-then-two-skull area attack (SR-CARD-030). Its activation timing is an interpretation, so the record is provisional (T-RULES-067)."
     },
+    "action-card/deja-vu": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 3 (Deja Vu)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5 (Deja vu)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 14–15, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 14–15, 32–33, 36–38"}
+      ],
+      "note": "One physical Deja Vu Add-on; English and Spanish page 5 print the same text and symbols (SR-CARD-031)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

@@ -137,6 +137,82 @@
   ],
   "ops": [
     {
+      "id": "activate-block-effect",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Discard the phase source, then activate the in-Cybernet effect of the block its pawn occupies (Deja Vu, beginning of the turn).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-031"
+      ],
+      "data": [
+        "deja-vu"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_activate_block_effect.go",
+        "ts": "impl/ts/src/engine/op-activate-block-effect.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectDejaVuActivatesItsBlock"
+          },
+          {
+            "path": "impl/go/internal/engine/op_activate_block_effect_test.go",
+            "contains": "TestOpActivateBlockEffectDecisionsPauseThePhase"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect"
+          },
+          {
+            "path": "impl/ts/test/op-activate-block-effect.test.ts",
+            "contains": "op activate-block-effect: a block effect that needs decisions pauses the phase until they are answered"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-activate-block-effect.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "area-attack",
       "class": "primitive",
       "status": "implemented",
@@ -4014,6 +4090,15 @@
     }
   ],
   "bindings": [
+    {
+      "surface": "attach-phase",
+      "kind": "activate-block-effect",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "activate-block-effect"
+    },
     {
       "surface": "attach-phase",
       "kind": "attack-chosen-block",

@@ -1278,3 +1278,7 @@ Both mirrors cap the `discard-cards` choice amount at the hand size when the cho
 ## Cumulative free badges (ADR-0031)
 
 `freeAbilityProviders` / `providers` list the native source first, then attached badge cards in order; `freeAbilityProvider` / `provider` return the first unspent one. `AbilityUseSpent` / `abilityUseSpent` are true only when every source is spent, and `SpendAbilityUse` / `spendAbilityUse` spend the first unspent source. `DeleteActivationOptions` / `deleteActivationOptions` offer the free route while `FreeActivators > 0`. `TestPrintedDeleteFreeBadgesAreCumulative` mirrors "printed Delete: native strength adds to printed attachments and free badges are cumulative".
+
+## Deja Vu (T-RULES-070, SR-CARD-031)
+
+Op `activate-block-effect` lives in `op_activate_block_effect.go` / `op-activate-block-effect.ts` and calls `ApplyBlockEffectForTrigger` / `applyBlockEffectForTrigger` with the in-Cybernet trigger after `discardPhaseSource` / `discardSource`. `phaseDecisionPending` / `decisionPending` pause the drain. `BeginBlockDiscards` / `beginBlockDiscards` and `BeginBlockSacrifices` / `beginBlockSacrifices` no longer refuse a pending phase, and their answers call `ResumePhaseEffects` / `resumePhaseEffects`. The Go and TS tests share golden/op-activate-block-effect.json.

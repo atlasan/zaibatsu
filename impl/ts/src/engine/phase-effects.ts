@@ -56,8 +56,13 @@ function finish(s: GameState): void {
   delete s.pendingPhase; delete s.pendingEffects; delete s.pendingChoice;
 }
 
+/** A decision or combat that must finish before the phase continues. */
+function decisionPending(s: GameState): boolean {
+  return !!(s.pendingChoice || s.pendingAttack || s.pendingThreats || s.pendingBlockSacrifices || s.pendingBlockDiscards);
+}
+
 function drain(s: GameState, gd: GameData, events: EngineEvent[]): void {
-  if (s.pendingChoice || s.pendingAttack || s.pendingThreats) return;
+  if (decisionPending(s)) return;
   while (s.pendingEffects?.length) {
     // Effects whose source left play are dropped; two or more due effects ask the active player which resolves
     // next (ADR-0029).
@@ -74,13 +79,14 @@ function drain(s: GameState, gd: GameData, events: EngineEvent[]): void {
     op.resolve(phaseOpContext(s,gd,effect,events),{phase:effect});
     if (op.suspends!=="never") return; // the op opened its choice; its surface shell retires the effect once it is answered
     s.pendingEffects.shift();
+    if (decisionPending(s)) return; // a nested effect (Deja Vu's block effect) waits for a decision; its answer resumes the phase
   }
   finish(s);
 }
 
 /** Resume only after the interrupting choice and combat have completed. */
 export function resumePhaseEffects(s: GameState, gd: GameData, events: EngineEvent[] = []): void {
-  if (s.pendingPhase && !s.pendingChoice && !s.pendingAttack && !s.pendingThreats) drain(s, gd, events);
+  if (s.pendingPhase && !decisionPending(s)) drain(s, gd, events);
 }
 
 /**

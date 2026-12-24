@@ -19,7 +19,7 @@ export function blockSacrificeChoice(s:GameState,id?:string):PendingChoice|undef
  return batch && d?{id:d.id,playerId:d.playerId,kind:"block-sacrifice",effectId:`block:${batch.blockId}`,pawnId:"",cardId:"",amount:1,blockId:batch.blockId}:undefined;
 }
 export function beginBlockSacrifices(s:GameState,gd:GameData,coord:Coord,effect:Exclude<BlockEffect,string>):void {
- if(!s.rulesVersion || s.pendingChoice || s.pendingBlockDiscards || s.pendingBlockSacrifices || s.pendingPhase || s.pendingAttack || s.pendingThreats)throw new Error("block sacrifice requires an independent source resolution window");
+ if(!s.rulesVersion || s.pendingChoice || s.pendingBlockDiscards || s.pendingBlockSacrifices || s.pendingAttack || s.pendingThreats)throw new Error("block sacrifice requires an independent source resolution window");
  const blockId=s.cybernet.at(coord)?.blockId,block=gd.blocks.find(b=>b.id===blockId);if(!block)throw new Error("block sacrifice requires a placed block");validateBlockSacrifices(block);
  if(effect.kind!=="sacrifice-per-player" || effect.amount!==1 || !Number.isInteger(effect.minimumControlledPawns) || effect.minimumControlledPawns!<1)throw new Error("unsupported per-player sacrifice descriptor");
  const serial=(s.decisionSerial??0)+1,decisions=s.players.filter(p=>controlledPawnCount(s,p.id)>=effect.minimumControlledPawns!).map(p=>({id:`sacrifice:${serial}:${p.id}`,playerId:p.id,candidatePawnIds:s.cybernet.pawns.filter(pawn=>pawn.ownerId===p.id).map(pawn=>pawn.pawnId).sort(),submitted:false}));

@@ -602,6 +602,8 @@ An attachment's `abilityUses` entry `{ability: "icebreaker", activation: "once-p
 
 The begin-turn attach-phase kind `sacrifice-self` (op `sacrifice-attached-pawn`, SR-CARD-026) sacrifices the pawn carrying the attachment; elimination cleanup discards its attachments.
 
+The begin-turn attach-phase kind `activate-block-effect` (op `activate-block-effect`, SR-CARD-031, Deja Vu) discards the attachment, then activates the in-Cybernet effect of the block its pawn occupies. A phase drain pauses whenever an op leaves a decision pending (`PendingChoice`, `PendingAttack`, `PendingThreats`, `PendingBlockSacrifices`, `PendingBlockDiscards`). Block discard and block sacrifice answers resume the phase, and those batches may now open while a phase is pending.
+
 Two or more due phase effects open the `phase-order` `PendingChoice` (ADR-0029). Its responses name pending-effect ids, and the chosen effect moves to the front with `PendingEffect.chosen` set before it resolves.
 
 `Attach.sacrificeAttack` (`{skulls}`, SR-CARD-030, provisional) is offered as the `activate-attachment` action (`ActActivateAttachment`, with pawn and card) in its controller's action phase. `ActivateSacrificeAttack` / `activateSacrificeAttack` sacrifices the pawn, then makes one area attack of those skulls on its block through the shared `phaseAreaAttack`.
