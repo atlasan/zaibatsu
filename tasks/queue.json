@@ -32,7 +32,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
-      "sha256": "682c85dbac0838d731f1c83bbeb0e54424e3594297bde200347ab34acf8b6312"
+      "sha256": "da066d604c7c753861322ef09cfcb4dcfe3094ea5e9871617033727795685a04"
     },
     {
       "path": "DOCS/rules/speedrunners/turns-and-actions.md",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "116eee7ce07891a99083a523da523f6617bb13269fdb67e09dea1b7b1043f10d"
+      "sha256": "3f58512d5cc3b8cc7636d0efb49b460a9a389d932aedb6b1dee025d98eaeab8f"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "ee3666c1ad22a42a6f5f495e2a7797244458651d6c4e4a9988bf216160d80546"
+      "sha256": "8d3b2d8c1f91652340ac38c718648b6c8232661b563e8720261b6f7281b67b7c"
     },
     {
       "path": "spec/provenance/speedrunners.json",

@@ -2,6 +2,7 @@ import {validateControlCardPhaseEffects} from "./control-card-phase.ts";
 import {validateBlockContent} from "./block-validation.ts";
 import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
+export {rollStartingPlayer,startingSeatOrder,type StartingRoll} from "./starting-player.ts";
 export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
 export {cybernetControlMarkerCount} from "./block-hand-discards.ts";

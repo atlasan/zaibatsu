@@ -1286,3 +1286,7 @@ Op `activate-block-effect` lives in `op_activate_block_effect.go` / `op-activate
 ## Spammer (T-RULES-015, ADR-0032)
 
 Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add-ons.ts` (card and card-attach surfaces, `on-attach`). `PawnOnBoard.AddOnsBanned` / `addOnsBanned` is set by the op, serialized in snapshots and player views only when true, and checked in `attachToPawnElementWithEvents` / `attachToPawnElement` against cards of type `add-on`. `SupportsAttachmentTiming` / `supportsAttachmentTiming` accept it like `gain-target-control`. The Go and TS tests mirror each other by name.
+
+## Starting-player roll (T-RULES-022, ADR-0033)
+
+`RollStartingPlayer` / `rollStartingPlayer` and `StartingSeatOrder` / `startingSeatOrder` live in `starting_player.go` / `starting-player.ts`. `TestStartingPlayerHighestRollStarts` and `TestStartingPlayerTiedHighRerollsAmongTied` mirror the two tests in `starting-player.test.ts`, with identical rounds for seeds 42 and 1.

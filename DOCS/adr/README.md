@@ -66,3 +66,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0030](0030-speedrunners-card-gate-readings.md) | accepted | Insider Trading pays what the hand holds, Jetpack moves normally, Black Cube keeps markers, Kamikaze is a free action |
 | [0031](0031-cumulative-free-activation-badges.md) | accepted | Each once-per-turn badge gives its own free activation (English p.26) |
 | [0032](0032-spammer-add-on-ban.md) | accepted | Spammer discards every attachment, itself included, and bans Add-ons until the pawn leaves the board |
+| [0033](0033-starting-player-roll-ties.md) | accepted | Highest starting roll starts; only tied-high players reroll |

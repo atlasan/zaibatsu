@@ -778,3 +778,5 @@ A `discard-cards` phase choice carries `amount = min(printed amount, hand size)`
 Free once-per-turn badges are cumulative (ADR-0031): each physical source (native control card, then attached badge cards) carries its own use marker, and a free activation spends the first unspent one.
 
 `PawnOnBoard.addOnsBanned` (Spammer, ADR-0032) bars attaching cards of type `add-on` to that pawn while it stays on the board. A pawn that leaves and re-enters starts without it.
+
+`StartingRoll` (`rounds`, `start`; ADR-0033) records the starting-player roll: one die per contending seat per round, 0 for a seat that did not roll.

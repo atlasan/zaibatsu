@@ -6081,6 +6081,22 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-SETUP-005",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "page 5 (starting player roll)"},
+        {"artifactId": "sp-es-rulebook", "locator": "page 5 (highest roll starts, play passes left)"}
+      ],
+      "records": [],
+      "mechanics": ["starting-player-roll"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestStartingPlayerHighestRollStarts"}, {"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestStartingPlayerTiedHighRerollsAmongTied"}],
+        "ts": [{"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: the highest roll starts and play passes left"}, {"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: players tied for the highest roll reroll among themselves"}]
+      },
+      "sandbox": "planned",
+      "gaps": []
     }
   ]
 }

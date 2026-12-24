@@ -30,6 +30,15 @@
 
 Runtime boundary: the caller currently supplies names in starting-seat order; the printed starting-player die procedure is not executed by the engine yet (T-RULES-011). This entry does not certify complete official setup.
 
+## SR-SETUP-005 — Starting-player roll
+
+- **Source:** `sp-en-rulebook` — p.5 (each player rolls a die); cross-check `sp-es-rulebook`, p.5 (highest roll starts, play passes left).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Every player rolls one die. The highest roll starts and play passes left. Players tied for the highest roll reroll among themselves until one is highest ([ADR-0033](../../adr/0033-starting-player-roll-ties.md)).
+
+`RollStartingPlayer` / `rollStartingPlayer` run the procedure with the seeded RNG and record each round (0 for a seat that did not roll). `StartingSeatOrder` / `startingSeatOrder` rotate player names into the starting-seat order `NewGame` expects. Mirrored tests pin a single-round start for seed 42 and a three-round tie sequence for seed 1. Wiring the roll into the sandbox's official setup stays under T-RULES-011.
+
 ## Local experimental profile
 
 The `/play/` quick match uses four markers and the current seven-block corpus,

@@ -374,3 +374,5 @@ Delivery note (ADR-0031): free activation badges are cumulative; Servocanon is n
 Delivery note (T-RULES-070): Deja Vu (SR-CARD-031) is imported and implemented in both engines.
 
 Delivery note (ADR-0032): Spammer (SR-CARD-016) is imported and implemented in both engines.
+
+Delivery note (ADR-0033): SR-SETUP-005, the starting-player roll with tied-high rerolls, is implemented as an engine helper in both mirrors.
