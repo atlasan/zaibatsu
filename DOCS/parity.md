@@ -1232,3 +1232,7 @@ Six page-6 Armor cards are data on the shared `EffectiveDefenseDice` / `effectiv
 ## Hazard add-ons that clear hands and attachments (T-RULES-059)
 
 Both mirrors register ops `discard-all-hands` (`op_discard_all_hands.go` / `op-discard-all-hands.ts`) and `discard-all-attachments` (`op_discard_all_attachments.go` / `op-discard-all-attachments.ts`) on the attach-phase surface, begin-turn only. Events are `card-discarded` with `playerId` for hands and `pawnId` for attachments. `op_discard_all_*_test.go` and `op-discard-all-*.test.ts` share catalog vectors, a behaviour test with the printed record, and `golden/op-discard-all-hands.json` / `golden/op-discard-all-attachments.json`.
+
+## Tsar Bomba Cybernet-wide attack (T-RULES-060)
+
+Both mirrors register op `attack-cybernet` (`op_attack_cybernet.go` / `op-attack-cybernet.ts`) on the attach-phase surface, begin-turn only. It discards the source, draws one `AttackRoll` / `attackRoll` of `amount` skulls, emits `roll` (player, card, roll), checks every known pawn with `DefenseProfile` / `defenseProfile` and `Defeats` / `defeats`, refuses when a defeated pawn has a prevention card, then eliminates the defeated pawns in board order. `op_attack_cybernet_test.go` and `op-attack-cybernet.test.ts` share vectors, the behaviour and refusal tests and `golden/op-attack-cybernet.json`.

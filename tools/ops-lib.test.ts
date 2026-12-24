@@ -35,7 +35,8 @@ test("ops catalog: formatting, order and shape are enforced", () => {
   expect(checkOpsCatalog(overlayReader(base, { [OPS_CATALOG_PATH]: JSON.stringify(JSON.parse(catalogText)) }))).toEqual([`${OPS_CATALOG_PATH}: is not canonically formatted (JSON.stringify(x, null, 2) plus newline)`]);
   expect(errorsAfter((catalog) => catalog.ops.reverse())).toContain(`${OPS_CATALOG_PATH}: ops must be sorted by id with unique ids`);
   expect(errorsAfter((catalog) => catalog.bindings.reverse())).toContain(`${OPS_CATALOG_PATH}: bindings must be sorted by surface then kind, one per (surface, kind)`);
-  expect(errorsAfter((catalog) => { op(catalog, "attack-pawn").status = "done"; })[0]).toContain("$.ops[1].status must be one of");
+  const attackPawnAt = (JSON.parse(catalogText) as Catalog).ops.findIndex((entry) => entry.id === "attack-pawn");
+  expect(errorsAfter((catalog) => { op(catalog, "attack-pawn").status = "done"; })[0]).toContain(`$.ops[${attackPawnAt}].status must be one of`);
 });
 
 test("ops catalog: bindings must match the schema enum, surface triggers and catalogued ops", () => {
@@ -313,7 +314,7 @@ test("ops catalog: spec/data effects on Phase-5 surfaces are bound and match the
 test("ops catalog: surface kinds are read from the bindings (editor kind lists)", () => {
   const catalog = JSON.parse(catalogText) as Catalog;
   expect(surfaceKinds(catalog, "space-modifier")).toEqual(["attack", "defense", "hand-size", "ice"]);
-  expect(surfaceKinds(catalog, "attach-phase")).toEqual(["discard-all-attachments", "discard-all-hands", "discard-and-relocate", "discard-cards", "discard-hand", "discard-or-sacrifice", "discard-self", "sacrifice-and-draw"]);
+  expect(surfaceKinds(catalog, "attach-phase")).toEqual(["attack-cybernet", "discard-all-attachments", "discard-all-hands", "discard-and-relocate", "discard-cards", "discard-hand", "discard-or-sacrifice", "discard-self", "sacrifice-and-draw"]);
   expect(surfaceKinds(catalog, "block")).toContain("controller-core");
   expect(surfaceKinds(catalog, "nowhere")).toEqual([]);
 });

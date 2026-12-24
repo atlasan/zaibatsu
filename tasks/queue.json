@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "50e1b16e470a224228feb8530feb53fdbf49cb5fa2c674c28a3b880ce93e4eb4"
+      "sha256": "ed8aad1c1454d70c3b735254a8414b52d244c3e3818be2ebf83c695c62aa4b2d"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "7eaa57c3aa0e59b5a635e216ffe41c00911b91dc9ccf6147968d93ae608dc19b"
+      "sha256": "0c3cab0f9f43ef757dc8ab2589a9edfce5aa8cd78823c1a2ecf16443253e1a35"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "e14a82fcbba47a8c5f51f6e937c1eff42f700f6dfce3a912f4764481eb524c42"
+      "sha256": "27d2ee530a789898ab0e54c3de3ff1ce9d768641c06663e8c6e166ebc5c5d30e"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,23 +116,23 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "eebff04fb809dcd5f61289642435478fb313a6cf272aa46700ee76a2a3b47bfb"
+      "sha256": "fb1616ecece9ff944270a8de5f8e4941275761824efcd71aca6874efaf2f816a"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "881b4da42061a22bfb826e41c5d1a5b41522834722637feb0c5c5efd0ab52ffe"
+      "sha256": "d865eccc1b777fb4659d80a0f964c66571c6e9d54a77f8c8d7e6edd09f16a0d6"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "d80be54f4d5a249beae0ac6edfe87f21f2f2aa6ca24e5dfe444ba5e8a08e1a98"
+      "sha256": "26b7ba8c4a6ecf9482a5c8da4572c3308dd65a59bc206d894526d8c7bb8506ba"
     }
   ],
   "counts": {
     "byType": {
-      "close-gap": 18,
+      "close-gap": 19,
       "implement-mode": 8,
-      "implement-rule": 51,
-      "import-record": 109,
+      "implement-rule": 52,
+      "import-record": 108,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 128
+      "speedrunners": 129
     },
     "byStatus": {
-      "blocked": 134,
-      "open": 134
+      "blocked": 136,
+      "open": 133
     }
   },
   "items": [
@@ -1484,6 +1484,79 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
+      "id": "implement-rule:SR-CARD-023",
+      "type": "implement-rule",
+      "title": "Implement SR-CARD-023: Tsar Bomba Cybernet-wide attack",
+      "game": "speedrunners",
+      "priority": 20,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-card-023-tsar-bomba-cybernet-wide-attack",
+        "coverage": "rule/SR-CARD-023",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "rule": "SR-CARD-023"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 5, cell 9 (Tsar Bomba)"
+        },
+        {
+          "artifactId": "sp-es-action-cards",
+          "locator": "page 5, cell 9 (Tsar Bomba)"
+        },
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"
+        },
+        {
+          "artifactId": "sp-es-rulebook",
+          "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"
+        }
+      ],
+      "tasks": [],
+      "blockedBy": [
+        "gate:PREVENTION-SIMULTANEOUS"
+      ],
+      "touches": [
+        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "impl/go/internal/engine",
+        "impl/go/internal/domain",
+        "impl/go/internal/data",
+        "impl/ts/src/engine",
+        "impl/ts/src/domain",
+        "impl/ts/src/data",
+        "impl/ts/test",
+        "golden",
+        "spec/data/speedrunners",
+        "spec/schema",
+        "spec/provenance/speedrunners.json",
+        "spec/validation/manifest.json",
+        "DOCS/domain-model.md",
+        "DOCS/rules/speedrunners",
+        "spec/knowledge/implementation.json",
+        "spec/knowledge/coverage.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "DOCS/parity.md",
+        "DOCS/rulebook-compatibility-matrix.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "engine",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun tools/rules-coverage.ts --check",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck)",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-rule"
+    },
+    {
       "id": "implement-rule:SR-MOVE-005",
       "type": "implement-rule",
       "title": "Implement SR-MOVE-005: Physical ability-marker identity and unresolved discard lifetime",
@@ -2597,6 +2670,71 @@
       ],
       "blockedBy": [
         "gate:T-RULES-014"
+      ],
+      "touches": [
+        "spec/data/speedrunners/action-cards.json",
+        "impl/go/internal/engine",
+        "impl/go/internal/domain",
+        "impl/go/internal/data",
+        "impl/ts/src/engine",
+        "impl/ts/src/domain",
+        "impl/ts/src/data",
+        "impl/ts/test",
+        "golden",
+        "spec/data/speedrunners",
+        "spec/schema",
+        "spec/provenance/speedrunners.json",
+        "spec/validation/manifest.json",
+        "DOCS/domain-model.md",
+        "DOCS/rules/speedrunners",
+        "spec/knowledge/implementation.json",
+        "spec/knowledge/coverage.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "DOCS/parity.md",
+        "DOCS/rulebook-compatibility-matrix.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "engine",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun tools/rules-coverage.ts --check",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck)",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#close-gap"
+    },
+    {
+      "id": "close-gap:sp-en-action-cards-p05-c09",
+      "type": "close-gap",
+      "title": "Close runtime gaps for Tsar Bomba (sp-en-action-cards-p05-c09)",
+      "game": "speedrunners",
+      "priority": 25,
+      "status": "blocked",
+      "refs": {
+        "artifact": "sp-en-action-cards",
+        "asset": "sp-en-action-cards-p05-c09",
+        "coverage": "asset/sp-en-action-cards-p05-c09",
+        "record": "action-card/tsar-bomba"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 5, cell 9 (Tsar Bomba)"
+        },
+        {
+          "artifactId": "sp-es-action-cards",
+          "locator": "page 5, cell 9 (Tsar Bomba)"
+        }
+      ],
+      "tasks": [],
+      "blockedBy": [
+        "gate:PREVENTION-SIMULTANEOUS"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -10157,49 +10295,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 5; asset sp-en-action-cards-p05-c08"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c09",
-      "type": "import-record",
-      "title": "Import action-card record Tsar Bomba (sp-en-action-cards-p05-c09)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c09",
-        "coverage": "asset/sp-en-action-cards-p05-c09"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c09"
         }
       ],
       "tasks": [],

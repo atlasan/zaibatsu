@@ -667,6 +667,15 @@
       ],
       "note": "One physical Zero-Day Attack Hazard Add-on; English and Spanish page-5 cell 2 print the same text and symbols (SR-CARD-022)."
     },
+    "action-card/tsar-bomba": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38"}
+      ],
+      "note": "One physical Tsar Bomba Explosive Add-on; English and Spanish page-5 cell 9 print the same text, three skulls and three-counter cost (SR-CARD-023)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

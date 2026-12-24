@@ -342,6 +342,19 @@ The attach-phase kinds `discard-all-hands` and `discard-all-attachments` bind to
 
 Tests in both mirrors cover the printed records, the beginning-of-turn resolution with discard order, hands, refunded counters and resumed action phase, and shared golden evidence.
 
+## SR-CARD-023 — Tsar Bomba Cybernet-wide attack
+
+- **Source:** `sp-en-action-cards` — page 5, cell 9; cross-check `sp-es-action-cards`, page 5, cell 9. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** partial.
+- **Rule:** Tsar Bomba is a one-copy Explosive Add-on attached to a controlled pawn for three bonus counters. Its action strip gives three movement steps or Delete activation. At the beginning of its controller's turn, discard it, then attack every pawn in the Cybernet with three skulls.
+
+Page 23 makes this an area attack: the activating player makes one attack roll, and each die of that roll applies to every pawn in the area. Here the area is the whole Cybernet, so the controller's own pawns are attacked too. The attach-phase kind `attack-cybernet` (with `amount` 3) binds to op `attack-cybernet`. It discards the source and refunds its counters, rolls once through the seeded RNG and emits a `roll` event. It then eliminates every defeated pawn in board order with the usual cleanup and `elimination` events.
+
+**Provisional gap:** if a defeated pawn carries an elimination-prevention attachment (such as Dummy), the transition is refused without changing state. The order of simultaneous prevention windows is unresolved (PREVENTION-SIMULTANEOUS).
+
+Tests in both mirrors cover the printed record, a seeded resolution with roll, eliminations, refunds and the resumed action phase, the refusal with a prevention attachment, and shared golden evidence.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

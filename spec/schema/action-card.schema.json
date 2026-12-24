@@ -392,7 +392,8 @@
                   "kind": {
                     "enum": [
                       "sacrifice-and-draw",
-                      "discard-cards"
+                      "discard-cards",
+                      "attack-cybernet"
                     ]
                   },
                   "amount": {

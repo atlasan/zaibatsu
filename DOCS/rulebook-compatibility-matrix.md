@@ -328,3 +328,7 @@ Delivery note (Speedrunners): SR-CARD-021 imports six Armor cards (action cards 
 ## Hazard add-ons that clear hands and attachments (T-RULES-059)
 
 Delivery note (Speedrunners): SR-CARD-022 imports Financial Crisis and Zero-Day Attack (action cards p5 cells 1–2) and implements their beginning-of-turn effects in both mirrors through two new attach-phase ops.
+
+## Tsar Bomba Cybernet-wide attack (T-RULES-060)
+
+Delivery note (Speedrunners): SR-CARD-023 imports Tsar Bomba (action cards p5 cell 9) and implements its beginning-of-turn three-skull area attack on the whole Cybernet in both mirrors. The combination with an elimination-prevention attachment stays refused under PREVENTION-SIMULTANEOUS.

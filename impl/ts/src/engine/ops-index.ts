@@ -4,6 +4,7 @@
 import type {OpDef,PredicateDef} from "./ops-define.ts";
 // ops:imports:begin
 import {op as areaAttack} from "./op-area-attack.ts";
+import {op as attackCybernet} from "./op-attack-cybernet.ts";
 import {op as attackPawn} from "./op-attack-pawn.ts";
 import {op as choice} from "./op-choice.ts";
 import {op as collectBlockBonus} from "./op-collect-block-bonus.ts";
@@ -50,6 +51,7 @@ export function builtinOps():readonly OpDef[]{
   return [
     // ops:list:begin
     areaAttack,
+    attackCybernet,
     attackPawn,
     choice,
     collectBlockBonus,

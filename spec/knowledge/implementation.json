@@ -5816,6 +5816,40 @@
       },
       "sandbox": "partial",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-023",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"}
+      ],
+      "records": ["action-card/tsar-bomba"],
+      "mechanics": ["beginning-cybernet-area-attack", "single-roll-area-attack", "attachment-phase-effect", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_attack_cybernet_test.go", "contains": "TestOpAttackCybernetTsarBombaAttacksEveryPawn"}],
+        "ts": [{"path": "impl/ts/test/op-attack-cybernet.test.ts", "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"}]
+      },
+      "sandbox": "partial",
+      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c09",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"}
+      ],
+      "records": ["action-card/tsar-bomba"],
+      "mechanics": ["beginning-cybernet-area-attack", "single-roll-area-attack", "attachment-phase-effect", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_attack_cybernet_test.go", "contains": "TestOpAttackCybernetTsarBombaAttacksEveryPawn"}],
+        "ts": [{"path": "impl/ts/test/op-attack-cybernet.test.ts", "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"}]
+      },
+      "sandbox": "partial",
+      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
     }
   ]
 }

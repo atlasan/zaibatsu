@@ -3656,17 +3656,34 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c09",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "partial",
+      "mechanics": [
+        "beginning-cybernet-area-attack",
+        "single-roll-area-attack",
+        "attachment-phase-effect",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/tsar-bomba"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
+            "contains": "TestOpAttackCybernetTsarBombaAttacksEveryPawn"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-attack-cybernet.test.ts",
+            "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"
+          }
+        ]
       },
-      "sandbox": "planned",
+      "sandbox": "partial",
       "gaps": [
-        "Source-to-runtime acceptance not yet completed."
+        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
       ]
     },
     {
@@ -8807,6 +8824,43 @@
       },
       "sandbox": "partial",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-023",
+      "title": "Tsar Bomba Cybernet-wide attack",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 5, cell 9; cross-check `sp-es-action-cards`, page 5, cell 9. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "partial",
+      "mechanics": [
+        "beginning-cybernet-area-attack",
+        "single-roll-area-attack",
+        "attachment-phase-effect",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/tsar-bomba"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
+            "contains": "TestOpAttackCybernetTsarBombaAttacksEveryPawn"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-attack-cybernet.test.ts",
+            "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"
+          }
+        ]
+      },
+      "sandbox": "partial",
+      "gaps": [
+        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
+      ]
     },
     {
       "id": "rule/SR-PAWN-005",

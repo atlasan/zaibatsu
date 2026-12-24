@@ -260,6 +260,89 @@
       "provisional": true
     },
     {
+      "id": "attack-cybernet",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Discard the phase source, then roll `amount` skulls once and apply that roll to every pawn in the Cybernet (Tsar Bomba, beginning of the turn).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "amount"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded",
+        "roll",
+        "elimination"
+      ],
+      "callerEvents": [],
+      "rng": true,
+      "rules": [
+        "SR-CARD-023"
+      ],
+      "data": [
+        "tsar-bomba"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_attack_cybernet.go",
+        "ts": "impl/ts/src/engine/op-attack-cybernet.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
+            "contains": "TestOpAttackCybernetCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
+            "contains": "TestOpAttackCybernetTsarBombaAttacksEveryPawn"
+          },
+          {
+            "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
+            "contains": "TestOpAttackCybernetRefusesPreventableElimination"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-attack-cybernet.test.ts",
+            "contains": "op attack-cybernet: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-attack-cybernet.test.ts",
+            "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"
+          },
+          {
+            "path": "impl/ts/test/op-attack-cybernet.test.ts",
+            "contains": "op attack-cybernet: a defeated pawn that may prevent elimination is refused"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-attack-cybernet.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "attack-pawn",
       "class": "primitive",
       "status": "implemented",
@@ -3787,6 +3870,15 @@
     }
   ],
   "bindings": [
+    {
+      "surface": "attach-phase",
+      "kind": "attack-cybernet",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "attack-cybernet"
+    },
     {
       "surface": "attach-phase",
       "kind": "discard-all-attachments",
