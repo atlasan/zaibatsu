@@ -305,6 +305,15 @@ Navi (page 4, cell 4) is not part of this rule: its printed permission to Icebre
 
 Tests in both mirrors check each printed record, the hand penalty while attached, and a seeded Icebreak per card: Bot faces succeed on their face, plus dice roll extra dice, and a failed black attempt eliminates the attacker.
 
+## SR-CARD-020 — Cyborg rolled-movement add-ons
+
+- **Source:** `sp-en-action-cards` — page 5, cells 5 and 6; cross-check `sp-es-action-cards`, page 5, the same cells. Both rulebooks pp.19–20 (pawn movement and the once-per-turn battery symbol), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Bionic Implant and Cyber Brain are one-copy Cyborg Add-ons attached to a controlled pawn's add-on slot. Each prints the battery-and-walker symbol E-Synapse uses: once per turn, as a free action, the pawn may move the rolled steps without assigning an action card. Bionic Implant rolls 1d6 and costs two bonus counters; Cyber Brain rolls 2d6 and costs three. Their action strips give three movement steps or Delete activation.
+
+They use the existing `attach.grantsMovement` (`d6` / `2d6`) with a once-per-turn `abilityUses` move entry, so the rolled-movement choice and use marker of SR-MOVE-001 apply unchanged. Tests in both mirrors check the printed records and paid counters, the granted option, the seeded roll and budget without spending a card, and that a second roll in the same turn is rejected without changing state.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

@@ -5588,6 +5588,58 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-020",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 5 (Bionic Implant)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 5 (Bionic Implant)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 6 (Cyber Brain)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 6 (Cyber Brain)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–20, 32–33, 36–38 (movement, once-per-turn symbol, attachments, Add-ons, symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–20, 32–33, 36–38 (movement, once-per-turn symbol, attachments, Add-ons, symbols)"}
+      ],
+      "records": ["action-card/bionic-implant", "action-card/cyber-brain"],
+      "mechanics": ["once-per-turn-granted-movement", "granted-rolled-movement", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cyborg_movement_test.go", "contains": "TestCyborgAddOnsOncePerTurnRollWithoutCard"}],
+        "ts": [{"path": "impl/ts/test/cyborg-movement.test.ts", "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c05",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 5 (Bionic Implant)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 5 (Bionic Implant)"}
+      ],
+      "records": ["action-card/bionic-implant"],
+      "mechanics": ["once-per-turn-granted-movement", "granted-rolled-movement", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cyborg_movement_test.go", "contains": "TestCyborgAddOnsOncePerTurnRollWithoutCard"}],
+        "ts": [{"path": "impl/ts/test/cyborg-movement.test.ts", "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c06",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 6 (Cyber Brain)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 6 (Cyber Brain)"}
+      ],
+      "records": ["action-card/cyber-brain"],
+      "mechanics": ["once-per-turn-granted-movement", "granted-rolled-movement", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cyborg_movement_test.go", "contains": "TestCyborgAddOnsOncePerTurnRollWithoutCard"}],
+        "ts": [{"path": "impl/ts/test/cyborg-movement.test.ts", "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

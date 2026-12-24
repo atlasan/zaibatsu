@@ -43,7 +43,17 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/bionic-implant",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/cracker",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/cyber-brain",
       "to": "game/speedrunners"
     },
     {
@@ -1902,6 +1912,18 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 5, cell 5 (Bionic Implant) <-> pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 5, cell 6 (Cyber Brain) <-> pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
       "locator": "page 1, card 1 <-> page 1, card 2"
     },
@@ -2040,6 +2062,18 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 5, cell 5 (Bionic Implant) <-> page 5, cell 5 (Bionic Implant)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 5, cell 6 (Cyber Brain) <-> page 5, cell 6 (Cyber Brain)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 4, cell 1 (Phase-Loop) <-> pages 29, 32–33, 37–38"
     },
@@ -2084,6 +2118,18 @@
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 4, cell 9 (7G Ma-Mi) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 5, cell 5 (Bionic Implant) <-> pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 5, cell 6 (Cyber Brain) <-> pages 19–20, 32–33, 36–38"
     },
     {
       "type": "cross-checks-with",
@@ -2855,8 +2901,18 @@
     },
     {
       "type": "depicted-by-asset",
+      "from": "action-card/bionic-implant",
+      "to": "asset/sp-en-action-cards-p05-c05"
+    },
+    {
+      "type": "depicted-by-asset",
       "from": "action-card/cracker",
       "to": "asset/sp-en-action-cards-p01-c09"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/cyber-brain",
+      "to": "asset/sp-en-action-cards-p05-c06"
     },
     {
       "type": "depicted-by-asset",
@@ -3715,6 +3771,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/bionic-implant",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/cracker",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3781,6 +3907,76 @@
     {
       "type": "documented-by",
       "from": "action-card/cracker",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyber-brain",
       "to": "doc/readme.md"
     },
     {
@@ -12790,8 +12986,18 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/bionic-implant",
+      "to": "asset/sp-en-action-cards-p05-c05"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/cracker",
       "to": "asset/sp-en-action-cards-p01-c09"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/cyber-brain",
+      "to": "asset/sp-en-action-cards-p05-c06"
     },
     {
       "type": "drafted-from-asset",
@@ -13181,6 +13387,30 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "action-card/bionic-implant",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 5, cell 5 (Bionic Implant)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/bionic-implant",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/bionic-implant",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 5, cell 5 (Bionic Implant)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/bionic-implant",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "action-card/cracker",
       "to": "source/sp-en-action-cards"
     },
@@ -13188,6 +13418,30 @@
       "type": "evidenced-by-source",
       "from": "action-card/cracker",
       "to": "source/sp-en-rulebook"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyber-brain",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 5, cell 6 (Cyber Brain)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyber-brain",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyber-brain",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 5, cell 6 (Cyber Brain)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyber-brain",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–20, 32–33, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -16618,6 +16872,18 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/biochip",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/bionic-implant",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/cyber-brain",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

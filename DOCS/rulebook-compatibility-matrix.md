@@ -316,3 +316,7 @@ Delivery note (Shared data/spec): the homebrew demo pack `neon-heist` (`spec/dat
 ## Bot and Cyberdeck Icebreaker gadgets (T-RULES-056)
 
 Delivery note (Speedrunners): SR-CARD-019 imports seven page-4 Gadget cards (Eriela, Durendin, Gaspar, Ad-Zarat, Cyberspace-VII, Hyperdeck-6, 7G Ma-Mi) from the bilingual action-card sheets and rulebook p.29 (Icebreaker modifiers). They use the typed acting-pawn modifier from SR-CARD-018 and are implemented in both mirrors. Navi (p4c4) needs adjacent-block Icebreak targeting and remains open.
+
+## Cyborg rolled-movement add-ons (T-RULES-057)
+
+Delivery note (Speedrunners): SR-CARD-020 imports Bionic Implant and Cyber Brain (action cards p5 cells 5–6) from the bilingual sheets and implements them in both mirrors on the existing once-per-turn granted movement.

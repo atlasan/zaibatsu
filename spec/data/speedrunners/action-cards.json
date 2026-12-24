@@ -945,6 +945,72 @@
         "sp-en-action-cards-p04-c09"
       ],
       "summary": "Gadget: one additional Icebreaker die that adds Black ICE to the target, and hand size minus one; costs one bonus counter."
+    },
+    {
+      "id": "bionic-implant",
+      "name": "Bionic Implant",
+      "type": "add-on",
+      "class": [
+        "cyborg"
+      ],
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 2,
+        "grantsMovement": [
+          {
+            "type": "d6"
+          }
+        ],
+        "abilityUses": [
+          {
+            "ability": "move",
+            "activation": "once-per-turn"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c05"
+      ],
+      "summary": "Add-on: once per turn this pawn may move 1d6 steps without an action card; costs two bonus counters."
+    },
+    {
+      "id": "cyber-brain",
+      "name": "Cyber Brain",
+      "type": "add-on",
+      "class": [
+        "cyborg"
+      ],
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 3,
+        "grantsMovement": [
+          {
+            "type": "2d6"
+          }
+        ],
+        "abilityUses": [
+          {
+            "ability": "move",
+            "activation": "once-per-turn"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c06"
+      ],
+      "summary": "Add-on: once per turn this pawn may move 2d6 steps without an action card; costs three bonus counters."
     }
   ]
 }

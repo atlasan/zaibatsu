@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "80ffe9dba2616c8c927ba7f1e0ba634ef1ee6f09c839c36f8866cb06051491cc"
+      "sha256": "d9e067f5d2407837703fca3b1074de1387964cf89e69b8e9f0567787cc243dc2"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "f8d36b097197f7a3efdd1233787c94670a8c4d9ea7a024263d9a96d25ddfd827"
+      "sha256": "a4f9ab003f4901ba6163e1d34892795a3cfbdd9af6148671c9e01437ccb54a7f"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "89b5b82d37daec77b1a17c534647035a878c91b51eeb6be33c19bb8310388833"
+      "sha256": "bb505711b5255b09155f5568a2ff21a6ffbc809c2b2d78ac2156698040187da9"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "95e64d75ef361de16830d70aa3dd939d1880af42a9ef20ab1ad541dd9699b452"
+      "sha256": "5460a2339cd0ec5115950273df8eed9ade2c50c57f6d53f9a83fa972a0c561df"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "22ae099b3d331350b22a53c83794c8c14c4d00c8f9025a01c6d0c25bb4571b04"
+      "sha256": "1fd69b7acc3561c0a26668e370f7bf3e772e00a1d2cb497da61ec67aca30d02e"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 18,
       "implement-mode": 8,
       "implement-rule": 51,
-      "import-record": 119,
+      "import-record": 117,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 138
+      "speedrunners": 136
     },
     "byStatus": {
       "blocked": 134,
-      "open": 144
+      "open": 142
     }
   },
   "items": [
@@ -10157,92 +10157,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 5; asset sp-en-action-cards-p05-c04"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c05",
-      "type": "import-record",
-      "title": "Import action-card record Bionic Implant (sp-en-action-cards-p05-c05)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c05",
-        "coverage": "asset/sp-en-action-cards-p05-c05"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c05"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c06",
-      "type": "import-record",
-      "title": "Import action-card record Cyber Brain (sp-en-action-cards-p05-c06)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c06",
-        "coverage": "asset/sp-en-action-cards-p05-c06"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c06"
         }
       ],
       "tasks": [],

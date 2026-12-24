@@ -1220,3 +1220,7 @@ Both mirrors add op surface `control-card-phase` (`OpSurfaceControlCardPhase` / 
 ## Bot and Cyberdeck Icebreaker gadgets (T-RULES-056)
 
 Seven page-4 Gadgets are data on the existing `Attach.IcebreakerModifier` / `attach.icebreakerModifier` and hand modifier; no engine change. `icebreaker_gadgets_test.go` and `icebreaker-gadgets.test.ts` run the same three tests: printed records with hand penalty and paid counters, Bot faces that add a success face without Black ICE, and Cyberdeck plus dice whose black dice eliminate the attacker on a miss.
+
+## Cyborg rolled-movement add-ons (T-RULES-057)
+
+Bionic Implant and Cyber Brain are data on the shared granted-movement path (`EffectiveMovementOptions` / `effectiveMovementOptions`); no engine change. `cyborg_movement_test.go` and `cyborg-movement.test.ts` run the same two tests: printed records with the granted option, and the seeded once-per-turn roll without a card.

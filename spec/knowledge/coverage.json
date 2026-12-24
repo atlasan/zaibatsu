@@ -3521,18 +3521,32 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c05",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "once-per-turn-granted-movement",
+        "granted-rolled-movement",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/bionic-implant"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cyborg_movement_test.go",
+            "contains": "TestCyborgAddOnsOncePerTurnRollWithoutCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cyborg-movement.test.ts",
+            "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c06",
@@ -3541,18 +3555,32 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c06",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "once-per-turn-granted-movement",
+        "granted-rolled-movement",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/cyber-brain"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cyborg_movement_test.go",
+            "contains": "TestCyborgAddOnsOncePerTurnRollWithoutCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cyborg-movement.test.ts",
+            "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c07",
@@ -8551,6 +8579,41 @@
           {
             "path": "impl/ts/test/icebreaker-gadgets.test.ts",
             "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-020",
+      "title": "Cyborg rolled-movement add-ons",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 5, cells 5 and 6; cross-check `sp-es-action-cards`, page 5, the same cells. Both rulebooks pp.19–20 (pawn movement and the once-per-turn battery symbol), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "once-per-turn-granted-movement",
+        "granted-rolled-movement",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/bionic-implant",
+        "action-card/cyber-brain"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cyborg_movement_test.go",
+            "contains": "TestCyborgAddOnsOncePerTurnRollWithoutCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cyborg-movement.test.ts",
+            "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"
           }
         ]
       },
