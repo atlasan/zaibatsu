@@ -402,8 +402,9 @@ func TestGynoidDescriptorValidationAndIndependentOfficialOrderingGate(t *testing
 		gd.ControlCards[i].Provisional = false
 	}
 	gd.Cards = nil
-	if _, err := NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || !strings.Contains(err.Error(), "native phase-effect ordering") {
-		t.Fatal("official ordering gate bypassed", err)
+	// ADR-0029 orders native and attached phase effects, so official construction accepts Gynoid.
+	if _, err := NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err != nil {
+		t.Fatal("official construction refused Gynoid", err)
 	}
 }
 

@@ -3629,7 +3629,7 @@
     },
     {
       "id": "asset/sp-en-control-cards-p02-c03",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-control-cards",
@@ -3678,13 +3678,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-005: simultaneous native/attached beginning-effect order remains unresolved; official native phase construction stays gated independently of provisional flags."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-PAWN-005",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-control-cards",
@@ -3733,9 +3731,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-005: simultaneous native/attached beginning-effect order remains unresolved; official native phase construction stays gated independently of provisional flags."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p04-c01",

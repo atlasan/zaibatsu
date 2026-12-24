@@ -43,7 +43,7 @@
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
-          "sha256": "95afb33916da160d812def976cc36563cb76d460213e4ea1c63c29215e8985c0"
+          "sha256": "78182f3c809da1447eb5b8b44461ae9b834b2e75b36c0f12c2439f9313b37873"
         },
         {
           "path": "spec/data/speedrunners/mode.json",
@@ -59,7 +59,7 @@
         },
         {
           "path": "spec/data/speedrunners/pawns.json",
-          "sha256": "9d8dd15656daabccd59ed4e4fac04be9bea9d5ec5fc597c4d5dd09bc50e0c4e5"
+          "sha256": "58fd18cc0eef2b3f88ee0bf4cca78f2b98fab8ad9aa7f24c43cb91f2259f1ad5"
         },
         {
           "path": "spec/schema/action-card.schema.json",
@@ -140,7 +140,7 @@
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
-          "sha256": "95afb33916da160d812def976cc36563cb76d460213e4ea1c63c29215e8985c0"
+          "sha256": "78182f3c809da1447eb5b8b44461ae9b834b2e75b36c0f12c2439f9313b37873"
         },
         {
           "path": "spec/data/speedrunners/mode.json",
@@ -156,7 +156,7 @@
         },
         {
           "path": "spec/data/speedrunners/pawns.json",
-          "sha256": "9d8dd15656daabccd59ed4e4fac04be9bea9d5ec5fc597c4d5dd09bc50e0c4e5"
+          "sha256": "58fd18cc0eef2b3f88ee0bf4cca78f2b98fab8ad9aa7f24c43cb91f2259f1ad5"
         },
         {
           "path": "spec/schema/action-card.schema.json",
@@ -246,7 +246,7 @@
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
-          "sha256": "95afb33916da160d812def976cc36563cb76d460213e4ea1c63c29215e8985c0"
+          "sha256": "78182f3c809da1447eb5b8b44461ae9b834b2e75b36c0f12c2439f9313b37873"
         },
         {
           "path": "spec/data/speedrunners/mode.json",
@@ -262,7 +262,7 @@
         },
         {
           "path": "spec/data/speedrunners/pawns.json",
-          "sha256": "9d8dd15656daabccd59ed4e4fac04be9bea9d5ec5fc597c4d5dd09bc50e0c4e5"
+          "sha256": "58fd18cc0eef2b3f88ee0bf4cca78f2b98fab8ad9aa7f24c43cb91f2259f1ad5"
         },
         {
           "path": "spec/schema/action-card.schema.json",

@@ -10,9 +10,6 @@ import (
 // have an op bound on the pawn-phase surface (T-DATA-018); the other fields must equal the steal-random-card
 // catalog params.
 func ValidatePawnPhaseEffects(pawn *domain.Pawn, gd *domain.GameData, strict ...bool) error {
-	if len(strict) > 0 && strict[0] && len(pawn.PhaseEffects) > 0 {
-		return fmt.Errorf("native phase-effect ordering is unresolved in official content")
-	}
 	if len(pawn.PhaseEffects) > 1 {
 		return fmt.Errorf("unsupported multiple native pawn phase effects")
 	}

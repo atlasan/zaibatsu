@@ -8,7 +8,6 @@ import {phaseOpContext} from "./phase-effects.ts";
  * surface (T-DATA-018); the other fields must equal the steal-random-card catalog params.
  */
 export function validatePawnPhaseEffects(pawn:Pawn,gd:GameData,strict=false):void {
- if(strict && pawn.phaseEffects?.length)throw new Error("native phase-effect ordering is unresolved in official content");
  if((pawn.phaseEffects?.length??0)>1)throw new Error("unsupported multiple native pawn phase effects");
  for(const effect of pawn.phaseEffects??[]) {
   if(effect.trigger!=="begin-turn" || !boundOp("pawn-phase",effect.kind) || effect.amount!==1 || effect.scope!=="cybernet" || effect.target!=="another-pawn" || effect.optional!==true)throw new Error("unsupported native pawn phase effect");

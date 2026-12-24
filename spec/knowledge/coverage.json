@@ -5345,7 +5345,7 @@
       "source": "sp-en-control-cards",
       "locator": "PDF page 2; asset sp-en-control-cards-p02-c03",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "native-pawn-phase-effect",
         "optional-target-choice",
@@ -5372,9 +5372,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-005: simultaneous native/attached beginning-effect order remains unresolved; official native phase construction stays gated independently of provisional flags."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-control-cards-p02-c04",
@@ -9254,7 +9252,7 @@
       "source": "sp-en-control-cards",
       "locator": "p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "native-pawn-phase-effect",
         "optional-target-choice",
@@ -9281,9 +9279,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-005: simultaneous native/attached beginning-effect order remains unresolved; official native phase construction stays gated independently of provisional flags."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-PAWN-006",

@@ -52,11 +52,11 @@ test("Pink District: arrows and normal double capacity stay distinct from the un
  const f=ready();expect(stepTargets(f.gd,f.s.cybernet,{q:1,r:0},"gynoid","gynoid").some(t=>t.spaceId==="left")).toBe(true);expect(stepTargets(f.gd,f.s.cybernet,{q:1,r:0},"left","gynoid").some(t=>t.spaceId==="gynoid")).toBe(false);expect(f.s.cybernet.spaceOccupants({q:1,r:0},"gynoid")).toHaveLength(2);expect(availableActions(f.s,f.gd).some(o=>o.action.pawnId==="gynoid" && o.action.type.includes("search"))).toBe(false);
 });
 
-test("Gynoid: malformed native/placement data rejects, and strict construction retains the unresolved phase-order gate",()=>{
+test("Gynoid: malformed native/placement data rejects, and strict construction accepts the ordered native phase effect",()=>{
  for(const field of ["scope","trigger","amount","target","optional"]) {const gd=loadDefault("speedrunners"),e:any=gd.pawns.find(p=>p.id==="gynoid")!.phaseEffects![0];e[field]=field==="amount"?2:field==="optional"?false:"unsupported";expect(()=>newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/native pawn phase effect/);}
  const missing=loadDefault("speedrunners");missing.controlCards=missing.controlCards!.filter(c=>c.subject.id!=="gynoid");expect(()=>newGame({data:missing,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/physical control card/);
  const bad=loadDefault("speedrunners");bad.blocks.find(b=>b.id==="pink-district")!.effects={inCybernet:{kind:"place-controlled-pawn",target:"gynoid"}};expect(()=>newGame({data:bad,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/under-control timing/);
- const strict=loadDefault("speedrunners");strict.blocks=strict.blocks.filter(b=>b.isCentralCore);strict.pawns=strict.pawns.filter(p=>p.isStarter || p.id==="gynoid");strict.controlCards=strict.controlCards!.filter(c=>c.isStarter || c.subject.id==="gynoid");for(const p of strict.pawns)p.provisional=false;for(const c of strict.controlCards)c.provisional=false;strict.cards=[];expect(()=>newGame({data:strict,playerNames:["A","B"],seed:42})).toThrow(/native phase-effect ordering/);
+ const strict=loadDefault("speedrunners");strict.blocks=strict.blocks.filter(b=>b.isCentralCore);strict.pawns=strict.pawns.filter(p=>p.isStarter || p.id==="gynoid");strict.controlCards=strict.controlCards!.filter(c=>c.isStarter || c.subject.id==="gynoid");for(const p of strict.pawns)p.provisional=false;for(const c of strict.controlCards)c.provisional=false;strict.cards=[];expect(()=>newGame({data:strict,playerNames:["A","B"],seed:42})).not.toThrow(); // ADR-0029 orders native and attached phase effects
 });
 
 test("Gynoid: an already face-up hand records public theft identity without using future reveal state",()=>{

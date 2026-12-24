@@ -57,8 +57,7 @@
       "subject": {
         "kind": "pawn",
         "id": "gynoid"
-      },
-      "provisional": true
+      }
     },
     {
       "id": "drone-mk-2-control",

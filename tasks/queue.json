@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "8a7e1d7b643dc92db9632d30b5c40af3649f9709559947ff9163308e75b30f11"
+      "sha256": "61eb3ec809fb467d4e1f07ebd9a66fb578600be63a672e00a02761149288aec4"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -80,7 +80,7 @@
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
-      "sha256": "95afb33916da160d812def976cc36563cb76d460213e4ea1c63c29215e8985c0"
+      "sha256": "78182f3c809da1447eb5b8b44461ae9b834b2e75b36c0f12c2439f9313b37873"
     },
     {
       "path": "spec/data/speedrunners/mode.json",
@@ -96,7 +96,7 @@
     },
     {
       "path": "spec/data/speedrunners/pawns.json",
-      "sha256": "9d8dd15656daabccd59ed4e4fac04be9bea9d5ec5fc597c4d5dd09bc50e0c4e5"
+      "sha256": "58fd18cc0eef2b3f88ee0bf4cca78f2b98fab8ad9aa7f24c43cb91f2259f1ad5"
     },
     {
       "path": "spec/engine/ops.json",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "93cc065f59f295bffef88dbdea7d08a9931e5ec2f9e3d4d8bdf358a46f86d588"
+      "sha256": "3fa015e587c1fdcf0f5da2ce735ea16b7b39ca62c16645f2ab896964461d9e6e"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "81a5f03059d4512e1a9cad223667d7b3351caacfbbae24b6ad8cfa34db8bef8a"
+      "sha256": "43050a95fdbdf9d505b2ac51b8ae9727bdf63625af4f2b30a3df1dbaa8247bcc"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -129,23 +129,23 @@
   ],
   "counts": {
     "byType": {
-      "close-gap": 18,
+      "close-gap": 17,
       "implement-mode": 8,
-      "implement-rule": 54,
+      "implement-rule": 53,
       "import-record": 101,
       "interpretation-gate": 10,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 31
+      "verify-record": 29
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 120
+      "speedrunners": 116
     },
     "byStatus": {
       "blocked": 132,
-      "open": 128
+      "open": 124
     }
   },
   "items": [
@@ -1945,83 +1945,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-PAWN-005",
-      "type": "implement-rule",
-      "title": "Implement SR-PAWN-005: Gynoid beginning-of-turn theft",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-pawn-005-gynoid-beginning-of-turn-theft",
-        "coverage": "rule/SR-PAWN-005",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-PAWN-005"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 3 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, card 2 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-en-pawns",
-          "locator": "page 2, folded pawn unit7; aliases assemble the same single pawn"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "implement-rule:SR-SPACE-001",
       "type": "implement-rule",
       "title": "Implement SR-SPACE-001: Optional attachment discard on stopping",
@@ -3268,84 +3191,6 @@
       "blockedBy": [
         "gate:T-RULES-023"
       ],
-      "touches": [
-        "spec/data/speedrunners/pawns.json",
-        "spec/data/speedrunners/control-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-control-cards-p02-c03",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Gynoid (sp-en-control-cards-p02-c03)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p02-c03",
-        "coverage": "asset/sp-en-control-cards-p02-c03",
-        "record": "pawn/gynoid"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 3 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, card 2 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-en-pawns",
-          "locator": "page 2, folded pawn unit7; aliases assemble the same single pawn"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005"
-      ],
-      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/pawns.json",
         "spec/data/speedrunners/control-cards.json",
@@ -11404,63 +11249,6 @@
       "guide": "DOCS/work-queue.md#verify-record"
     },
     {
-      "id": "verify-record:control-card/gynoid-control",
-      "type": "verify-record",
-      "title": "Verify provisional control-card Gynoid against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "coverage": "asset/sp-en-control-cards-p02-c03",
-        "record": "control-card/gynoid-control"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 3 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, card 2 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-en-pawns",
-          "locator": "page 2, folded pawn unit7; aliases assemble the same single pawn"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/control-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/control-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
       "id": "verify-record:control-card/idoru-control",
       "type": "verify-record",
       "title": "Verify provisional control-card Idoru against its sources",
@@ -11570,64 +11358,6 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/pawns.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/pawns.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:pawn/gynoid",
-      "type": "verify-record",
-      "title": "Verify provisional pawn Gynoid against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "asset": "sp-en-control-cards-p02-c03",
-        "coverage": "asset/sp-en-control-cards-p02-c03",
-        "record": "pawn/gynoid"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 3 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, card 2 (Gynoid)"
-        },
-        {
-          "artifactId": "sp-en-pawns",
-          "locator": "page 2, folded pawn unit7; aliases assemble the same single pawn"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 8, 10, 20–25, 38 (beginning timing, hidden hands, attributes and symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-005"
-      ],
       "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/pawns.json",

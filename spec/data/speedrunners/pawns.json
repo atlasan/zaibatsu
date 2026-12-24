@@ -411,7 +411,6 @@
         "add-on",
         "armor"
       ],
-      "provisional": true,
       "iceFaces": [
         2,
         3,
@@ -806,17 +805,50 @@
       "expansion": "speedrunners",
       "class": [],
       "defense": [
-        {"value": 1, "shielded": true},
-        {"value": 2, "shielded": true},
-        {"value": 3, "shielded": false},
-        {"value": 4, "shielded": false},
-        {"value": 5, "shielded": false},
-        {"value": 6, "shielded": false}
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
       ],
-      "movement": {"type": "steps", "activation": "card"},
-      "abilities": [{"ability": "delete", "activation": "card", "skulls": 2}],
-      "slots": ["add-on", "weapon", "armor"],
-      "assetRefs": ["sp-en-control-cards-p01-c09"]
+      "movement": {
+        "type": "steps",
+        "activation": "card"
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 2
+        }
+      ],
+      "slots": [
+        "add-on",
+        "weapon",
+        "armor"
+      ],
+      "assetRefs": [
+        "sp-en-control-cards-p01-c09"
+      ]
     },
     {
       "id": "cleaner-d",
@@ -824,17 +856,50 @@
       "expansion": "speedrunners",
       "class": [],
       "defense": [
-        {"value": 1, "shielded": true},
-        {"value": 2, "shielded": true},
-        {"value": 3, "shielded": true},
-        {"value": 4, "shielded": false},
-        {"value": 5, "shielded": false},
-        {"value": 6, "shielded": false}
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
       ],
-      "movement": {"type": "steps", "activation": "card"},
-      "abilities": [{"ability": "delete", "activation": "card", "skulls": 1}],
-      "slots": ["add-on", "weapon", "armor"],
-      "assetRefs": ["sp-en-control-cards-p01-c08"]
+      "movement": {
+        "type": "steps",
+        "activation": "card"
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "weapon",
+        "armor"
+      ],
+      "assetRefs": [
+        "sp-en-control-cards-p01-c08"
+      ]
     }
   ]
 }
