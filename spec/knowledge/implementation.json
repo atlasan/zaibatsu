@@ -5308,6 +5308,144 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-BOARD-027",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 1 (Freeside)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 1 (Freeside)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, control cards, space types, connections, control and hand size)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, control cards, space types, connections, control and hand size)"}
+      ],
+      "records": ["block/freeside"],
+      "mechanics": ["additional-block-control-marker", "takeover-returns-every-block-marker", "hand-size-space", "large-special-space", "immediate-victory-effect-stop"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/freeside_test.go", "contains": "TestFreesideBilingualRecordAndExtraMarkerCapture"}],
+        "ts": [{"path": "impl/ts/test/freeside.test.ts", "contains": "Freeside: bilingual record and extra marker on capture"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-blocks-a4-p08-c01",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 1 (Freeside)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 1 (Freeside)"}
+      ],
+      "records": ["block/freeside"],
+      "mechanics": ["additional-block-control-marker", "takeover-returns-every-block-marker", "hand-size-space"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/freeside_test.go", "contains": "TestFreesideBilingualRecordAndExtraMarkerCapture"}],
+        "ts": [{"path": "impl/ts/test/freeside.test.ts", "contains": "Freeside: bilingual record and extra marker on capture"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-BOARD-028",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 3 (Financial Sector)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 3 (Financial Sector)"},
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 7 (Financial Sector)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 7 (Financial Sector)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, control cards, space types, connections, control and hand size)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, control cards, space types, connections, control and hand size)"}
+      ],
+      "records": ["block/financial-sector", "control-card/financial-sector-control"],
+      "mechanics": ["block-control-card-follows-control", "control-card-hand-size", "large-special-space", "immediate-victory-effect-stop"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/financial_sector_test.go", "contains": "TestFinancialSectorCaptureTakesControlCard"}],
+        "ts": [{"path": "impl/ts/test/financial-sector.test.ts", "contains": "Financial Sector: capture takes the control card"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-blocks-a4-p08-c03",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 3 (Financial Sector)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 3 (Financial Sector)"}
+      ],
+      "records": ["block/financial-sector"],
+      "mechanics": ["block-control-card-follows-control", "large-special-space"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/financial_sector_test.go", "contains": "TestFinancialSectorCaptureTakesControlCard"}],
+        "ts": [{"path": "impl/ts/test/financial-sector.test.ts", "contains": "Financial Sector: capture takes the control card"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-control-cards-p01-c07",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 1, card 7 (Financial Sector)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 1, card 7 (Financial Sector)"}
+      ],
+      "records": ["control-card/financial-sector-control"],
+      "mechanics": ["block-control-card-follows-control", "control-card-hand-size"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/financial_sector_test.go", "contains": "TestFinancialSectorCaptureTakesControlCard"}],
+        "ts": [{"path": "impl/ts/test/financial-sector.test.ts", "contains": "Financial Sector: capture takes the control card"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-BOARD-029",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 2 (Google ex Machina)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 2 (Google ex Machina)"},
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 9 (Google ex Machina)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2, card 9 (Google ex Machina)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21–23, 31 (block effects, control cards, space types, connections, defense and hand size)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21–23, 31 (block effects, control cards, space types, connections, defense and hand size)"}
+      ],
+      "records": ["block/google-ex-machina", "control-card/google-ex-machina-control"],
+      "mechanics": ["block-control-card-follows-control", "control-card-hand-size", "beginning-action-deck-search", "seeded-deck-shuffle", "private-searched-card", "defense-face-override"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/google_ex_machina_test.go", "contains": "TestGoogleExMachinaBeginTurnSearch"}],
+        "ts": [{"path": "impl/ts/test/google-ex-machina.test.ts", "contains": "Google ex Machina: beginning-of-turn deck search"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-blocks-a4-p08-c02",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 2 (Google ex Machina)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 2 (Google ex Machina)"}
+      ],
+      "records": ["block/google-ex-machina"],
+      "mechanics": ["block-control-card-follows-control", "defense-face-override"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/google_ex_machina_test.go", "contains": "TestGoogleExMachinaBeginTurnSearch"}],
+        "ts": [{"path": "impl/ts/test/google-ex-machina.test.ts", "contains": "Google ex Machina: beginning-of-turn deck search"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-control-cards-p02-c09",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 9 (Google ex Machina)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2, card 9 (Google ex Machina)"}
+      ],
+      "records": ["control-card/google-ex-machina-control"],
+      "mechanics": ["control-card-hand-size", "beginning-action-deck-search", "seeded-deck-shuffle", "private-searched-card"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/google_ex_machina_test.go", "contains": "TestGoogleExMachinaBeginTurnSearch"}],
+        "ts": [{"path": "impl/ts/test/google-ex-machina.test.ts", "contains": "Google ex Machina: beginning-of-turn deck search"}]
+      },
+      "sandbox": "partial",
+      "gaps": []
     }
   ]
 }

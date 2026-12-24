@@ -4499,18 +4499,32 @@
       "kind": "block",
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c01",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "additional-block-control-marker",
+        "takeover-returns-every-block-marker",
+        "hand-size-space"
+      ],
+      "records": [
+        "block/freeside"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/freeside_test.go",
+            "contains": "TestFreesideBilingualRecordAndExtraMarkerCapture"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/freeside.test.ts",
+            "contains": "Freeside: bilingual record and extra marker on capture"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p08-c02",
@@ -4519,18 +4533,31 @@
       "kind": "block",
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c02",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-control-card-follows-control",
+        "defense-face-override"
+      ],
+      "records": [
+        "block/google-ex-machina"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/google_ex_machina_test.go",
+            "contains": "TestGoogleExMachinaBeginTurnSearch"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/google-ex-machina.test.ts",
+            "contains": "Google ex Machina: beginning-of-turn deck search"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p08-c03",
@@ -4539,18 +4566,31 @@
       "kind": "block",
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c03",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-control-card-follows-control",
+        "large-special-space"
+      ],
+      "records": [
+        "block/financial-sector"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/financial_sector_test.go",
+            "contains": "TestFinancialSectorCaptureTakesControlCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/financial-sector.test.ts",
+            "contains": "Financial Sector: capture takes the control card"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-control-cards-p01-c01",
@@ -4771,18 +4811,31 @@
       "kind": "control-card",
       "source": "sp-en-control-cards",
       "locator": "PDF page 1; asset sp-en-control-cards-p01-c07",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-control-card-follows-control",
+        "control-card-hand-size"
+      ],
+      "records": [
+        "control-card/financial-sector-control"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/financial_sector_test.go",
+            "contains": "TestFinancialSectorCaptureTakesControlCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/financial-sector.test.ts",
+            "contains": "Financial Sector: capture takes the control card"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-control-cards-p01-c08",
@@ -5132,18 +5185,33 @@
       "kind": "control-card",
       "source": "sp-en-control-cards",
       "locator": "PDF page 2; asset sp-en-control-cards-p02-c09",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "control-card-hand-size",
+        "beginning-action-deck-search",
+        "seeded-deck-shuffle",
+        "private-searched-card"
+      ],
+      "records": [
+        "control-card/google-ex-machina-control"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/google_ex_machina_test.go",
+            "contains": "TestGoogleExMachinaBeginTurnSearch"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/google-ex-machina.test.ts",
+            "contains": "Google ex Machina: beginning-of-turn deck search"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-markers-p01-sheet",
@@ -7297,18 +7365,34 @@
       "kind": "rule",
       "source": "sp-en-blocks-a4",
       "locator": "p.8 tile1; cross-check `sp-es-blocks-a4` p.8 tile1; bilingual rulebooks pp.12–14 (block effects, space types, connections), 22–23 (Icebreaker control) and 31 (hand size).",
-      "sourceStatus": "documented",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "additional-block-control-marker",
+        "takeover-returns-every-block-marker",
+        "hand-size-space",
+        "large-special-space",
+        "immediate-victory-effect-stop"
+      ],
+      "records": [
+        "block/freeside"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/freeside_test.go",
+            "contains": "TestFreesideBilingualRecordAndExtraMarkerCapture"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/freeside.test.ts",
+            "contains": "Freeside: bilingual record and extra marker on capture"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-028",
@@ -7317,18 +7401,34 @@
       "kind": "rule",
       "source": "sp-en-blocks-a4",
       "locator": "p.8 tile3; cross-check `sp-es-blocks-a4` p.8 tile3; `sp-en-control-cards` and `sp-es-control-cards` p.1 card 7; bilingual rulebooks pp.12–14 (block effects, control cards, space types, connections), 22–23 (Icebreaker control) and 31 (hand size).",
-      "sourceStatus": "documented",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-control-card-follows-control",
+        "control-card-hand-size",
+        "large-special-space",
+        "immediate-victory-effect-stop"
+      ],
+      "records": [
+        "block/financial-sector",
+        "control-card/financial-sector-control"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/financial_sector_test.go",
+            "contains": "TestFinancialSectorCaptureTakesControlCard"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/financial-sector.test.ts",
+            "contains": "Financial Sector: capture takes the control card"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-029",
@@ -7337,18 +7437,36 @@
       "kind": "rule",
       "source": "sp-en-blocks-a4",
       "locator": "p.8 tile2; cross-check `sp-es-blocks-a4` p.8 tile2; `sp-en-control-cards` and `sp-es-control-cards` p.2 card 9; bilingual rulebooks pp.12–14 (block effects, control cards, space types, connections), 21 (defense dice), 22–23 (Icebreaker control) and 31 (hand size).",
-      "sourceStatus": "documented",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-control-card-follows-control",
+        "control-card-hand-size",
+        "beginning-action-deck-search",
+        "seeded-deck-shuffle",
+        "private-searched-card",
+        "defense-face-override"
+      ],
+      "records": [
+        "block/google-ex-machina",
+        "control-card/google-ex-machina-control"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/google_ex_machina_test.go",
+            "contains": "TestGoogleExMachinaBeginTurnSearch"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/google-ex-machina.test.ts",
+            "contains": "Google ex Machina: beginning-of-turn deck search"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "rule/SR-PAWN-001",

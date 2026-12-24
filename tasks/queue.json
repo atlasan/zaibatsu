@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "3643754f1bfeb92b7ab10b2338b6f00030ce52559eb8dd89e5828c626cebf53f"
+      "sha256": "1ff29ea4545cd1460e26e41d053fefdddd2d3f4c4311058c42da178055b3780a"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "170a5fbdea9f9808e2bbe7410f0711edd3fde2f111e5416905b03c56d47d959e"
+      "sha256": "ba6e71e7b7efbbf9f789822b7ea01f53ae02e3a1d3d2cbe9c87dacd3707c06d4"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -131,10 +131,9 @@
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-rule": 54,
-      "import-record": 128,
+      "implement-rule": 51,
+      "import-record": 126,
       "interpretation-gate": 11,
-      "link-record": 3,
       "pack-file": 2,
       "review-component": 36,
       "verify-record": 33
@@ -142,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 153
+      "speedrunners": 145
     },
     "byStatus": {
-      "blocked": 136,
-      "open": 157
+      "blocked": 134,
+      "open": 151
     }
   },
   "items": [
@@ -4103,211 +4102,6 @@
         {
           "artifactId": "sp-en-rulebook",
           "locator": "pp. 4–5, “Bonus counters”."
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BOARD-027",
-      "type": "implement-rule",
-      "title": "Implement SR-BOARD-027: Freeside additional control marker",
-      "game": "speedrunners",
-      "priority": 30,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-board-027-freeside-additional-control-marker",
-        "coverage": "rule/SR-BOARD-027",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-BOARD-027"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "p.8 tile1"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "p.8 tile1; bilingual rulebooks pp.12–14 (block effects, space types, connections), 22–23 (Icebreaker control) and 31 (hand size)."
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BOARD-028",
-      "type": "implement-rule",
-      "title": "Implement SR-BOARD-028: Financial Sector control card",
-      "game": "speedrunners",
-      "priority": 30,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-board-028-financial-sector-control-card",
-        "coverage": "rule/SR-BOARD-028",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-BOARD-028"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "p.8 tile3"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "p.8 tile3"
-        },
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": ""
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "p.1 card 7; bilingual rulebooks pp.12–14 (block effects, control cards, space types, connections), 22–23 (Icebreaker control) and 31 (hand size)."
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BOARD-029",
-      "type": "implement-rule",
-      "title": "Implement SR-BOARD-029: Google ex Machina control card and deck search",
-      "game": "speedrunners",
-      "priority": 30,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-board-029-google-ex-machina-control-card-and-deck-search",
-        "coverage": "rule/SR-BOARD-029",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-BOARD-029"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "p.8 tile2"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "p.8 tile2"
-        },
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": ""
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "p.2 card 9; bilingual rulebooks pp.12–14 (block effects, control cards, space types, connections), 21 (defense dice), 22–23 (Icebreaker control) and 31 (hand size)."
         }
       ],
       "tasks": [],
@@ -11294,50 +11088,6 @@
       "guide": "DOCS/work-queue.md#import-record"
     },
     {
-      "id": "import-record:sp-en-control-cards-p01-c07",
-      "type": "import-record",
-      "title": "Import control-card record Financial Sector (sp-en-control-cards-p01-c07)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p01-c07",
-        "coverage": "asset/sp-en-control-cards-p01-c07"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 1; asset sp-en-control-cards-p01-c07"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p01-c07",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
       "id": "import-record:sp-en-control-cards-p02-c01",
       "type": "import-record",
       "title": "Import control-card record Cracker (sp-en-control-cards-p02-c01)",
@@ -11424,149 +11174,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-control-cards-p02-c09",
-      "type": "import-record",
-      "title": "Import control-card record Google ex Machina (sp-en-control-cards-p02-c09)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p02-c09",
-        "coverage": "asset/sp-en-control-cards-p02-c09"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 2; asset sp-en-control-cards-p02-c09"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p02-c09",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "link-record:sp-en-blocks-a4-p08-c01",
-      "type": "link-record",
-      "title": "Link block/freeside to Freeside (sp-en-blocks-a4-p08-c01) in its implementation claim",
-      "game": "speedrunners",
-      "priority": 55,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p08-c01",
-        "coverage": "asset/sp-en-blocks-a4-p08-c01",
-        "record": "block/freeside"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c01"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/knowledge/implementation.json",
-      "acceptance": [
-        "bun tools/rules-coverage.ts --check",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#link-record"
-    },
-    {
-      "id": "link-record:sp-en-blocks-a4-p08-c02",
-      "type": "link-record",
-      "title": "Link block/google-ex-machina to Google ex Machina (sp-en-blocks-a4-p08-c02) in its implementation claim",
-      "game": "speedrunners",
-      "priority": 55,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p08-c02",
-        "coverage": "asset/sp-en-blocks-a4-p08-c02",
-        "record": "block/google-ex-machina"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c02"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/knowledge/implementation.json",
-      "acceptance": [
-        "bun tools/rules-coverage.ts --check",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#link-record"
-    },
-    {
-      "id": "link-record:sp-en-blocks-a4-p08-c03",
-      "type": "link-record",
-      "title": "Link block/financial-sector to Financial Sector (sp-en-blocks-a4-p08-c03) in its implementation claim",
-      "game": "speedrunners",
-      "priority": 55,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p08-c03",
-        "coverage": "asset/sp-en-blocks-a4-p08-c03",
-        "record": "block/financial-sector"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c03"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/knowledge/implementation.json",
-      "acceptance": [
-        "bun tools/rules-coverage.ts --check",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#link-record"
     },
     {
       "id": "verify-record:action-card/add-on-accelerator",
