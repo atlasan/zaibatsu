@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "ed8aad1c1454d70c3b735254a8414b52d244c3e3818be2ebf83c695c62aa4b2d"
+      "sha256": "2a1c968395f7ea3f35d38fe99fb03abcf0a0fe4f7f9a223c2408b9ee2a12fbd2"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "0c3cab0f9f43ef757dc8ab2589a9edfce5aa8cd78823c1a2ecf16443253e1a35"
+      "sha256": "8bea84ebf7183a67f9b749ecd26d80214eb8686927140234f99d8a872db55a3e"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "27d2ee530a789898ab0e54c3de3ff1ce9d768641c06663e8c6e166ebc5c5d30e"
+      "sha256": "2e5a2e8359cf4eb398ec41a802be7a2d32e46e7e2e5d26856a546ca10148f275"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,23 +116,23 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "fb1616ecece9ff944270a8de5f8e4941275761824efcd71aca6874efaf2f816a"
+      "sha256": "79ccc539dd5a2dc2dc44b2744bf564cce085d150af424149c7e03199425ad87d"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "d865eccc1b777fb4659d80a0f964c66571c6e9d54a77f8c8d7e6edd09f16a0d6"
+      "sha256": "ed201bc4856b91071f6e9b949526fe7e11d36c5b3b75cca9299cdb53e9f9f360"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "26b7ba8c4a6ecf9482a5c8da4572c3308dd65a59bc206d894526d8c7bb8506ba"
+      "sha256": "9253271fe9dc7a6cd8b2910d60fb03883542d5a0e885ea481eb7dddc483be47e"
     }
   ],
   "counts": {
     "byType": {
-      "close-gap": 19,
+      "close-gap": 20,
       "implement-mode": 8,
-      "implement-rule": 52,
-      "import-record": 108,
+      "implement-rule": 53,
+      "import-record": 107,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 129
+      "speedrunners": 130
     },
     "byStatus": {
-      "blocked": 136,
-      "open": 133
+      "blocked": 138,
+      "open": 132
     }
   },
   "items": [
@@ -1557,6 +1557,79 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
+      "id": "implement-rule:SR-CARD-024",
+      "type": "implement-rule",
+      "title": "Implement SR-CARD-024: Rods from God chosen-block attack",
+      "game": "speedrunners",
+      "priority": 20,
+      "status": "blocked",
+      "refs": {
+        "anchor": "sr-card-024-rods-from-god-chosen-block-attack",
+        "coverage": "rule/SR-CARD-024",
+        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "rule": "SR-CARD-024"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 5, cell 8 (Rods from God)"
+        },
+        {
+          "artifactId": "sp-es-action-cards",
+          "locator": "page 5, cell 8 (Rods from God)"
+        },
+        {
+          "artifactId": "sp-en-rulebook",
+          "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"
+        },
+        {
+          "artifactId": "sp-es-rulebook",
+          "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"
+        }
+      ],
+      "tasks": [],
+      "blockedBy": [
+        "gate:PREVENTION-SIMULTANEOUS"
+      ],
+      "touches": [
+        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+        "impl/go/internal/engine",
+        "impl/go/internal/domain",
+        "impl/go/internal/data",
+        "impl/ts/src/engine",
+        "impl/ts/src/domain",
+        "impl/ts/src/data",
+        "impl/ts/test",
+        "golden",
+        "spec/data/speedrunners",
+        "spec/schema",
+        "spec/provenance/speedrunners.json",
+        "spec/validation/manifest.json",
+        "DOCS/domain-model.md",
+        "DOCS/rules/speedrunners",
+        "spec/knowledge/implementation.json",
+        "spec/knowledge/coverage.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "DOCS/parity.md",
+        "DOCS/rulebook-compatibility-matrix.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "engine",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun tools/rules-coverage.ts --check",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck)",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-rule"
+    },
+    {
       "id": "implement-rule:SR-MOVE-005",
       "type": "implement-rule",
       "title": "Implement SR-MOVE-005: Physical ability-marker identity and unresolved discard lifetime",
@@ -2670,6 +2743,71 @@
       ],
       "blockedBy": [
         "gate:T-RULES-014"
+      ],
+      "touches": [
+        "spec/data/speedrunners/action-cards.json",
+        "impl/go/internal/engine",
+        "impl/go/internal/domain",
+        "impl/go/internal/data",
+        "impl/ts/src/engine",
+        "impl/ts/src/domain",
+        "impl/ts/src/data",
+        "impl/ts/test",
+        "golden",
+        "spec/data/speedrunners",
+        "spec/schema",
+        "spec/provenance/speedrunners.json",
+        "spec/validation/manifest.json",
+        "DOCS/domain-model.md",
+        "DOCS/rules/speedrunners",
+        "spec/knowledge/implementation.json",
+        "spec/knowledge/coverage.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "DOCS/parity.md",
+        "DOCS/rulebook-compatibility-matrix.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "engine",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun tools/rules-coverage.ts --check",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck)",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#close-gap"
+    },
+    {
+      "id": "close-gap:sp-en-action-cards-p05-c08",
+      "type": "close-gap",
+      "title": "Close runtime gaps for Rods from God (sp-en-action-cards-p05-c08)",
+      "game": "speedrunners",
+      "priority": 25,
+      "status": "blocked",
+      "refs": {
+        "artifact": "sp-en-action-cards",
+        "asset": "sp-en-action-cards-p05-c08",
+        "coverage": "asset/sp-en-action-cards-p05-c08",
+        "record": "action-card/rods-from-god"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-action-cards",
+          "locator": "page 5, cell 8 (Rods from God)"
+        },
+        {
+          "artifactId": "sp-es-action-cards",
+          "locator": "page 5, cell 8 (Rods from God)"
+        }
+      ],
+      "tasks": [],
+      "blockedBy": [
+        "gate:PREVENTION-SIMULTANEOUS"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -10252,49 +10390,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 5; asset sp-en-action-cards-p05-c07"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c08",
-      "type": "import-record",
-      "title": "Import action-card record Rods from God (sp-en-action-cards-p05-c08)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c08",
-        "coverage": "asset/sp-en-action-cards-p05-c08"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c08"
         }
       ],
       "tasks": [],

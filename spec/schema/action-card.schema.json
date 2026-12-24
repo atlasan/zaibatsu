@@ -393,7 +393,8 @@
                     "enum": [
                       "sacrifice-and-draw",
                       "discard-cards",
-                      "attack-cybernet"
+                      "attack-cybernet",
+                      "attack-chosen-block"
                     ]
                   },
                   "amount": {

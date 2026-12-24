@@ -676,6 +676,15 @@
       ],
       "note": "One physical Tsar Bomba Explosive Add-on; English and Spanish page-5 cell 9 print the same text, three skulls and three-counter cost (SR-CARD-023)."
     },
+    "action-card/rods-from-god": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38"}
+      ],
+      "note": "One physical Rods from God Explosive Add-on; English and Spanish page-5 cell 8 print the same text, one skull and two-counter cost (SR-CARD-024)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

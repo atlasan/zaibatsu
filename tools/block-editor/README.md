@@ -304,7 +304,7 @@ Typed Turn effects now also author sacrifice-and-draw and selected-discard amoun
 
 Turn effects also offer the two Hazard kinds of SR-CARD-022: **Discard this attachment, then every player discards their hand** (`discard-all-hands`, Financial Crisis) and **Every pawn discards all attached cards** (`discard-all-attachments`, Zero-Day Attack). Both are beginning-of-turn only and need no amount.
 
-A third beginning-of-turn kind, **Discard this attachment, then attack every pawn in the Cybernet** (`attack-cybernet`, Tsar Bomba, SR-CARD-023), takes a **Skulls** amount.
+A third beginning-of-turn kind, **Discard this attachment, then attack every pawn in the Cybernet** (`attack-cybernet`, Tsar Bomba, SR-CARD-023), takes a **Skulls** amount. So does **Discard this attachment, then attack every pawn in one chosen block** (`attack-chosen-block`, Rods from God, SR-CARD-024), whose block the controller picks in the Test Lab from the offered responses.
 
 
 Test Lab's **Dummy elimination prevention** fixture gives Ada a synthetic Delete grant and Bea a synthetic unshielded defense profile, with canonical Dummy attached to Bea's starter. Roll and assign Delete, then Bea can **Discard Dummy to prevent elimination** or **Allow elimination** during Ada's turn. Buttons come from engine-owned responses; ordinary phase controls stay disabled. Save/replay/undo preserves that pending defender window. **Match history → Piece and control-card zones** shows reserve, retained Reboot, excluded starters and card locations for source-mode fixtures.

@@ -332,3 +332,7 @@ Delivery note (Speedrunners): SR-CARD-022 imports Financial Crisis and Zero-Day 
 ## Tsar Bomba Cybernet-wide attack (T-RULES-060)
 
 Delivery note (Speedrunners): SR-CARD-023 imports Tsar Bomba (action cards p5 cell 9) and implements its beginning-of-turn three-skull area attack on the whole Cybernet in both mirrors. The combination with an elimination-prevention attachment stays refused under PREVENTION-SIMULTANEOUS.
+
+## Rods from God chosen-block attack (T-RULES-061)
+
+Delivery note (Speedrunners): SR-CARD-024 imports Rods from God (action cards p5 cell 8) and implements its beginning-of-turn chosen-block one-skull area attack in both mirrors; recorded partial for the PREVENTION-SIMULTANEOUS refusal.

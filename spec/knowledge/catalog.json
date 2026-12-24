@@ -1729,6 +1729,53 @@
       }
     },
     {
+      "entryId": "action-card/rods-from-god",
+      "kind": "action-card",
+      "localId": "rods-from-god",
+      "title": "Rods from God",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Explosive add-on: at the beginning of your turn discard this card, then one one-skull attack roll applies to every pawn in any one block you choose; costs two bonus counters.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p05-c08"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/rootkit",
       "kind": "action-card",
       "localId": "rootkit",

@@ -1236,3 +1236,7 @@ Both mirrors register ops `discard-all-hands` (`op_discard_all_hands.go` / `op-d
 ## Tsar Bomba Cybernet-wide attack (T-RULES-060)
 
 Both mirrors register op `attack-cybernet` (`op_attack_cybernet.go` / `op-attack-cybernet.ts`) on the attach-phase surface, begin-turn only. It discards the source, draws one `AttackRoll` / `attackRoll` of `amount` skulls, emits `roll` (player, card, roll), checks every known pawn with `DefenseProfile` / `defenseProfile` and `Defeats` / `defeats`, refuses when a defeated pawn has a prevention card, then eliminates the defeated pawns in board order. `op_attack_cybernet_test.go` and `op-attack-cybernet.test.ts` share vectors, the behaviour and refusal tests and `golden/op-attack-cybernet.json`.
+
+## Rods from God chosen-block attack (T-RULES-061)
+
+Both mirrors register op `attack-chosen-block` (`op_attack_chosen_block.go` / `op-attack-chosen-block.ts`) with choice `attack-block`: `attackBlockResponses` lists one `attack` per placed block in board order with its `coord`, and `resolveAttackBlock` rejects other options, a missing or empty coordinate, a space or cards, then discards the source and calls `phaseAreaAttack` (shared with `attack-cybernet`). `op_attack_chosen_block_test.go` and `op-attack-chosen-block.test.ts` share vectors, the offer/rejection/attack test and `golden/op-attack-chosen-block.json`.

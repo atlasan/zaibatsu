@@ -314,7 +314,7 @@ test("ops catalog: spec/data effects on Phase-5 surfaces are bound and match the
 test("ops catalog: surface kinds are read from the bindings (editor kind lists)", () => {
   const catalog = JSON.parse(catalogText) as Catalog;
   expect(surfaceKinds(catalog, "space-modifier")).toEqual(["attack", "defense", "hand-size", "ice"]);
-  expect(surfaceKinds(catalog, "attach-phase")).toEqual(["attack-cybernet", "discard-all-attachments", "discard-all-hands", "discard-and-relocate", "discard-cards", "discard-hand", "discard-or-sacrifice", "discard-self", "sacrifice-and-draw"]);
+  expect(surfaceKinds(catalog, "attach-phase")).toEqual(["attack-chosen-block", "attack-cybernet", "discard-all-attachments", "discard-all-hands", "discard-and-relocate", "discard-cards", "discard-hand", "discard-or-sacrifice", "discard-self", "sacrifice-and-draw"]);
   expect(surfaceKinds(catalog, "block")).toContain("controller-core");
   expect(surfaceKinds(catalog, "nowhere")).toEqual([]);
 });

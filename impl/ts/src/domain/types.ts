@@ -491,7 +491,7 @@ export interface GameState {
 
 export interface PhaseEffect {
   trigger: "begin-turn" | "end-action";
-  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "discard-all-hands" | "discard-all-attachments" | "attack-cybernet" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck";
+  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "discard-all-hands" | "discard-all-attachments" | "attack-cybernet" | "attack-chosen-block" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck";
   amount?: number;
   threatMode?: "normal-movement" | "placement";
 }
@@ -528,7 +528,7 @@ export interface PendingChoice {
   spaceId?:string;
   id: string;
   playerId: string;
-  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck";
+  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck" | "attack-block";
   movement?: {roll:number[];budget:number;origin:{coord:import("./hex.ts").Coord;spaceId:string};movementIndex:number;movementKey:string;stealth:boolean};
   blockId?: string;
   reference?: import("./hex.ts").Coord;

@@ -260,6 +260,81 @@
       "provisional": true
     },
     {
+      "id": "attack-chosen-block",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The controller chooses one placed block; discard the phase source, then roll `amount` skulls once and apply that roll to every pawn on the chosen block (Rods from God, beginning of the turn).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "amount"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "attack-block",
+      "events": [
+        "card-discarded",
+        "roll",
+        "elimination"
+      ],
+      "callerEvents": [],
+      "rng": true,
+      "rules": [
+        "SR-CARD-024"
+      ],
+      "data": [
+        "rods-from-god"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_attack_chosen_block.go",
+        "ts": "impl/ts/src/engine/op-attack-chosen-block.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_attack_chosen_block_test.go",
+            "contains": "TestOpAttackChosenBlockCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_attack_chosen_block_test.go",
+            "contains": "TestOpAttackChosenBlockRodsFromGodOffersAndAttacks"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-attack-chosen-block.test.ts",
+            "contains": "op attack-chosen-block: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-attack-chosen-block.test.ts",
+            "contains": "op attack-chosen-block: Rods from God offers every placed block"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-attack-chosen-block.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "attack-cybernet",
       "class": "primitive",
       "status": "implemented",
@@ -3870,6 +3945,15 @@
     }
   ],
   "bindings": [
+    {
+      "surface": "attach-phase",
+      "kind": "attack-chosen-block",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "attack-chosen-block"
+    },
     {
       "surface": "attach-phase",
       "kind": "attack-cybernet",

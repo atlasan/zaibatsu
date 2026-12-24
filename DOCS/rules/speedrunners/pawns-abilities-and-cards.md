@@ -355,6 +355,19 @@ Page 23 makes this an area attack: the activating player makes one attack roll, 
 
 Tests in both mirrors cover the printed record, a seeded resolution with roll, eliminations, refunds and the resumed action phase, the refusal with a prevention attachment, and shared golden evidence.
 
+## SR-CARD-024 — Rods from God chosen-block attack
+
+- **Source:** `sp-en-action-cards` — page 5, cell 8; cross-check `sp-es-action-cards`, page 5, cell 8. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** partial.
+- **Rule:** Rods from God is a one-copy Explosive Add-on attached to a controlled pawn for two bonus counters. Its action strip gives three movement steps or Delete activation. At the beginning of its controller's turn, discard it, then attack each pawn in any one block with one skull.
+
+The attach-phase kind `attack-chosen-block` (with `amount` 1) binds to op `attack-chosen-block`. It opens an `attack-block` choice for the controller with one `attack` response per placed block, Central Core included, in board order. The choice is mandatory. The answer discards the source, refunding its counters, then makes the same p.23 area attack as SR-CARD-023, limited to the pawns on the chosen block. An empty block is a legal choice: the roll is still made.
+
+**Provisional gap:** as with Tsar Bomba, a defeated pawn with an elimination-prevention attachment makes the answer fail without changing state (PREVENTION-SIMULTANEOUS).
+
+Tests in both mirrors cover the printed record, the offered responses, rejection of malformed and stale answers, a seeded attack with eliminations and the resumed action phase, and shared golden evidence.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

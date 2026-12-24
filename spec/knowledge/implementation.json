@@ -5850,6 +5850,40 @@
       },
       "sandbox": "partial",
       "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+    },
+    {
+      "id": "rule/SR-CARD-024",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 23, 32–33, 36–38 (beginning phase, area attacks, attachments, Add-ons, symbols)"}
+      ],
+      "records": ["action-card/rods-from-god"],
+      "mechanics": ["beginning-chosen-block-area-attack", "single-roll-area-attack", "attachment-phase-effect", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_attack_chosen_block_test.go", "contains": "TestOpAttackChosenBlockRodsFromGodOffersAndAttacks"}],
+        "ts": [{"path": "impl/ts/test/op-attack-chosen-block.test.ts", "contains": "op attack-chosen-block: Rods from God offers every placed block"}]
+      },
+      "sandbox": "partial",
+      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c08",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 8 (Rods from God)"}
+      ],
+      "records": ["action-card/rods-from-god"],
+      "mechanics": ["beginning-chosen-block-area-attack", "single-roll-area-attack", "attachment-phase-effect", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_attack_chosen_block_test.go", "contains": "TestOpAttackChosenBlockRodsFromGodOffersAndAttacks"}],
+        "ts": [{"path": "impl/ts/test/op-attack-chosen-block.test.ts", "contains": "op attack-chosen-block: Rods from God offers every placed block"}]
+      },
+      "sandbox": "partial",
+      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
     }
   ]
 }

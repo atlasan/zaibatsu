@@ -1394,6 +1394,35 @@
         "sp-en-action-cards-p05-c09"
       ],
       "summary": "Explosive add-on: at the beginning of your turn discard this card, then one three-skull attack roll applies to every pawn in the Cybernet; costs three bonus counters."
+    },
+    {
+      "id": "rods-from-god",
+      "name": "Rods from God",
+      "type": "add-on",
+      "class": [
+        "explosive"
+      ],
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 2,
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "attack-chosen-block",
+            "amount": 1
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c08"
+      ],
+      "summary": "Explosive add-on: at the beginning of your turn discard this card, then one one-skull attack roll applies to every pawn in any one block you choose; costs two bonus counters."
     }
   ]
 }
