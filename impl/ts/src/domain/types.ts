@@ -512,6 +512,8 @@ export interface PendingEffect extends PhaseEffect {
   playerId: string;
   pawnId: string;
   cardId: string;
+  /** The effect the active player picked to resolve next (ADR-0029). */
+  chosen?: true;
 }
 export interface PendingElimination {
   id: string;
@@ -536,7 +538,7 @@ export interface PendingChoice {
   spaceId?:string;
   id: string;
   playerId: string;
-  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck" | "attack-block";
+  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck" | "attack-block" | "phase-order";
   movement?: {roll:number[];budget:number;origin:{coord:import("./hex.ts").Coord;spaceId:string};movementIndex:number;movementKey:string;stealth:boolean};
   blockId?: string;
   reference?: import("./hex.ts").Coord;

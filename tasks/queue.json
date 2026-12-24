@@ -36,7 +36,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/turns-and-actions.md",
-      "sha256": "6cba26e20c52f9459e4a7c94a86251dce42ff5da6e0d84fb553194274327d09a"
+      "sha256": "0d69e9df285b6382b0f4a040552d2c23dc9c867210aafc255b7bdc71adb9e5bd"
     },
     {
       "path": "spec/data/neon-heist/pack.json",
@@ -133,7 +133,7 @@
       "implement-mode": 8,
       "implement-rule": 55,
       "import-record": 101,
-      "interpretation-gate": 11,
+      "interpretation-gate": 10,
       "pack-file": 2,
       "review-component": 36,
       "verify-record": 35
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 130
+      "speedrunners": 129
     },
     "byStatus": {
-      "blocked": 141,
-      "open": 129
+      "blocked": 133,
+      "open": 136
     }
   },
   "items": [
@@ -212,45 +212,6 @@
       ],
       "tasks": [
         "T-RULES-008"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/turns-and-actions.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/turns-and-actions.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
-    {
-      "id": "gate:PHASE-EFFECT-ORDER",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation PHASE-EFFECT-ORDER (SR-TURN-006)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-turn-006-typed-phase-obligations-and-player-decisions",
-        "code": "PHASE-EFFECT-ORDER",
-        "module": "DOCS/rules/speedrunners/turns-and-actions.md",
-        "rule": "SR-TURN-006"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.8, “Beginning of turn” and phase order"
-        },
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 2, cards 2 and 5, and page 3, card 4."
-        }
-      ],
-      "tasks": [
-        "T-RULES-003",
-        "T-RULES-005"
       ],
       "blockedBy": [],
       "touches": [
@@ -2131,7 +2092,7 @@
       "title": "Implement SR-TURN-006: Typed phase obligations and player decisions",
       "game": "speedrunners",
       "priority": 20,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "anchor": "sr-turn-006-typed-phase-obligations-and-player-decisions",
         "coverage": "rule/SR-TURN-006",
@@ -2149,9 +2110,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "DOCS/rules/speedrunners/turns-and-actions.md",
         "impl/go/internal/engine",
@@ -2220,8 +2179,7 @@
       ],
       "blockedBy": [
         "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION",
-        "gate:PHASE-EFFECT-ORDER"
+        "gate:JETPACK-THREAT-ACTIVATION"
       ],
       "touches": [
         "DOCS/rules/speedrunners/turns-and-actions.md",
@@ -2397,7 +2355,7 @@
       "title": "Close runtime gaps for Toxin (sp-en-action-cards-p02-c02)",
       "game": "speedrunners",
       "priority": 25,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "artifact": "sp-en-action-cards",
         "asset": "sp-en-action-cards-p02-c02",
@@ -2415,9 +2373,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "impl/go/internal/engine",
@@ -2462,7 +2418,7 @@
       "title": "Close runtime gaps for Rootkit (sp-en-action-cards-p02-c05)",
       "game": "speedrunners",
       "priority": 25,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "artifact": "sp-en-action-cards",
         "asset": "sp-en-action-cards-p02-c05",
@@ -2480,9 +2436,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "impl/go/internal/engine",
@@ -2599,7 +2553,7 @@
       "title": "Close runtime gaps for Electric Sheep (sp-en-action-cards-p03-c02)",
       "game": "speedrunners",
       "priority": 25,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "artifact": "sp-en-action-cards",
         "asset": "sp-en-action-cards-p03-c02",
@@ -2617,9 +2571,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "impl/go/internal/engine",
@@ -2683,8 +2635,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "gate:JETPACK-THREAT-ACTIVATION",
-        "gate:PHASE-EFFECT-ORDER"
+        "gate:JETPACK-THREAT-ACTIVATION"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -2730,7 +2681,7 @@
       "title": "Close runtime gaps for Selective Disclosure (sp-en-action-cards-p03-c04)",
       "game": "speedrunners",
       "priority": 25,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "artifact": "sp-en-action-cards",
         "asset": "sp-en-action-cards-p03-c04",
@@ -2748,9 +2699,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "impl/go/internal/engine",
@@ -2814,8 +2763,7 @@
       ],
       "tasks": [],
       "blockedBy": [
-        "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:PHASE-EFFECT-ORDER"
+        "gate:FORCED-DISCARD-SHORTFALL"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -10920,8 +10868,7 @@
       ],
       "blockedBy": [
         "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION",
-        "gate:PHASE-EFFECT-ORDER"
+        "gate:JETPACK-THREAT-ACTIVATION"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -11021,8 +10968,7 @@
       ],
       "blockedBy": [
         "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION",
-        "gate:PHASE-EFFECT-ORDER"
+        "gate:JETPACK-THREAT-ACTIVATION"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -11081,8 +11027,7 @@
       ],
       "blockedBy": [
         "gate:FORCED-DISCARD-SHORTFALL",
-        "gate:JETPACK-THREAT-ACTIVATION",
-        "gate:PHASE-EFFECT-ORDER"
+        "gate:JETPACK-THREAT-ACTIVATION"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -11265,7 +11210,7 @@
       "title": "Verify provisional action-card Rootkit against its sources",
       "game": "speedrunners",
       "priority": 60,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "asset": "sp-en-action-cards-p02-c05",
         "coverage": "asset/sp-en-action-cards-p02-c05",
@@ -11282,9 +11227,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "spec/provenance/speedrunners.json",
@@ -11311,7 +11254,7 @@
       "title": "Verify provisional action-card Selective Disclosure against its sources",
       "game": "speedrunners",
       "priority": 60,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "asset": "sp-en-action-cards-p03-c04",
         "coverage": "asset/sp-en-action-cards-p03-c04",
@@ -11336,9 +11279,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "spec/provenance/speedrunners.json",
@@ -11467,7 +11408,7 @@
       "title": "Verify provisional action-card Toxin against its sources",
       "game": "speedrunners",
       "priority": 60,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "asset": "sp-en-action-cards-p02-c02",
         "coverage": "asset/sp-en-action-cards-p02-c02",
@@ -11484,9 +11425,7 @@
         }
       ],
       "tasks": [],
-      "blockedBy": [
-        "gate:PHASE-EFFECT-ORDER"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "spec/provenance/speedrunners.json",

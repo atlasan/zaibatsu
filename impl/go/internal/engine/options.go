@@ -71,6 +71,9 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		}
 		return out
 	}
+	if s.PendingChoice != nil && s.PendingChoice.Kind == PhaseOrderChoiceKind {
+		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: PhaseOrderResponses(s)}}
+	}
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "block-detach" {
 		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: BlockDetachResponses(s, gd)}}
 	}

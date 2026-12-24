@@ -62,3 +62,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0026](0026-physical-bonus-counters-on-blocks.md) | accepted | Physical block counters, ordered transfer and explicit reserve-shortage gate |
 | [0027](0027-effect-op-registry.md) | accepted | Effect ops dispatch through one-op-per-file registries checked against the shared spec/engine/ops.json catalog |
 | [0028](0028-content-packs.md) | accepted | Content ships as packs: the dependsOn closure decides availability, the selected mode's expansions decide play |
+| [0029](0029-player-ordered-phase-effects.md) | accepted | The active player picks, one at a time, which of several due phase effects resolves next |

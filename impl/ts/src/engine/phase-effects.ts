@@ -59,9 +59,15 @@ function finish(s: GameState): void {
 function drain(s: GameState, gd: GameData, events: EngineEvent[]): void {
   if (s.pendingChoice || s.pendingAttack || s.pendingThreats) return;
   while (s.pendingEffects?.length) {
+    // Effects whose source left play are dropped; two or more due effects ask the active player which resolves
+    // next (ADR-0029).
+    s.pendingEffects=s.pendingEffects.filter(e=>phaseSourceAvailable(s,gd,e));
+    if (!s.pendingEffects.length) break;
+    if (s.pendingEffects.length>1 && !s.pendingEffects[0]!.chosen) {
+      s.pendingChoice={id:`${s.turn}:${s.pendingPhase}:order:${s.pendingEffects.length}`,playerId:currentPlayer(s).id,kind:PHASE_ORDER_CHOICE_KIND,effectId:"",pawnId:"",cardId:""};
+      return;
+    }
     const effect=s.pendingEffects[0]!;
-    const pawn=s.cybernet.pawnById(effect.pawnId);
-    if (effect.source==="pawn" ? !pawnPhaseSourceAvailable(s,gd,effect) : effect.source==="control-card" ? !controlCardPhaseSourceAvailable(s,gd,effect) : !pawn || pawn.ownerId!==effect.playerId || !pawn.attachments?.some(att=>att.cardId===effect.cardId)) {s.pendingEffects.shift();continue;}
     // Surface hooks: every attach-phase (T-DATA-017) and pawn-phase (T-DATA-018) kind resolves through its bound op.
     const op=boundOp(phaseOpSurface(effect),effect.kind);
     if (!op) throw new Error(`unsupported phase effect "${effect.kind}"`);
@@ -104,7 +110,6 @@ export function startPhaseEffects(s: GameState, gd: GameData, phase: "beginning"
       effects.push({...effect,id:`${s.turn}:${phase}:${pawn.pawnId}:${index}:${effectIndex}`,playerId:pawn.ownerId,pawnId:pawn.pawnId,cardId:att.cardId});
     }
   }
-  if (effects.length>1) throw new Error("multiple phase-effect ordering is unresolved; this combination remains provisional");
   s.pendingPhase=phase;s.pendingEffects=effects;
   drain(s, gd, events);
 }
@@ -184,4 +189,33 @@ export function resolvePhaseChoice(s: GameState, gd: GameData, choiceId: string|
 export function skipsBeginningPhase(s: GameState, gd: GameData): boolean {
   const current = currentPlayer(s).id;
   return s.cybernet.pawns.some((pawn) => pawn.ownerId === current && (pawn.attachments ?? []).some((att) => gd.cards.find((card) => card.id === att.cardId)?.attach?.skipsBeginningPhase === true));
+}
+
+/** The active player's choice of the next due phase effect (ADR-0029). */
+export const PHASE_ORDER_CHOICE_KIND = "phase-order";
+
+function phaseSourceAvailable(s: GameState, gd: GameData, effect: PendingEffect): boolean {
+  if (effect.source==="pawn") return pawnPhaseSourceAvailable(s,gd,effect);
+  if (effect.source==="control-card") return controlCardPhaseSourceAvailable(s,gd,effect);
+  const pawn=s.cybernet.pawnById(effect.pawnId);
+  return !!pawn && pawn.ownerId===effect.playerId && !!pawn.attachments?.some(att=>att.cardId===effect.cardId);
+}
+
+/** One response per due effect, in queue order (ADR-0029). */
+export function phaseOrderResponses(s: GameState): Action[] {
+  const choice=s.pendingChoice;
+  if (choice?.kind!==PHASE_ORDER_CHOICE_KIND) return [];
+  return (s.pendingEffects??[]).map(e=>({type:"resolve-choice",playerId:choice.playerId,choiceId:choice.id,optionId:e.id}) as Action);
+}
+
+/** Moves the chosen due effect to the front, marks it chosen and resumes the phase (ADR-0029). */
+export function resolvePhaseOrder(s: GameState, gd: GameData, a: Action, events: EngineEvent[]): void {
+  const choice=s.pendingChoice;
+  if (choice?.kind!==PHASE_ORDER_CHOICE_KIND || choice.id!==a.choiceId) throw new Error("unknown or stale phase-order choice");
+  if (a.cardIds?.length || a.coord || a.spaceId || a.targetId) throw new Error("a phase-order answer names only the next effect");
+  const effects=s.pendingEffects??[],at=effects.findIndex(e=>e.id===a.optionId);
+  if (at<0) throw new Error(`effect "${a.optionId}" is not due`);
+  s.pendingEffects=[{...effects[at]!,chosen:true as const},...effects.filter((_,i)=>i!==at)];
+  s.pendingChoice=undefined;
+  drain(s,gd,events);
 }

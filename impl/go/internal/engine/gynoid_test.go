@@ -325,12 +325,12 @@ func TestGynoidEliminationMarkerCleanupAndExplicitSimultaneousGap(t *testing.T) 
 	copyleftGrant(t, combined.s, "p1", 2)
 	antroAccept(t, combined, Action{Type: ActAttachPawn, CardID: "electric-sheep", TargetID: combined.actor, SlotRef: "pawn:add-on"})
 	combined.s.Phase = domain.PhaseBeginning
-	before := Snapshot(combined.s)
 	rng := *combined.s.RNG
 	r := AdvancePhase(combined.s, combined.gd)
 	after := *combined.s.RNG
-	if r.Accepted || !strings.Contains(r.Error, "ordering") || Snapshot(combined.s) != before || rng.Intn(100000) != after.Intn(100000) {
-		t.Fatal("unresolved order silently accepted", r)
+	// The native theft and Electric Sheep are due together: the active player orders them (ADR-0029).
+	if !r.Accepted || combined.s.PendingChoice == nil || combined.s.PendingChoice.Kind != PhaseOrderChoiceKind || len(combined.s.PendingEffects) != 2 || rng.Intn(100000) != after.Intn(100000) {
+		t.Fatal("simultaneous effects were not offered for ordering", r)
 	}
 }
 func TestPinkArrowUnlimitedHomeAndNoInventedGynoidSearch(t *testing.T) {

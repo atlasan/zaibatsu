@@ -627,6 +627,8 @@ type PendingEffect struct {
 	Scope    string `json:"scope,omitempty"`
 	Target   string `json:"target,omitempty"`
 	Optional bool   `json:"optional,omitempty"`
+	// Chosen marks the effect the active player picked to resolve next (ADR-0029).
+	Chosen bool `json:"chosen,omitempty"`
 }
 type EliminationPrevention struct {
 	Kind string `json:"kind"`

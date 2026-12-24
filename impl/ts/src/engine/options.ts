@@ -20,6 +20,7 @@ import { availableAttachmentSlots } from "./attachment-slots.ts";
 import { targetIceNullified } from "./attach.ts";
 import { attachedFreeIcebreaker, icebreaksAdjacent } from "./icebreaker.ts";
 import { sacrificeAttackCard } from "./sacrifice-attack.ts";
+import { PHASE_ORDER_CHOICE_KIND, phaseOrderResponses } from "./phase-effects.ts";
 
 export interface AvailableAction {
   action: Action;
@@ -39,6 +40,7 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
   if(viewerId && !s.pendingBlockSacrifices && !s.pendingBlockDiscards && viewerId!==(s.pendingChoice?.playerId??s.pendingAttack?.playerId??s.players[s.currentPlayer]?.id)) return [];
   if(s.pendingBlockSacrifices) {const id=viewerId??s.pendingChoice?.playerId,d=s.pendingBlockSacrifices.decisions.find(d=>d.playerId===id && !d.submitted);if(!d)return [];const o=blockSacrificeOptions(s,gd,d.id);return [{action:{type:"resolve-choice",playerId:d.playerId,choiceId:d.id,optionId:"sacrifice"},...(o.responses.length?{responses:o.responses}:{}),...(o.unresolvedTargets.length?{unresolvedTargets:o.unresolvedTargets}:{})}];}
   if(s.pendingBlockDiscards) {const id=viewerId??s.pendingChoice?.playerId,d=s.pendingBlockDiscards.decisions.find(d=>d.playerId===id && !d.submitted);return d?[{action:{type:"resolve-choice",playerId:d.playerId,choiceId:d.id,optionId:"discard"}}]:[];}
+  if(s.pendingChoice?.kind===PHASE_ORDER_CHOICE_KIND)return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:phaseOrderResponses(s)}];
   if(s.pendingChoice?.kind==="block-detach")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:blockDetachResponses(s,gd)}];
   if(s.pendingChoice?.kind==="block-attack")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:blockAttackResponses(s,gd)}];
   if(s.pendingChoice?.kind==="effect-choice")return [{action:{type:"resolve-choice",choiceId:s.pendingChoice.id},responses:effectChoiceResponses(s,gd)}];

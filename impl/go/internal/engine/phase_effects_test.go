@@ -7,7 +7,6 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -102,14 +101,34 @@ func TestPhaseSelectiveDisclosureCleanup(t *testing.T) {
 	}
 }
 
-func TestPhaseUnresolvedOrderingRollback(t *testing.T) {
-	gd, s, _ := toxinGame(t)
+// TestPhaseOrderChoice: two due effects ask the active player which resolves next (ADR-0029). Mirror:
+// "phase effects: the active player orders simultaneous effects".
+func TestPhaseOrderChoice(t *testing.T) {
+	gd, s, pawnID := toxinGame(t)
 	s.Cybernet.PlacePawn(&domain.PawnOnBoard{PawnID: "idoru", OwnerID: "p1", Coord: domain.Coord{}, SpaceID: "core", Attachments: []domain.Attachment{{CardID: "selective-disclosure", Slot: "add-on"}}})
+	toxinID, idoruID := fmt.Sprintf("%d:beginning:%s:0:0", s.Turn, pawnID), fmt.Sprintf("%d:beginning:idoru:0:0", s.Turn)
+	if r := AdvancePhase(s, gd); !r.Accepted {
+		t.Fatal(r.Error)
+	}
+	if want := (domain.PendingChoice{ID: fmt.Sprintf("%d:beginning:order:2", s.Turn), PlayerID: "p1", Kind: PhaseOrderChoiceKind}); s.PendingChoice == nil || !reflect.DeepEqual(*s.PendingChoice, want) {
+		t.Fatalf("choice = %+v", s.PendingChoice)
+	}
+	options := []string{}
+	for _, r := range AvailableActions(s, gd)[0].Responses {
+		options = append(options, r.OptionID)
+	}
+	if !reflect.DeepEqual(options, []string{toxinID, idoruID}) {
+		t.Fatalf("options = %v", options)
+	}
 	before := Snapshot(s)
-	rng := *s.RNG
-	result := AdvancePhase(s, gd)
-	if result.Accepted || !strings.Contains(result.Error, "ordering is unresolved") || Snapshot(s) != before || s.RNG.Intn(1000) != rng.Intn(1000) {
-		t.Fatal(result)
+	if r := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID, OptionID: "nope"}); r.Accepted || Snapshot(s) != before {
+		t.Fatal("a stale order answer was accepted")
+	}
+	if r := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID, OptionID: idoruID}); !r.Accepted {
+		t.Fatal(r.Error)
+	}
+	if !slices.Equal(s.Discard, []string{"selective-disclosure"}) || s.PendingChoice == nil || s.PendingChoice.Kind != "discard-or-sacrifice" || s.Phase != domain.PhaseBeginning {
+		t.Fatalf("discard %v choice %+v phase %s", s.Discard, s.PendingChoice, s.Phase)
 	}
 }
 

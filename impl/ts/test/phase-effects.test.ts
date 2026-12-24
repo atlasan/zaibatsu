@@ -60,12 +60,19 @@ test("phase effects: Selective Disclosure discards itself and refunds before res
   expect(s.cybernet.pawnById(pawnId)!.attachments).toEqual([]);expect(s.discard).toEqual(["selective-disclosure"]);expect(s.players[0]!.bonusCounters).toBe(1);expect(s.phase).toBe("action");
 });
 
-test("phase effects: unresolved simultaneous ordering rejects atomically", () => {
+// ADR-0029: two due effects ask the active player which resolves next. Mirror: TestPhaseOrderChoice.
+test("phase effects: the active player orders simultaneous effects", () => {
   const {gd,s,pawnId}=toxin();
   s.cybernet.placePawn({pawnId:"idoru",ownerId:"p1",coord:{q:0,r:0},spaceId:"core",attachments:[{cardId:"selective-disclosure",slot:"add-on"}]});
-  const before=snapshot(s),rng=s.rng.clone();
-  const result=advancePhase(s,gd);expect(result.accepted).toBe(false);expect(result.error).toContain("ordering is unresolved");
-  expect(snapshot(s)).toBe(before);expect(s.rng.intn(1000)).toBe(rng.intn(1000));
+  const toxinId=`${s.turn}:beginning:${pawnId}:0:0`,idoruId=`${s.turn}:beginning:idoru:0:0`;
+  expect(advancePhase(s,gd).accepted).toBe(true);
+  expect(s.pendingChoice).toEqual({id:`${s.turn}:beginning:order:2`,playerId:"p1",kind:"phase-order",effectId:"",pawnId:"",cardId:""});
+  expect(availableActions(s,gd)[0]!.responses!.map(r=>r.optionId as string|undefined)).toEqual([toxinId,idoruId]);
+  const before=snapshot(s);
+  const stale=applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"0:nope" as `${number}:${string}`});
+  expect(stale.accepted).toBe(false);expect(snapshot(s)).toBe(before);
+  expect(applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:idoruId as `${number}:${string}`}).accepted).toBe(true);
+  expect(s.discard).toEqual(["selective-disclosure"]);expect(s.pendingChoice?.kind).toBe("discard-or-sacrifice");expect(s.phase).toBe("beginning");
 });
 
 test("phase effects: pending Toxin choice has shared snapshot and ordered event evidence", () => {

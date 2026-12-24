@@ -86,26 +86,17 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 		return nil
 	}
 	for len(s.PendingEffects) > 0 {
+		// Effects whose source left play are dropped; two or more due effects ask the active player which
+		// resolves next (ADR-0029).
+		s.PendingEffects = slices.DeleteFunc(s.PendingEffects, func(e domain.PendingEffect) bool { return !phaseSourceAvailable(s, gd, e) })
+		if len(s.PendingEffects) == 0 {
+			break
+		}
+		if len(s.PendingEffects) > 1 && !s.PendingEffects[0].Chosen {
+			s.PendingChoice = &domain.PendingChoice{ID: fmt.Sprintf("%d:%s:order:%d", s.Turn, s.PendingPhase, len(s.PendingEffects)), PlayerID: s.CurrentPlayerPtr().ID, Kind: PhaseOrderChoiceKind}
+			return nil
+		}
 		effect := s.PendingEffects[0]
-		pawn := s.Cybernet.PawnByID(effect.PawnID)
-		attached := false
-		if pawn != nil && pawn.OwnerID == effect.PlayerID {
-			for _, att := range pawn.Attachments {
-				if att.CardID == effect.CardID {
-					attached = true
-				}
-			}
-		}
-		if effect.Source == "pawn" {
-			attached = PawnPhaseSourceAvailable(s, gd, effect)
-		}
-		if effect.Source == "control-card" {
-			attached = ControlCardPhaseSourceAvailable(s, gd, effect)
-		}
-		if !attached {
-			s.PendingEffects = s.PendingEffects[1:]
-			continue
-		}
 		// Surface hooks: every attach-phase (T-DATA-017) and pawn-phase (T-DATA-018) kind resolves through its
 		// bound op.
 		op := boundOp(phaseOpSurface(effect), effect.Kind)
@@ -193,9 +184,6 @@ func StartPhaseEffects(s *domain.GameState, gd *domain.GameData, phase string, s
 				}
 			}
 		}
-	}
-	if len(effects) > 1 {
-		return fmt.Errorf("multiple phase-effect ordering is unresolved; this combination remains provisional")
 	}
 	s.PendingPhase = phase
 	s.PendingEffects = effects
@@ -351,6 +339,8 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 	var err error
 	if op, answer := choiceOp(choice.Kind); answer.Resolve != nil {
 		err = resolveOpChoice(s, gd, op, a, &effects) // a registry op's choice (T-DATA-018), ahead of the legacy chain
+	} else if choice.Kind == PhaseOrderChoiceKind {
+		err = ResolvePhaseOrder(s, gd, a, &effects)
 	} else if choice.Kind == "block-detach" {
 		err = ResolveBlockDetach(s, gd, a, &effects)
 		if err == nil {
@@ -410,4 +400,59 @@ func SkipsBeginningPhase(s *domain.GameState, gd *domain.GameData) bool {
 		}
 	}
 	return false
+}
+
+// PhaseOrderChoiceKind is the active player's choice of the next due phase effect (ADR-0029).
+const PhaseOrderChoiceKind = "phase-order"
+
+func phaseSourceAvailable(s *domain.GameState, gd *domain.GameData, effect domain.PendingEffect) bool {
+	switch effect.Source {
+	case "pawn":
+		return PawnPhaseSourceAvailable(s, gd, effect)
+	case "control-card":
+		return ControlCardPhaseSourceAvailable(s, gd, effect)
+	}
+	pawn := s.Cybernet.PawnByID(effect.PawnID)
+	if pawn == nil || pawn.OwnerID != effect.PlayerID {
+		return false
+	}
+	for _, att := range pawn.Attachments {
+		if att.CardID == effect.CardID {
+			return true
+		}
+	}
+	return false
+}
+
+// PhaseOrderResponses lists one response per due effect, in queue order (ADR-0029).
+func PhaseOrderResponses(s *domain.GameState) []Action {
+	out := []Action{}
+	if s.PendingChoice == nil || s.PendingChoice.Kind != PhaseOrderChoiceKind {
+		return out
+	}
+	for _, e := range s.PendingEffects {
+		out = append(out, Action{Type: ActResolveChoice, PlayerID: s.PendingChoice.PlayerID, ChoiceID: s.PendingChoice.ID, OptionID: e.ID})
+	}
+	return out
+}
+
+// ResolvePhaseOrder moves the chosen due effect to the front, marks it chosen and resumes the phase (ADR-0029).
+func ResolvePhaseOrder(s *domain.GameState, gd *domain.GameData, a Action, events *[]EngineEvent) error {
+	choice := s.PendingChoice
+	if choice == nil || choice.Kind != PhaseOrderChoiceKind || choice.ID != a.ChoiceID {
+		return fmt.Errorf("unknown or stale phase-order choice")
+	}
+	if len(a.CardIDs) > 0 || a.Coord != nil || a.SpaceID != "" || a.TargetID != "" {
+		return fmt.Errorf("a phase-order answer names only the next effect")
+	}
+	at := slices.IndexFunc(s.PendingEffects, func(e domain.PendingEffect) bool { return e.ID == a.OptionID })
+	if at < 0 {
+		return fmt.Errorf("effect %q is not due", a.OptionID)
+	}
+	chosen := s.PendingEffects[at]
+	chosen.Chosen = true
+	rest := slices.Delete(slices.Clone(s.PendingEffects), at, at+1)
+	s.PendingEffects = append([]domain.PendingEffect{chosen}, rest...)
+	s.PendingChoice = nil
+	return drainPhaseEffects(s, gd, events)
 }

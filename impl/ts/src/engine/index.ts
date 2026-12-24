@@ -55,7 +55,7 @@ import { consumeCard, playDelete, playDeleteArea, playDeleteMulti, playIcebreakB
 import { attachToBlock, attachToEnemy, attachToPawn, playerAttachmentModifiers } from "./attach.ts";
 
 import { rollDelete, assignDelete, assignThreatAttack, collectThreat, resetThreats, deployThreats, awakenThreats } from "./threats.ts";
-import { skipsBeginningPhase, startPhaseEffects, resolveOpChoice, resolvePhaseChoice, resumePhaseEffects, validatePhaseEffect } from "./phase-effects.ts";
+import { PHASE_ORDER_CHOICE_KIND, resolvePhaseOrder, skipsBeginningPhase, startPhaseEffects, resolveOpChoice, resolvePhaseChoice, resumePhaseEffects, validatePhaseEffect } from "./phase-effects.ts";
 import { draw } from "./deck.ts";
 export * from "./threats.ts";
 export * from "./placement.ts";
@@ -140,7 +140,8 @@ export interface Action {
   type: ActionType;
   slotRef?: string;
   choiceId?: string;
-  optionId?: "attack" | "steal" | "search" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}` | `option:${number}`;
+  optionId?: "attack" | "steal" | "search" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}` | `option:${number}` | `${number}:${string}`;
+  // `${number}:${string}`: a due phase-effect id answering a phase-order choice (ADR-0029).
   spaceId?: string;
   playerId?: string;
   joint?: boolean;
@@ -695,6 +696,7 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       const effects: EngineEvent[]=[];
       const answered=choiceOp(choice.kind);
       if(answered) resolveOpChoice(s,gd,answered.op,a,effects); // a registry op's choice (T-DATA-018), ahead of the legacy chain
+      else if(choice.kind===PHASE_ORDER_CHOICE_KIND) resolvePhaseOrder(s,gd,a,effects);
       else if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumeEffectContinuations(s,gd,effects);resumePhaseEffects(s,gd,effects);}

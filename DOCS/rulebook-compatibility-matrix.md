@@ -360,3 +360,7 @@ Delivery note (Speedrunners): SR-CARD-029 imports Navi (action cards p4 cell 4) 
 ## Kamikaze sacrifice attack (T-RULES-067)
 
 Delivery note (Speedrunners): SR-CARD-030 imports Kamikaze (action cards p5 cell 7) as provisional data. Both mirrors implement its sacrifice-then-two-skull block attack through the new `activate-attachment` action, with the activation timing still awaiting a ruling.
+
+## Player-ordered phase effects (T-RULES-068)
+
+Delivery note (Speedrunners): PHASE-EFFECT-ORDER is settled by ADR-0029. Simultaneous beginning and end-of-action effects no longer refuse the phase; the active player picks the next effect in both mirrors.

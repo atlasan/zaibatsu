@@ -602,6 +602,8 @@ An attachment's `abilityUses` entry `{ability: "icebreaker", activation: "once-p
 
 The begin-turn attach-phase kind `sacrifice-self` (op `sacrifice-attached-pawn`, SR-CARD-026) sacrifices the pawn carrying the attachment; elimination cleanup discards its attachments.
 
+Two or more due phase effects open the `phase-order` `PendingChoice` (ADR-0029). Its responses name pending-effect ids, and the chosen effect moves to the front with `PendingEffect.chosen` set before it resolves.
+
 `Attach.sacrificeAttack` (`{skulls}`, SR-CARD-030, provisional) is offered as the `activate-attachment` action (`ActActivateAttachment`, with pawn and card) in its controller's action phase. `ActivateSacrificeAttack` / `activateSacrificeAttack` sacrifices the pawn, then makes one area attack of those skulls on its block through the shared `phaseAreaAttack`.
 
 `Attach.icebreakAdjacent` (only `true`, SR-CARD-029) lets Icebreaker target a placed block adjacent to the pawn's own (`IcebreaksAdjacent` / `icebreaksAdjacent`); no space ICE modifier applies there, and options list the own block, then neighbours in direction order.

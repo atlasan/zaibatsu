@@ -1264,3 +1264,7 @@ Both mirrors carry `Attach.IcebreakAdjacent` / `attach.icebreakAdjacent`. `icebr
 ## Kamikaze sacrifice attack (T-RULES-067)
 
 Both mirrors carry `Attach.SacrificeAttack` / `attach.sacrificeAttack` and the action `activate-attachment` (`ActActivateAttachment`). `sacrifice_attack.go` / `sacrifice-attack.ts` define `SacrificeAttackCard` / `sacrificeAttackCard` and `ActivateSacrificeAttack` / `activateSacrificeAttack`. These refuse a missing card, another player's pawn and a sacrificed pawn with prevention cards, then eliminate the pawn by sacrifice and call `phaseAreaAttack` on its block. Its refusal text now names any area attack. Options list each activatable attachment after the Delete options. `kamikaze_test.go` and `kamikaze.test.ts` pin the same seeded roll [4,3] and events. The record is provisional pending T-RULES-067.
+
+## Player-ordered phase effects (T-RULES-068, ADR-0029)
+
+Both mirrors drop phase effects whose source left play, then open `PhaseOrderChoiceKind` / `PHASE_ORDER_CHOICE_KIND` (`phase-order`) when two or more remain and the head is not `chosen`. The choice id is `<turn>:<phase>:order:<remaining>`, and its responses come from `PhaseOrderResponses` / `phaseOrderResponses` in queue order. `ResolvePhaseOrder` / `resolvePhaseOrder` move the answer to the front with `chosen` set and resume the drain. `TestPhaseOrderChoice` and "phase effects: the active player orders simultaneous effects" mirror each other, as do the updated Gynoid combined-effect assertions.
