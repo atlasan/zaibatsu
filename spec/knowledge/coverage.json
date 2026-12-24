@@ -2522,7 +2522,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 2; asset sp-en-action-cards-p02-c02",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "typed-phase-effects",
         "pending-authorized-choice"
@@ -2545,9 +2545,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p02-c03",
@@ -2635,7 +2633,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 2; asset sp-en-action-cards-p02-c05",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "typed-phase-effects",
         "phase-discard"
@@ -2658,9 +2656,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p02-c06",
@@ -2852,7 +2848,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c02",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-phase",
         "sacrifice",
@@ -2877,9 +2873,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations remain unresolved; component stays provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c03",
@@ -2927,7 +2921,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c04",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "typed-phase-effects",
         "phase-discard"
@@ -2950,9 +2944,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c05",
@@ -6427,7 +6419,7 @@
       "source": "sp-en-rulebook",
       "locator": "p.8, “Beginning of turn” and phase order; `sp-en-action-cards` page 2, cards 2 and 5, and page 3, card 4.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "typed-phase-effects",
         "pending-authorized-choice"
@@ -6450,9 +6442,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-TURN-007",

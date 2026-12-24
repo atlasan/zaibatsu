@@ -1020,16 +1020,16 @@
       "kind": "action-card",
       "localId": "electric-sheep",
       "title": "Electric Sheep",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:delete",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed single beginning effect supported. Simultaneous phase ordering remains unresolved.",
+      "summary": "Printed beginning effect: sacrifice this pawn, then draw three action cards. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -2062,16 +2062,16 @@
       "kind": "action-card",
       "localId": "rootkit",
       "title": "Rootkit",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:icebreaker",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed single phase effect executes; simultaneous beginning-effect ordering remains unresolved and rejects atomically.",
+      "summary": "Printed end-of-action effect: discard your hand before recycling. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -2107,16 +2107,16 @@
       "kind": "action-card",
       "localId": "selective-disclosure",
       "title": "Selective Disclosure",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:delete",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed single phase effect executes; simultaneous beginning-effect ordering remains unresolved and rejects atomically.",
+      "summary": "Printed beginning effect: discard this card, removing its hand-size benefit and returning any paid counters. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -2242,16 +2242,16 @@
       "kind": "action-card",
       "localId": "toxin",
       "title": "Toxin",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:icebreaker",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed single phase effect executes; simultaneous beginning-effect ordering remains unresolved and rejects atomically.",
+      "summary": "Printed beginning effect: discard one hand card or sacrifice this pawn. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",

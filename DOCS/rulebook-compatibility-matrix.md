@@ -364,3 +364,5 @@ Delivery note (Speedrunners): SR-CARD-030 imports Kamikaze (action cards p5 cell
 ## Player-ordered phase effects (T-RULES-068)
 
 Delivery note (Speedrunners): PHASE-EFFECT-ORDER is settled by ADR-0029. Simultaneous beginning and end-of-action effects no longer refuse the phase; the active player picks the next effect in both mirrors.
+
+Delivery note (T-RULES-069): Toxin, Rootkit, Selective Disclosure and Electric Sheep are no longer provisional; SR-TURN-006 is implemented.

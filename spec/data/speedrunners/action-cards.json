@@ -364,8 +364,7 @@
       "assetRefs": [
         "sp-en-action-cards-p02-c02"
       ],
-      "provisional": true,
-      "summary": "Printed single phase effect executes; simultaneous beginning-effect ordering remains unresolved and rejects atomically.",
+      "summary": "Printed beginning effect: discard one hand card or sacrifice this pawn. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "type": "add-on",
       "class": [
         "malware"
@@ -392,8 +391,7 @@
       "assetRefs": [
         "sp-en-action-cards-p02-c05"
       ],
-      "provisional": true,
-      "summary": "Printed single phase effect executes; simultaneous beginning-effect ordering remains unresolved and rejects atomically.",
+      "summary": "Printed end-of-action effect: discard your hand before recycling. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "type": "add-on",
       "class": [
         "malware"
@@ -421,8 +419,7 @@
       "assetRefs": [
         "sp-en-action-cards-p03-c04"
       ],
-      "provisional": true,
-      "summary": "Printed single phase effect executes; simultaneous beginning-effect ordering remains unresolved and rejects atomically.",
+      "summary": "Printed beginning effect: discard this card, removing its hand-size benefit and returning any paid counters. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "type": "add-on",
       "class": [
         "trade-secret"
@@ -451,8 +448,7 @@
       "assetRefs": [
         "sp-en-action-cards-p03-c02"
       ],
-      "provisional": true,
-      "summary": "Printed single beginning effect supported. Simultaneous phase ordering remains unresolved.",
+      "summary": "Printed beginning effect: sacrifice this pawn, then draw three action cards. Simultaneous phase effects are ordered by the active player (ADR-0029).",
       "type": "add-on"
     },
     {

@@ -801,7 +801,7 @@
     },
     {
       "id": "asset/sp-en-action-cards-p02-c02",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -834,13 +834,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-TURN-006",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -873,13 +871,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p02-c05",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -912,13 +908,11 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c04",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -951,9 +945,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations are rejected atomically until source ordering is resolved; component remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p01-c01",
@@ -1078,7 +1070,7 @@
     },
     {
       "id": "asset/sp-en-action-cards-p03-c02",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1113,9 +1105,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PHASE-EFFECT-ORDER: simultaneous obligations remain unresolved; component stays provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c03",

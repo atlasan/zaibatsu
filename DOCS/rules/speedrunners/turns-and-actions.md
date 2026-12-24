@@ -67,7 +67,7 @@ T-PLAY-002; this entry covers ordinary recycling and explicit card-cost timing.
 
 - **Source:** `sp-en-rulebook` — p.8, “Beginning of turn” and phase order; `sp-en-action-cards` page 2, cards 2 and 5, and page 3, card 4.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Resolve beginning-of-turn card effects before clearing start-of-turn markers. Toxin requires its controller to discard one physical hand card or sacrifice its pawn; an empty hand cannot pay the discard alternative. Rootkit discards its controller's hand at the end of the action phase, before ordinary recycling. Selective Disclosure discards itself at turn beginning, removing its hand-size benefit and returning any paid counters.
 
 Spanish cross-checks: Toxin is `sp-es-action-cards` page 2, card 9; Rootkit is page 2, card 8; Selective Disclosure is page 3, card 4. English and Spanish first/second/third-page ordering must not be assumed identical.
