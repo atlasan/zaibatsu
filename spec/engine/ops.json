@@ -3136,6 +3136,74 @@
       }
     },
     {
+      "id": "sacrifice-attached-pawn",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Sacrifice the pawn carrying this attachment; elimination cleanup discards its attachments (Berserker, beginning of the turn).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "elimination"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-026"
+      ],
+      "data": [
+        "berserker"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_sacrifice_attached_pawn.go",
+        "ts": "impl/ts/src/engine/op-sacrifice-attached-pawn.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go",
+            "contains": "TestOpSacrificeAttachedPawnCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go",
+            "contains": "TestOpSacrificeAttachedPawnBerserkerSacrificeAtBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
+            "contains": "op sacrifice-attached-pawn: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
+            "contains": "op sacrifice-attached-pawn: Berserker sacrifices its pawn at the beginning of the turn"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-sacrifice-attached-pawn.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "sacrifice-per-player",
       "class": "primitive",
       "status": "implemented",
@@ -4041,6 +4109,15 @@
       ],
       "disposition": "op",
       "op": "sacrifice-and-draw"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "sacrifice-self",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "sacrifice-attached-pawn"
     },
     {
       "surface": "block",

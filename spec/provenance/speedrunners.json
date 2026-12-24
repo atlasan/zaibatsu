@@ -694,6 +694,15 @@
       ],
       "note": "One physical Cardboard Box Armor card; English and Spanish page-6 cell 4 print the same text, all-white defense row and one-counter cost (SR-CARD-025)."
     },
+    "action-card/berserker": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 8 (Berserker)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 8 (Berserker)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 21–23, 26–27, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 21–23, 26–27, 32–33, 36–38"}
+      ],
+      "note": "One physical Berserker Armor card; English and Spanish page-6 cell 8 print the same three-skull once-per-turn Delete badge, sacrifice text, defense row and three-counter cost (SR-CARD-026)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

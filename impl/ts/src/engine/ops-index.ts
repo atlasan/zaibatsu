@@ -35,6 +35,7 @@ import {op as placePawn} from "./op-place-pawn.ts";
 import {op as preventByDiscardingSelf} from "./op-prevent-by-discarding-self.ts";
 import {op as returnControlMarker} from "./op-return-control-marker.ts";
 import {op as sacrificeAndDraw} from "./op-sacrifice-and-draw.ts";
+import {op as sacrificeAttachedPawn} from "./op-sacrifice-attached-pawn.ts";
 import {op as sacrificePerPlayer} from "./op-sacrifice-per-player.ts";
 import {op as searchActionDeck} from "./op-search-action-deck.ts";
 import {op as sequence} from "./op-sequence.ts";
@@ -83,6 +84,7 @@ export function builtinOps():readonly OpDef[]{
     preventByDiscardingSelf,
     returnControlMarker,
     sacrificeAndDraw,
+    sacrificeAttachedPawn,
     sacrificePerPlayer,
     searchActionDeck,
     sequence,

@@ -5918,6 +5918,40 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-026",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 8 (Berserker)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 8 (Berserker)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 21–23, 26–27, 32–33, 36–38 (beginning phase, defense, sacrifice, Delete, attachments, Armor)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 21–23, 26–27, 32–33, 36–38 (beginning phase, defense, sacrifice, Delete, attachments, Armor)"}
+      ],
+      "records": ["action-card/berserker"],
+      "mechanics": ["free-delete-attachment", "beginning-sacrifice-self", "armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go", "contains": "TestOpSacrificeAttachedPawnBerserkerRecordAndFreeDelete"}, {"path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go", "contains": "TestOpSacrificeAttachedPawnBerserkerSacrificeAtBeginning"}],
+        "ts": [{"path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts", "contains": "Berserker record and its free three-skull Delete once per turn"}, {"path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts", "contains": "Berserker sacrifices its pawn at the beginning of the turn"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c08",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 8 (Berserker)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 8 (Berserker)"}
+      ],
+      "records": ["action-card/berserker"],
+      "mechanics": ["free-delete-attachment", "beginning-sacrifice-self", "armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go", "contains": "TestOpSacrificeAttachedPawnBerserkerRecordAndFreeDelete"}, {"path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go", "contains": "TestOpSacrificeAttachedPawnBerserkerSacrificeAtBeginning"}],
+        "ts": [{"path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts", "contains": "Berserker record and its free three-skull Delete once per turn"}, {"path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts", "contains": "Berserker sacrifices its pawn at the beginning of the turn"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

@@ -373,7 +373,8 @@
                       "discard-hand",
                       "discard-or-sacrifice",
                       "discard-all-hands",
-                      "discard-all-attachments"
+                      "discard-all-attachments",
+                      "sacrifice-self"
                     ]
                   }
                 }

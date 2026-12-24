@@ -1244,3 +1244,7 @@ Both mirrors register op `attack-chosen-block` (`op_attack_chosen_block.go` / `o
 ## Cardboard Box Delete immunity (T-RULES-062)
 
 Both mirrors carry `Attach.DeleteImmune` / `attach.deleteImmune` and check it with `DeleteImmune` / `deleteImmune` right after the co-location check in `Delete` / `deleteAbility` and for each target of `DeleteMulti` / `deleteMulti`, with the same error text. `cardboard_box_test.go` and `cardboard-box.test.ts` run the same two tests.
+
+## Berserker free Delete and beginning sacrifice (T-RULES-063)
+
+Both mirrors register op `sacrifice-attached-pawn` (`op_sacrifice_attached_pawn.go` / `op-sacrifice-attached-pawn.ts`) for the begin-turn kind `sacrifice-self`, delegating to the shared phase sacrifice (`sacrificePhasePawn` / `sacrifice`). `op_sacrifice_attached_pawn_test.go` and `op-sacrifice-attached-pawn.test.ts` share vectors, the record and free-Delete test, the sacrifice test and `golden/op-sacrifice-attached-pawn.json`. Test fixtures take a physical card with `hazardDeckTake` / `pullCard` (`impl/ts/test/physical-card.ts`).

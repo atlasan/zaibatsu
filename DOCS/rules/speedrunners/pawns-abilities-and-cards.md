@@ -379,6 +379,17 @@ The typed `attach.deleteImmune` rejects the box's pawn as the target of a Delete
 
 Tests in both mirrors check the printed record, the replaced defense row, the rejection of single and multi-target Delete, and the beginning-of-turn discard that lifts the immunity.
 
+## SR-CARD-026 — Berserker free Delete and beginning sacrifice
+
+- **Source:** `sp-en-action-cards` — page 6, cell 8; cross-check `sp-es-action-cards`, page 6, cell 8. Both rulebooks pp.8–10 (beginning-of-turn phase), 21–23 (defense, sacrifice and elimination), 26–27 (Delete), 32–33 (attachment and cost) and 36–38 (Armor and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Berserker is a one-copy Armor card attached to a controlled pawn for three bonus counters. Its defense row is 1–4 shielded and 5–6 unshielded. It prints a battery-marked Delete badge with three skulls: once per turn, as a free action, the pawn may Delete with three skulls without an action card. Its text reads "Sacrifice this pawn at the beginning of your turn". Its action strip gives three movement steps or Reboot activation.
+
+The free Delete is the typed `attach.delete` (`skulls` 3, `activation` `once-per-turn`) already used by Servocanon, so the Delete profile and its use marker apply unchanged. The sacrifice is the attach-phase kind `sacrifice-self`, bound to op `sacrifice-attached-pawn`. It runs the ordinary phase sacrifice, so elimination cleanup discards the pawn's attachments (Berserker included) and returns their counters. Sacrifice versus an elimination-prevention attachment stays refused, as for Toxin (PREVENTION-SACRIFICE).
+
+Tests in both mirrors check the printed record and defense row, the free three-skull Delete and its once-per-turn rejection, and the beginning-of-turn sacrifice with shared golden evidence.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

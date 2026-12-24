@@ -35,7 +35,7 @@
         },
         {
           "path": "spec/data/speedrunners/action-cards.json",
-          "sha256": "77cf039beec9bd6f54347ea11f90d7f6d30bd070a2c0737d8e1698409c280fae"
+          "sha256": "1005969574af43ac2dc6d0424e7692f00109d819a42db7b5e321cb1d243bdb5f"
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
@@ -63,7 +63,7 @@
         },
         {
           "path": "spec/schema/action-card.schema.json",
-          "sha256": "f5593f3e5bf1644be961aaec02f217272d502e090a7a589a917e4b9b9f1a8b06"
+          "sha256": "6dff58d871fe560181ca16d5487bddc15f08aaccf605323cd4aae1df0d507972"
         },
         {
           "path": "spec/schema/behaviour.schema.json",
@@ -132,7 +132,7 @@
         },
         {
           "path": "spec/data/speedrunners/action-cards.json",
-          "sha256": "77cf039beec9bd6f54347ea11f90d7f6d30bd070a2c0737d8e1698409c280fae"
+          "sha256": "1005969574af43ac2dc6d0424e7692f00109d819a42db7b5e321cb1d243bdb5f"
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
@@ -160,7 +160,7 @@
         },
         {
           "path": "spec/schema/action-card.schema.json",
-          "sha256": "f5593f3e5bf1644be961aaec02f217272d502e090a7a589a917e4b9b9f1a8b06"
+          "sha256": "6dff58d871fe560181ca16d5487bddc15f08aaccf605323cd4aae1df0d507972"
         },
         {
           "path": "spec/schema/behaviour.schema.json",
@@ -238,7 +238,7 @@
         },
         {
           "path": "spec/data/speedrunners/action-cards.json",
-          "sha256": "77cf039beec9bd6f54347ea11f90d7f6d30bd070a2c0737d8e1698409c280fae"
+          "sha256": "1005969574af43ac2dc6d0424e7692f00109d819a42db7b5e321cb1d243bdb5f"
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
@@ -266,7 +266,7 @@
         },
         {
           "path": "spec/schema/action-card.schema.json",
-          "sha256": "f5593f3e5bf1644be961aaec02f217272d502e090a7a589a917e4b9b9f1a8b06"
+          "sha256": "6dff58d871fe560181ca16d5487bddc15f08aaccf605323cd4aae1df0d507972"
         },
         {
           "path": "spec/schema/behaviour.schema.json",

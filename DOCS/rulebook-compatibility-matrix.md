@@ -340,3 +340,7 @@ Delivery note (Speedrunners): SR-CARD-024 imports Rods from God (action cards p5
 ## Cardboard Box Delete immunity (T-RULES-062)
 
 Delivery note (Speedrunners): SR-CARD-025 imports Cardboard Box (action cards p6 cell 4) and implements its Delete-target immunity and beginning-of-turn discard in both mirrors.
+
+## Berserker free Delete and beginning sacrifice (T-RULES-063)
+
+Delivery note (Speedrunners): SR-CARD-026 imports Berserker (action cards p6 cell 8) and implements its once-per-turn three-skull Delete and beginning-of-turn sacrifice in both mirrors.

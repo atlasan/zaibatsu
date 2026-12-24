@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "4cc9292a1fed3240e8abd3e49836e90a09b423191078e85a796e1e0e647ed97f"
+      "sha256": "72631ee54664a61a7873d9b03b43c523e7e688bdfc550db7d8237066111326c6"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "77cf039beec9bd6f54347ea11f90d7f6d30bd070a2c0737d8e1698409c280fae"
+      "sha256": "1005969574af43ac2dc6d0424e7692f00109d819a42db7b5e321cb1d243bdb5f"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "bc1e060efe4eabc34740dd0be099eb53611987cb1f500b32dd18a84c8a5f7981"
+      "sha256": "fb3e7e8061025365e5db2a008d5ac52e177a10a9d83201de0a28ebe5c6a6fab1"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "2ec0ed4e5473350dd19bf1e55f12497b0ca1b288096eb9fd46024d222d6807ad"
+      "sha256": "be36238a5a4e1627058e6bd53299aa10b843bda4b593872db74c0d2117074927"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "f9a0d2c1794aad7a2e87c2319e9b24b5e2d5587de299431d8d0f97e36a24b9ae"
+      "sha256": "3e0c10d7af2cae8c6772012f4ea0e64ef2cdba3f66ce810043f6324334380675"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "d0d06f8a522fb2d1e14a7b838ae28afdde9f99c5ddd726a30340112a7e0b29db"
+      "sha256": "da7011385ff322f45163b886d69c2314241062b802d27e6c95eac033216a7e1e"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 20,
       "implement-mode": 8,
       "implement-rule": 53,
-      "import-record": 106,
+      "import-record": 105,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 129
+      "speedrunners": 128
     },
     "byStatus": {
       "blocked": 138,
-      "open": 131
+      "open": 130
     }
   },
   "items": [
@@ -10433,49 +10433,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 6; asset sp-en-action-cards-p06-c05"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p06-c08",
-      "type": "import-record",
-      "title": "Import action-card record Berserker (sp-en-action-cards-p06-c08)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p06-c08",
-        "coverage": "asset/sp-en-action-cards-p06-c08"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 6; asset sp-en-action-cards-p06-c08"
         }
       ],
       "tasks": [],

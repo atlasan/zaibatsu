@@ -3934,18 +3934,41 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c08",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "free-delete-attachment",
+        "beginning-sacrifice-self",
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/berserker"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go",
+            "contains": "TestOpSacrificeAttachedPawnBerserkerRecordAndFreeDelete"
+          },
+          {
+            "path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go",
+            "contains": "TestOpSacrificeAttachedPawnBerserkerSacrificeAtBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
+            "contains": "Berserker record and its free three-skull Delete once per turn"
+          },
+          {
+            "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
+            "contains": "Berserker sacrifices its pawn at the beginning of the turn"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c09",
@@ -8960,6 +8983,49 @@
           {
             "path": "impl/ts/test/cardboard-box.test.ts",
             "contains": "Cardboard Box: Delete cannot target the pawn until the box is discarded"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-026",
+      "title": "Berserker free Delete and beginning sacrifice",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 6, cell 8; cross-check `sp-es-action-cards`, page 6, cell 8. Both rulebooks pp.8–10 (beginning-of-turn phase), 21–23 (defense, sacrifice and elimination), 26–27 (Delete), 32–33 (attachment and cost) and 36–38 (Armor and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "free-delete-attachment",
+        "beginning-sacrifice-self",
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/berserker"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go",
+            "contains": "TestOpSacrificeAttachedPawnBerserkerRecordAndFreeDelete"
+          },
+          {
+            "path": "impl/go/internal/engine/op_sacrifice_attached_pawn_test.go",
+            "contains": "TestOpSacrificeAttachedPawnBerserkerSacrificeAtBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
+            "contains": "Berserker record and its free three-skull Delete once per turn"
+          },
+          {
+            "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
+            "contains": "Berserker sacrifices its pawn at the beginning of the turn"
           }
         ]
       },

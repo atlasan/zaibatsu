@@ -461,3 +461,5 @@ The browser author-approval test supplies synthetic vision candidates, and the t
 Fresh checkouts use the registered canonical layout when local image dimensions/vision are unavailable. Geometry tests compare that actual API projection; source-specific expectations apply only when source geometry exists. Entrance labels keep placement centers clickable in both projections. The authoring controls and game semantics are unchanged by the checkout-portability repair.
 
 The action-card form has a **Cannot be targeted by Delete abilities** toggle for `attach.deleteImmune` (Cardboard Box, SR-CARD-025). The model accepts only `true`; leave it off for every other card.
+
+The attach-phase kind **Sacrifice this pawn** (`sacrifice-self`, Berserker, SR-CARD-026) takes no amount and runs at the beginning of the turn only.

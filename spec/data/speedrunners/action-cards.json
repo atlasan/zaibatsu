@@ -1475,6 +1475,61 @@
         "sp-en-action-cards-p06-c04"
       ],
       "summary": "Armor: this pawn cannot be targeted by Delete abilities; discard it at the beginning of your turn; all six defense dice unshielded; costs one bonus counter."
+    },
+    {
+      "id": "berserker",
+      "name": "Berserker",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "delete": {
+          "skulls": 3,
+          "activation": "once-per-turn"
+        },
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "sacrifice-self"
+          }
+        ],
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c08"
+      ],
+      "summary": "Armor: once per turn this pawn may Delete with three skulls without an action card; sacrifice this pawn at the beginning of your turn; defense dice 1–4 shielded and 5–6 unshielded; costs three bonus counters."
     }
   ]
 }
