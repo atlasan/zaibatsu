@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "72631ee54664a61a7873d9b03b43c523e7e688bdfc550db7d8237066111326c6"
+      "sha256": "ae70ed0e00a447abfe32abf32bd6276e1e5610df66ac396e6b5814cb5e68bd8a"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "1005969574af43ac2dc6d0424e7692f00109d819a42db7b5e321cb1d243bdb5f"
+      "sha256": "5370ae83ed2f4c478056f0496c9f7442bc38b729a1874cc0c1956d1ca2034c16"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "be36238a5a4e1627058e6bd53299aa10b843bda4b593872db74c0d2117074927"
+      "sha256": "e228ab70b4c586abdf54bf9f4356484d499bc797e2f7d4278211f78500aa621a"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "3e0c10d7af2cae8c6772012f4ea0e64ef2cdba3f66ce810043f6324334380675"
+      "sha256": "545d90fbcb81e4895b0c993c20827407e93e5d7d11d8c6b491916591a54c17c4"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "da7011385ff322f45163b886d69c2314241062b802d27e6c95eac033216a7e1e"
+      "sha256": "b0d25f2adc244069131d478ae3b957a2785e26830a78dd5e68b9ed90d3382949"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 20,
       "implement-mode": 8,
       "implement-rule": 53,
-      "import-record": 105,
+      "import-record": 104,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 128
+      "speedrunners": 127
     },
     "byStatus": {
       "blocked": 138,
-      "open": 130
+      "open": 129
     }
   },
   "items": [
@@ -10390,49 +10390,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 5; asset sp-en-action-cards-p05-c07"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p06-c05",
-      "type": "import-record",
-      "title": "Import action-card record Ghost in the Machine (sp-en-action-cards-p06-c05)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p06-c05",
-        "coverage": "asset/sp-en-action-cards-p06-c05"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 6; asset sp-en-action-cards-p06-c05"
         }
       ],
       "tasks": [],

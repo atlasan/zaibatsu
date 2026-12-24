@@ -345,8 +345,16 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 			continue
 		}
 		ice := effectiveAbility(gd, pawn, placed.Attachments, "icebreaker")
+		iceCards := []string{}
 		if ice != nil && ice.Activation != "none" && !(ice.Activation == "once-per-turn" && AbilityUseSpent(s, gd, p, pawn.ID, "icebreaker")) {
-			for _, cardID := range cardsFor(ice.Activation, "icebreaker") {
+			iceCards = cardsFor(ice.Activation, "icebreaker")
+		}
+		// An attachment's free once-per-turn Icebreaker sits beside card activation (SR-CARD-027).
+		if AttachedFreeIcebreaker(gd, pawn, placed.Attachments) && !AbilityUseSpent(s, gd, p, pawn.ID, "icebreaker") {
+			iceCards = append(iceCards, "")
+		}
+		if len(iceCards) > 0 {
+			for _, cardID := range iceCards {
 				block := s.Cybernet.At(placed.Coord)
 				if block != nil {
 					def, ok := gd.BlockByID(block.BlockID)

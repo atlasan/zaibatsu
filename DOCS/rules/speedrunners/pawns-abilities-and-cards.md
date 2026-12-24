@@ -327,7 +327,7 @@ They use the existing `attach.grantsMovement` (`d6` / `2d6`) with a once-per-tur
 
 They use the existing `attach.defenseOverride`, `grantsMovement` with a once-per-turn `abilityUses` move entry, and `removes`; no new engine behaviour. Tests in both mirrors check every record, the paid counters, the replaced defense row, the granted movement options with a seeded Prosthesis roll and its once-per-turn rejection, and Coffin's cancellation of Icebreaker and Delete.
 
-The rest of page 6 needs new rules and stays as import tasks: Cardboard Box (Delete-target immunity until discarded at the beginning of the turn), Ghost in the Machine (Drone, extra Module slot and free once-per-turn Icebreaker) and Berserker (free three-skull Delete and a sacrifice at the beginning of the turn).
+The rest of page 6 needed new rules: Cardboard Box is SR-CARD-025, Berserker is SR-CARD-026 and Ghost in the Machine is SR-CARD-027.
 
 ## SR-CARD-022 — Hazard add-ons that clear hands and attachments
 
@@ -389,6 +389,17 @@ Tests in both mirrors check the printed record, the replaced defense row, the re
 The free Delete is the typed `attach.delete` (`skulls` 3, `activation` `once-per-turn`) already used by Servocanon, so the Delete profile and its use marker apply unchanged. The sacrifice is the attach-phase kind `sacrifice-self`, bound to op `sacrifice-attached-pawn`. It runs the ordinary phase sacrifice, so elimination cleanup discards the pawn's attachments (Berserker included) and returns their counters. Sacrifice versus an elimination-prevention attachment stays refused, as for Toxin (PREVENTION-SACRIFICE).
 
 Tests in both mirrors check the printed record and defense row, the free three-skull Delete and its once-per-turn rejection, and the beginning-of-turn sacrifice with shared golden evidence.
+
+## SR-CARD-027 — Ghost in the Machine free Icebreaker and Module slot
+
+- **Source:** `sp-en-action-cards` — page 6, cell 5; cross-check `sp-es-action-cards`, page 6, cell 5. Both rulebooks pp.18–21 (Icebreaker and defense), 29 (ICE and Icebreaker symbols), 32–33 (attachment, slots and cost) and 36–38 (Armor, classes and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Ghost in the Machine is a one-copy Drone Armor card attached to a controlled pawn for three bonus counters. Its defense row is 1–3 shielded and 4–6 unshielded. A Module tab supplies one extra Module slot. A battery-marked Icebreaker badge lets the pawn Icebreak once per turn as a free action, without an action card. Its action strip gives three movement steps or Reboot activation.
+
+The record carries the printed class `drone` (the pawn counts as a Drone while it is attached), `grantsSlot: ["module"]`, and `abilityUses` with a once-per-turn `icebreaker`. The free activation sits beside the pawn's own card-activated Icebreaker: options list every Icebreaker card in hand and the free `icebreak-block` / `icebreak-pawn` actions. A free activation spends the attachment's use marker. A card play does not spend it, and after the free use the pawn can still Icebreak with a card. An attachment that removes Icebreaker (Coffin) and a printed once-per-turn Icebreaker both override the free source.
+
+Tests in both mirrors check the printed record, the Drone class and Module slot, and the free activation offered beside the card play. They also check that the free activation is refused once spent while the card play is still offered.
 
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 

@@ -703,6 +703,15 @@
       ],
       "note": "One physical Berserker Armor card; English and Spanish page-6 cell 8 print the same three-skull once-per-turn Delete badge, sacrifice text, defense row and three-counter cost (SR-CARD-026)."
     },
+    "action-card/ghost-in-the-machine": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 5 (Ghost in the Machine)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 5 (Ghost in the Machine)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 18–21, 29, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 18–21, 29, 32–33, 36–38"}
+      ],
+      "note": "One physical Ghost in the Machine Drone Armor card; English and Spanish page-6 cell 5 print the same battery Icebreaker badge, Module slot tab, defense row and three-counter cost (SR-CARD-027)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

@@ -95,14 +95,14 @@ func freeAbilityProvider(s *domain.GameState, gd *domain.GameData, pawnID, abili
 		for i := range placed.Attachments {
 			att := &placed.Attachments[i]
 			card := cardByID(gd, att.CardID)
-			if ability != "delete" || card == nil || card.Attach == nil {
+			if ability != "delete" && ability != "icebreaker" || card == nil || card.Attach == nil {
 				continue
 			}
-			if card.Attach.Delete != nil && card.Attach.Delete.Activation == "once-per-turn" {
+			if ability == "delete" && card.Attach.Delete != nil && card.Attach.Delete.Activation == "once-per-turn" {
 				return att
 			}
 			for _, use := range card.Attach.AbilityUses {
-				if use.Ability == "delete" && use.Activation == "once-per-turn" {
+				if use.Ability == ability && use.Activation == "once-per-turn" {
 					return att
 				}
 			}

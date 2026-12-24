@@ -965,7 +965,7 @@ func validateLiveAction(s *domain.GameState, gd *domain.GameData, a Action) (str
 			if _, err := requireDeleteActivation(gd, pawn, atts, "once-per-turn"); err != nil {
 				return "", err
 			}
-		} else if ability == nil || ability.Activation != "once-per-turn" {
+		} else if (ability == nil || ability.Activation != "once-per-turn") && !(name == "icebreaker" && AttachedFreeIcebreaker(gd, pawn, atts)) {
 			return "", fmt.Errorf("this ability requires a card activation")
 		}
 	}

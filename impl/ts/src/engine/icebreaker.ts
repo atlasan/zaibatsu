@@ -24,6 +24,7 @@ import {
   type GameData,
   type GameState,
   type IceValue,
+  type Pawn,
   type Player,
 } from "../domain/types.ts";
 import type { PawnOnBoard } from "../domain/pawn_board.ts";
@@ -120,28 +121,49 @@ function anyMatch(roll: number[], faces: number[]): boolean {
 }
 
 /** Validates the attacker may activate Icebreaker now; returns owner + position. */
+// A free activation (free) may use an attachment's once-per-turn Icebreaker (attached reports it), which then
+// spends that attachment's use marker instead of a card.
 function checkIcebreaker(
   s: GameState,
   gd: GameData,
   attackerId: string,
-): { owner: Player; atkPob: PawnOnBoard } {
+  free: boolean,
+): { owner: Player; atkPob: PawnOnBoard; attached: boolean } {
   const atkPob = s.cybernet.pawnById(attackerId);
   if (!atkPob) throw new Error(`attacker "${attackerId}" is not on the board`);
   const atk = pawnById(gd, attackerId);
   if (!atk) throw new Error(`unknown attacker pawn "${attackerId}"`);
   const ability = effectiveAbility(gd, atk, atkPob.attachments, "icebreaker");
-  if (!ability || ability.activation === "none") {
+  const attached = free && attachedFreeIcebreaker(gd, atk, atkPob.attachments);
+  if (!attached && (!ability || ability.activation === "none")) {
     throw new Error(`pawn "${attackerId}" cannot activate Icebreaker`);
   }
   const owner = playerById(s, atkPob.ownerId);
   if (!owner) throw new Error(`attacker "${attackerId}" has no controlling player`);
   if (
-    ability.activation === "once-per-turn" &&
+    (attached || ability?.activation === "once-per-turn") &&
     abilityUseSpent(s,gd,owner,attackerId,"icebreaker")
   ) {
     throw new Error(`pawn "${attackerId}" already used its once-per-turn Icebreaker this turn`);
   }
-  return { owner, atkPob };
+  return { owner, atkPob, attached };
+}
+
+/**
+ * Whether an attachment supplies a free once-per-turn Icebreaker beside the pawn's own activation (Ghost in the
+ * Machine, SR-CARD-027). A pawn with a printed once-per-turn Icebreaker, or an attachment that removes
+ * Icebreaker, has none.
+ */
+export function attachedFreeIcebreaker(gd: GameData, pawn: Pawn | undefined, atts: { cardId: string }[] | undefined): boolean {
+  if (pawn?.abilities?.some((a) => a.ability === "icebreaker" && a.activation === "once-per-turn")) return false;
+  let free = false;
+  for (const att of atts ?? []) {
+    const rule = gd.cards.find((card) => card.id === att.cardId)?.attach;
+    if (!rule) continue;
+    if (rule.removes?.includes("icebreaker")) return false;
+    if (rule.abilityUses?.some((use) => use.ability === "icebreaker" && use.activation === "once-per-turn")) free = true;
+  }
+  return free;
 }
 
 function markIcebreakerUsed(
@@ -150,7 +172,12 @@ function markIcebreakerUsed(
   owner: Player,
   attackerId: string,
   atts: { cardId: string }[] | undefined,
+  attached: boolean,
 ): void {
+  if (attached) {
+    spendAbilityUse(s,gd,owner,attackerId,"icebreaker");
+    return;
+  }
   const atk = pawnById(gd, attackerId);
   const ability = atk && effectiveAbility(gd, atk, atts, "icebreaker");
   if (ability && ability.activation === "once-per-turn") {
@@ -180,8 +207,9 @@ export function icebreakBlock(
   extraRollDice = 0,
   events:EngineEvent[]=[],
   beforeRoll?:()=>void,
+  free = true,
 ): IcebreakResult {
-  const { owner, atkPob } = checkIcebreaker(s, gd, attackerId);
+  const { owner, atkPob, attached } = checkIcebreaker(s, gd, attackerId, free);
   if (atkPob.coord.q !== coord.q || atkPob.coord.r !== coord.r) {
     throw new Error(`attacker "${attackerId}" is not on the target block`);
   }
@@ -207,7 +235,7 @@ export function icebreakBlock(
   const actorModifier = effectiveIcebreakerModifier(gd,atkPob);
   faces.push(...(actorModifier?.faces ?? []));
   beforeRoll?.();
-  if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments);
+  if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments,attached);
   const roll = icebreakRoll(s, extraRollDice + (actorModifier?.rollDice ?? 0));
   const success = anyMatch(roll, faces);
   let attackerEliminated = false;
@@ -237,7 +265,7 @@ export function icebreakBlock(
     attackerEliminated = resolveBlackIceFailure(s, gd, isBlack && !actorModifier?.ignoresBlackIce, attackerId, success);
   }
 
-  if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments);
+  if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments, attached);
   return { roll, success, attackerEliminated };
 }
 
@@ -248,9 +276,10 @@ export function icebreakPawn(
   attackerId: string,
   targetId: string,
   extraRollDice = 0,
+  free = true,
 ): IcebreakResult {
   if (attackerId === targetId) throw new Error("a pawn cannot Icebreak itself");
-  const { owner, atkPob } = checkIcebreaker(s, gd, attackerId);
+  const { owner, atkPob, attached } = checkIcebreaker(s, gd, attackerId, free);
   const tgtPob = s.cybernet.pawnById(targetId);
   if (!tgtPob) throw new Error(`target "${targetId}" is not on the board`);
   if (atkPob.coord.q !== tgtPob.coord.q || atkPob.coord.r !== tgtPob.coord.r) {
@@ -275,7 +304,7 @@ export function icebreakPawn(
 
   const actorModifier = effectiveIcebreakerModifier(gd,atkPob);
   faces.push(...(actorModifier?.faces ?? []));
-  if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments);
+  if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments,attached);
   const roll = icebreakRoll(s, extraRollDice + (actorModifier?.rollDice ?? 0));
   const success = anyMatch(roll, faces);
   let attackerEliminated = false;
@@ -289,6 +318,6 @@ export function icebreakPawn(
     attackerEliminated = resolveBlackIceFailure(s, gd, (tgt.iceValue === "black" || attachmentModifier.black || actorModifier?.black === true) && !actorModifier?.ignoresBlackIce, attackerId, success);
   }
 
-  if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments);
+  if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments, attached);
   return { roll, success, attackerEliminated };
 }

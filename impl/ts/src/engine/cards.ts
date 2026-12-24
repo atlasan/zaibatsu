@@ -159,7 +159,7 @@ export function playIcebreakBlock(
   if (!cardActivates(gd, cardId, "icebreaker")) throw new Error(`card "${cardId}" cannot activate Icebreaker`);
   requireOwnedActor(s, playerId, attackerId);
   const base = continuationDepth(s);
-  const res = icebreakBlock(s, gd, attackerId, coord, extraRollDice,events,s.rulesVersion?()=>consumeCard(s,p,cardId):undefined);
+  const res = icebreakBlock(s, gd, attackerId, coord, extraRollDice,events,s.rulesVersion?()=>consumeCard(s,p,cardId):undefined,false);
   // An effect choice opened by the block's underControl effect defers the card's on-icebreak effects after the
   // underControl remainder (T-DATA-024).
   if (res.success && !deferIcebreakCardEffects(s, gd, base, playerId, cardId, coord)) applyCardEffectsForTrigger(s, gd, playerId, cardId, "on-icebreak", coord);
@@ -181,7 +181,7 @@ export function playIcebreakPawn(
   if (!cardInHand(p, cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   if (!cardActivates(gd, cardId, "icebreaker")) throw new Error(`card "${cardId}" cannot activate Icebreaker`);
   requireOwnedActor(s, playerId, attackerId);
-  const res = icebreakPawn(s, gd, attackerId, targetId, extraRollDice);
+  const res = icebreakPawn(s, gd, attackerId, targetId, extraRollDice, false);
   consumeCard(s, p, cardId);
   return res;
 }

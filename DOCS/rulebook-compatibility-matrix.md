@@ -344,3 +344,7 @@ Delivery note (Speedrunners): SR-CARD-025 imports Cardboard Box (action cards p6
 ## Berserker free Delete and beginning sacrifice (T-RULES-063)
 
 Delivery note (Speedrunners): SR-CARD-026 imports Berserker (action cards p6 cell 8) and implements its once-per-turn three-skull Delete and beginning-of-turn sacrifice in both mirrors.
+
+## Ghost in the Machine free Icebreaker (T-RULES-064)
+
+Delivery note (Speedrunners): SR-CARD-027 imports Ghost in the Machine (action cards p6 cell 5) and implements its Drone class, Module slot, defense row and free once-per-turn Icebreaker in both mirrors.

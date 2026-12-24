@@ -251,7 +251,7 @@ func PlayIcebreakBlock(s *domain.GameState, gd *domain.GameData, playerID, cardI
 		payment = func() error { return consumeCard(s, player, cardID) }
 	}
 	base := len(s.EffectContinuations)
-	res, err := icebreakBlockWithPayment(s, gd, attackerID, coord, extraRollDice, payment, sinks...)
+	res, err := icebreakBlockWithPayment(s, gd, attackerID, coord, extraRollDice, false, payment, sinks...)
 	if err != nil {
 		return res, err
 	}
@@ -284,7 +284,7 @@ func PlayIcebreakPawn(s *domain.GameState, gd *domain.GameData, playerID, cardID
 	if err := requireOwnedActor(s, playerID, attackerID); err != nil {
 		return res, err
 	}
-	res, err := IcebreakPawn(s, gd, attackerID, targetID, extraRollDice)
+	res, err := icebreakPawn(s, gd, attackerID, targetID, extraRollDice, false)
 	if err != nil {
 		return res, err
 	}

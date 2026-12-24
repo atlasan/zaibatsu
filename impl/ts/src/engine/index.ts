@@ -48,7 +48,7 @@ import { checkWin } from "./win.ts";
 import { effectiveAbility } from "./combat.ts";
 import { moveHexWithOption, moveStepsWithOption, movementOptionAt, type SpaceRef } from "./movement.ts";
 import { deleteAbility, deleteArea, deleteMulti } from "./combat.ts";
-import { icebreakBlock, icebreakPawn } from "./icebreaker.ts";
+import { attachedFreeIcebreaker, icebreakBlock, icebreakPawn } from "./icebreaker.ts";
 import { reboot, search } from "./abilities.ts";
 import { consumeCard, playDelete, playDeleteArea, playDeleteMulti, playIcebreakBlock, playIcebreakPawn, playMove, playReboot, playRebootCard, playSearch } from "./cards.ts";
 import { attachToBlock, attachToEnemy, attachToPawn, playerAttachmentModifiers } from "./attach.ts";
@@ -660,7 +660,7 @@ function validateLiveAction(s: GameState, gd: GameData, a: Action): string | und
     const pawn = pawnById(gd, a.pawnId!);
     const placed = s.cybernet.pawnById(a.pawnId!);
     if(ability==="delete" && pawn && gd.regressionFixture!=="provisional-v1") requireDeleteActivation(gd,pawn,placed?.attachments,"once-per-turn");
-    else if (!pawn || effectiveAbility(gd, pawn, placed?.attachments, ability)?.activation !== "once-per-turn") throw new Error("this ability requires a card activation");
+    else if (!pawn || effectiveAbility(gd, pawn, placed?.attachments, ability)?.activation !== "once-per-turn" && !(ability === "icebreaker" && attachedFreeIcebreaker(gd, pawn, placed?.attachments))) throw new Error("this ability requires a card activation");
   }
   if (a.type === "move-hex" || a.type === "move-steps") {
     const pawn = pawnById(gd, a.pawnId!);

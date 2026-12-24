@@ -18,6 +18,7 @@ import { validSearchPlacements } from "./abilities.ts";
 import { choiceOp } from "./ops-registry.ts";
 import { availableAttachmentSlots } from "./attachment-slots.ts";
 import { targetIceNullified } from "./attach.ts";
+import { attachedFreeIcebreaker } from "./icebreaker.ts";
 
 export interface AvailableAction {
   action: Action;
@@ -113,8 +114,11 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
     }
     if (s.pendingThreats) continue;
     const ice=effectiveAbility(gd,pawn,placed.attachments,"icebreaker");
-    if (ice && ice.activation!=="none" && !(ice.activation==="once-per-turn" && abilityUseSpent(s,gd,p,pawn.id,"icebreaker"))) {
-      for (const cardId of ice.activation==="card"?hand.filter(id=>gd.cards.find(c=>c.id===id)?.activates?.includes("icebreaker")):[undefined]) {
+    const iceCards:(string|undefined)[]=ice && ice.activation!=="none" && !(ice.activation==="once-per-turn" && abilityUseSpent(s,gd,p,pawn.id,"icebreaker"))?(ice.activation==="card"?hand.filter(id=>gd.cards.find(c=>c.id===id)?.activates?.includes("icebreaker")):[undefined]):[];
+    // An attachment's free once-per-turn Icebreaker sits beside card activation (SR-CARD-027).
+    if (attachedFreeIcebreaker(gd,pawn,placed.attachments) && !abilityUseSpent(s,gd,p,pawn.id,"icebreaker")) iceCards.push(undefined);
+    if (iceCards.length) {
+      for (const cardId of iceCards) {
         const block=s.cybernet.at(placed.coord), def=gd.blocks.find(b=>b.id===block?.blockId);
         if (block && block.ownerId!==p.id && def && ((def.iceFaces?.length??0)>0 || (def.iceValue && def.iceValue!=="none")) && !targetIceNullified(gd,block.attachments) && p.controlMarkersPlaced<p.controlMarkersTotal) add({type:cardId?"play-icebreak-block":"icebreak-block",pawnId:pawn.id,coord:placed.coord,...(cardId?{cardId}:{})});
         for (const target of targets) {

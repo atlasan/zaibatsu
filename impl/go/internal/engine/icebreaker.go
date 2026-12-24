@@ -166,31 +166,65 @@ func anyMatch(roll, faces []int) bool {
 
 // checkIcebreaker validates that the attacker may activate Icebreaker now and
 // returns the owner, pawn definition, and board position.
-func checkIcebreaker(s *domain.GameState, gd *domain.GameData, attackerID string) (*domain.Player, *domain.PawnOnBoard, error) {
+// A free activation (free) may use an attachment's once-per-turn Icebreaker (attached reports it), which then
+// spends that attachment's use marker instead of a card.
+func checkIcebreaker(s *domain.GameState, gd *domain.GameData, attackerID string, free bool) (*domain.Player, *domain.PawnOnBoard, bool, error) {
 	atkPob := s.Cybernet.PawnByID(attackerID)
 	if atkPob == nil {
-		return nil, nil, fmt.Errorf("attacker %q is not on the board", attackerID)
+		return nil, nil, false, fmt.Errorf("attacker %q is not on the board", attackerID)
 	}
 	atk, ok := gd.PawnByID(attackerID)
 	if !ok {
-		return nil, nil, fmt.Errorf("unknown attacker pawn %q", attackerID)
+		return nil, nil, false, fmt.Errorf("unknown attacker pawn %q", attackerID)
 	}
 	ability := effectiveAbility(gd, atk, atkPob.Attachments, "icebreaker")
-	if ability == nil || ability.Activation == "none" {
-		return nil, nil, fmt.Errorf("pawn %q cannot activate Icebreaker", attackerID)
+	attached := free && AttachedFreeIcebreaker(gd, atk, atkPob.Attachments)
+	if !attached && (ability == nil || ability.Activation == "none") {
+		return nil, nil, false, fmt.Errorf("pawn %q cannot activate Icebreaker", attackerID)
 	}
 	owner := s.PlayerByID(atkPob.OwnerID)
 	if owner == nil {
-		return nil, nil, fmt.Errorf("attacker %q has no controlling player", attackerID)
+		return nil, nil, false, fmt.Errorf("attacker %q has no controlling player", attackerID)
 	}
-	if ability.Activation == "once-per-turn" && AbilityUseSpent(s, gd, owner, attackerID, "icebreaker") {
-		return nil, nil, fmt.Errorf("pawn %q already used its once-per-turn Icebreaker this turn", attackerID)
+	if (attached || ability.Activation == "once-per-turn") && AbilityUseSpent(s, gd, owner, attackerID, "icebreaker") {
+		return nil, nil, false, fmt.Errorf("pawn %q already used its once-per-turn Icebreaker this turn", attackerID)
 	}
-	return owner, atkPob, nil
+	return owner, atkPob, attached, nil
+}
+
+// AttachedFreeIcebreaker reports whether an attachment supplies a free once-per-turn Icebreaker beside the
+// pawn's own activation (Ghost in the Machine, SR-CARD-027). A pawn with a printed once-per-turn Icebreaker, or
+// an attachment that removes Icebreaker, has none.
+func AttachedFreeIcebreaker(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Attachment) bool {
+	if pawn != nil {
+		if ab := findAbility(pawn, "icebreaker"); ab != nil && ab.Activation == "once-per-turn" {
+			return false
+		}
+	}
+	free := false
+	for _, a := range atts {
+		card := cardByID(gd, a.CardID)
+		if card == nil || card.Attach == nil {
+			continue
+		}
+		if abilityListHas(card.Attach.Removes, "icebreaker") {
+			return false
+		}
+		for _, use := range card.Attach.AbilityUses {
+			if use.Ability == "icebreaker" && use.Activation == "once-per-turn" {
+				free = true
+			}
+		}
+	}
+	return free
 }
 
 // markIcebreakerUsed records the once-per-turn marker if applicable.
-func markIcebreakerUsed(s *domain.GameState, gd *domain.GameData, owner *domain.Player, attackerID string, atts []domain.Attachment) {
+func markIcebreakerUsed(s *domain.GameState, gd *domain.GameData, owner *domain.Player, attackerID string, atts []domain.Attachment, attached bool) {
+	if attached {
+		SpendAbilityUse(s, gd, owner, attackerID, "icebreaker")
+		return
+	}
 	if atk, ok := gd.PawnByID(attackerID); ok {
 		if ab := effectiveAbility(gd, atk, atts, "icebreaker"); ab != nil && ab.Activation == "once-per-turn" {
 			SpendAbilityUse(s, gd, owner, attackerID, "icebreaker")
@@ -209,12 +243,12 @@ func resolveBlackIceFailure(s *domain.GameState, gd *domain.GameData, isBlack bo
 
 // IcebreakBlock attempts to gain control of the block the attacker occupies.
 func IcebreakBlock(s *domain.GameState, gd *domain.GameData, attackerID string, coord domain.Coord, extraRollDice int, sinks ...*[]EngineEvent) (IcebreakResult, error) {
-	return icebreakBlockWithPayment(s, gd, attackerID, coord, extraRollDice, nil, sinks...)
+	return icebreakBlockWithPayment(s, gd, attackerID, coord, extraRollDice, true, nil, sinks...)
 }
 
-func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attackerID string, coord domain.Coord, extraRollDice int, beforeRoll func() error, sinks ...*[]EngineEvent) (IcebreakResult, error) {
+func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attackerID string, coord domain.Coord, extraRollDice int, free bool, beforeRoll func() error, sinks ...*[]EngineEvent) (IcebreakResult, error) {
 	var res IcebreakResult
-	owner, atkPob, err := checkIcebreaker(s, gd, attackerID)
+	owner, atkPob, attached, err := checkIcebreaker(s, gd, attackerID, free)
 	if err != nil {
 		return res, err
 	}
@@ -262,7 +296,7 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 		}
 	}
 	if s.RulesVersion != "" {
-		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments)
+		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
 	res.Roll = icebreakRoll(s.RNG, extraRollDice+actorModifier.RollDice)
 	res.Success = anyMatch(res.Roll, faces)
@@ -310,18 +344,22 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 	}
 
 	if s.RulesVersion == "" {
-		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments)
+		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
 	return res, nil
 }
 
 // IcebreakPawn attempts to gain control of a co-located pawn that has an ICE value.
 func IcebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraRollDice int) (IcebreakResult, error) {
+	return icebreakPawn(s, gd, attackerID, targetID, extraRollDice, true)
+}
+
+func icebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraRollDice int, free bool) (IcebreakResult, error) {
 	var res IcebreakResult
 	if attackerID == targetID {
 		return res, fmt.Errorf("a pawn cannot Icebreak itself")
 	}
-	owner, atkPob, err := checkIcebreaker(s, gd, attackerID)
+	owner, atkPob, attached, err := checkIcebreaker(s, gd, attackerID, free)
 	if err != nil {
 		return res, err
 	}
@@ -364,7 +402,7 @@ func IcebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID
 	actorModifier := EffectiveIcebreakerModifier(gd, atkPob)
 	faces = append(faces, actorModifier.Faces...)
 	if s.RulesVersion != "" {
-		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments)
+		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
 	res.Roll = icebreakRoll(s.RNG, extraRollDice+actorModifier.RollDice)
 	res.Success = anyMatch(res.Roll, faces)
@@ -384,7 +422,7 @@ func IcebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID
 	}
 
 	if s.RulesVersion == "" {
-		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments)
+		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
 	return res, nil
 }

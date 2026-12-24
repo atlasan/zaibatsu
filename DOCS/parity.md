@@ -1248,3 +1248,7 @@ Both mirrors carry `Attach.DeleteImmune` / `attach.deleteImmune` and check it wi
 ## Berserker free Delete and beginning sacrifice (T-RULES-063)
 
 Both mirrors register op `sacrifice-attached-pawn` (`op_sacrifice_attached_pawn.go` / `op-sacrifice-attached-pawn.ts`) for the begin-turn kind `sacrifice-self`, delegating to the shared phase sacrifice (`sacrificePhasePawn` / `sacrifice`). `op_sacrifice_attached_pawn_test.go` and `op-sacrifice-attached-pawn.test.ts` share vectors, the record and free-Delete test, the sacrifice test and `golden/op-sacrifice-attached-pawn.json`. Test fixtures take a physical card with `hazardDeckTake` / `pullCard` (`impl/ts/test/physical-card.ts`).
+
+## Ghost in the Machine free Icebreaker (T-RULES-064)
+
+Both mirrors add `AttachedFreeIcebreaker` / `attachedFreeIcebreaker`. `checkIcebreaker` takes a `free` flag: the public `IcebreakBlock` / `IcebreakPawn` (`icebreakBlock` / `icebreakPawn` with `free` defaulting true) are the free path, and `PlayIcebreakBlock` / `PlayIcebreakPawn` pass false. Options append the free action after the Icebreaker cards, action validation accepts the attachment source, and `freeAbilityProvider` / `provider` now find once-per-turn `abilityUses` for Icebreaker as well as Delete. `ghost_in_the_machine_test.go` and `ghost-in-the-machine.test.ts` run the same two tests.

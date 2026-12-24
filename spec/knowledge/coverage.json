@@ -3844,18 +3844,42 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c05",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "attachment-free-icebreaker",
+        "attachment-granted-slot",
+        "attachment-printed-class",
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/ghost-in-the-machine"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/ghost_in_the_machine_test.go",
+            "contains": "TestGhostInTheMachineRecordClassSlotAndDefense"
+          },
+          {
+            "path": "impl/go/internal/engine/ghost_in_the_machine_test.go",
+            "contains": "TestGhostInTheMachineFreeIcebreakerBesideCardPlay"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/ghost-in-the-machine.test.ts",
+            "contains": "Ghost in the Machine: bilingual record, Drone class, Module slot and defense row"
+          },
+          {
+            "path": "impl/ts/test/ghost-in-the-machine.test.ts",
+            "contains": "Ghost in the Machine: a free Icebreaker beside the card play, once per turn"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c06",
@@ -9026,6 +9050,50 @@
           {
             "path": "impl/ts/test/op-sacrifice-attached-pawn.test.ts",
             "contains": "Berserker sacrifices its pawn at the beginning of the turn"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-027",
+      "title": "Ghost in the Machine free Icebreaker and Module slot",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 6, cell 5; cross-check `sp-es-action-cards`, page 6, cell 5. Both rulebooks pp.18–21 (Icebreaker and defense), 29 (ICE and Icebreaker symbols), 32–33 (attachment, slots and cost) and 36–38 (Armor, classes and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "attachment-free-icebreaker",
+        "attachment-granted-slot",
+        "attachment-printed-class",
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/ghost-in-the-machine"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/ghost_in_the_machine_test.go",
+            "contains": "TestGhostInTheMachineRecordClassSlotAndDefense"
+          },
+          {
+            "path": "impl/go/internal/engine/ghost_in_the_machine_test.go",
+            "contains": "TestGhostInTheMachineFreeIcebreakerBesideCardPlay"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/ghost-in-the-machine.test.ts",
+            "contains": "Ghost in the Machine: bilingual record, Drone class, Module slot and defense row"
+          },
+          {
+            "path": "impl/ts/test/ghost-in-the-machine.test.ts",
+            "contains": "Ghost in the Machine: a free Icebreaker beside the card play, once per turn"
           }
         ]
       },

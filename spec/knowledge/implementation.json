@@ -5952,6 +5952,40 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-027",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 5 (Ghost in the Machine)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 5 (Ghost in the Machine)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 18–21, 29, 32–33, 36–38 (Icebreaker, defense, symbols, attachments and slots, Armor and classes)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 18–21, 29, 32–33, 36–38 (Icebreaker, defense, symbols, attachments and slots, Armor and classes)"}
+      ],
+      "records": ["action-card/ghost-in-the-machine"],
+      "mechanics": ["attachment-free-icebreaker", "attachment-granted-slot", "attachment-printed-class", "armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/ghost_in_the_machine_test.go", "contains": "TestGhostInTheMachineRecordClassSlotAndDefense"}, {"path": "impl/go/internal/engine/ghost_in_the_machine_test.go", "contains": "TestGhostInTheMachineFreeIcebreakerBesideCardPlay"}],
+        "ts": [{"path": "impl/ts/test/ghost-in-the-machine.test.ts", "contains": "Ghost in the Machine: bilingual record, Drone class, Module slot and defense row"}, {"path": "impl/ts/test/ghost-in-the-machine.test.ts", "contains": "Ghost in the Machine: a free Icebreaker beside the card play, once per turn"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c05",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 5 (Ghost in the Machine)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 5 (Ghost in the Machine)"}
+      ],
+      "records": ["action-card/ghost-in-the-machine"],
+      "mechanics": ["attachment-free-icebreaker", "attachment-granted-slot", "attachment-printed-class", "armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/ghost_in_the_machine_test.go", "contains": "TestGhostInTheMachineRecordClassSlotAndDefense"}, {"path": "impl/go/internal/engine/ghost_in_the_machine_test.go", "contains": "TestGhostInTheMachineFreeIcebreakerBesideCardPlay"}],
+        "ts": [{"path": "impl/ts/test/ghost-in-the-machine.test.ts", "contains": "Ghost in the Machine: bilingual record, Drone class, Module slot and defense row"}, {"path": "impl/ts/test/ghost-in-the-machine.test.ts", "contains": "Ghost in the Machine: a free Icebreaker beside the card play, once per turn"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

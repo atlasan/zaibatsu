@@ -24,7 +24,7 @@ function provider(s:GameState,gd:GameData,pawnId:string,ability:string):Attachme
   if(pawnById(gd,pawnId)?.abilities?.some(a=>a.ability===ability && a.activation==="once-per-turn")) return undefined;
   const att=s.cybernet.pawnById(pawnId)?.attachments?.find(att=>{
     const rule=gd.cards.find(card=>card.id===att.cardId)?.attach;
-    return ability==="delete" && (rule?.delete?.activation==="once-per-turn" || rule?.abilityUses?.some(use=>use.ability==="delete" && use.activation==="once-per-turn"));
+    return (ability==="delete" || ability==="icebreaker") && (ability==="delete" && rule?.delete?.activation==="once-per-turn" || rule?.abilityUses?.some(use=>use.ability===ability && use.activation==="once-per-turn"));
   });
   if(!att) throw new Error("the physical free-ability source is unavailable");return att;
 }
