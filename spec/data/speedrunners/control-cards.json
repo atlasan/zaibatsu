@@ -51,6 +51,15 @@
       "provisional": true
     },
     {
+      "id": "cracker-control",
+      "name": "Cracker",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "pawn",
+        "id": "cracker"
+      }
+    },
+    {
       "id": "gynoid-control",
       "name": "Gynoid",
       "expansion": "speedrunners",

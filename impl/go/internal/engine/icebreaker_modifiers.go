@@ -46,6 +46,7 @@ func EffectiveIcebreakerModifier(gd *domain.GameData, pawn *domain.PawnOnBoard) 
 			}
 		}
 		out.RollDice += m.RollDice
+		out.OpponentBlockRollDice += m.OpponentBlockRollDice
 		out.Black = out.Black || m.Black
 		out.IgnoresBlackIce = out.IgnoresBlackIce || m.IgnoresBlackIce
 	}

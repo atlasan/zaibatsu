@@ -9783,6 +9783,48 @@
       "gaps": []
     },
     {
+      "id": "rule/SR-PAWN-015",
+      "title": "Cracker pawn and control card",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-control-cards",
+      "locator": "page 2, card 1; cross-check `sp-es-control-cards`, page 2. Bilingual rulebooks pp.18, 20–26, 33, 35, 38.",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "printed-defense-row",
+        "opponent-block-icebreaker-die"
+      ],
+      "records": [
+        "pawn/cracker",
+        "control-card/cracker-control"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cracker_test.go",
+            "contains": "TestCrackerPrintedRecord"
+          },
+          {
+            "path": "impl/go/internal/engine/cracker_test.go",
+            "contains": "TestCrackerAddsADieOnlyAgainstAnotherPlayersBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cracker.test.ts",
+            "contains": "Cracker: printed record"
+          },
+          {
+            "path": "impl/ts/test/cracker.test.ts",
+            "contains": "Cracker: adds a die only against another player's block"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
       "id": "rule/SH-SETUP-001",
       "title": "Expansion relationship",
       "game": "shadowraiders",

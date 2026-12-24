@@ -382,3 +382,5 @@ Delivery note (ADR-0034): SR-CARD-007 (Dummy), SR-CARD-023 (Tsar Bomba), SR-CARD
 Delivery note (ADR-0035): SR-CARD-009 (Gentleman Loser) is implemented with p.32 block-attachment geometry: a chosen free side, a covered cell and one added space. ChatsuBo and Automata remain to import (T-RULES-071).
 
 Delivery note (T-RULES-071): SR-CARD-032 (ChatsuBo) and SR-PAWN-014 (Automata) are imported and implemented on the ADR-0035 block attachment.
+
+Delivery note: SR-PAWN-015 corrects and promotes the Cracker pawn and adds its control card.

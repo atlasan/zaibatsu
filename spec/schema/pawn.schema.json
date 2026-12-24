@@ -135,6 +135,11 @@
         },
         "ignoresBlackIce": {
           "type": "boolean"
+        },
+        "opponentBlockRollDice": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Extra Icebreaker dice only against a block another player controls."
         }
       }
     },

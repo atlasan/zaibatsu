@@ -6168,6 +6168,22 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-PAWN-015",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 1 (Cracker)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2 (Cracker)"}
+      ],
+      "records": ["pawn/cracker", "control-card/cracker-control"],
+      "mechanics": ["printed-defense-row", "opponent-block-icebreaker-die"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cracker_test.go", "contains": "TestCrackerPrintedRecord"}, {"path": "impl/go/internal/engine/cracker_test.go", "contains": "TestCrackerAddsADieOnlyAgainstAnotherPlayersBlock"}],
+        "ts": [{"path": "impl/ts/test/cracker.test.ts", "contains": "Cracker: printed record"}, {"path": "impl/ts/test/cracker.test.ts", "contains": "Cracker: adds a die only against another player's block"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

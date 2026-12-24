@@ -246,6 +246,8 @@ export interface IcebreakerModifier {
   rollDice?: number;
   black?: boolean;
   ignoresBlackIce?: boolean;
+  /** Extra dice only against a block another player controls (Cracker, SR-PAWN-015). */
+  opponentBlockRollDice?: number;
 }
 
 export interface ControlMarkerEffect {kind:"place-on-control-card";amount:1;}

@@ -285,24 +285,36 @@
       "id": "cracker",
       "name": "Cracker",
       "expansion": "speedrunners",
-      "class": [
-        "cracker",
-        "cyborg"
-      ],
+      "class": [],
       "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
         {
           "value": 2,
           "shielded": true
         },
         {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
           "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
           "shielded": false
         }
       ],
       "movement": {
         "type": "steps",
-        "steps": 1,
-        "activation": "once-per-turn"
+        "activation": "card"
       },
       "abilities": [
         {
@@ -310,13 +322,21 @@
           "activation": "card"
         }
       ],
+      "icebreakerModifier": {
+        "faces": [
+          6
+        ],
+        "opponentBlockRollDice": 1
+      },
       "slots": [
         "add-on",
         "gadget",
         "armor"
       ],
-      "special": "Gain a +1 Icebreaker roll modifier against blocks controlled by other players.",
-      "provisional": true
+      "special": "Gain a +1 die Icebreaker roll modifier against blocks controlled by other players.",
+      "assetRefs": [
+        "sp-en-control-cards-p02-c01"
+      ]
     },
     {
       "id": "automata",

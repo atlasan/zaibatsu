@@ -240,7 +240,8 @@ export function icebreakBlock(
   faces.push(...(actorModifier?.faces ?? []));
   beforeRoll?.();
   if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments,attached);
-  const roll = icebreakRoll(s, extraRollDice + (actorModifier?.rollDice ?? 0));
+  const opponentDice = pb.ownerId && pb.ownerId !== owner.id ? (actorModifier.opponentBlockRollDice ?? 0) : 0;
+  const roll = icebreakRoll(s, extraRollDice + (actorModifier?.rollDice ?? 0) + opponentDice);
   const success = anyMatch(roll, faces);
   let attackerEliminated = false;
 

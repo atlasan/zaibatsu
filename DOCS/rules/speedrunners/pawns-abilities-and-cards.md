@@ -560,3 +560,12 @@ The attachment follows [ADR-0035](../../adr/0035-block-attachment-geometry.md): 
 
 The printed defense row shows four black and two white faces; an earlier visual note that read three black faces was corrected against the card image. Mirrored tests check the record.
 
+## SR-PAWN-015 — Cracker pawn and control card
+
+- **Source:** `sp-en-control-cards` — page 2, card 1; cross-check `sp-es-control-cards`, page 2. Bilingual rulebooks pp.18, 20–26, 33, 35, 38.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Cracker prints no class. It has Add-on, Gadget and Armor slots, no ICE faces, defense shielded on 1–2 and vulnerable on 3–6, card-activated movement and card-activated Icebreaker with a printed face-6 modifier. It gains one extra Icebreaker die against blocks controlled by other players. It starts in the reserve and enters play through Gentleman Loser.
+
+`icebreakerModifier.opponentBlockRollDice` adds its dice only when the target block has another controller. The earlier provisional record (Cracker/Cyborg classes, a two-face defense and once-per-turn movement) was corrected against the card image. Mirrored tests check the record and the one-die versus two-die rolls.
+

@@ -273,6 +273,8 @@ type IcebreakerModifier struct {
 	RollDice        int   `json:"rollDice,omitempty"`
 	Black           bool  `json:"black,omitempty"`
 	IgnoresBlackIce bool  `json:"ignoresBlackIce,omitempty"`
+	// OpponentBlockRollDice adds dice only when icebreaking a block another player controls (Cracker, SR-PAWN-015).
+	OpponentBlockRollDice int `json:"opponentBlockRollDice,omitempty"`
 }
 
 // Pawn is an agent: piece (position) + control card (attributes).

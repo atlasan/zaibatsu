@@ -9,6 +9,6 @@ export function validateIcebreakerAttachment(attach:GameData["cards"][number]["a
 /** Acting modifiers are distinct from target ICE and cannot create a target's ICE. */
 export function effectiveIcebreakerModifier(gd:GameData,pawn:PawnOnBoard):IcebreakerModifier {
  const parts=[pawnById(gd,pawn.pawnId)?.icebreakerModifier,...(pawn.attachments??[]).map(a=>gd.cards.find(c=>c.id===a.cardId)?.attach?.icebreakerModifier)];
- const faces=[...new Set(parts.flatMap(m=>m?.faces??[]))].sort((a,b)=>a-b),rollDice=parts.reduce((sum,m)=>sum+(m?.rollDice??0),0);
- return {...(faces.length?{faces}:{}),...(rollDice?{rollDice}:{}),...(parts.some(m=>m?.black)?{black:true}:{}),...(parts.some(m=>m?.ignoresBlackIce)?{ignoresBlackIce:true}:{})};
+ const faces=[...new Set(parts.flatMap(m=>m?.faces??[]))].sort((a,b)=>a-b),rollDice=parts.reduce((sum,m)=>sum+(m?.rollDice??0),0),opponentBlockRollDice=parts.reduce((sum,m)=>sum+(m?.opponentBlockRollDice??0),0);
+ return {...(faces.length?{faces}:{}),...(rollDice?{rollDice}:{}),...(opponentBlockRollDice?{opponentBlockRollDice}:{}),...(parts.some(m=>m?.black)?{black:true}:{}),...(parts.some(m=>m?.ignoresBlackIce)?{ignoresBlackIce:true}:{})};
 }

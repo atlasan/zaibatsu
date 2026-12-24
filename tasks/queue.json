@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "227768f14a75acd3bb9515429cef3fd0c76838bc9556337a5ce5ebffe81e1ad4"
+      "sha256": "f5c192c89aa1e65fb9cf1c142c2196e14acffae92600832e8af5bb9276106398"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -80,7 +80,7 @@
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
-      "sha256": "14ed1811821effb0f40b5bd0d5ebecb8ff64d47c5c2e67b63d7ee55e314457a9"
+      "sha256": "99b44122596e83c11f83f987ff3a364d78d6fe8e9791ee64d396361a3136c3bf"
     },
     {
       "path": "spec/data/speedrunners/mode.json",
@@ -96,7 +96,7 @@
     },
     {
       "path": "spec/data/speedrunners/pawns.json",
-      "sha256": "60543c5b84a7c57353d447131754a7acbe069cb389db7e545be8792f32c04a65"
+      "sha256": "45aa151cd937a89be7c2bcdf7775c88c03aa68625f0e2c9a0be9c8dae47739bf"
     },
     {
       "path": "spec/engine/ops.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "893d6a81c370023006d5c273e41cc7dfda700171ceef57ff0a73c58fb87e6d6e"
+      "sha256": "5d3d7714658ec2f44fb774a56c17bf36b6aca116313792a0d45c06e618029607"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "6c5cf25a267190d5bed399ef95853db1667a94effc42556e3c18e129a9103106"
+      "sha256": "76d047562783e4cdb5a46dd468932adc720d9b4f8657659eaebb7b98d9074599"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "d884a5d1f90c06a05f05e8598ace7b856dfb3152159eea08af63322c1aafdb40"
+      "sha256": "66c17b92545c8c55d5d3f584bbd4a373bd960e210b753feecb0452445b9e82b4"
     }
   ],
   "counts": {
@@ -136,16 +136,16 @@
       "interpretation-gate": 4,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 22
+      "verify-record": 21
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 81
+      "speedrunners": 80
     },
     "byStatus": {
       "blocked": 111,
-      "open": 110
+      "open": 109
     }
   },
   "items": [
@@ -9251,48 +9251,6 @@
         "tasks/queue.json"
       ],
       "lane": "spec/data/speedrunners/modes.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:pawn/cracker",
-      "type": "verify-record",
-      "title": "Verify provisional pawn Cracker against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "record": "pawn/cracker"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 1"
-        },
-        {
-          "artifactId": "sp-en-pawns",
-          "locator": "page 2"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/pawns.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/pawns.json",
       "acceptance": [
         "bun tools/validate-spec.ts",
         "bun tools/build-knowledge.ts --check",

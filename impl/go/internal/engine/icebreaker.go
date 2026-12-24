@@ -302,7 +302,11 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 	if s.RulesVersion != "" {
 		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
-	res.Roll = icebreakRoll(s.RNG, extraRollDice+actorModifier.RollDice)
+	opponentDice := 0
+	if pb.OwnerID != "" && pb.OwnerID != owner.ID {
+		opponentDice = actorModifier.OpponentBlockRollDice
+	}
+	res.Roll = icebreakRoll(s.RNG, extraRollDice+actorModifier.RollDice+opponentDice)
 	res.Success = anyMatch(res.Roll, faces)
 
 	if res.Success {

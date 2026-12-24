@@ -10557,6 +10557,46 @@
       }
     },
     {
+      "entryId": "control-card/cracker-control",
+      "kind": "control-card",
+      "localId": "cracker-control",
+      "title": "Cracker",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
       "entryId": "control-card/drone-hulk-control",
       "kind": "control-card",
       "localId": "drone-hulk-control",
@@ -12909,7 +12949,9 @@
           "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
           "README.md"
         ],
-        "assetIds": [],
+        "assetIds": [
+          "sp-en-control-cards-p02-c01"
+        ],
         "sourceIds": [
           "sp-en-control-cards",
           "sp-en-pawns",

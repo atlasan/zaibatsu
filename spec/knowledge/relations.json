@@ -1483,6 +1483,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "control-card/cracker-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "control-card/drone-hulk-control",
       "to": "game/speedrunners"
     },
@@ -3212,6 +3217,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-control-cards",
       "to": "source/sp-es-control-cards",
+      "locator": "page 2, card 1 (Cracker) <-> page 2 (Cracker)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-control-cards",
+      "to": "source/sp-es-control-cards",
       "locator": "page 2, card 2 (Idoru) <-> page 2, top row third card (Idoru)"
     },
     {
@@ -3754,6 +3765,11 @@
       "type": "depicted-by-asset",
       "from": "pawn/cleaner-d",
       "to": "asset/sp-en-control-cards-p01-c08"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "pawn/cracker",
+      "to": "asset/sp-en-control-cards-p02-c01"
     },
     {
       "type": "depicted-by-asset",
@@ -12337,6 +12353,71 @@
     },
     {
       "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/cracker-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "control-card/drone-hulk-control",
       "to": "doc/docs/domain-model.md"
     },
@@ -18551,6 +18632,18 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "control-card/cracker-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 1 (Cracker)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/cracker-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2 (Cracker)"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "control-card/drone-hulk-control",
       "to": "source/sp-en-control-cards",
       "locator": "page 2, card 5 (Drone Hulk)"
@@ -19898,6 +19991,12 @@
     {
       "type": "verified-by-provenance",
       "from": "control-card/cleaner-d-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "control-card/cracker-control",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

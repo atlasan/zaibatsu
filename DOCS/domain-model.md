@@ -782,3 +782,5 @@ Free once-per-turn badges are cumulative (ADR-0031): each physical source (nativ
 `StartingRoll` (`rounds`, `start`; ADR-0033) records the starting-player roll: one die per contending seat per round, 0 for a seat that did not roll.
 
 `Attachment.side` (ADR-0035) is the grid direction of the edge a block attachment sits against. The card covers the neighbouring cell and adds the space `attached:<cardId>` to its block, adjacent to that edge's boundary spaces.
+
+`IcebreakerModifier.opponentBlockRollDice` adds Icebreaker dice only against a block another player controls (Cracker).

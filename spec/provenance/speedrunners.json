@@ -783,6 +783,13 @@
       ],
       "note": "The English page-2 card 6 and the Spanish page-2 Automata card are the same physical control card. It goes to the player who places Automata."
     },
+    "control-card/cracker-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 1 (Cracker)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2 (Cracker)"}
+      ],
+      "note": "One physical Cracker control card; it goes to the player who places Cracker through Gentleman Loser (SR-PAWN-015)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

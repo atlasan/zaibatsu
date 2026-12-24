@@ -1302,3 +1302,7 @@ Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add
 ## ChatsuBo and Automata (T-RULES-071)
 
 ChatsuBo, the Automata pawn and `automata-control` are shared data; no engine code is new. `TestChatsuBoAndAutomataPrintedRecords` and `TestChatsuBoPlacesAutomataOnTheAddedSpace` mirror "ChatsuBo and Automata: printed records" and "ChatsuBo: places Automata on the added space under the player's control".
+
+## Cracker (SR-PAWN-015)
+
+`IcebreakerModifier.OpponentBlockRollDice` / `opponentBlockRollDice` is summed with the other modifiers and added to a block Icebreaker roll only when another player controls the block. `TestCrackerPrintedRecord` and `TestCrackerAddsADieOnlyAgainstAnotherPlayersBlock` mirror the two tests in `cracker.test.ts`.
