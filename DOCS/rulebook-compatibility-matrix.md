@@ -320,3 +320,7 @@ Delivery note (Speedrunners): SR-CARD-019 imports seven page-4 Gadget cards (Eri
 ## Cyborg rolled-movement add-ons (T-RULES-057)
 
 Delivery note (Speedrunners): SR-CARD-020 imports Bionic Implant and Cyber Brain (action cards p5 cells 5–6) from the bilingual sheets and implements them in both mirrors on the existing once-per-turn granted movement.
+
+## Printed Armor defense rows (T-RULES-058)
+
+Delivery note (Speedrunners): SR-CARD-021 imports six Armor cards (action cards p6 cells 1–3, 6, 7, 9) from the bilingual sheets and implements them in both mirrors. Cardboard Box, Ghost in the Machine and Berserker need new targeting, slot-provider ability and beginning-sacrifice rules and remain open.

@@ -595,6 +595,60 @@
       ],
       "note": "One physical Cyber Brain Cyborg Add-on; English and Spanish page-5 cell 6 print the same symbols (SR-CARD-020)."
     },
+    "action-card/military-exo-skeleton": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 1 (Military Exo-Skeleton)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 1 (Military Exo-Skeleton)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38"}
+      ],
+      "note": "One physical Military Exo-Skeleton Armor card; English and Spanish page-6 cell 1 print the same defense row and symbols (SR-CARD-021)."
+    },
+    "action-card/battle-suit": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 2 (Battle Suit)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 2 (Battle Suit)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38"}
+      ],
+      "note": "One physical Battle Suit Armor card; English and Spanish page-6 cell 2 print the same defense row and symbols (SR-CARD-021)."
+    },
+    "action-card/combat-armour": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 3 (Combat Armour)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 3 (Combat Armour)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38"}
+      ],
+      "note": "One physical Combat Armour Armor card; English and Spanish page-6 cell 3 print the same defense row and symbols (SR-CARD-021)."
+    },
+    "action-card/full-body-prosthesis": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 6 (Full-Body Prosthesis)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 6 (Full-Body Prosthesis)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38"}
+      ],
+      "note": "One physical Full-Body Prosthesis Armor card; English and Spanish page-6 cell 6 print the same defense row and symbols (SR-CARD-021)."
+    },
+    "action-card/walker-m-75": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 7 (Walker M-75)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 7 (Walker M-75)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38"}
+      ],
+      "note": "One physical Walker M-75 Armor card; English and Spanish page-6 cell 7 print the same defense row and symbols (SR-CARD-021)."
+    },
+    "action-card/coffin": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 9 (Coffin)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 9 (Coffin)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38"}
+      ],
+      "note": "One physical Coffin Armor card; English and Spanish page-6 cell 9 print the same defense row and symbols (SR-CARD-021)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

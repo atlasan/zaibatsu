@@ -314,6 +314,21 @@ Tests in both mirrors check each printed record, the hand penalty while attached
 
 They use the existing `attach.grantsMovement` (`d6` / `2d6`) with a once-per-turn `abilityUses` move entry, so the rolled-movement choice and use marker of SR-MOVE-001 apply unchanged. Tests in both mirrors check the printed records and paid counters, the granted option, the seeded roll and budget without spending a card, and that a second roll in the same turn is rejected without changing state.
 
+## SR-CARD-021 — Printed Armor defense rows
+
+- **Source:** `sp-en-action-cards` — page 6, cells 1, 2, 3, 6, 7 and 9; cross-check `sp-es-action-cards`, page 6, the same cells. Both rulebooks pp.19–21 (slots, defense dice and the once-per-turn symbol), 32–33 (attachment and cost) and 36–38 (Armor and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Each Armor card is one copy, attaches to a controlled pawn's armor slot for three bonus counters, and prints a full six-die defense row that replaces the pawn's own while it stays attached. Black dice are shielded and white dice unshielded (p.21). Its action strip gives three movement steps or Reboot activation.
+  - Military Exo-Skeleton, Battle Suit and Combat Armour: faces 1–5 shielded, 6 unshielded. The three print identical values and differ only in art.
+  - Full-Body Prosthesis (Cyborg): faces 1–4 shielded; once per turn, free 1d6 movement without a card.
+  - Walker M-75: faces 1–4 shielded; once per turn, free movement of one whole block (HEX).
+  - Coffin: all six faces shielded; its two cross-marked badges cancel the pawn's Icebreaker and Delete.
+
+They use the existing `attach.defenseOverride`, `grantsMovement` with a once-per-turn `abilityUses` move entry, and `removes`; no new engine behaviour. Tests in both mirrors check every record, the paid counters, the replaced defense row, the granted movement options with a seeded Prosthesis roll and its once-per-turn rejection, and Coffin's cancellation of Icebreaker and Delete.
+
+The rest of page 6 needs new rules and stays as import tasks: Cardboard Box (Delete-target immunity until discarded at the beginning of the turn), Ghost in the Machine (Drone, extra Module slot and free once-per-turn Icebreaker) and Berserker (free three-skull Delete and a sacrifice at the beginning of the turn).
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

@@ -5640,6 +5640,130 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-021",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 1 (Military Exo-Skeleton)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 1 (Military Exo-Skeleton)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 2 (Battle Suit)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 2 (Battle Suit)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 3 (Combat Armour)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 3 (Combat Armour)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 6 (Full-Body Prosthesis)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 6 (Full-Body Prosthesis)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 7 (Walker M-75)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 7 (Walker M-75)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 9 (Coffin)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 9 (Coffin)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 19–21, 32–33, 36–38 (slots, defense dice, attachments, Armor, symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 19–21, 32–33, 36–38 (slots, defense dice, attachments, Armor, symbols)"}
+      ],
+      "records": ["action-card/military-exo-skeleton", "action-card/battle-suit", "action-card/combat-armour", "action-card/full-body-prosthesis", "action-card/walker-m-75", "action-card/coffin"],
+      "mechanics": ["armor-defense-override", "attachment-cost", "once-per-turn-granted-movement", "granted-rolled-movement", "granted-hex-movement", "attachment-removes-abilities"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c01",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 1 (Military Exo-Skeleton)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 1 (Military Exo-Skeleton)"}
+      ],
+      "records": ["action-card/military-exo-skeleton"],
+      "mechanics": ["armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c02",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 2 (Battle Suit)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 2 (Battle Suit)"}
+      ],
+      "records": ["action-card/battle-suit"],
+      "mechanics": ["armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c03",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 3 (Combat Armour)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 3 (Combat Armour)"}
+      ],
+      "records": ["action-card/combat-armour"],
+      "mechanics": ["armor-defense-override", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c06",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 6 (Full-Body Prosthesis)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 6 (Full-Body Prosthesis)"}
+      ],
+      "records": ["action-card/full-body-prosthesis"],
+      "mechanics": ["armor-defense-override", "attachment-cost", "once-per-turn-granted-movement", "granted-rolled-movement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c07",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 7 (Walker M-75)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 7 (Walker M-75)"}
+      ],
+      "records": ["action-card/walker-m-75"],
+      "mechanics": ["armor-defense-override", "attachment-cost", "once-per-turn-granted-movement", "granted-hex-movement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p06-c09",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 6, cell 9 (Coffin)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 6, cell 9 (Coffin)"}
+      ],
+      "records": ["action-card/coffin"],
+      "mechanics": ["armor-defense-override", "attachment-cost", "attachment-removes-abilities"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/printed_armor_test.go", "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"}],
+        "ts": [{"path": "impl/ts/test/printed-armor.test.ts", "contains": "Printed armor: bilingual records, paid counters and printed defense rows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

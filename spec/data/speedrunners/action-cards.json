@@ -1011,6 +1011,305 @@
         "sp-en-action-cards-p05-c06"
       ],
       "summary": "Add-on: once per turn this pawn may move 2d6 steps without an action card; costs three bonus counters."
+    },
+    {
+      "id": "military-exo-skeleton",
+      "name": "Military Exo-Skeleton",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": true
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c01"
+      ],
+      "summary": "Armor: defense dice 1–5 shielded and 6 unshielded; costs three bonus counters."
+    },
+    {
+      "id": "battle-suit",
+      "name": "Battle Suit",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": true
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c02"
+      ],
+      "summary": "Armor: defense dice 1–5 shielded and 6 unshielded; costs three bonus counters."
+    },
+    {
+      "id": "combat-armour",
+      "name": "Combat Armour",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": true
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c03"
+      ],
+      "summary": "Armor: defense dice 1–5 shielded and 6 unshielded; costs three bonus counters."
+    },
+    {
+      "id": "full-body-prosthesis",
+      "name": "Full-Body Prosthesis",
+      "type": "armor",
+      "class": [
+        "cyborg"
+      ],
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "grantsMovement": [
+          {
+            "type": "d6"
+          }
+        ],
+        "abilityUses": [
+          {
+            "ability": "move",
+            "activation": "once-per-turn"
+          }
+        ],
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c06"
+      ],
+      "summary": "Cyborg armor: once per turn this pawn may move 1d6 steps without an action card; defense dice 1–4 shielded and 5–6 unshielded; costs three bonus counters."
+    },
+    {
+      "id": "walker-m-75",
+      "name": "Walker M-75",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "grantsMovement": [
+          {
+            "type": "hex"
+          }
+        ],
+        "abilityUses": [
+          {
+            "ability": "move",
+            "activation": "once-per-turn"
+          }
+        ],
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c07"
+      ],
+      "summary": "Armor: once per turn this pawn may move one whole block without an action card; defense dice 1–4 shielded and 5–6 unshielded; costs three bonus counters."
+    },
+    {
+      "id": "coffin",
+      "name": "Coffin",
+      "type": "armor",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 3,
+        "removes": [
+          "icebreaker",
+          "delete"
+        ],
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": true
+          },
+          {
+            "value": 6,
+            "shielded": true
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p06-c09"
+      ],
+      "summary": "Armor: this pawn cannot use Icebreaker or Delete; all six defense dice shielded; costs three bonus counters."
     }
   ]
 }

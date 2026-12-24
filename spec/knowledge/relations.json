@@ -38,12 +38,27 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/battle-suit",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/biochip",
       "to": "game/speedrunners"
     },
     {
       "type": "belongs-to-expansion",
       "from": "action-card/bionic-implant",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/coffin",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/combat-armour",
       "to": "game/speedrunners"
     },
     {
@@ -98,6 +113,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/full-body-prosthesis",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/gaspar",
       "to": "game/speedrunners"
     },
@@ -129,6 +149,11 @@
     {
       "type": "belongs-to-expansion",
       "from": "action-card/lima-flag",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/military-exo-skeleton",
       "to": "game/speedrunners"
     },
     {
@@ -199,6 +224,11 @@
     {
       "type": "belongs-to-expansion",
       "from": "action-card/virus",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/walker-m-75",
       "to": "game/speedrunners"
     },
     {
@@ -1924,6 +1954,42 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 6, cell 1 (Military Exo-Skeleton) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 6, cell 2 (Battle Suit) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 6, cell 3 (Combat Armour) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 6, cell 6 (Full-Body Prosthesis) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 6, cell 7 (Walker M-75) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 6, cell 9 (Coffin) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
       "locator": "page 1, card 1 <-> page 1, card 2"
     },
@@ -2074,6 +2140,42 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 1 (Military Exo-Skeleton) <-> page 6, cell 1 (Military Exo-Skeleton)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 2 (Battle Suit) <-> page 6, cell 2 (Battle Suit)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 3 (Combat Armour) <-> page 6, cell 3 (Combat Armour)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 6 (Full-Body Prosthesis) <-> page 6, cell 6 (Full-Body Prosthesis)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 7 (Walker M-75) <-> page 6, cell 7 (Walker M-75)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 9 (Coffin) <-> page 6, cell 9 (Coffin)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 4, cell 1 (Phase-Loop) <-> pages 29, 32–33, 37–38"
     },
@@ -2130,6 +2232,42 @@
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 5, cell 6 (Cyber Brain) <-> pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 6, cell 1 (Military Exo-Skeleton) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 6, cell 2 (Battle Suit) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 6, cell 3 (Combat Armour) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 6, cell 6 (Full-Body Prosthesis) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 6, cell 7 (Walker M-75) <-> pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 6, cell 9 (Coffin) <-> pages 19–21, 32–33, 36–38"
     },
     {
       "type": "cross-checks-with",
@@ -2896,6 +3034,11 @@
     },
     {
       "type": "depicted-by-asset",
+      "from": "action-card/battle-suit",
+      "to": "asset/sp-en-action-cards-p06-c02"
+    },
+    {
+      "type": "depicted-by-asset",
       "from": "action-card/biochip",
       "to": "asset/sp-en-action-cards-p01-c07"
     },
@@ -2903,6 +3046,16 @@
       "type": "depicted-by-asset",
       "from": "action-card/bionic-implant",
       "to": "asset/sp-en-action-cards-p05-c05"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/coffin",
+      "to": "asset/sp-en-action-cards-p06-c09"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/combat-armour",
+      "to": "asset/sp-en-action-cards-p06-c03"
     },
     {
       "type": "depicted-by-asset",
@@ -2951,6 +3104,11 @@
     },
     {
       "type": "depicted-by-asset",
+      "from": "action-card/full-body-prosthesis",
+      "to": "asset/sp-en-action-cards-p06-c06"
+    },
+    {
+      "type": "depicted-by-asset",
       "from": "action-card/gaspar",
       "to": "asset/sp-en-action-cards-p04-c05"
     },
@@ -2983,6 +3141,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/lima-flag",
       "to": "asset/sp-en-action-cards-p02-c04"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/military-exo-skeleton",
+      "to": "asset/sp-en-action-cards-p06-c01"
     },
     {
       "type": "depicted-by-asset",
@@ -3033,6 +3196,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/virus",
       "to": "asset/sp-en-action-cards-p02-c01"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/walker-m-75",
+      "to": "asset/sp-en-action-cards-p06-c07"
     },
     {
       "type": "depicted-by-asset",
@@ -3701,6 +3869,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/battle-suit",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/biochip",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3837,6 +4075,146 @@
     {
       "type": "documented-by",
       "from": "action-card/bionic-implant",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/coffin",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/combat-armour",
       "to": "doc/readme.md"
     },
     {
@@ -4541,6 +4919,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/full-body-prosthesis",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/gaspar",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -5027,6 +5475,76 @@
     {
       "type": "documented-by",
       "from": "action-card/lima-flag",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/military-exo-skeleton",
       "to": "doc/readme.md"
     },
     {
@@ -5967,6 +6485,76 @@
     {
       "type": "documented-by",
       "from": "action-card/virus",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/walker-m-75",
       "to": "doc/readme.md"
     },
     {
@@ -12981,6 +13569,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/battle-suit",
+      "to": "asset/sp-en-action-cards-p06-c02"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/biochip",
       "to": "asset/sp-en-action-cards-p01-c07"
     },
@@ -12988,6 +13581,16 @@
       "type": "drafted-from-asset",
       "from": "action-card/bionic-implant",
       "to": "asset/sp-en-action-cards-p05-c05"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/coffin",
+      "to": "asset/sp-en-action-cards-p06-c09"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/combat-armour",
+      "to": "asset/sp-en-action-cards-p06-c03"
     },
     {
       "type": "drafted-from-asset",
@@ -13036,6 +13639,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/full-body-prosthesis",
+      "to": "asset/sp-en-action-cards-p06-c06"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/gaspar",
       "to": "asset/sp-en-action-cards-p04-c05"
     },
@@ -13068,6 +13676,11 @@
       "type": "drafted-from-asset",
       "from": "action-card/lima-flag",
       "to": "asset/sp-en-action-cards-p02-c04"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/military-exo-skeleton",
+      "to": "asset/sp-en-action-cards-p06-c01"
     },
     {
       "type": "drafted-from-asset",
@@ -13118,6 +13731,11 @@
       "type": "drafted-from-asset",
       "from": "action-card/virus",
       "to": "asset/sp-en-action-cards-p02-c01"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/walker-m-75",
+      "to": "asset/sp-en-action-cards-p06-c07"
     },
     {
       "type": "drafted-from-asset",
@@ -13370,6 +13988,30 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "action-card/battle-suit",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 6, cell 2 (Battle Suit)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/battle-suit",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/battle-suit",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 2 (Battle Suit)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/battle-suit",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "action-card/biochip",
       "to": "source/sp-en-action-cards",
       "locator": "page 1, card 7"
@@ -13408,6 +14050,54 @@
       "from": "action-card/bionic-implant",
       "to": "source/sp-es-rulebook",
       "locator": "pages 19–20, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/coffin",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 6, cell 9 (Coffin)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/coffin",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/coffin",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 9 (Coffin)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/coffin",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/combat-armour",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 6, cell 3 (Combat Armour)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/combat-armour",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/combat-armour",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 3 (Combat Armour)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/combat-armour",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -13581,6 +14271,30 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "action-card/full-body-prosthesis",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 6, cell 6 (Full-Body Prosthesis)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/full-body-prosthesis",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/full-body-prosthesis",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 6 (Full-Body Prosthesis)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/full-body-prosthesis",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "action-card/gaspar",
       "to": "source/sp-en-action-cards",
       "locator": "page 4, cell 5 (Gaspar)"
@@ -13697,6 +14411,30 @@
       "from": "action-card/lima-flag",
       "to": "source/sp-es-action-cards",
       "locator": "page 2, card 5"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/military-exo-skeleton",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 6, cell 1 (Military Exo-Skeleton)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/military-exo-skeleton",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/military-exo-skeleton",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 1 (Military Exo-Skeleton)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/military-exo-skeleton",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -13869,6 +14607,30 @@
       "from": "action-card/virus",
       "to": "source/sp-es-action-cards",
       "locator": "page 2, card 4"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/walker-m-75",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 6, cell 7 (Walker M-75)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/walker-m-75",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/walker-m-75",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 6, cell 7 (Walker M-75)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/walker-m-75",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 19–21, 32–33, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -16871,6 +17633,12 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/battle-suit",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/biochip",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
@@ -16878,6 +17646,18 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/bionic-implant",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/coffin",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/combat-armour",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },
@@ -16919,6 +17699,12 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/full-body-prosthesis",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/gaspar",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
@@ -16949,6 +17735,12 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/military-exo-skeleton",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/octagon-dex",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
@@ -16974,6 +17766,12 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/virus",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/walker-m-75",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

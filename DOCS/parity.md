@@ -1224,3 +1224,7 @@ Seven page-4 Gadgets are data on the existing `Attach.IcebreakerModifier` / `att
 ## Cyborg rolled-movement add-ons (T-RULES-057)
 
 Bionic Implant and Cyber Brain are data on the shared granted-movement path (`EffectiveMovementOptions` / `effectiveMovementOptions`); no engine change. `cyborg_movement_test.go` and `cyborg-movement.test.ts` run the same two tests: printed records with the granted option, and the seeded once-per-turn roll without a card.
+
+## Printed Armor defense rows (T-RULES-058)
+
+Six page-6 Armor cards are data on the shared `EffectiveDefenseDice` / `effectiveDefenseDice` override, granted-movement options and ability removal; no engine change. `printed_armor_test.go` and `printed-armor.test.ts` run the same three tests: records and defense rows, Prosthesis/Walker once-per-turn movement, and Coffin cancelling Icebreaker and Delete.

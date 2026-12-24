@@ -3649,18 +3649,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c01",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/military-exo-skeleton"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c02",
@@ -3669,18 +3682,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c02",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/battle-suit"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c03",
@@ -3689,18 +3715,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c03",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/combat-armour"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c04",
@@ -3749,18 +3788,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c06",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost",
+        "once-per-turn-granted-movement",
+        "granted-rolled-movement"
+      ],
+      "records": [
+        "action-card/full-body-prosthesis"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c07",
@@ -3769,18 +3823,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c07",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost",
+        "once-per-turn-granted-movement",
+        "granted-hex-movement"
+      ],
+      "records": [
+        "action-card/walker-m-75"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c08",
@@ -3809,18 +3878,32 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 6; asset sp-en-action-cards-p06-c09",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost",
+        "attachment-removes-abilities"
+      ],
+      "records": [
+        "action-card/coffin"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p01-c01",
@@ -8614,6 +8697,48 @@
           {
             "path": "impl/ts/test/cyborg-movement.test.ts",
             "contains": "Cyborg add-ons: once per turn the pawn rolls its printed dice without a card"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-021",
+      "title": "Printed Armor defense rows",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 6, cells 1, 2, 3, 6, 7 and 9; cross-check `sp-es-action-cards`, page 6, the same cells. Both rulebooks pp.19–21 (slots, defense dice and the once-per-turn symbol), 32–33 (attachment and cost) and 36–38 (Armor and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "armor-defense-override",
+        "attachment-cost",
+        "once-per-turn-granted-movement",
+        "granted-rolled-movement",
+        "granted-hex-movement",
+        "attachment-removes-abilities"
+      ],
+      "records": [
+        "action-card/military-exo-skeleton",
+        "action-card/battle-suit",
+        "action-card/combat-armour",
+        "action-card/full-body-prosthesis",
+        "action-card/walker-m-75",
+        "action-card/coffin"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/printed_armor_test.go",
+            "contains": "TestPrintedArmorBilingualRecordsCountersAndDefenseRows"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/printed-armor.test.ts",
+            "contains": "Printed armor: bilingual records, paid counters and printed defense rows"
           }
         ]
       },
