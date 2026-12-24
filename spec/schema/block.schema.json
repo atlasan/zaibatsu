@@ -201,7 +201,8 @@
                 "discard-hands-above-markers",
                 "discard-pawn-attachments",
                 "place-block-bonus",
-                "collect-block-bonus"
+                "collect-block-bonus",
+                "place-additional-control-marker"
               ]
             },
             "amount": {

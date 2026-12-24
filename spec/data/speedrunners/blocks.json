@@ -2611,6 +2611,27 @@
       ],
       "effects": {"underControl": {"kind": "place-controlled-pawn", "target": "cleaner-d"}},
       "assetRefs": ["sp-en-blocks-a4-p07-c03"]
+    },
+    {
+      "id": "freeside",
+      "name": "Freeside",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "black",
+      "blackIce": true,
+      "iceFaces": [6],
+      "edges": [true, true, false, true, false, true],
+      "boundarySpaces": [["tower"], ["hand"], [], ["moon"], [], ["tower"]],
+      "bonusFragments": 2,
+      "bonusCorners": [false, false, true, false, false, true],
+      "nonPlayableZoneIds": ["h5", "h7"],
+      "spaces": [
+        {"id": "tower", "type": "normal", "zoneIds": ["h2", "h3"], "capacity": 2, "displayShape": "capsule", "neighbors": ["hand", "moon"]},
+        {"id": "hand", "type": "normal", "zoneIds": ["h4"], "capacity": 1, "neighbors": ["tower", "moon"], "modifier": {"kind": "hand-size", "amount": -1}},
+        {"id": "moon", "type": "special", "zoneIds": ["h1", "h6"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["tower", "hand"]}
+      ],
+      "effects": {"underControl": {"kind": "place-additional-control-marker", "amount": 1, "text": "Place an additional control marker on this block."}},
+      "assetRefs": ["sp-en-blocks-a4-p08-c01"]
     }
   ]
 }

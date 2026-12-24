@@ -1268,6 +1268,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "block/freeside",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "block/hacktivism",
       "to": "game/speedrunners"
     },
@@ -2034,6 +2039,12 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-blocks-a4",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 8, tile 1 (Freeside) <-> pages 12–14, 22–23, 31 (block effects, space types, connections, control and hand size)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-blocks-a4",
       "to": "source/sp-es-blocks-a4",
       "locator": "page 1, tile 1 (Toyeku Company) <-> page 1, tile 1 (Toyeku Company)"
     },
@@ -2156,6 +2167,12 @@
       "from": "source/sp-en-blocks-a4",
       "to": "source/sp-es-blocks-a4",
       "locator": "page 7, tile 3 (Cleaner D) <-> page 7, tile 3 (Cleaner D)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-blocks-a4",
+      "to": "source/sp-es-blocks-a4",
+      "locator": "page 8, tile 1 (Freeside) <-> page 8, tile 1 (Freeside)"
     },
     {
       "type": "cross-checks-with",
@@ -2288,6 +2305,12 @@
       "from": "source/sp-en-blocks-a4",
       "to": "source/sp-es-rulebook",
       "locator": "page 7, tile 3 (Cleaner D) <-> pages 12–14, 21, 23, 31, 33, 35, 38 (spaces, arrows, defense, attack and control)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-blocks-a4",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 8, tile 1 (Freeside) <-> pages 12–14, 22–23, 31 (block effects, space types, connections, control and hand size)"
     },
     {
       "type": "cross-checks-with",
@@ -2780,6 +2803,11 @@
       "type": "depicted-by-asset",
       "from": "block/engineering-war",
       "to": "asset/sp-en-blocks-a4-p05-c01"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "block/freeside",
+      "to": "asset/sp-en-blocks-a4-p08-c01"
     },
     {
       "type": "depicted-by-asset",
@@ -8463,6 +8491,76 @@
     },
     {
       "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "block/freeside",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "block/hacktivism",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -11838,6 +11936,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "block/freeside",
+      "to": "asset/sp-en-blocks-a4-p08-c01"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "block/hacktivism",
       "to": "asset/sp-en-blocks-a4-p01-c02"
     },
@@ -14034,6 +14137,35 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "block/freeside",
+      "to": "source/sp-en-blocks-a4",
+      "locator": "page 8, tile 1 (Freeside)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "block/freeside",
+      "to": "source/sp-en-blocks-letter"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "block/freeside",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 12–14, 22–23, 31 (block effects, space types, connections, control and hand size)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "block/freeside",
+      "to": "source/sp-es-blocks-a4",
+      "locator": "page 8, tile 1 (Freeside)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "block/freeside",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 12–14, 22–23, 31 (block effects, space types, connections, control and hand size)"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "block/hacktivism",
       "to": "source/sp-en-blocks-a4",
       "locator": "page 1, tile 2"
@@ -15313,6 +15445,12 @@
     {
       "type": "verified-by-provenance",
       "from": "block/engineering-war",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "block/freeside",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

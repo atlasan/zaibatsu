@@ -57,6 +57,8 @@ export interface PlacedBlock {
   coord: Coord;
   /** Player controlling this block (via Icebreaker), or undefined if uncontrolled. */
   ownerId?: string;
+  /** The owner's additional control markers on this block beyond the ordinary one (Freeside, SR-BOARD-027). They return with it when control changes. */
+  extraMarkers?: number;
   /** Action cards attached to this block. */
   attachments?: Attachment[];
 }

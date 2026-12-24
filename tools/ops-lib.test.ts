@@ -130,12 +130,12 @@ test("ops catalog: validate vectors and validator wiring are linted (T-DATA-007)
 test("ops catalog: the shared block validator order is linted (T-DATA-008)", () => {
   type Ordered = Catalog & { blockValidatorOrder: Array<{ go: string; ts: string }> };
   const goList = base(BLOCK_VALIDATION_PATHS.go)!.replace(`"ValidateBlockAttack"`, `"ValidateBlockAttackRenamed"`);
-  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.go]: goList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[4] validator ValidateBlockAttack is not listed in ${BLOCK_VALIDATION_PATHS.go}`]);
+  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.go]: goList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[5] validator ValidateBlockAttack is not listed in ${BLOCK_VALIDATION_PATHS.go}`]);
   const tsList = base(BLOCK_VALIDATION_PATHS.ts)!.replace(`"validateSpaceArrows"`, `"validateSpaceArrowz"`);
-  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.ts]: tsList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[10] validator validateSpaceArrows is not listed in ${BLOCK_VALIDATION_PATHS.ts}`]);
+  expect(errorsAfter(() => undefined, { [BLOCK_VALIDATION_PATHS.ts]: tsList })).toEqual([`${OPS_CATALOG_PATH}: blockValidatorOrder[11] validator validateSpaceArrows is not listed in ${BLOCK_VALIDATION_PATHS.ts}`]);
   expect(errorsAfter((catalog) => { const order = (catalog as Ordered).blockValidatorOrder; order.push({ ...order[0]! }); })).toEqual([
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[12] repeats validator ValidateControlledPlacement`,
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[12] repeats validator validateControlledPlacement`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[13] repeats validator ValidateControlledPlacement`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[13] repeats validator validateControlledPlacement`,
   ]);
   expect(errorsAfter((catalog) => { (catalog as Ordered).blockValidatorOrder = (catalog as Ordered).blockValidatorOrder.filter((entry) => entry.go !== "ValidateBlockAttack"); })).toEqual([
     `${OPS_CATALOG_PATH}: op attack-pawn validator ValidateBlockAttack/validateBlockAttack is not in blockValidatorOrder`,
@@ -143,10 +143,10 @@ test("ops catalog: the shared block validator order is linted (T-DATA-008)", () 
   // Swapping the TS column of two op-less validators would let the mirrors run them in opposite orders.
   expect(errorsAfter((catalog) => {
     const order = (catalog as Ordered).blockValidatorOrder;
-    [order[9]!.ts, order[10]!.ts] = [order[10]!.ts, order[9]!.ts];
+    [order[10]!.ts, order[11]!.ts] = [order[11]!.ts, order[10]!.ts];
   })).toEqual([
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[9] pairs Go ValidateSpaceEffects with TS validateSpaceArrows; the TS name must be the Go name with a lower-case first letter`,
-    `${OPS_CATALOG_PATH}: blockValidatorOrder[10] pairs Go ValidateSpaceArrows with TS validateSpaceEffects; the TS name must be the Go name with a lower-case first letter`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[10] pairs Go ValidateSpaceEffects with TS validateSpaceArrows; the TS name must be the Go name with a lower-case first letter`,
+    `${OPS_CATALOG_PATH}: blockValidatorOrder[11] pairs Go ValidateSpaceArrows with TS validateSpaceEffects; the TS name must be the Go name with a lower-case first letter`,
   ]);
   expect(errorsAfter((catalog) => { delete (catalog as Partial<Ordered>).blockValidatorOrder; })[0]).toContain("blockValidatorOrder");
 });
@@ -288,7 +288,7 @@ test("ops catalog: an unfinished scaffold cannot land (T-DATA-010)", () => {
 });
 
 test("ops catalog: spec/data effects on Phase-5 surfaces are bound and match their planned ops (T-DATA-010)", () => {
-  expect(errorsAfter((catalog) => { op(catalog, "space-hand-size").data = ["armament-research", "arms-industry", "cleaner-b", "cleaner-c", "military-development"]; })).toEqual([
+  expect(errorsAfter((catalog) => { op(catalog, "space-hand-size").data = ["armament-research", "arms-industry", "cleaner-b", "cleaner-c", "freeside", "military-development"]; })).toEqual([
     `${OPS_CATALOG_PATH}: spec/data/speedrunners/blocks.json block black-clinic space hand modifier uses op space-hand-size, whose data list omits black-clinic`,
   ]);
   expect(errorsAfter((catalog) => { (op(catalog, "prevent-by-discarding-self").params as { required?: string[] }).required = ["amount"]; })).toEqual([

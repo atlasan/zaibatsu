@@ -55,6 +55,7 @@ export function snapshot(s: GameState): string {
       q: b.coord.q,
       r: b.coord.r,
       ownerId: b.ownerId ?? "",
+      ...(b.extraMarkers?{extraMarkers:b.extraMarkers}:{}),
       attachments: snapAtts(b.attachments),
     })),
     pawns: s.cybernet.pawns.map((pw) => ({

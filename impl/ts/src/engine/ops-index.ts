@@ -21,6 +21,7 @@ import {op as gainBonus} from "./op-gain-bonus.ts";
 import {op as gainBonusAllPlayers} from "./op-gain-bonus-all-players.ts";
 import {op as gainTargetControl} from "./op-gain-target-control.ts";
 import {op as optional} from "./op-optional.ts";
+import {op as placeAdditionalControlMarker} from "./op-place-additional-control-marker.ts";
 import {op as placeBlockBonus} from "./op-place-block-bonus.ts";
 import {op as placeControlledPawn} from "./op-place-controlled-pawn.ts";
 import {op as placeNeutralPawn} from "./op-place-neutral-pawn.ts";
@@ -62,6 +63,7 @@ export function builtinOps():readonly OpDef[]{
     gainBonusAllPlayers,
     gainTargetControl,
     optional,
+    placeAdditionalControlMarker,
     placeBlockBonus,
     placeControlledPawn,
     placeNeutralPawn,

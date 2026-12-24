@@ -24,7 +24,7 @@ export interface PlayerViewState {
   playedCardOwners?:string[];
   discard:string[];playedCards:string[];eliminated:string[];reserve:string[];outOfGame:string[];
   bonusIcons:Array<{counterPlaced?:boolean;key:string;collectedBy:string;coords:Coord[]}>;
-  blocks:Array<{bonusCounter?:import("../domain/hex.ts").BlockBonusCounter;blockId:string;rotation:number;q:number;r:number;ownerId:string;attachments:PublicAttachment[]}>;
+  blocks:Array<{bonusCounter?:import("../domain/hex.ts").BlockBonusCounter;blockId:string;rotation:number;q:number;r:number;ownerId:string;extraMarkers?:number;attachments:PublicAttachment[]}>;
   pawns:Array<{pawnId:string;ownerId:string;q:number;r:number;spaceId:string;attachments:PublicAttachment[]}>;
   controlCardMarkers?:GameState["controlCardMarkers"];
   controlCards:NonNullable<GameState["controlCards"]>;threats:NonNullable<GameState["threats"]>;clearedEvents:string[];

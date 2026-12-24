@@ -39,7 +39,7 @@
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
-          "sha256": "07f55073ae7f70080bce5b07c1b6c31f31b21388b54573b779a411bd3facfe2f"
+          "sha256": "6d37dbb1f3f9cb19a068dc252b3fcd81bf9e49002d2264f851f1cd9a87d29abd"
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
@@ -75,7 +75,7 @@
         },
         {
           "path": "spec/schema/block.schema.json",
-          "sha256": "e38aa5a6de9edef275c690ffca7558ca28df1671c76cc83a715505b56454006a"
+          "sha256": "74a56d08720baf5513a2bc765f8dbf8e39a0205edf945a1137a2b74bbd2e1d81"
         },
         {
           "path": "spec/schema/control-card.schema.json",
@@ -136,7 +136,7 @@
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
-          "sha256": "07f55073ae7f70080bce5b07c1b6c31f31b21388b54573b779a411bd3facfe2f"
+          "sha256": "6d37dbb1f3f9cb19a068dc252b3fcd81bf9e49002d2264f851f1cd9a87d29abd"
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
@@ -172,7 +172,7 @@
         },
         {
           "path": "spec/schema/block.schema.json",
-          "sha256": "e38aa5a6de9edef275c690ffca7558ca28df1671c76cc83a715505b56454006a"
+          "sha256": "74a56d08720baf5513a2bc765f8dbf8e39a0205edf945a1137a2b74bbd2e1d81"
         },
         {
           "path": "spec/schema/control-card.schema.json",
@@ -242,7 +242,7 @@
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
-          "sha256": "07f55073ae7f70080bce5b07c1b6c31f31b21388b54573b779a411bd3facfe2f"
+          "sha256": "6d37dbb1f3f9cb19a068dc252b3fcd81bf9e49002d2264f851f1cd9a87d29abd"
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
@@ -278,7 +278,7 @@
         },
         {
           "path": "spec/schema/block.schema.json",
-          "sha256": "e38aa5a6de9edef275c690ffca7558ca28df1671c76cc83a715505b56454006a"
+          "sha256": "74a56d08720baf5513a2bc765f8dbf8e39a0205edf945a1137a2b74bbd2e1d81"
         },
         {
           "path": "spec/schema/control-card.schema.json",

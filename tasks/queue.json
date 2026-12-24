@@ -24,7 +24,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/board-and-movement.md",
-      "sha256": "fec7b1abf44aeb44044509a04155b18002de88cfb9e8f82ccb8c5481e3d9cb47"
+      "sha256": "2bb7f099a5b001835e5bcd85d3d13cfe391510e4b29ffca1696e1b6222fc9537"
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
@@ -76,7 +76,7 @@
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
-      "sha256": "07f55073ae7f70080bce5b07c1b6c31f31b21388b54573b779a411bd3facfe2f"
+      "sha256": "6d37dbb1f3f9cb19a068dc252b3fcd81bf9e49002d2264f851f1cd9a87d29abd"
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "935ddbde112cc2415239b70684712c42ebb1218e43fdc8e5fb468941c4d8c24d"
+      "sha256": "21300c60560932f38ed5b67cd9973190a7401e8d1e884784c63a4e7a79ea2ca9"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,7 +116,7 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "25505c01ff87eb12e9de99bb236e93a2fa86151872a9960e211f65b25cd2fdf9"
+      "sha256": "f15cd8b1bf75be9bcbe623f44ef6582baa144db4991864e1ea190adac10a50e3"
     },
     {
       "path": "spec/knowledge/implementation.json",
@@ -124,16 +124,17 @@
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "76a648a00e6948168866a076904b1b79f2df30580f9cf83d1e4e9e690af5bb7f"
+      "sha256": "b899b405c44184f7906c5b9cf7ef0ae0f1f4dcb569728e7e1d5b7194c96aa688"
     }
   ],
   "counts": {
     "byType": {
       "close-gap": 18,
       "implement-mode": 8,
-      "implement-rule": 51,
-      "import-record": 131,
+      "implement-rule": 52,
+      "import-record": 130,
       "interpretation-gate": 11,
+      "link-record": 1,
       "pack-file": 2,
       "review-component": 36,
       "verify-record": 33
@@ -141,11 +142,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 150
+      "speedrunners": 151
     },
     "byStatus": {
       "blocked": 136,
-      "open": 154
+      "open": 155
     }
   },
   "items": [
@@ -4102,6 +4103,69 @@
         {
           "artifactId": "sp-en-rulebook",
           "locator": "pp. 4–5, “Bonus counters”."
+        }
+      ],
+      "tasks": [],
+      "blockedBy": [],
+      "touches": [
+        "DOCS/rules/speedrunners/board-and-movement.md",
+        "impl/go/internal/engine",
+        "impl/go/internal/domain",
+        "impl/go/internal/data",
+        "impl/ts/src/engine",
+        "impl/ts/src/domain",
+        "impl/ts/src/data",
+        "impl/ts/test",
+        "golden",
+        "spec/data/speedrunners",
+        "spec/schema",
+        "spec/provenance/speedrunners.json",
+        "spec/validation/manifest.json",
+        "DOCS/domain-model.md",
+        "DOCS/rules/speedrunners",
+        "spec/knowledge/implementation.json",
+        "spec/knowledge/coverage.json",
+        "spec/knowledge/catalog.json",
+        "spec/knowledge/relations.json",
+        "DOCS/parity.md",
+        "DOCS/rulebook-compatibility-matrix.md",
+        "tasks/BACKLOG.md",
+        "tasks/queue.json"
+      ],
+      "lane": "engine",
+      "acceptance": [
+        "bun tools/validate-spec.ts",
+        "bun tools/build-knowledge.ts --check",
+        "bun tools/rules-coverage.ts --check",
+        "bun test",
+        "(cd impl/go && go test ./...)",
+        "(cd impl/ts && bun run typecheck)",
+        "bun tools/validate-docs.ts",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#implement-rule"
+    },
+    {
+      "id": "implement-rule:SR-BOARD-027",
+      "type": "implement-rule",
+      "title": "Implement SR-BOARD-027: Freeside additional control marker",
+      "game": "speedrunners",
+      "priority": 30,
+      "status": "open",
+      "refs": {
+        "anchor": "sr-board-027-freeside-additional-control-marker",
+        "coverage": "rule/SR-BOARD-027",
+        "module": "DOCS/rules/speedrunners/board-and-movement.md",
+        "rule": "SR-BOARD-027"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-blocks-a4",
+          "locator": "p.8 tile1"
+        },
+        {
+          "artifactId": "sp-es-blocks-a4",
+          "locator": "p.8 tile1; bilingual rulebooks pp.12–14 (block effects, space types, connections), 22–23 (Icebreaker control) and 31 (hand size)."
         }
       ],
       "tasks": [],
@@ -11088,49 +11152,6 @@
       "guide": "DOCS/work-queue.md#import-record"
     },
     {
-      "id": "import-record:sp-en-blocks-a4-p08-c01",
-      "type": "import-record",
-      "title": "Import block record Freeside (sp-en-blocks-a4-p08-c01)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p08-c01",
-        "coverage": "asset/sp-en-blocks-a4-p08-c01"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c01"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
       "id": "import-record:sp-en-blocks-a4-p08-c02",
       "type": "import-record",
       "title": "Import block record Google ex Machina (sp-en-blocks-a4-p08-c02)",
@@ -11391,6 +11412,39 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#import-record"
+    },
+    {
+      "id": "link-record:sp-en-blocks-a4-p08-c01",
+      "type": "link-record",
+      "title": "Link block/freeside to Freeside (sp-en-blocks-a4-p08-c01) in its implementation claim",
+      "game": "speedrunners",
+      "priority": 55,
+      "status": "open",
+      "refs": {
+        "artifact": "sp-en-blocks-a4",
+        "asset": "sp-en-blocks-a4-p08-c01",
+        "coverage": "asset/sp-en-blocks-a4-p08-c01",
+        "record": "block/freeside"
+      },
+      "sources": [
+        {
+          "artifactId": "sp-en-blocks-a4",
+          "locator": "PDF page 8; asset sp-en-blocks-a4-p08-c01"
+        }
+      ],
+      "tasks": [],
+      "blockedBy": [],
+      "touches": [
+        "spec/knowledge/implementation.json",
+        "spec/knowledge/coverage.json",
+        "tasks/queue.json"
+      ],
+      "lane": "spec/knowledge/implementation.json",
+      "acceptance": [
+        "bun tools/rules-coverage.ts --check",
+        "bun tools/work-queue.ts --check"
+      ],
+      "guide": "DOCS/work-queue.md#link-record"
     },
     {
       "id": "verify-record:action-card/add-on-accelerator",

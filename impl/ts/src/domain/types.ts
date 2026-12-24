@@ -118,6 +118,7 @@ export type BlockEffect = string | BlockEffectDescriptor | EffectNode;
 export type BlockEffectDescriptor =
   {
     kind:
+      | "place-additional-control-marker"
       | "discard-hands-above-markers"
       | "discard-pawn-attachments"
       | "attack-pawn"

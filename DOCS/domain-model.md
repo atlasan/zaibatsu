@@ -676,6 +676,8 @@ Military Development has the exact three-space/two-entrance geometry, ICE4/6 at 
 
 ## Physical Bonus counters on blocks
 
+PlacedBlock.extraMarkers / domain.PlacedBlock.ExtraMarkers counts the owner's control markers on a block beyond the ordinary one (Freeside, SR-BOARD-027). It is omitted when zero, counts toward victory and public marker allocations, and returns to the previous owner with the ordinary marker on takeover.
+
 PlacedBlock.bonusCounter / domain.PlacedBlock.BonusCounter is a public optional allocation. Presence with no collectedBy means one physical counter held on that block; collectedBy is a persistent first-recipient receipt after transfer. It is separate from the three-block BonusIcon zone. Snapshots, clones and player views include a detached record; the center storage area creates no gameplay space. bonusCounterPool/BonusCounterPool onBoard now includes both held block counters and uncollected icons, preserving supply = reserve + free + invested + onBoard. Unknown recipients/over-allocation reject.
 
 Shared effect identifiers place-block-bonus(amount1) at inCybernet and collect-block-bonus at underControl form a validated mandatory pair. NewGame rejects malformed timing, targets, optionality and extra costs. Placement preview requires combined funding for newly formed icons plus this block counter, and remains pure. Icon allocation occurs before block placement effects; successful capture records control, collects eligible icon counters, then transfers the held block counter. Explicit ordered receipts prevent delta-event reordering. Existing collected receipts prevent takeovers from minting a second award; no reserve is drawn on collection. Immediate final-marker victory suppresses the under-control transfer.

@@ -218,8 +218,10 @@ export function icebreakBlock(
     }
     if (pb.ownerId) {
       const prev = playerById(s, pb.ownerId);
-      if (prev && prev.controlMarkersPlaced > 0) prev.controlMarkersPlaced--;
+      // Return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
+      if (prev) prev.controlMarkersPlaced -= Math.min(prev.controlMarkersPlaced, 1 + (pb.extraMarkers ?? 0));
     }
+    delete pb.extraMarkers;
     const previousOwner=pb.ownerId;
     pb.ownerId = owner.id;
     owner.controlMarkersPlaced++;

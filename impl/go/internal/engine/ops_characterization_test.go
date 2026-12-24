@@ -161,6 +161,8 @@ func opCharacterizationGame(t *testing.T) (*domain.GameState, *domain.GameData, 
 		t.Fatal("characterization fixture needs a block at the origin")
 	}
 	placed.OwnerID = "p1"
+	// Reseed after setup so the dice rows do not depend on how many draws the canonical setup used (mirrors TS).
+	s.RNG = domain.NewRNG(3)
 	cloned := *gd
 	cloned.Blocks = append([]domain.Block{}, gd.Blocks...)
 	cloned.Cards = append([]domain.ActionCard{}, gd.Cards...)

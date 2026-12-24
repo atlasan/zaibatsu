@@ -1791,6 +1791,115 @@
       "vectors": []
     },
     {
+      "id": "place-additional-control-marker",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The new controller of the source block places one additional control marker on it; the extra markers count for victory and marker thresholds and return to their owner when another player takes the block.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "const": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateExtraControlMarker",
+        "ts": "validateExtraControlMarker"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "extra-control-marker",
+      "choice": null,
+      "events": [
+        "control-marker-placed"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-BOARD-027"
+      ],
+      "data": [
+        "freeside"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_place_additional_control_marker.go",
+        "ts": "impl/ts/src/engine/op-place-additional-control-marker.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/freeside_test.go",
+            "contains": "TestFreesideBilingualRecordAndExtraMarkerCapture"
+          },
+          {
+            "path": "impl/go/internal/engine/freeside_test.go",
+            "contains": "TestFreesideTakeoverReturnsBothMarkers"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/freeside.test.ts",
+            "contains": "Freeside: bilingual record and extra marker on capture"
+          },
+          {
+            "path": "impl/ts/test/freeside.test.ts",
+            "contains": "Freeside: takeover returns both markers"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/freeside.json"
+      ],
+      "vectors": [
+        {
+          "name": "printed-freeside",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "in-cybernet",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "validate": "an additional block control marker requires under-control timing and amount 1 without targets or options"
+          }
+        },
+        {
+          "name": "two-markers",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 2
+          },
+          "expect": {
+            "validate": "an additional block control marker requires under-control timing and amount 1 without targets or options"
+          }
+        }
+      ]
+    },
+    {
       "id": "place-block-bonus",
       "class": "primitive",
       "status": "implemented",
@@ -3140,6 +3249,7 @@
         "black-clinic",
         "cleaner-b",
         "cleaner-c",
+        "freeside",
         "military-development"
       ],
       "handlers": {
@@ -3523,6 +3633,15 @@
     },
     {
       "surface": "block",
+      "kind": "place-additional-control-marker",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "place-additional-control-marker"
+    },
+    {
+      "surface": "block",
       "kind": "place-block-bonus",
       "triggers": [
         "inCybernet"
@@ -3842,6 +3961,10 @@
     {
       "go": "ValidateControlledPlacement",
       "ts": "validateControlledPlacement"
+    },
+    {
+      "go": "ValidateExtraControlMarker",
+      "ts": "validateExtraControlMarker"
     },
     {
       "go": "ValidateMarkerHandDiscard",

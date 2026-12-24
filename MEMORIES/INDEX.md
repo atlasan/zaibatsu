@@ -71,3 +71,4 @@ type: decision | domain | constraint | reference
 - [agent-work-queue.md](agent-work-queue.md) — decision: tasks/queue.json is generated from ledgers; pick with next/lanes, verify with check-task.
 - [effect-op-registry.md](effect-op-registry.md) — decision: one op per file per mirror, registries equal spec/engine/ops.json, engines never read it.
 - [content-packs.md](content-packs.md) — decision: spec/data/<id>/pack.json packs; dependsOn is availability, mode expansions is the play set; manifest version picks the legacy path.
+- [freeside-extra-marker.md](freeside-extra-marker.md) — decision: Freeside extra markers live on PlacedBlock.extraMarkers; adding a block needs a golden refresh.

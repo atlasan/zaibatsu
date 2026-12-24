@@ -1110,6 +1110,15 @@
       ],
       "note": "One physical Cleaner (D) tile. H1 is the instruction banner and is not a space. Playable spaces are h2 normal, h3 attack +1 skull, h4 normal, h7 unshielded defense face 1, and the unlimited Cleaner D home covering h5/h6. All six entrances connect. White ICE 6 is at V2; bonus fragments are at V1, V3, V5 and V6. The corner die is not a fragment. Arrows run from the skull space into the upper-left space and from the home into the right space. Capture places the one physical Cleaner D and its control card; tile placement alone does not. The white face is defense, not space ICE."
     },
+    "block/freeside": {
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 1 (Freeside)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 1 (Freeside)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, space types, connections, control and hand size)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, space types, connections, control and hand size)"}
+      ],
+      "note": "One physical Freeside tile. The tower platform over h2/h3 is a normal double space, h4 a single hand-size -1 space and the moon disc over h1/h6 a large special unlimited space. H5 (title arc) and h7 (instruction banner) are not spaces, so entrances are E1, E2, E4 and E6. Black ICE 6 at V2; bonus fragments at V3 and V6. Each new controller places one additional control marker on the block (SR-BOARD-027)."
+    },
     "pawn/cleaner-d": {
       "sources": [
         {"artifactId": "sp-en-control-cards", "locator": "page 1, card 8 (Cleaner D)"},

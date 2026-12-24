@@ -51,6 +51,9 @@ type PlacedBlock struct {
 	// OwnerID is the player controlling this block (via Icebreaker), or "" if
 	// uncontrolled. A controlled block carries one of that player's control markers.
 	OwnerID string `json:"ownerId,omitempty"`
+	// ExtraMarkers counts the owner's additional control markers on this block beyond the one every controlled
+	// block carries (Freeside, SR-BOARD-027). They return with the ordinary marker when control changes.
+	ExtraMarkers int `json:"extraMarkers,omitempty"`
 	// Attachments are action cards attached to this block.
 	Attachments []Attachment `json:"attachments,omitempty"`
 }

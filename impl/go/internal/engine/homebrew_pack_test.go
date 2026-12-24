@@ -44,7 +44,7 @@ func TestHomebrewPackLoadsWithoutEngineChanges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gd.Mode.ID != "neon-heist-run" || len(gd.Blocks) != 26 {
+	if gd.Mode.ID != "neon-heist-run" || len(gd.Blocks) != 27 {
 		t.Fatalf("neon-heist-run loaded mode %s with %d blocks, want neon-heist-run with 26", gd.Mode.ID, len(gd.Blocks))
 	}
 	var vault *domain.Block
@@ -108,7 +108,7 @@ func TestHomebrewPackLoadsWithoutEngineChanges(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		if ids := homebrewRecordIDs(official); len(ids) != 0 || len(official.Blocks) != 25 || strings.HasPrefix(official.Mode.ID, "neon-heist-") {
+		if ids := homebrewRecordIDs(official); len(ids) != 0 || len(official.Blocks) != 26 || strings.HasPrefix(official.Mode.ID, "neon-heist-") {
 			t.Fatalf("%s: mode %s, %d blocks, homebrew records %v", c.name, official.Mode.ID, len(official.Blocks), ids)
 		}
 	}

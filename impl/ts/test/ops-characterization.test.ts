@@ -1,3 +1,4 @@
+import {newRng} from "../src/domain/rng.ts";
 import {expect,test} from "bun:test";
 import {loadDefault} from "../src/data/index.ts";
 import type {BlockEffect,CardEffect,GameData} from "../src/domain/types.ts";
@@ -134,6 +135,8 @@ function game(){
   const s=newGame({data:canonical,allowProvisional:true,playerNames:["A","B"],seed:42}),origin={q:0,r:0},placed=s.cybernet.at(origin);
   if(!placed)throw new Error("characterization fixture needs a block at the origin");
   placed.ownerId="p1";
+  // Reseed after setup so the dice rows do not depend on how many draws the canonical setup used (mirrors Go).
+  s.rng=newRng(3);
   return {s,gd:{...canonical,blocks:[...canonical.blocks],cards:[...canonical.cards]} as GameData,origin};
 }
 

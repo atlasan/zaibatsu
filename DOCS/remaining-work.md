@@ -34,11 +34,11 @@ These are printed asset rows, not counts of unique executable definitions. The s
 | Electromagnetic Pulse | sp-en-blocks-a4-p02-c02 | partial |
 | Copyleft | sp-en-blocks-a4-p02-c03 | partial |
 | Arms Industry | sp-en-blocks-a4-p06-c01 | partial |
-| Freeside | sp-en-blocks-a4-p08-c01 | planned |
+| Freeside | sp-en-blocks-a4-p08-c01 | implemented (T-RULES-053) |
 | Google ex Machina | sp-en-blocks-a4-p08-c02 | planned |
 | Financial Sector | sp-en-blocks-a4-p08-c03 | planned |
 
-Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D) and Armament Research are implemented. Continue printed order with p8 tile1 Freeside, then Google ex Machina and Financial Sector. Independently settle the six partial blocks. Arms Industry's funded placement/collection is implemented in both engines and sandbox, but reserve exhaustion still gates its full acceptance.
+Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research and Freeside are implemented. Continue printed order with Google ex Machina, then Financial Sector. Independently settle the six partial blocks. Arms Industry's funded placement/collection is implemented in both engines and sandbox, but reserve exhaustion still gates its full acceptance.
 
 ### Pawn/control-card work
 

@@ -41,6 +41,7 @@ type snapBlock struct {
 	Q            int                       `json:"q"`
 	R            int                       `json:"r"`
 	OwnerID      string                    `json:"ownerId"`
+	ExtraMarkers int                       `json:"extraMarkers,omitempty"`
 	Attachments  []snapAtt                 `json:"attachments"`
 }
 
@@ -182,7 +183,7 @@ func Snapshot(s *domain.GameState) string {
 		for _, b := range s.Cybernet.Blocks {
 			dto.Blocks = append(dto.Blocks, snapBlock{
 				BonusCounter: b.BonusCounter, BlockID: b.BlockID, Rotation: b.Rotation, Q: b.Coord.Q, R: b.Coord.R,
-				OwnerID: b.OwnerID, Attachments: snapAtts(b.Attachments),
+				OwnerID: b.OwnerID, ExtraMarkers: b.ExtraMarkers, Attachments: snapAtts(b.Attachments),
 			})
 		}
 		for _, pw := range s.Cybernet.Pawns {

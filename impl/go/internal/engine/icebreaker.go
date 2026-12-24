@@ -271,12 +271,13 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 		if owner.MarkersRemaining() <= 0 {
 			return res, fmt.Errorf("player %s has no control markers to place", owner.ID)
 		}
-		// Steal: return the previous controller's marker.
+		// Steal: return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
 		if pb.OwnerID != "" {
-			if prev := s.PlayerByID(pb.OwnerID); prev != nil && prev.ControlMarkersPlaced > 0 {
-				prev.ControlMarkersPlaced--
+			if prev := s.PlayerByID(pb.OwnerID); prev != nil {
+				prev.ControlMarkersPlaced -= min(prev.ControlMarkersPlaced, 1+pb.ExtraMarkers)
 			}
 		}
+		pb.ExtraMarkers = 0
 		previousOwner := pb.OwnerID
 		pb.OwnerID = owner.ID
 		owner.ControlMarkersPlaced++

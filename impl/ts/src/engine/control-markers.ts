@@ -7,7 +7,7 @@ import { boundOp } from "./ops-registry.ts";
 export interface ControlMarkerAllocation {playerId:string;kind:"block"|"control-card";elementId:string;amount:number;}
 export function controlMarkerAllocations(s: GameState):ControlMarkerAllocation[] {
   return [
-    ...s.cybernet.blocks.filter(b => b.ownerId).map(b => ({playerId:b.ownerId!,kind:"block" as const,elementId:`${b.coord.q},${b.coord.r}`,amount:1})),
+    ...s.cybernet.blocks.filter(b => b.ownerId).map(b => ({playerId:b.ownerId!,kind:"block" as const,elementId:`${b.coord.q},${b.coord.r}`,amount:1+(b.extraMarkers??0)})),
     ...(s.controlCardMarkers ?? []).map(m => ({playerId:m.playerId,kind:"control-card" as const,elementId:m.cardId,amount:m.amount})),
   ];
 }

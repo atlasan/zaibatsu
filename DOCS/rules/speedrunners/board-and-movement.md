@@ -366,3 +366,16 @@ The white face inside h7 is defense, not space ICE. The skull icon is the existi
 English says “Place the Cleaner D in this block under your control.” Spanish says to place the Cleaner D pawn on this block and obtain its control card. Both readings are the existing under-control place-controlled-pawn handler. Placement alone leaves the one physical pawn in reserve and its one control card common. Obtaining control places that pawn on the matching home and takes the card. Repeat takeover refunds attachments only when the controller changes. Immediate final-marker victory stops before deployment. No new effect kind is introduced.
 
 Eight equivalent tests in each mirror and golden/cleaner-d.json assert the geometry, Search then capture, defense face 1, the skull-space extra die, both arrow directions, rejection/RNG and victory timing. The Test Lab path and editor save/load cover T-RULES-052. Full corpus, setup and modes remain open.
+
+## SR-BOARD-027 — Freeside additional control marker
+
+- **Source:** `sp-en-blocks-a4` — p.8 tile1; cross-check `sp-es-blocks-a4` p.8 tile1; bilingual rulebooks pp.12–14 (block effects, space types, connections), 22–23 (Icebreaker control) and 31 (hand size).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Freeside has three playable spaces. The tower platform over h2/h3 is a normal double space (capsule, capacity 2). H4 is a single normal circle whose modifier is hand-size −1 while a pawn stands there. The moon disc covering h1 and h6 is a large space, so it is special and unlimited. H5 carries the title arc and h7 the instruction banner and effect badge; neither is a space. Entrances are therefore E1 and E6 (tower), E2 (hand) and E4 (moon); E3 and E5 are walls. Every pair of spaces touches. Own ICE is one Black ICE die, face 6, at V2. Bonus fragments are printed at V3 and V6.
+
+English says “Place an additional Control marker on this block”; Spanish says to place one extra control counter on this block. The under-control badge means the instruction resolves each time a player obtains control (p.12). After the ordinary control marker is placed and victory is checked, the new controller places one more of their own markers on Freeside (`place-additional-control-marker`, amount 1). Both markers count as placed: toward victory, which is checked again, and toward marker thresholds such as Corporate Scandal (public allocation amount 2). When another player takes Freeside, every marker on it returns to its previous owner, and the new controller again places two. Because victory is checked before the instruction, a controller always has a marker left for it.
+
+**Interpretation note.** The moon artwork has no ring frame, but it is the only white floor under the tower, it uses the same broad-circle treatment as Financial Sector's large space, and the rulebook makes every large space special. A measured disc fit covers the centres of h1 and h6 but not h5, which matches the review's four open edges. Revisit if a primary clarification shows the moon is artwork.
+
+Mirrored tests and golden/freeside.json assert the geometry, Search, capture with two markers, takeover returning both markers, victory on the extra marker, and validator rejection. The source protocol stays `source-v25`: no accepted behaviour of earlier content changes.

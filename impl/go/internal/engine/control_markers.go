@@ -17,7 +17,7 @@ func ControlMarkerAllocations(s *domain.GameState) []ControlMarkerAllocation {
 	out := []ControlMarkerAllocation{}
 	for _, b := range s.Cybernet.Blocks {
 		if b.OwnerID != "" {
-			out = append(out, ControlMarkerAllocation{b.OwnerID, "block", fmt.Sprintf("%d,%d", b.Coord.Q, b.Coord.R), 1})
+			out = append(out, ControlMarkerAllocation{b.OwnerID, "block", fmt.Sprintf("%d,%d", b.Coord.Q, b.Coord.R), 1 + b.ExtraMarkers})
 		}
 	}
 	for _, m := range s.ControlCardMarkers {
