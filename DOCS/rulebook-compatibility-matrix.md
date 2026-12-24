@@ -312,3 +312,7 @@ Delivery note (Shared data/spec): the content-pack wave (T-DATA-030…040, ADR-0
 ## Content packs: homebrew demo pack (T-DATA-042)
 
 Delivery note (Shared data/spec): the homebrew demo pack `neon-heist` (`spec/data/neon-heist/`, data-driven plan Phase 6) proves that a pack can be built from data alone, with no engine, loader or tool change. It adds no rule coverage. It is not a printed product, and its records (the `neon-heist-data-vault` extend of Data Haven, the `neon-heist-payday` card and its `neon-heist-payout` behaviour, and the `neon-heist-run` mode) are provisional homebrew. Official modes never play it. No rule, component or mode status changes, and `coverage.json` is byte-identical. The protocol stays source-v21.
+
+## Bot and Cyberdeck Icebreaker gadgets (T-RULES-056)
+
+Delivery note (Speedrunners): SR-CARD-019 imports seven page-4 Gadget cards (Eriela, Durendin, Gaspar, Ad-Zarat, Cyberspace-VII, Hyperdeck-6, 7G Ma-Mi) from the bilingual action-card sheets and rulebook p.29 (Icebreaker modifiers). They use the typed acting-pawn modifier from SR-CARD-018 and are implemented in both mirrors. Navi (p4c4) needs adjacent-block Icebreak targeting and remains open.

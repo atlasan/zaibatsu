@@ -3185,18 +3185,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c02",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-face",
+        "attachment-hand-modifier"
+      ],
+      "records": [
+        "action-card/eriela"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c03",
@@ -3205,18 +3218,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c03",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-face",
+        "attachment-hand-modifier"
+      ],
+      "records": [
+        "action-card/durendin"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c04",
@@ -3245,18 +3271,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c05",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-face",
+        "attachment-hand-modifier"
+      ],
+      "records": [
+        "action-card/gaspar"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c06",
@@ -3265,18 +3304,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c06",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-face",
+        "attachment-hand-modifier"
+      ],
+      "records": [
+        "action-card/ad-zarat"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c07",
@@ -3285,18 +3337,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c07",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-dice",
+        "acting-black-ice-risk",
+        "attachment-hand-modifier",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/cyberspace-vii"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c08",
@@ -3305,18 +3372,32 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c08",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-dice",
+        "attachment-hand-modifier",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/hyperdeck-6"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c09",
@@ -3325,18 +3406,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c09",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-dice",
+        "acting-black-ice-risk",
+        "attachment-hand-modifier",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/7g-ma-mi"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c01",
@@ -8413,6 +8509,48 @@
           {
             "path": "impl/ts/test/antro.test.ts",
             "contains": "Phase-Loop: bilingual printed fields"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-019",
+      "title": "Bot and Cyberdeck Icebreaker gadgets",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 4, cells 2, 3, 5, 6, 7, 8, 9; cross-check `sp-es-action-cards`, page 4, the same cells. Both rulebooks pp.29 (Icebreaker modifiers), 32–33 (attachment, cost, cleanup), 37 (Gadgets) and 38 (symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "acting-icebreaker-extra-face",
+        "acting-icebreaker-extra-dice",
+        "acting-black-ice-risk",
+        "attachment-hand-modifier",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/eriela",
+        "action-card/durendin",
+        "action-card/gaspar",
+        "action-card/ad-zarat",
+        "action-card/cyberspace-vii",
+        "action-card/hyperdeck-6",
+        "action-card/7g-ma-mi"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/icebreaker_gadgets_test.go",
+            "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/icebreaker-gadgets.test.ts",
+            "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"
           }
         ]
       },

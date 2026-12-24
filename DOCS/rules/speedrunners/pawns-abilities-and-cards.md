@@ -292,6 +292,19 @@ The normal acquisition path immediately places one of the new controller's avail
 
 The typed `attach.icebreakerModifier` combines with the acting pawn's printed modifier. It is distinct from target ICE: it neither changes an equipped target's ICE nor creates ICE on Central Core or another ICE-less target. Both block and pawn Icebreaker use it. Discarding, takeover, elimination and provider cleanup remove the benefits and hand penalty and return the paid counter through existing attachment cleanup. Tests in both mirrors exercise the printed attributes, both acting routes, Black ICE failure before/after removal, target ICE absence, and Antro's optional Gadget removal. Antro's scope remains provisional under T-RULES-027; Phase-Loop's printed attributes do not depend on that interpretation.
 
+## SR-CARD-019 — Bot and Cyberdeck Icebreaker gadgets
+
+- **Source:** `sp-en-action-cards` — page 4, cells 2, 3, 5, 6, 7, 8, 9; cross-check `sp-es-action-cards`, page 4, the same cells. Both rulebooks pp.29 (Icebreaker modifiers), 32–33 (attachment, cost, cleanup), 37 (Gadgets) and 38 (symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Seven one-copy Gadgets attach to a controlled pawn's gadget slot. Each prints an action strip with two movement steps or Icebreaker activation, and hand size −1 for its controller. Page 29 defines their dice: a white die showing a face is an ICE value modifier (that face also succeeds), a die with a plus adds a six-sided die to the Icebreaker roll, and a black die also adds Black ICE to the target. The four Bots cost nothing: Eriela face 5, Durendin face 2, Gaspar face 4, Ad-Zarat face 3. The Cyberdecks cost bonus counters: Cyberspace-VII three (two black plus dice), Hyperdeck-6 two (one white plus die) and 7G Ma-Mi one (one black plus die).
+
+They use the typed `attach.icebreakerModifier` of SR-CARD-018 (`faces`, `rollDice`, `black`) and `attach.handModifier`; no new engine behaviour. A Black ICE modifier makes a failed attempt eliminate the acting pawn, as Black ICE does (p.28), unless something grants immunity. Discarding, takeover, elimination and cleanup remove the benefits, the hand penalty and return paid counters through the existing attachment path.
+
+Navi (page 4, cell 4) is not part of this rule: its printed permission to Icebreak adjacent blocks is a new targeting rule and stays an import task.
+
+Tests in both mirrors check each printed record, the hand penalty while attached, and a seeded Icebreak per card: Bot faces succeed on their face, plus dice roll extra dice, and a failed black attempt eliminates the attacker.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

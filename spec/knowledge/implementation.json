@@ -5446,6 +5446,148 @@
       },
       "sandbox": "partial",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-019",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 2 (Eriela)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 2 (Eriela)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 3 (Durendin)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 3 (Durendin)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 5 (Gaspar)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 5 (Gaspar)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 6 (Ad-Zarat)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 6 (Ad-Zarat)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 7 (Cyberspace-VII)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 7 (Cyberspace-VII)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 8 (Hyperdeck-6)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 8 (Hyperdeck-6)"},
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 9 (7G Ma-Mi)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 9 (7G Ma-Mi)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 28–29, 32–33, 37–38 (Black ICE, Icebreaker modifiers, attachments, Gadgets, symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 28–29, 32–33, 37–38 (Black ICE, Icebreaker modifiers, attachments, Gadgets, symbols)"}
+      ],
+      "records": ["action-card/eriela", "action-card/durendin", "action-card/gaspar", "action-card/ad-zarat", "action-card/cyberspace-vii", "action-card/hyperdeck-6", "action-card/7g-ma-mi"],
+      "mechanics": ["acting-icebreaker-extra-face", "acting-icebreaker-extra-dice", "acting-black-ice-risk", "attachment-hand-modifier", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c02",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 2 (Eriela)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 2 (Eriela)"}
+      ],
+      "records": ["action-card/eriela"],
+      "mechanics": ["acting-icebreaker-extra-face", "attachment-hand-modifier"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c03",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 3 (Durendin)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 3 (Durendin)"}
+      ],
+      "records": ["action-card/durendin"],
+      "mechanics": ["acting-icebreaker-extra-face", "attachment-hand-modifier"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c05",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 5 (Gaspar)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 5 (Gaspar)"}
+      ],
+      "records": ["action-card/gaspar"],
+      "mechanics": ["acting-icebreaker-extra-face", "attachment-hand-modifier"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c06",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 6 (Ad-Zarat)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 6 (Ad-Zarat)"}
+      ],
+      "records": ["action-card/ad-zarat"],
+      "mechanics": ["acting-icebreaker-extra-face", "attachment-hand-modifier"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c07",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 7 (Cyberspace-VII)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 7 (Cyberspace-VII)"}
+      ],
+      "records": ["action-card/cyberspace-vii"],
+      "mechanics": ["acting-icebreaker-extra-dice", "acting-black-ice-risk", "attachment-hand-modifier", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c08",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 8 (Hyperdeck-6)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 8 (Hyperdeck-6)"}
+      ],
+      "records": ["action-card/hyperdeck-6"],
+      "mechanics": ["acting-icebreaker-extra-dice", "attachment-hand-modifier", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c09",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 9 (7G Ma-Mi)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 9 (7G Ma-Mi)"}
+      ],
+      "records": ["action-card/7g-ma-mi"],
+      "mechanics": ["acting-icebreaker-extra-dice", "acting-black-ice-risk", "attachment-hand-modifier", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/icebreaker_gadgets_test.go", "contains": "TestIcebreakerGadgetsBilingualRecordsAndHandPenalty"}],
+        "ts": [{"path": "impl/ts/test/icebreaker-gadgets.test.ts", "contains": "Icebreaker gadgets: bilingual printed records and hand penalty"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

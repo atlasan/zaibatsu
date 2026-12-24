@@ -2,6 +2,53 @@
   "catalogVersion": 1,
   "entries": [
     {
+      "entryId": "action-card/7g-ma-mi",
+      "kind": "action-card",
+      "localId": "7g-ma-mi",
+      "title": "7G Ma-Mi",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: one additional Icebreaker die that adds Black ICE to the target, and hand size minus one; costs one bonus counter.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c09"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/accela-accelerator",
       "kind": "action-card",
       "localId": "accela-accelerator",
@@ -90,6 +137,53 @@
           "sp-en-action-cards",
           "sp-en-rulebook",
           "sp-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/ad-zarat",
+      "kind": "action-card",
+      "localId": "ad-zarat",
+      "title": "Ad-Zarat",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 3, and hand size minus one; no bonus-counter cost.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c06"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
         ]
       }
     },
@@ -315,6 +409,53 @@
       }
     },
     {
+      "entryId": "action-card/cyberspace-vii",
+      "kind": "action-card",
+      "localId": "cyberspace-vii",
+      "title": "Cyberspace-VII",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: two additional Icebreaker dice that add Black ICE to the target, and hand size minus one; costs three bonus counters.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c07"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/dj",
       "kind": "action-card",
       "localId": "dj",
@@ -402,6 +543,53 @@
         "sourceIds": [
           "sp-en-action-cards",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/durendin",
+      "kind": "action-card",
+      "localId": "durendin",
+      "title": "Durendin",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 2, and hand size minus one; no bonus-counter cost.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c03"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
         ]
       }
     },
@@ -539,6 +727,100 @@
       }
     },
     {
+      "entryId": "action-card/eriela",
+      "kind": "action-card",
+      "localId": "eriela",
+      "title": "Eriela",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 5, and hand size minus one; no bonus-counter cost.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c02"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/gaspar",
+      "kind": "action-card",
+      "localId": "gaspar",
+      "title": "Gaspar",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 4, and hand size minus one; no bonus-counter cost.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c05"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/hijacker",
       "kind": "action-card",
       "localId": "hijacker",
@@ -626,6 +908,53 @@
           "sp-en-action-cards",
           "sp-en-rulebook",
           "sp-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/hyperdeck-6",
+      "kind": "action-card",
+      "localId": "hyperdeck-6",
+      "title": "Hyperdeck-6",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gadget: one additional Icebreaker die, and hand size minus one; costs two bonus counters.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p04-c08"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
         ]
       }
     },

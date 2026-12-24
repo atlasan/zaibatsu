@@ -757,6 +757,194 @@
         "sp-en-action-cards-p04-c01"
       ],
       "summary": "Gadget: one additional Icebreaker die, Black ICE immunity for this pawn, and hand size minus two; costs one bonus counter."
+    },
+    {
+      "id": "eriela",
+      "name": "Eriela",
+      "type": "gadget",
+      "class": [
+        "bot"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "faces": [
+            5
+          ]
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c02"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 5, and hand size minus one; no bonus-counter cost."
+    },
+    {
+      "id": "durendin",
+      "name": "Durendin",
+      "type": "gadget",
+      "class": [
+        "bot"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "faces": [
+            2
+          ]
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c03"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 2, and hand size minus one; no bonus-counter cost."
+    },
+    {
+      "id": "gaspar",
+      "name": "Gaspar",
+      "type": "gadget",
+      "class": [
+        "bot"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "faces": [
+            4
+          ]
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c05"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 4, and hand size minus one; no bonus-counter cost."
+    },
+    {
+      "id": "ad-zarat",
+      "name": "Ad-Zarat",
+      "type": "gadget",
+      "class": [
+        "bot"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "faces": [
+            3
+          ]
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c06"
+      ],
+      "summary": "Gadget: Icebreak attempts also succeed on a 3, and hand size minus one; no bonus-counter cost."
+    },
+    {
+      "id": "cyberspace-vii",
+      "name": "Cyberspace-VII",
+      "type": "gadget",
+      "class": [
+        "cyberdeck"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "cost": 3,
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "rollDice": 2,
+          "black": true
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c07"
+      ],
+      "summary": "Gadget: two additional Icebreaker dice that add Black ICE to the target, and hand size minus one; costs three bonus counters."
+    },
+    {
+      "id": "hyperdeck-6",
+      "name": "Hyperdeck-6",
+      "type": "gadget",
+      "class": [
+        "cyberdeck"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "cost": 2,
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "rollDice": 1
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c08"
+      ],
+      "summary": "Gadget: one additional Icebreaker die, and hand size minus one; costs two bonus counters."
+    },
+    {
+      "id": "7g-ma-mi",
+      "name": "7G Ma-Mi",
+      "type": "gadget",
+      "class": [
+        "cyberdeck"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "cost": 1,
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "rollDice": 1,
+          "black": true
+        }
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c09"
+      ],
+      "summary": "Gadget: one additional Icebreaker die that adds Black ICE to the target, and hand size minus one; costs one bonus counter."
     }
   ]
 }

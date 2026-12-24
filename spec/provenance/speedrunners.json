@@ -514,6 +514,69 @@
       ],
       "note": "Printed geometry, faces, fragments, effect families and copies verified. Full effect targeting/stop timing remains provisional T-RULES-027."
     },
+    "action-card/eriela": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 2 (Eriela)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 2 (Eriela)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical Eriela Gadget card; English and Spanish page-4 cell 2 print the same symbols (SR-CARD-019)."
+    },
+    "action-card/durendin": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 3 (Durendin)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 3 (Durendin)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical Durendin Gadget card; English and Spanish page-4 cell 3 print the same symbols (SR-CARD-019)."
+    },
+    "action-card/gaspar": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 5 (Gaspar)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 5 (Gaspar)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical Gaspar Gadget card; English and Spanish page-4 cell 5 print the same symbols (SR-CARD-019)."
+    },
+    "action-card/ad-zarat": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 6 (Ad-Zarat)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 6 (Ad-Zarat)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical Ad-Zarat Gadget card; English and Spanish page-4 cell 6 print the same symbols (SR-CARD-019)."
+    },
+    "action-card/cyberspace-vii": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 7 (Cyberspace-VII)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 7 (Cyberspace-VII)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical Cyberspace-VII Gadget card; English and Spanish page-4 cell 7 print the same symbols (SR-CARD-019)."
+    },
+    "action-card/hyperdeck-6": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 8 (Hyperdeck-6)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 8 (Hyperdeck-6)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical Hyperdeck-6 Gadget card; English and Spanish page-4 cell 8 print the same symbols (SR-CARD-019)."
+    },
+    "action-card/7g-ma-mi": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 9 (7G Ma-Mi)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 9 (7G Ma-Mi)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 29, 32–33, 37–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 29, 32–33, 37–38"}
+      ],
+      "note": "One physical 7G Ma-Mi Gadget card; English and Spanish page-4 cell 9 print the same symbols (SR-CARD-019)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

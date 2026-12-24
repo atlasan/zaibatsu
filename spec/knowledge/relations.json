@@ -3,12 +3,22 @@
   "relations": [
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/7g-ma-mi",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/accela-accelerator",
       "to": "game/speedrunners"
     },
     {
       "type": "belongs-to-expansion",
       "from": "action-card/accelerator-transgenic-therapy",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/ad-zarat",
       "to": "game/speedrunners"
     },
     {
@@ -38,12 +48,22 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/cyberspace-vii",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/dj",
       "to": "game/speedrunners"
     },
     {
       "type": "belongs-to-expansion",
       "from": "action-card/dummy",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/durendin",
       "to": "game/speedrunners"
     },
     {
@@ -63,12 +83,27 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/eriela",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/gaspar",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/hijacker",
       "to": "game/speedrunners"
     },
     {
       "type": "belongs-to-expansion",
       "from": "action-card/hyper-accelerator",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "action-card/hyperdeck-6",
       "to": "game/speedrunners"
     },
     {
@@ -1825,6 +1860,48 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 2 (Eriela) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 3 (Durendin) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 5 (Gaspar) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 6 (Ad-Zarat) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 7 (Cyberspace-VII) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 8 (Hyperdeck-6) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 9 (7G Ma-Mi) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
       "locator": "page 1, card 1 <-> page 1, card 2"
     },
@@ -1921,8 +1998,92 @@
     {
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 2 (Eriela) <-> page 4, cell 2 (Eriela)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 3 (Durendin) <-> page 4, cell 3 (Durendin)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 5 (Gaspar) <-> page 4, cell 5 (Gaspar)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 6 (Ad-Zarat) <-> page 4, cell 6 (Ad-Zarat)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 7 (Cyberspace-VII) <-> page 4, cell 7 (Cyberspace-VII)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 8 (Hyperdeck-6) <-> page 4, cell 8 (Hyperdeck-6)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 9 (7G Ma-Mi) <-> page 4, cell 9 (7G Ma-Mi)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 4, cell 1 (Phase-Loop) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 2 (Eriela) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 3 (Durendin) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 5 (Gaspar) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 6 (Ad-Zarat) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 7 (Cyberspace-VII) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 8 (Hyperdeck-6) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 9 (7G Ma-Mi) <-> pages 29, 32–33, 37–38"
     },
     {
       "type": "cross-checks-with",
@@ -2664,6 +2825,11 @@
     },
     {
       "type": "depicted-by-asset",
+      "from": "action-card/7g-ma-mi",
+      "to": "asset/sp-en-action-cards-p04-c09"
+    },
+    {
+      "type": "depicted-by-asset",
       "from": "action-card/accela-accelerator",
       "to": "asset/sp-en-action-cards-p01-c06"
     },
@@ -2671,6 +2837,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/accelerator-transgenic-therapy",
       "to": "asset/sp-en-action-cards-p01-c04"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/ad-zarat",
+      "to": "asset/sp-en-action-cards-p04-c06"
     },
     {
       "type": "depicted-by-asset",
@@ -2689,6 +2860,11 @@
     },
     {
       "type": "depicted-by-asset",
+      "from": "action-card/cyberspace-vii",
+      "to": "asset/sp-en-action-cards-p04-c07"
+    },
+    {
+      "type": "depicted-by-asset",
       "from": "action-card/dj",
       "to": "asset/sp-en-action-cards-p01-c03"
     },
@@ -2696,6 +2872,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/dummy",
       "to": "asset/sp-en-action-cards-p03-c01"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/durendin",
+      "to": "asset/sp-en-action-cards-p04-c03"
     },
     {
       "type": "depicted-by-asset",
@@ -2709,6 +2890,16 @@
     },
     {
       "type": "depicted-by-asset",
+      "from": "action-card/eriela",
+      "to": "asset/sp-en-action-cards-p04-c02"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/gaspar",
+      "to": "asset/sp-en-action-cards-p04-c05"
+    },
+    {
+      "type": "depicted-by-asset",
       "from": "action-card/hijacker",
       "to": "asset/sp-en-action-cards-p02-c09"
     },
@@ -2716,6 +2907,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/hyper-accelerator",
       "to": "asset/sp-en-action-cards-p01-c05"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/hyperdeck-6",
+      "to": "asset/sp-en-action-cards-p04-c08"
     },
     {
       "type": "depicted-by-asset",
@@ -2959,6 +3155,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/7g-ma-mi",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/accela-accelerator",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3099,6 +3365,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/ad-zarat",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/add-on-accelerator",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3449,6 +3785,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/cyberspace-vii",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/dj",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3589,6 +3995,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/durendin",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/e-synapse-neural-interface",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3799,6 +4275,146 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/eriela",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/gaspar",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/hijacker",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -3935,6 +4551,76 @@
     {
       "type": "documented-by",
       "from": "action-card/hyper-accelerator",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/hyperdeck-6",
       "to": "doc/readme.md"
     },
     {
@@ -12074,6 +12760,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/7g-ma-mi",
+      "to": "asset/sp-en-action-cards-p04-c09"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/accela-accelerator",
       "to": "asset/sp-en-action-cards-p01-c06"
     },
@@ -12081,6 +12772,11 @@
       "type": "drafted-from-asset",
       "from": "action-card/accelerator-transgenic-therapy",
       "to": "asset/sp-en-action-cards-p01-c04"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/ad-zarat",
+      "to": "asset/sp-en-action-cards-p04-c06"
     },
     {
       "type": "drafted-from-asset",
@@ -12099,6 +12795,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/cyberspace-vii",
+      "to": "asset/sp-en-action-cards-p04-c07"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/dj",
       "to": "asset/sp-en-action-cards-p01-c03"
     },
@@ -12106,6 +12807,11 @@
       "type": "drafted-from-asset",
       "from": "action-card/dummy",
       "to": "asset/sp-en-action-cards-p03-c01"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/durendin",
+      "to": "asset/sp-en-action-cards-p04-c03"
     },
     {
       "type": "drafted-from-asset",
@@ -12119,6 +12825,16 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/eriela",
+      "to": "asset/sp-en-action-cards-p04-c02"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/gaspar",
+      "to": "asset/sp-en-action-cards-p04-c05"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/hijacker",
       "to": "asset/sp-en-action-cards-p02-c09"
     },
@@ -12126,6 +12842,11 @@
       "type": "drafted-from-asset",
       "from": "action-card/hyper-accelerator",
       "to": "asset/sp-en-action-cards-p01-c05"
+    },
+    {
+      "type": "drafted-from-asset",
+      "from": "action-card/hyperdeck-6",
+      "to": "asset/sp-en-action-cards-p04-c08"
     },
     {
       "type": "drafted-from-asset",
@@ -12324,6 +13045,30 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "action-card/7g-ma-mi",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 9 (7G Ma-Mi)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/7g-ma-mi",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/7g-ma-mi",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 9 (7G Ma-Mi)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/7g-ma-mi",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "action-card/accela-accelerator",
       "to": "source/sp-en-action-cards",
       "locator": "page 1, card 6"
@@ -12355,6 +13100,30 @@
       "from": "action-card/accelerator-transgenic-therapy",
       "to": "source/sp-es-action-cards",
       "locator": "page 1, card 4"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/ad-zarat",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 6 (Ad-Zarat)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/ad-zarat",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/ad-zarat",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 6 (Ad-Zarat)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/ad-zarat",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
     },
     {
       "type": "evidenced-by-source",
@@ -12419,6 +13188,30 @@
       "type": "evidenced-by-source",
       "from": "action-card/cracker",
       "to": "source/sp-en-rulebook"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyberspace-vii",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 7 (Cyberspace-VII)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyberspace-vii",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyberspace-vii",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 7 (Cyberspace-VII)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/cyberspace-vii",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
     },
     {
       "type": "evidenced-by-source",
@@ -12449,6 +13242,30 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "action-card/durendin",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 3 (Durendin)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/durendin",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/durendin",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 3 (Durendin)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/durendin",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "action-card/e-synapse-neural-interface",
       "to": "source/sp-en-action-cards",
       "locator": "page 1, card 8"
@@ -12483,6 +13300,54 @@
       "type": "evidenced-by-source",
       "from": "action-card/enemy-malware",
       "to": "source/sp-en-rulebook"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/eriela",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 2 (Eriela)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/eriela",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/eriela",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 2 (Eriela)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/eriela",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/gaspar",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 5 (Gaspar)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/gaspar",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/gaspar",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 5 (Gaspar)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/gaspar",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
     },
     {
       "type": "evidenced-by-source",
@@ -12517,6 +13382,30 @@
       "from": "action-card/hyper-accelerator",
       "to": "source/sp-es-action-cards",
       "locator": "page 1, card 5"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/hyperdeck-6",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 8 (Hyperdeck-6)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/hyperdeck-6",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/hyperdeck-6",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 8 (Hyperdeck-6)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/hyperdeck-6",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 29, 32–33, 37–38"
     },
     {
       "type": "evidenced-by-source",
@@ -15698,6 +16587,12 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/7g-ma-mi",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/accela-accelerator",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
@@ -15705,6 +16600,12 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/accelerator-transgenic-therapy",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/ad-zarat",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },
@@ -15722,13 +16623,37 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/cyberspace-vii",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/dj",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/durendin",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/e-synapse-neural-interface",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/eriela",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/gaspar",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },
@@ -15741,6 +16666,12 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/hyper-accelerator",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/hyperdeck-6",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },
