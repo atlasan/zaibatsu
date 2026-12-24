@@ -26,6 +26,9 @@ func phaseOpSurface(effect domain.PendingEffect) OpSurface {
 	if effect.Source == "pawn" {
 		return OpSurfacePawnPhase
 	}
+	if effect.Source == "control-card" {
+		return OpSurfaceControlCardPhase
+	}
 	return OpSurfaceAttachPhase
 }
 
@@ -96,6 +99,9 @@ func drainPhaseEffects(s *domain.GameState, gd *domain.GameData, events *[]Engin
 		if effect.Source == "pawn" {
 			attached = PawnPhaseSourceAvailable(s, gd, effect)
 		}
+		if effect.Source == "control-card" {
+			attached = ControlCardPhaseSourceAvailable(s, gd, effect)
+		}
 		if !attached {
 			s.PendingEffects = s.PendingEffects[1:]
 			continue
@@ -165,6 +171,7 @@ func StartPhaseEffects(s *domain.GameState, gd *domain.GameData, phase string, s
 	if err != nil {
 		return err
 	}
+	effects = append(effects, ControlCardPhaseEffects(s, gd, phase)...)
 	for _, pawn := range s.Cybernet.Pawns {
 		if pawn.OwnerID != s.CurrentPlayerPtr().ID {
 			continue
@@ -274,6 +281,12 @@ func resolveOpChoice(s *domain.GameState, gd *domain.GameData, op *OpDef, a Acti
 	}
 	if opBindingKind(op, OpSurfaceSpaceEffect) != "" {
 		if err := ResolveSpaceEffect(s, gd, a, events); err != nil {
+			return err
+		}
+		return ResumePhaseEffects(s, gd, events)
+	}
+	if opBindingKind(op, OpSurfaceControlCardPhase) != "" {
+		if err := ResolveControlCardPhase(s, gd, a, events); err != nil {
 			return err
 		}
 		return ResumePhaseEffects(s, gd, events)

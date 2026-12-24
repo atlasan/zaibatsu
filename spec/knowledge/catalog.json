@@ -8683,6 +8683,53 @@
       }
     },
     {
+      "entryId": "block/google-ex-machina",
+      "kind": "block",
+      "localId": "google-ex-machina",
+      "title": "Google ex Machina",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:block-control",
+        "resource:block",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/blocks.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-blocks-a4-p08-c02"
+        ],
+        "sourceIds": [
+          "sp-en-blocks-a4",
+          "sp-en-blocks-letter",
+          "sp-en-rulebook",
+          "sp-es-blocks-a4",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "block/hacktivism",
       "kind": "block",
       "localId": "hacktivism",
@@ -9329,6 +9376,46 @@
       "kind": "control-card",
       "localId": "financial-sector-control",
       "title": "Financial Sector",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/google-ex-machina-control",
+      "kind": "control-card",
+      "localId": "google-ex-machina-control",
+      "title": "Google ex Machina",
       "status": "verified",
       "expansion": "speedrunners",
       "tags": [

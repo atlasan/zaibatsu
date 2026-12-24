@@ -7331,6 +7331,26 @@
       ]
     },
     {
+      "id": "rule/SR-BOARD-029",
+      "title": "Google ex Machina control card and deck search",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-blocks-a4",
+      "locator": "p.8 tile2; cross-check `sp-es-blocks-a4` p.8 tile2; `sp-en-control-cards` and `sp-es-control-cards` p.2 card 9; bilingual rulebooks pp.12–14 (block effects, control cards, space types, connections), 21 (defense dice), 22–23 (Icebreaker control) and 31 (hand size).",
+      "sourceStatus": "documented",
+      "runtime": "planned",
+      "mechanics": [],
+      "records": [],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "planned",
+      "gaps": [
+        "Source-to-runtime acceptance not yet completed."
+      ]
+    },
+    {
       "id": "rule/SR-PAWN-001",
       "title": "Pawn state and control",
       "game": "speedrunners",

@@ -337,6 +337,7 @@ export interface ActionCard {
 }
 
 /** A physical control card is distinct from the pawn or block it controls. */
+export interface ControlCardPhaseEffect {trigger:"begin-turn";kind:"search-action-deck";optional:true;}
 export interface ControlCard {
   id: string;
   name: string;
@@ -344,6 +345,8 @@ export interface ControlCard {
   subject: { kind: "pawn" | "block"; id: string };
   /** Printed signed hand-size change for the player holding a block control card (SR-BOARD-028). */
   handSize?: number;
+  /** Printed beginning-of-turn effects of a held block control card (Google ex Machina, SR-BOARD-029). */
+  phaseEffects?: ControlCardPhaseEffect[];
   isStarter?: boolean;
   provisional?: boolean;
 }
@@ -488,12 +491,12 @@ export interface GameState {
 
 export interface PhaseEffect {
   trigger: "begin-turn" | "end-action";
-  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards";
+  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck";
   amount?: number;
   threatMode?: "normal-movement" | "placement";
 }
 export interface PendingEffect extends PhaseEffect {
-  source?:"pawn";
+  source?:"pawn"|"control-card";
   scope?:"cybernet";
   target?:"another-pawn";
   optional?:true;
@@ -525,7 +528,7 @@ export interface PendingChoice {
   spaceId?:string;
   id: string;
   playerId: string;
-  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice";
+  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck";
   movement?: {roll:number[];budget:number;origin:{coord:import("./hex.ts").Coord;spaceId:string};movementIndex:number;movementKey:string;stealth:boolean};
   blockId?: string;
   reference?: import("./hex.ts").Coord;

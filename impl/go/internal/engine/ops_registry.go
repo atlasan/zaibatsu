@@ -47,6 +47,10 @@ const (
 	// attaching a pawn or enemy card resolves each on-attach effect through the op bound to its kind (surface hook,
 	// T-DATA-023).
 	OpSurfaceCardAttach OpSurface = "card-attach"
+	// OpSurfaceControlCardPhase is a held block control card's beginning phase effect (control card
+	// phaseEffects, Google ex Machina): drainPhaseEffects resolves each card-sourced pending effect through its
+	// bound op, and ResolveControlCardPhase answers its choice (surface hook, SR-BOARD-029).
+	OpSurfaceControlCardPhase OpSurface = "control-card-phase"
 )
 
 // OpStatus mirrors spec/engine/ops.json. "planned" ops are catalogued and never registered.

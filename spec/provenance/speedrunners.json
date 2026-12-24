@@ -1128,6 +1128,15 @@
       ],
       "note": "One physical Financial Sector tile. The upper-left logo disc (h2) and upper-right dial (h3) are normal single spaces; the tower disc over h1/h5 is a large special unlimited space. H4 (slogan), h6 and h7 (instruction banner and badge) are not spaces, so entrances are E1, E3 and E6. Black ICE 6 at V6; bonus fragments at V1, V2 and V5. Each new controller takes the Financial Sector control card (SR-BOARD-028)."
     },
+    "block/google-ex-machina": {
+      "sources": [
+        {"artifactId": "sp-en-blocks-a4", "locator": "page 8, tile 2 (Google ex Machina)"},
+        {"artifactId": "sp-es-blocks-a4", "locator": "page 8, tile 2 (Google ex Machina)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21–23, 31 (block effects, control cards, space types, connections, defense and hand size)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21–23, 31 (block effects, control cards, space types, connections, defense and hand size)"}
+      ],
+      "note": "One physical Google ex Machina tile. The upper-left title disc (h2) is a normal single space, the capsule over h1/h4 a normal double space, and the left circle (h7) a normal space with unshielded defense dice 1 and 2. H3 (warning sign), h5 (instruction banner) and h6 (effect badge) are not spaces, so entrances are E2, E5 and E6. Black ICE 6 at V3; bonus fragments at V1, V2, V5 and V6. Each new controller takes the Google ex Machina control card (SR-BOARD-029)."
+    },
     "pawn/cleaner-d": {
       "sources": [
         {"artifactId": "sp-en-control-cards", "locator": "page 1, card 8 (Cleaner D)"},
@@ -1145,6 +1154,13 @@
         {"artifactId": "sp-en-pawns", "locator": "page 1, folded pawn unit 1; opposed faces assemble one Cleaner D"}
       ],
       "note": "The English and Spanish page-1 card 8 are the same physical Cleaner D control card. Capture moves it from common to the block controller; elimination returns the non-Reboot piece and card to reserve/common."
+    },
+    "control-card/google-ex-machina-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 9 (Google ex Machina)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2, card 9 (Google ex Machina)"}
+      ],
+      "note": "The English and Spanish page-2 card 9 are the same physical Google ex Machina block control card: hand size -1 and a beginning-of-turn clock. At the beginning of their turn its holder may search the action deck for one card, put it in hand and shuffle the deck (SR-BOARD-029)."
     },
     "control-card/financial-sector-control": {
       "sources": [

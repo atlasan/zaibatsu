@@ -339,6 +339,11 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 				return nil, err
 			}
 		}
+		for i := range cfg.Data.ControlCards {
+			if err := ValidateControlCardPhaseEffects(&cfg.Data.ControlCards[i]); err != nil {
+				return nil, err
+			}
+		}
 	}
 	// Fail closed on reserved, unbound and string-form effect kinds in every mode (T-DATA-009).
 	if cfg.Data.RegressionFixture == "" {
@@ -830,7 +835,7 @@ func appendUnreportedDeltas(events, deltas []EngineEvent) []EngineEvent {
 	for _, delta := range deltas {
 		found := -1
 		for i, event := range reported {
-			if delta.Type == EventDraw && event.Type == "card-stolen" && event.PlayerID == delta.PlayerID && event.CardID == delta.CardID || event.Type == delta.Type && (event.PlayerID == delta.PlayerID || delta.Type == "card-discarded" && delta.PlayerID == "") && event.CardID == delta.CardID && event.PawnID == delta.PawnID && event.ElementID == delta.ElementID {
+			if delta.Type == EventDraw && (event.Type == "card-stolen" || event.Type == "deck-searched") && event.PlayerID == delta.PlayerID && event.CardID == delta.CardID || event.Type == delta.Type && (event.PlayerID == delta.PlayerID || delta.Type == "card-discarded" && delta.PlayerID == "") && event.CardID == delta.CardID && event.PawnID == delta.PawnID && event.ElementID == delta.ElementID {
 				found = i
 				break
 			}

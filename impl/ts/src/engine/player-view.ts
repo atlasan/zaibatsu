@@ -102,6 +102,7 @@ export function playerView(s:GameState, gd:GameData, viewerId=""):PlayerViewStat
 export function eventsForPlayer(s:GameState, events:readonly EngineEvent[], viewerId=""):EngineEvent[] {
   validateViewer(s,viewerId);
   return events.filter(event=>event.type!=="validation-failed" || (!!viewerId && event.playerId===viewerId)).map(event=>{
+    if(event.type==="deck-searched") {const copy=structuredClone(event);if(!event.cardRevealed && (!viewerId || viewerId!==event.playerId))delete copy.cardId;return copy;}
     if(event.type==="card-stolen") {const copy=structuredClone(event);if(!event.cardRevealed && (!viewerId || ![event.fromOwnerId,event.toOwnerId].includes(viewerId)))delete copy.cardId;return copy;}
     if(event.type==="draw") return {type:event.type,...(event.playerId?{playerId:event.playerId}:{}),...(viewerId && event.playerId===viewerId && event.cardId?{cardId:event.cardId}:{})};
     return structuredClone(event);

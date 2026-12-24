@@ -72,3 +72,4 @@ type: decision | domain | constraint | reference
 - [effect-op-registry.md](effect-op-registry.md) — decision: one op per file per mirror, registries equal spec/engine/ops.json, engines never read it.
 - [content-packs.md](content-packs.md) — decision: spec/data/<id>/pack.json packs; dependsOn is availability, mode expansions is the play set; manifest version picks the legacy path.
 - [freeside-extra-marker.md](freeside-extra-marker.md) — decision: Freeside extra markers live on PlacedBlock.extraMarkers; adding a block needs a golden refresh.
+- [block-control-cards.md](block-control-cards.md) — decision: block control cards follow the block; handSize and control-card-phase effects.

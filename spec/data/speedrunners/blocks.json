@@ -2653,6 +2653,27 @@
       ],
       "effects": {"underControl": {"kind": "gain-control-card", "text": "Place the Financial Sector card under your control."}},
       "assetRefs": ["sp-en-blocks-a4-p08-c03"]
+    },
+    {
+      "id": "google-ex-machina",
+      "name": "Google ex Machina",
+      "expansion": "speedrunners",
+      "layoutId": "standard-seven-zone-2-3-2-pointy",
+      "iceValue": "black",
+      "blackIce": true,
+      "iceFaces": [6],
+      "edges": [false, true, false, false, true, true],
+      "boundarySpaces": [[], ["capsule"], [], [], ["dice"], ["disc"]],
+      "bonusFragments": 4,
+      "bonusCorners": [true, true, false, false, true, true],
+      "nonPlayableZoneIds": ["h3", "h5", "h6"],
+      "spaces": [
+        {"id": "disc", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["capsule", "dice"]},
+        {"id": "capsule", "type": "normal", "zoneIds": ["h1", "h4"], "capacity": 2, "displayShape": "capsule", "neighbors": ["disc", "dice"]},
+        {"id": "dice", "type": "normal", "zoneIds": ["h7"], "capacity": 1, "neighbors": ["disc", "capsule"], "modifier": {"kind": "defense", "dice": [{"value": 1, "shielded": false}, {"value": 2, "shielded": false}]}}
+      ],
+      "effects": {"underControl": {"kind": "gain-control-card", "text": "Place the Google Ex Machina card under your control."}},
+      "assetRefs": ["sp-en-blocks-a4-p08-c02"]
     }
   ]
 }

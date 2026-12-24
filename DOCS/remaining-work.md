@@ -35,10 +35,10 @@ These are printed asset rows, not counts of unique executable definitions. The s
 | Copyleft | sp-en-blocks-a4-p02-c03 | partial |
 | Arms Industry | sp-en-blocks-a4-p06-c01 | partial |
 | Freeside | sp-en-blocks-a4-p08-c01 | implemented (T-RULES-053) |
-| Google ex Machina | sp-en-blocks-a4-p08-c02 | planned |
+| Google ex Machina | sp-en-blocks-a4-p08-c02 | implemented (T-RULES-055) |
 | Financial Sector | sp-en-blocks-a4-p08-c03 | implemented (T-RULES-054) |
 
-Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside and Financial Sector are implemented. Google ex Machina (p8 tile2) is next. Independently settle the six partial blocks. Arms Industry's funded placement/collection is implemented in both engines and sandbox, but reserve exhaustion still gates its full acceptance.
+Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside, Google ex Machina and Financial Sector are implemented, completing the printed block sheets. Independently settle the six partial blocks. Arms Industry's funded placement/collection is implemented in both engines and sandbox, but reserve exhaustion still gates its full acceptance.
 
 ### Pawn/control-card work
 
@@ -51,9 +51,9 @@ The four starters, Drone MK-2, Drone Probe, Drone Turret, Drone Hulk, Cleaner A,
 | Idoru | sp-en-control-cards-p02-c02 | partial |
 | Gynoid | sp-en-control-cards-p02-c03 | partial |
 | Automata | sp-en-control-cards-p02-c06 | planned |
-| Google ex Machina | sp-en-control-cards-p02-c09 | planned |
+| Google ex Machina | sp-en-control-cards-p02-c09 | implemented (T-RULES-055) |
 
-Financial Sector's block control card and its hand size +2 are implemented (SR-BOARD-028). Google ex Machina's begin-turn deck search/selection/shuffle remains a missing family. Cracker and Automata need their exact printed attributes, costs, copies, special effects and integration tests. Verify the correct pawn/control-card matching rather than reusing a generic pilot definition.
+Financial Sector's block control card and its hand size +2 are implemented (SR-BOARD-028). Google ex Machina's hand size −1 and beginning-of-turn deck search with shuffle are implemented on the new control-card-phase surface (SR-BOARD-029). Cracker and Automata need their exact printed attributes, costs, copies, special effects and integration tests. Verify the correct pawn/control-card matching rather than reusing a generic pilot definition.
 
 ### Action deck and shared mechanics
 

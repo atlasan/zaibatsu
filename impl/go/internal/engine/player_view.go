@@ -240,6 +240,9 @@ func EventsForPlayer(s *domain.GameState, events []EngineEvent, viewerID string)
 		if e.Type == "card-stolen" && !e.CardRevealed && (viewerID == "" || viewerID != e.FromOwnerID && viewerID != e.ToOwnerID) {
 			e.CardID = ""
 		}
+		if e.Type == "deck-searched" && !e.CardRevealed && (viewerID == "" || viewerID != e.PlayerID) {
+			e.CardID = ""
+		}
 		out = append(out, e)
 	}
 	b, err := json.Marshal(out)

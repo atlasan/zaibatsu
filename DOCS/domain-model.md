@@ -676,7 +676,7 @@ Military Development has the exact three-space/two-entrance geometry, ICE4/6 at 
 
 ## Physical Bonus counters on blocks
 
-ControlCard.handSize / domain.ControlCard.HandSize is a block control card's printed signed hand-size change (Financial Sector +2, SR-BOARD-028). A block whose under-control effect is `gain-control-card` moves its one control card to each new controller; the holder's hand-size profile reports the sum as `controlCards`.
+ControlCard.handSize / domain.ControlCard.HandSize is a block control card's printed signed hand-size change (Financial Sector +2, SR-BOARD-028). A block whose under-control effect is `gain-control-card` moves its one control card to each new controller; the holder's hand-size profile reports the sum as `controlCards`. ControlCard.phaseEffects / domain.ControlCard.PhaseEffects holds a block control card's printed beginning-of-turn effect (Google ex Machina `search-action-deck`, SR-BOARD-029); its holder's beginning queues it as a `PendingEffect` with source `control-card`.
 
 PlacedBlock.extraMarkers / domain.PlacedBlock.ExtraMarkers counts the owner's control markers on a block beyond the ordinary one (Freeside, SR-BOARD-027). It is omitted when zero, counts toward victory and public marker allocations, and returns to the previous owner with the ordinary marker on takeover.
 

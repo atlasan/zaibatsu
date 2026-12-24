@@ -75,6 +75,18 @@
       "coord": "none; the pending effect names the pawn"
     },
     {
+      "id": "control-card-phase",
+      "dispatch": "registry",
+      "triggers": [
+        "begin-turn"
+      ],
+      "schemaKinds": [
+        "spec/schema/control-card.schema.json#/properties/phaseEffects/items/properties/kind/const"
+      ],
+      "actor": "holder of the source control card",
+      "coord": "none; the pending effect names the control card"
+    },
+    {
       "id": "space-effect",
       "dispatch": "registry",
       "triggers": [
@@ -1673,10 +1685,12 @@
       "callerEvents": [],
       "rng": false,
       "rules": [
-        "SR-BOARD-028"
+        "SR-BOARD-028",
+        "SR-BOARD-029"
       ],
       "data": [
-        "financial-sector"
+        "financial-sector",
+        "google-ex-machina"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_gain_control_card.go",
@@ -1691,6 +1705,10 @@
           {
             "path": "impl/go/internal/engine/financial_sector_test.go",
             "contains": "TestFinancialSectorTakeoverMovesCardAndHandSize"
+          },
+          {
+            "path": "impl/go/internal/engine/google_ex_machina_test.go",
+            "contains": "TestGoogleExMachinaOnlyTheHolderSearches"
           }
         ],
         "ts": [
@@ -1701,11 +1719,16 @@
           {
             "path": "impl/ts/test/financial-sector.test.ts",
             "contains": "Financial Sector: takeover moves the card and its hand size"
+          },
+          {
+            "path": "impl/ts/test/google-ex-machina.test.ts",
+            "contains": "Google ex Machina: only the card's holder searches"
           }
         ]
       },
       "goldens": [
-        "golden/financial-sector.json"
+        "golden/financial-sector.json",
+        "golden/google-ex-machina.json"
       ],
       "vectors": [
         {
@@ -2969,6 +2992,78 @@
       "provisional": true
     },
     {
+      "id": "search-action-deck",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "At the beginning of their turn the holder of the source block control card may take any one action-deck card into their hand, then shuffles the action deck with the seeded RNG, or declines (Google ex Machina).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "optional"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          },
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "search-deck",
+      "events": [
+        "deck-searched"
+      ],
+      "callerEvents": [],
+      "rng": true,
+      "rules": [
+        "SR-BOARD-029"
+      ],
+      "data": [
+        "google-ex-machina-control"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_search_action_deck.go",
+        "ts": "impl/ts/src/engine/op-search-action-deck.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/google_ex_machina_test.go",
+            "contains": "TestGoogleExMachinaBeginTurnSearch"
+          },
+          {
+            "path": "impl/go/internal/engine/google_ex_machina_test.go",
+            "contains": "TestGoogleExMachinaDecliningReadsNoRandomness"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/google-ex-machina.test.ts",
+            "contains": "Google ex Machina: beginning-of-turn deck search"
+          },
+          {
+            "path": "impl/ts/test/google-ex-machina.test.ts",
+            "contains": "Google ex Machina: declining reads no randomness"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/google-ex-machina.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "sequence",
       "class": "composer",
       "status": "implemented",
@@ -3175,6 +3270,7 @@
         "electromagnetic-pulse",
         "engineering-war",
         "firewall-node",
+        "google-ex-machina",
         "hacktivism",
         "idoru",
         "yakuza"
@@ -3947,6 +4043,15 @@
       ],
       "disposition": "op",
       "op": "gain-target-control"
+    },
+    {
+      "surface": "control-card-phase",
+      "kind": "search-action-deck",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "search-action-deck"
     },
     {
       "surface": "control-marker",

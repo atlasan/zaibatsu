@@ -19,7 +19,7 @@ test("homebrew pack loads without engine changes",()=>{
   // Official play never sees the pack (ADR-0028 D3). Loads the canonical data.
   const data=loadMode("neon-heist","neon-heist-run");
   expect(data.mode.id).toBe("neon-heist-run");
-  expect(data.blocks).toHaveLength(28);
+  expect(data.blocks).toHaveLength(29);
   const vault=data.blocks.find(block=>block.id==="neon-heist-data-vault");
   expect(vault).toMatchObject({name:"Neon Heist Data Vault",expansion:"neon-heist",provisional:true});
   expect(vault?.assetRefs??[]).toEqual([]);
@@ -42,7 +42,7 @@ test("homebrew pack loads without engine changes",()=>{
   // Official play never sees the homebrew pack, even when it is the load root (ADR-0028 D3).
   for(const official of [loadDefault("speedrunners"),loadMode("neon-heist","speedrunners-quick-match")]){
     expect(homebrewRecordIds(official)).toEqual([]);
-    expect(official.blocks).toHaveLength(27);
+    expect(official.blocks).toHaveLength(28);
     expect(official.mode.id.startsWith("neon-heist-")).toBe(false);
   }
 });

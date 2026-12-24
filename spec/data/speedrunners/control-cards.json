@@ -141,6 +141,23 @@
         "id": "financial-sector"
       },
       "handSize": 2
+    },
+    {
+      "id": "google-ex-machina-control",
+      "name": "Google ex Machina",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "block",
+        "id": "google-ex-machina"
+      },
+      "handSize": -1,
+      "phaseEffects": [
+        {
+          "trigger": "begin-turn",
+          "kind": "search-action-deck",
+          "optional": true
+        }
+      ]
     }
   ]
 }

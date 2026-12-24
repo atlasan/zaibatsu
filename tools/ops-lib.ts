@@ -203,7 +203,7 @@ function portErrors(read: FileReader, op: CatalogOp, catalog: Catalog, surfaces:
 interface DataRecord { pack: string; tree: Json; label: string; dataId: string | undefined }
 
 /** The records of one collection: each declared file's records in pack id order, then each pack's extend results. */
-function dataRecords(registry: PackRegistry, data: PackData, collection: "blocks" | "cards" | "pawns"): DataRecord[] {
+function dataRecords(registry: PackRegistry, data: PackData, collection: "blocks" | "cards" | "pawns" | "controlCards"): DataRecord[] {
   const records: DataRecord[] = [];
   for (const file of packFiles(registry, collection)) {
     const official = OFFICIAL_PACK_KINDS.has(registry.packs.get(file.pack)!.kind);
@@ -244,6 +244,10 @@ function surfaceInstances(registry: PackRegistry, data: PackData): SurfaceInstan
     const pawn = record.tree, at = `${record.label} pawn ${String(pawn.id)}`;
     (Array.isArray(pawn.phaseEffects) ? pawn.phaseEffects : []).forEach((effect, index) => add("pawn-phase", effect, record, `${at} phaseEffects ${index}`));
     add("control-marker", pawn.controlMarkerEffect, record, `${at} controlMarkerEffect`);
+  }
+  for (const record of dataRecords(registry, data, "controlCards")) {
+    const card = record.tree, at = `${record.label} control card ${String(card.id)}`;
+    (Array.isArray(card.phaseEffects) ? card.phaseEffects : []).forEach((effect, index) => add("control-card-phase", effect, record, `${at} phaseEffects ${index}`));
   }
   for (const record of dataRecords(registry, data, "blocks")) {
     const block = record.tree, at = `${record.label} block ${String(block.id)}`;

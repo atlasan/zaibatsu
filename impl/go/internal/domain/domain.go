@@ -293,6 +293,14 @@ type PawnPhaseEffect struct {
 	Target   string `json:"target"`
 	Optional bool   `json:"optional"`
 }
+
+// ControlCardPhaseEffect is a held block control card's printed beginning-of-turn effect (Google ex Machina,
+// SR-BOARD-029).
+type ControlCardPhaseEffect struct {
+	Trigger  string `json:"trigger"`
+	Kind     string `json:"kind"`
+	Optional bool   `json:"optional"`
+}
 type Pawn struct {
 	AbilityTurn         string               `json:"abilityTurn,omitempty"`
 	PhaseEffects        []PawnPhaseEffect    `json:"phaseEffects,omitempty"`
@@ -394,9 +402,10 @@ type ControlCard struct {
 	LayoutID  string      `json:"layoutId,omitempty"`
 	Subject   CardSubject `json:"subject"`
 	// HandSize is the printed signed hand-size change for the player holding a block control card (SR-BOARD-028).
-	HandSize    int  `json:"handSize,omitempty"`
-	IsStarter   bool `json:"isStarter,omitempty"`
-	Provisional bool `json:"provisional,omitempty"`
+	HandSize     int                      `json:"handSize,omitempty"`
+	PhaseEffects []ControlCardPhaseEffect `json:"phaseEffects,omitempty"`
+	IsStarter    bool                     `json:"isStarter,omitempty"`
+	Provisional  bool                     `json:"provisional,omitempty"`
 }
 
 type CardSubject struct {

@@ -23,7 +23,7 @@ import type {SpaceRef} from "./movement.ts";
  * on-attach, Virus): attaching a pawn or enemy card (attach.ts) resolves its on-attach effect through the op bound to
  * its kind (T-DATA-023).
  */
-export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect"|"space-modifier"|"elimination-prevention"|"control-marker"|"card-attach";
+export type OpSurface="block"|"card"|"attach-phase"|"pawn-phase"|"space-effect"|"space-modifier"|"elimination-prevention"|"control-marker"|"card-attach"|"control-card-phase";
 /** Mirrors spec/engine/ops.json; "planned" ops are catalogued and never registered. */
 export type OpStatus="implemented"|"blocked";
 /** Mirrors the catalog `class`: a composer has no binding and is reached only as a vocabulary node (T-DATA-011). */

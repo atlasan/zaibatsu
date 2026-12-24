@@ -19,6 +19,21 @@
       }
     },
     "handSize": { "type": "integer", "not": { "const": 0 }, "description": "Printed signed hand-size change for the player holding this block control card (SR-BOARD-028)." },
+    "phaseEffects": {
+      "type": "array",
+      "maxItems": 1,
+      "description": "Printed beginning-of-turn effects of a held block control card (SR-BOARD-029).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trigger", "kind", "optional"],
+        "properties": {
+          "trigger": { "const": "begin-turn" },
+          "kind": { "const": "search-action-deck" },
+          "optional": { "const": true }
+        }
+      }
+    },
     "isStarter": { "type": "boolean", "default": false },
     "provisional": { "type": "boolean", "default": false }
   }

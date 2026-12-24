@@ -1,4 +1,5 @@
 import {pawnPhaseEffects,pawnPhaseSourceAvailable,resolvePawnTheft} from "./pawn-phase-effects.ts";
+import {controlCardPhaseEffects,controlCardPhaseSourceAvailable,resolveControlCardPhase} from "./control-card-phase.ts";
 import {offerSpaceEffect,resolveSpaceEffect,spaceStopError} from "./space-effects.ts";
 import {resolveEliminationChoice} from "./prevention.ts";
 import {clearControlledUseMarkers} from "./use-markers.ts";
@@ -13,7 +14,7 @@ import { boundOp, choiceOp } from "./ops-registry.ts";
 import type { OpContext, OpDef, OpEffect } from "./ops-define.ts";
 
 /** The op surface of a pending phase effect: pawn-phase for a pawn's native effect (T-DATA-018), attach-phase otherwise (T-DATA-017). */
-const phaseOpSurface=(effect: PendingEffect): "attach-phase"|"pawn-phase" => effect.source==="pawn" ? "pawn-phase" : "attach-phase";
+const phaseOpSurface=(effect: PendingEffect): "attach-phase"|"pawn-phase"|"control-card-phase" => effect.source==="pawn" ? "pawn-phase" : effect.source==="control-card" ? "control-card-phase" : "attach-phase";
 
 /**
  * The OpContext of a pending phase effect: the effect's player (the pawn's controller) is the actor and there is no
@@ -60,7 +61,7 @@ function drain(s: GameState, gd: GameData, events: EngineEvent[]): void {
   while (s.pendingEffects?.length) {
     const effect=s.pendingEffects[0]!;
     const pawn=s.cybernet.pawnById(effect.pawnId);
-    if (effect.source==="pawn" ? !pawnPhaseSourceAvailable(s,gd,effect) : !pawn || pawn.ownerId!==effect.playerId || !pawn.attachments?.some(att=>att.cardId===effect.cardId)) {s.pendingEffects.shift();continue;}
+    if (effect.source==="pawn" ? !pawnPhaseSourceAvailable(s,gd,effect) : effect.source==="control-card" ? !controlCardPhaseSourceAvailable(s,gd,effect) : !pawn || pawn.ownerId!==effect.playerId || !pawn.attachments?.some(att=>att.cardId===effect.cardId)) {s.pendingEffects.shift();continue;}
     // Surface hooks: every attach-phase (T-DATA-017) and pawn-phase (T-DATA-018) kind resolves through its bound op.
     const op=boundOp(phaseOpSurface(effect),effect.kind);
     if (!op) throw new Error(`unsupported phase effect "${effect.kind}"`);
@@ -95,7 +96,7 @@ export function validatePhaseEffect(effect: PhaseEffect): void {
 export function startPhaseEffects(s: GameState, gd: GameData, phase: "beginning"|"action", events: EngineEvent[] = []): void {
   if (s.pendingChoice || s.pendingPhase) throw new Error("resolve the pending phase decision first");
   const trigger=phase==="beginning"?"begin-turn":"end-action";
-  const effects: PendingEffect[]=pawnPhaseEffects(s,gd,phase);
+  const effects: PendingEffect[]=[...pawnPhaseEffects(s,gd,phase),...controlCardPhaseEffects(s,gd,phase)];
   for (const pawn of s.cybernet.pawns.filter(p=>p.ownerId===currentPlayer(s).id)) for (const [index,att] of (pawn.attachments??[]).entries()) {
     for (const [effectIndex,effect] of (gd.cards.find(c=>c.id===att.cardId)?.attach?.phaseEffects??[]).entries()) if (effect.trigger===trigger) {
       validatePhaseEffect(effect);
@@ -153,6 +154,7 @@ export function discardChosen(s: GameState, playerId: string, cardIds: string[],
  */
 export function resolveOpChoice(s: GameState, gd: GameData, op: OpDef, a: Action, events: EngineEvent[]): void {
   if (op.bindings.some(b=>b.surface==="pawn-phase")) {resolvePawnTheft(s,gd,a,events);resumePhaseEffects(s,gd,events);}
+  else if (op.bindings.some(b=>b.surface==="control-card-phase")) {resolveControlCardPhase(s,gd,a,events);resumePhaseEffects(s,gd,events);}
   else if (op.bindings.some(b=>b.surface==="space-effect")) {resolveSpaceEffect(s,gd,a,events);resumePhaseEffects(s,gd,events);}
   else if (op.bindings.some(b=>b.surface==="elimination-prevention")) {resolveEliminationChoice(s,gd,a,events);resumePhaseEffects(s,gd,events);}
   else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,events);

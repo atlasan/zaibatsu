@@ -1,3 +1,4 @@
+import {validateControlCardPhaseEffects} from "./control-card-phase.ts";
 import {validateBlockContent} from "./block-validation.ts";
 import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
@@ -136,7 +137,7 @@ export interface Action {
   type: ActionType;
   slotRef?: string;
   choiceId?: string;
-  optionId?: "attack" | "steal" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}` | `option:${number}`;
+  optionId?: "attack" | "steal" | "search" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}` | `option:${number}`;
   spaceId?: string;
   playerId?: string;
   joint?: boolean;
@@ -160,6 +161,7 @@ export type EngineEventType =
   | "block-attachments-discarded"
   | "block-attack-targeted"
   | "card-stolen"
+  | "deck-searched"
   | "bonus-awarded"
   | "bonus-counter-placed"
   | "pawn-sacrifice-selected"
@@ -291,6 +293,7 @@ export function newGame(cfg: Config): GameState {
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (!boundOp("control-marker",pawn.controlMarkerEffect.kind) || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");
   if(!cfg.data.regressionFixture && !cfg.allowProvisional && !mode.provisional && mode.bonusCounterSupply===undefined)throw new Error("official mode requires a configured physical bonus-counter supply");
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns){validateAbilityTurn(pawn);validatePawnPhaseEffects(pawn,cfg.data,!cfg.allowProvisional && !mode.provisional);}
+  if(!cfg.data.regressionFixture) for(const card of cfg.data.controlCards??[])validateControlCardPhaseEffects(card);
   // Fail closed on reserved, unbound and string-form effect kinds in every mode (T-DATA-009).
   if(!cfg.data.regressionFixture) validateDeclaredOps(cfg.data);
   const starters = starterPawnIds(cfg.data);
@@ -600,7 +603,7 @@ function deltaEvents(s: GameState, before: StateWatch): EngineEvent[] {
 function appendUnreportedDeltas(events: EngineEvent[], deltas: EngineEvent[]): EngineEvent[] {
   const reported=[...events];
   for(const delta of deltas) {
-    const index=reported.findIndex(event=>delta.type==="draw" && event.type==="card-stolen" && event.playerId===delta.playerId && event.cardId===delta.cardId || event.type===delta.type && (event.playerId===delta.playerId || delta.type==="card-discarded" && delta.playerId===undefined) && event.cardId===delta.cardId && event.pawnId===delta.pawnId && event.elementId===delta.elementId);
+    const index=reported.findIndex(event=>delta.type==="draw" && (event.type==="card-stolen" || event.type==="deck-searched") && event.playerId===delta.playerId && event.cardId===delta.cardId || event.type===delta.type && (event.playerId===delta.playerId || delta.type==="card-discarded" && delta.playerId===undefined) && event.cardId===delta.cardId && event.pawnId===delta.pawnId && event.elementId===delta.elementId);
     if(index>=0) reported.splice(index,1);else events.push(delta);
   }
   return events;

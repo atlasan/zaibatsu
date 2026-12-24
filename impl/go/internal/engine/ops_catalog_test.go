@@ -129,7 +129,7 @@ func readOpCatalog(t *testing.T) (opCatalog, string) {
 // registrySurfaces are the surfaces whose effects dispatch through the op registry. They must equal the
 // catalog surfaces with dispatch "registry" (TestOpRegistrySurfacesMatchCatalogDispatch): a Phase-5
 // surface hook adds its surface here and flips its catalog dispatch together (surface-hook:<surface>).
-var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true, "space-modifier": true, "elimination-prevention": true, "control-marker": true, "card-attach": true}
+var registrySurfaces = map[string]bool{"block": true, "card": true, "attach-phase": true, "pawn-phase": true, "space-effect": true, "space-modifier": true, "elimination-prevention": true, "control-marker": true, "card-attach": true, "control-card-phase": true}
 
 func opBindingString(surface, kind, op string, triggers []string) string {
 	return surface + "/" + kind + "->" + op + "@" + strings.Join(triggers, ",")
@@ -451,11 +451,11 @@ func TestOpChoicesMatchCatalog(t *testing.T) {
 			}
 		}
 		var want []string
-		if c := byID[op.ID].Choice; c != nil && (opBindingKind(op, OpSurfaceAttachPhase) != "" || opBindingKind(op, OpSurfacePawnPhase) != "" || opBindingKind(op, OpSurfaceSpaceEffect) != "" || opBindingKind(op, OpSurfaceEliminationPrevention) != "") {
+		if c := byID[op.ID].Choice; c != nil && (opBindingKind(op, OpSurfaceAttachPhase) != "" || opBindingKind(op, OpSurfacePawnPhase) != "" || opBindingKind(op, OpSurfaceControlCardPhase) != "" || opBindingKind(op, OpSurfaceSpaceEffect) != "" || opBindingKind(op, OpSurfaceEliminationPrevention) != "") {
 			want = []string{*c}
 		}
 		if !slices.Equal(got, want) {
-			t.Errorf("op %s Choices %v, want %v (the catalog choice of an attach-phase, pawn-phase, space-effect or elimination-prevention op)", op.ID, got, want)
+			t.Errorf("op %s Choices %v, want %v (the catalog choice of an attach-phase, pawn-phase, control-card-phase, space-effect or elimination-prevention op)", op.ID, got, want)
 		}
 	}
 }
