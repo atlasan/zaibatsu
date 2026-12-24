@@ -649,8 +649,7 @@
       "assetRefs": [
         "sp-en-action-cards-p03-c08"
       ],
-      "provisional": true,
-      "summary": "Printed module adds one skull and one free Delete activation each turn. Multiple free activators have conflicting EN/ES p.26 wording and remain provisional under T-RULES-014."
+      "summary": "Printed module adds one skull and one free Delete activation each turn. Free badges are cumulative (English p.26, ADR-0031)."
     },
     {
       "id": "virus",

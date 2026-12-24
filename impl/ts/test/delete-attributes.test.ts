@@ -1,4 +1,4 @@
-import {useMarkerAllocations,abilityUseSpent} from "../src/engine/use-markers.ts";
+import {useMarkerAllocations,abilityUseSpent,spendAbilityUse} from "../src/engine/use-markers.ts";
 import {expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
 import {loadDefault} from "../src/data/index.ts";
@@ -30,7 +30,7 @@ test("printed Delete: Gunhed and AK-12kM identities, copies, costs and slots mat
   const f=weaponGame(),gun=f.gd.cards.find(card=>card.id==="weapon-gunhed")!,ak=f.gd.cards.find(card=>card.id==="ak-12km")!,servo=f.gd.cards.find(card=>card.id==="servocanon")!;
   expect(gun.type).toBe("add-on");expect(gun.class).toEqual(["brainchip"]);expect(gun.copies).toBe(1);expect(gun.attach!.cost).toBe(2);expect(gun.attach!.grantsSlot).toEqual(["add-on","weapon"]);
   expect(gun.attach!.delete).toEqual({skulls:1,activation:"card"});expect(ak.attach!.delete).toEqual({skulls:1});expect(ak.type).toBe("weapon");expect(ak.attach!.cost).toBe(1);
-  expect(servo.attach!.delete).toEqual({skulls:1,activation:"once-per-turn"});expect(servo.type).toBe("module");expect(servo.attach!.cost).toBe(1);expect(servo.provisional).toBe(true);
+  expect(servo.attach!.delete).toEqual({skulls:1,activation:"once-per-turn"});expect(servo.type).toBe("module");expect(servo.attach!.cost).toBe(1);expect(servo.provisional).toBeUndefined();
   for(const card of [gun,ak,servo]) {expect(card.copies).toBe(1);expect(card.movement).toBe(2);expect(card.activates).toEqual(["delete"]);}
   f.s.players[0]!.bonusCounters=1;rejectWeapon(f,{type:"attach-pawn",cardId:gun.id,targetId:f.pawnId});
 });
@@ -69,13 +69,17 @@ test("printed Delete: strength-only weapon does not invent an activation and a f
   expect(f.s.pendingAttack!.roll.length).toBe(2);
 });
 
-test("printed Delete: native strength adds to printed attachments while conflicting free badges reject atomically",()=>{
+// ADR-0031: free badges are cumulative (English p.26). Mirror: TestPrintedDeleteFreeBadgesAreCumulative.
+test("printed Delete: native strength adds to printed attachments and free badges are cumulative",()=>{
   const f=weaponGame(),def=f.gd.pawns.find(pawn=>pawn.id===f.pawnId)!;def.abilities!.push({ability:"delete",activation:"once-per-turn",skulls:2});install(f);
   expect(profile(f)).toEqual({skulls:5,card:true,freeActivators:2,cancelled:false});
-  expect(rejectWeapon(f,{type:"roll-delete",pawnId:f.pawnId}).error).toContain("English and Spanish");
-  expect(rejectWeapon(f,{type:"delete",pawnId:f.pawnId,targetId:f.target}).error).toContain("English and Spanish");
-  expect(availableActions(f.s,f.gd).filter(option=>option.action.type==="roll-delete").every(option=>!!option.action.cardId)).toBe(true);
-  expect(applyActionWithEvents(f.s,f.gd,{type:"roll-delete",pawnId:f.pawnId,cardId:"dummy"}).accepted).toBe(true);expect(f.s.pendingAttack!.roll.length).toBe(5);expect(useMarkerAllocations(f.s)).toEqual([]);
+  expect(availableActions(f.s,f.gd).some(option=>option.action.type==="roll-delete" && !option.action.cardId)).toBe(true);
+  const owner=f.s.players.find(p=>p.id==="p1")!;
+  expect(applyActionWithEvents(f.s,f.gd,{type:"roll-delete",pawnId:f.pawnId}).accepted).toBe(true);expect(f.s.pendingAttack!.roll.length).toBe(5);
+  expect(abilityUseSpent(f.s,f.gd,owner,f.pawnId,"delete")).toBe(false);
+  spendAbilityUse(f.s,f.gd,owner,f.pawnId,"delete");
+  expect(abilityUseSpent(f.s,f.gd,owner,f.pawnId,"delete")).toBe(true);
+  expect(f.s.cybernet.pawnById(f.pawnId)!.attachments!.some(att=>att.useMarkers?.some(m=>m.ability==="delete" && m.uses===1))).toBe(true);
 });
 
 test("printed Delete: cancellation defeats every activation and takeover refunds all three printed costs",()=>{

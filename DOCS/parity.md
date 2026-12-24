@@ -1274,3 +1274,7 @@ Both mirrors also drop the strict native-phase gate from `ValidatePawnPhaseEffec
 ## Card gate readings (ADR-0030)
 
 Both mirrors cap the `discard-cards` choice amount at the hand size when the choice opens (`op_discard_cards.go` / `op-discard-cards.ts`) and drop the start-time shortfall refusal. Canonical Jetpack data sets `threatMode: normal-movement`; the unset-mode tests now set the mode to empty explicitly. `TestPhaseInsiderTradingShortfallDiscardsWhatRemains` mirrors "phase cards: an underfilled mandatory discard pays with every card in hand". Black Cube and Kamikaze record tests no longer expect `provisional`.
+
+## Cumulative free badges (ADR-0031)
+
+`freeAbilityProviders` / `providers` list the native source first, then attached badge cards in order; `freeAbilityProvider` / `provider` return the first unspent one. `AbilityUseSpent` / `abilityUseSpent` are true only when every source is spent, and `SpendAbilityUse` / `spendAbilityUse` spend the first unspent source. `DeleteActivationOptions` / `deleteActivationOptions` offer the free route while `FreeActivators > 0`. `TestPrintedDeleteFreeBadgesAreCumulative` mirrors "printed Delete: native strength adds to printed attachments and free badges are cumulative".

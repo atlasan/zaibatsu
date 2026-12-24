@@ -197,10 +197,10 @@ This entry covers the shared single-free/card cases; multiple free badges are sp
 
 - **Source:** `sp-en-rulebook` — p.26, last sentence under once-per-turn abilities; cross-check `sp-es-rulebook`, p.26, corresponding sentence. Both p.34 ability-attribute descriptions are also relevant; both p.25 movement sections agree that movement types accumulate.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
-- **Rule:** Multiple once-per-turn Delete activation badges remain an unresolved source conflict. English p.26 says these symbols are cumulative; Spanish p.26 says they are not. Do not silently choose either reading.
+- **Maturity:** implemented.
+- **Rule:** Multiple once-per-turn Delete activation badges are cumulative, following English p.26 ([ADR-0031](../../adr/0031-cumulative-free-activation-badges.md)); Spanish p.26 says they are not.
 
-**Unresolved interpretation (T-RULES-014):** Evidence and proposed readings: the English reading permits separate free activations with independently tracked badges; the Spanish reading imposes one free activation for the ability despite multiple badges. This difference affects a native free Delete combined with Servocanon or multiple module-granted free badges, including use/reset and marker accounting. Current source queries withhold the ambiguous free route and commands reject it atomically with the bilingual-conflict error. A separate printed matching-card route remains usable, with all settled skull contributions, without consuming a free marker. Cancellation still blocks everything. Servocanon stays provisional under T-RULES-014 until authoritative clarification accepts an interpretation and mirrored marker tests cover it. This conflict does not invalidate the separately agreed movement rules on p.25.
+**Settled (T-RULES-014, [ADR-0031](../../adr/0031-cumulative-free-activation-badges.md)):** Each badge gives its own free activation per turn. Free sources are the native control card first, then attached badge cards in attachment order; a free activation spends the first unspent source and keeps its own physical marker. The free option stays offered while any source is unspent. A printed matching-card route remains usable, with all skull contributions, without consuming a free marker. Cancellation still blocks everything. Both mirrors test two badges: the first free roll spends the native marker and the second spends the attached card.
 
 ## SR-CARD-012 — Gunhed and AK-12kM
 
@@ -215,10 +215,10 @@ The Gunhed alias `weapon-gunhed` remains stable, but the previous two-copy Weapo
 
 - **Source:** `sp-en-action-cards` — p.3, cell 8; cross-check `sp-es-action-cards`, p.3, cell 8. Activation and marker rules: both rulebooks p.26; printed contributions p.34.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Servocanon is one Module card costing one bonus counter. It supplies one skull and one once-per-turn free Delete activation. Its separate strip supplies two movement steps or Delete activation. A single free badge can coexist with a matching-card badge; the paid route does not consume the free use.
 
-Single-free behavior, combined skulls, costs, cancellation, turn reset, takeover cleanup and sandbox controls execute in both mirrors. Combining more than one free badge remains provisional under SR-ABILITY-004/T-RULES-014 and rejects explicitly. The source data records the verified printed attributes without promoting the unresolved component to full runtime completion.
+Single-free behavior, combined skulls, costs, cancellation, turn reset, takeover cleanup and sandbox controls execute in both mirrors. Combining free badges is cumulative under SR-ABILITY-004 (ADR-0031). The source data records the verified printed attributes without promoting the unresolved component to full runtime completion.
 
 ## SR-CARD-014 — Virus attachment-time control
 

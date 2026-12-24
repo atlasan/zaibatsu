@@ -20,22 +20,36 @@ export function newAttachmentInstance(s:GameState):string {
 }
 function ensureInstance(s:GameState,att:Attachment):void {att.instanceId??=newAttachmentInstance(s);}
 
-function provider(s:GameState,gd:GameData,pawnId:string,ability:string):Attachment|undefined {
-  if(pawnById(gd,pawnId)?.abilities?.some(a=>a.ability===ability && a.activation==="once-per-turn")) return undefined;
-  const att=s.cybernet.pawnById(pawnId)?.attachments?.find(att=>{
+/**
+ * Every physical free-badge source of a pawn's ability: the native control card first (undefined), then each
+ * attached card with a once-per-turn badge, in attachment order. English p.26 makes the badges cumulative
+ * (ADR-0031): each gives its own free activation per turn.
+ */
+function providers(s:GameState,gd:GameData,pawnId:string,ability:string):(Attachment|undefined)[] {
+  const out:(Attachment|undefined)[]=[];
+  if(pawnById(gd,pawnId)?.abilities?.some(a=>a.ability===ability && a.activation==="once-per-turn")) out.push(undefined);
+  if(ability==="delete" || ability==="icebreaker") for(const att of s.cybernet.pawnById(pawnId)?.attachments??[]) {
     const rule=gd.cards.find(card=>card.id===att.cardId)?.attach;
-    return (ability==="delete" || ability==="icebreaker") && (ability==="delete" && rule?.delete?.activation==="once-per-turn" || rule?.abilityUses?.some(use=>use.ability===ability && use.activation==="once-per-turn"));
-  });
-  if(!att) throw new Error("the physical free-ability source is unavailable");return att;
+    if(ability==="delete" && rule?.delete?.activation==="once-per-turn" || rule?.abilityUses?.some(use=>use.ability===ability && use.activation==="once-per-turn")) out.push(att);
+  }
+  if(!out.length) throw new Error("the physical free-ability source is unavailable");
+  return out;
+}
+/** The first free-badge source not yet spent this turn; found is false when all are spent. */
+function provider(s:GameState,gd:GameData,pawnId:string,ability:string):{att?:Attachment,found:boolean} {
+  for(const att of providers(s,gd,pawnId,ability)) if(att?read(att.useMarkers,ability)===0:nativeCount(s,pawnId,ability)===0) return {att,found:true};
+  return {found:false};
 }
 
 export function abilityUseSpent(s:GameState,gd:GameData,owner:Player,pawnId:string,ability:string):boolean {
   if(!s.rulesVersion) return !!owner.oncePerTurnUsed[`${ability}:${pawnId}`];
-  const att=provider(s,gd,pawnId,ability);return att?read(att.useMarkers,ability)>0:nativeCount(s,pawnId,ability)>0;
+  return !provider(s,gd,pawnId,ability).found;
 }
 export function spendAbilityUse(s:GameState,gd:GameData,owner:Player,pawnId:string,ability:string):void {
   if(!s.rulesVersion) {owner.oncePerTurnUsed[`${ability}:${pawnId}`]=true;return;}
-  const att=provider(s,gd,pawnId,ability);if(att) {ensureInstance(s,att);spend(att.useMarkers??=[],ability);}else spendNative(s,pawnId,ability);
+  const {att,found}=provider(s,gd,pawnId,ability);
+  if(!found) throw new Error("every free-ability source is already spent");
+  if(att) {ensureInstance(s,att);spend(att.useMarkers??=[],ability);}else spendNative(s,pawnId,ability);
 }
 
 /** Movement grants identify their physical attachment, never a player/index cache. */

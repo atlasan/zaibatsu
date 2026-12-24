@@ -64,3 +64,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0028](0028-content-packs.md) | accepted | Content ships as packs: the dependsOn closure decides availability, the selected mode's expansions decide play |
 | [0029](0029-player-ordered-phase-effects.md) | accepted | The active player picks, one at a time, which of several due phase effects resolves next |
 | [0030](0030-speedrunners-card-gate-readings.md) | accepted | Insider Trading pays what the hand holds, Jetpack moves normally, Black Cube keeps markers, Kamikaze is a free action |
+| [0031](0031-cumulative-free-activation-badges.md) | accepted | Each once-per-turn badge gives its own free activation (English p.26) |

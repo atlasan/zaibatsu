@@ -78,7 +78,7 @@ func weaponProfile(gd *domain.GameData, s *domain.GameState, id string) DeletePr
 func TestPrintedDeleteBilingualIdentityCostsAndSlots(t *testing.T) {
 	gd, s, id, _ := weaponGame(t)
 	gun, ak, servo := cardByID(gd, "weapon-gunhed"), cardByID(gd, "ak-12km"), cardByID(gd, "servocanon")
-	if gun.Type != "add-on" || !slices.Equal(gun.Class, []string{"brainchip"}) || gun.Attach.Cost != 2 || !slices.Equal(gun.Attach.GrantsSlot, []string{"add-on", "weapon"}) || !reflect.DeepEqual(gun.Attach.Delete, &domain.DeleteAttribute{Skulls: 1, Activation: "card"}) || ak.Type != "weapon" || ak.Attach.Cost != 1 || !reflect.DeepEqual(ak.Attach.Delete, &domain.DeleteAttribute{Skulls: 1}) || servo.Type != "module" || servo.Attach.Cost != 1 || !reflect.DeepEqual(servo.Attach.Delete, &domain.DeleteAttribute{Skulls: 1, Activation: "once-per-turn"}) || !servo.Provisional {
+	if gun.Type != "add-on" || !slices.Equal(gun.Class, []string{"brainchip"}) || gun.Attach.Cost != 2 || !slices.Equal(gun.Attach.GrantsSlot, []string{"add-on", "weapon"}) || !reflect.DeepEqual(gun.Attach.Delete, &domain.DeleteAttribute{Skulls: 1, Activation: "card"}) || ak.Type != "weapon" || ak.Attach.Cost != 1 || !reflect.DeepEqual(ak.Attach.Delete, &domain.DeleteAttribute{Skulls: 1}) || servo.Type != "module" || servo.Attach.Cost != 1 || !reflect.DeepEqual(servo.Attach.Delete, &domain.DeleteAttribute{Skulls: 1, Activation: "once-per-turn"}) || servo.Provisional {
 		t.Fatal("printed attributes differ")
 	}
 	for _, card := range []*domain.ActionCard{gun, ak, servo} {
@@ -198,27 +198,34 @@ func TestPrintedDeleteStrengthAndActivationAreIndependent(t *testing.T) {
 		t.Fatal(r)
 	}
 }
-func TestPrintedDeleteConflictingFreeBadgesRejectAtomically(t *testing.T) {
-	gd, s, id, target := weaponGame(t)
+
+// TestPrintedDeleteFreeBadgesAreCumulative: each free Delete badge gives its own activation per turn
+// (English p.26, ADR-0031). The native badge spends first, then attached badges in order. Mirror: "printed
+// Delete: native strength adds to printed attachments and free badges are cumulative".
+func TestPrintedDeleteFreeBadgesAreCumulative(t *testing.T) {
+	gd, s, id, _ := weaponGame(t)
 	def, _ := gd.PawnByID(id)
 	def.Abilities = append(def.Abilities, domain.Ability{Ability: "delete", Activation: "once-per-turn", Skulls: 2})
 	weaponInstall(t, gd, s, id)
 	if weaponProfile(gd, s, id) != (DeleteProfile{Skulls: 5, Card: true, FreeActivators: 2}) {
 		t.Fatal("native strength mismatch")
 	}
-	for _, a := range []Action{{Type: ActRollDelete, PawnID: id}, {Type: ActDelete, PawnID: id, TargetID: target}} {
-		if !strings.Contains(weaponReject(t, gd, s, a).Error, "English and Spanish") {
-			t.Fatal("missing provisional conflict")
-		}
-	}
+	offered := false
 	for _, o := range AvailableActions(s, gd) {
-		if o.Action.Type == ActRollDelete && o.Action.CardID == "" {
-			t.Fatal("ambiguous free route offered")
-		}
+		offered = offered || o.Action.Type == ActRollDelete && o.Action.CardID == ""
 	}
-	r := ApplyWithEvents(s, gd, Action{Type: ActRollDelete, PawnID: id, CardID: "dummy"})
-	if !r.Accepted || len(s.PendingAttack.Roll) != 5 || len(UseMarkerAllocations(s)) != 0 {
-		t.Fatal(r)
+	if !offered {
+		t.Fatal("free route withheld")
+	}
+	r := ApplyWithEvents(s, gd, Action{Type: ActRollDelete, PawnID: id})
+	owner := s.PlayerByID("p1")
+	if !r.Accepted || len(s.PendingAttack.Roll) != 5 || nativeUseCount(s, id, "delete") != 1 || AbilityUseSpent(s, gd, owner, id, "delete") {
+		t.Fatal("first free badge", r)
+	}
+	SpendAbilityUse(s, gd, owner, id, "delete")
+	att := freeAbilityProviders(s, gd, id, "delete")[1]
+	if !AbilityUseSpent(s, gd, owner, id, "delete") || readUseMarkers(att.UseMarkers, "delete") != 1 {
+		t.Fatal("second free badge")
 	}
 }
 func TestPrintedDeleteCancellationAndTakeoverRefund(t *testing.T) {

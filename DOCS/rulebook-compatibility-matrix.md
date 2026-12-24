@@ -368,3 +368,5 @@ Delivery note (Speedrunners): PHASE-EFFECT-ORDER is settled by ADR-0029. Simulta
 Delivery note (T-RULES-069): Toxin, Rootkit, Selective Disclosure and Electric Sheep are no longer provisional; SR-TURN-006 is implemented.
 
 Delivery note (ADR-0030): Insider Trading, Jetpack, Black Cube and Kamikaze are no longer provisional; SR-TURN-007 and SR-CARD-028 are implemented. Kamikaze keeps the PREVENTION-SIMULTANEOUS gap.
+
+Delivery note (ADR-0031): free activation badges are cumulative; Servocanon is no longer provisional and SR-ABILITY-004 and SR-CARD-013 are implemented.

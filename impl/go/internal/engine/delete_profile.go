@@ -127,17 +127,13 @@ func DeleteActivationOptions(gd *domain.GameData, pawn *domain.Pawn, atts []doma
 	if profile.Card {
 		out = append(out, domain.Ability{Ability: "delete", Activation: "card", Skulls: profile.Skulls})
 	}
-	if profile.FreeActivators == 1 {
+	if profile.FreeActivators > 0 {
 		out = append(out, domain.Ability{Ability: "delete", Activation: "once-per-turn", Skulls: profile.Skulls})
 	}
 	return out
 }
 
 func requireDeleteActivation(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Attachment, activation string) (*domain.Ability, error) {
-	profile := PawnDeleteProfile(gd, pawn, atts)
-	if activation == "once-per-turn" && profile.FreeActivators > 1 {
-		return nil, fmt.Errorf("multiple once-per-turn Delete activators conflict between English and Spanish; this combination remains provisional")
-	}
 	for _, option := range DeleteActivationOptions(gd, pawn, atts) {
 		if option.Activation == activation {
 			return &option, nil

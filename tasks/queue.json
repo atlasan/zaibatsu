@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "558de47651054fb6e4e5769a2735bccacff20319ff7d2bef7fd93cab0764b356"
+      "sha256": "3f7cb7d9acd826b8ada26c5fbfcb78dfc89d09776da50080bf1c1da5e992c502"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "ef6fa7ace23c9a114d5502ba145d3305999e5b0b0028f07bce1ec06938ce688a"
+      "sha256": "3064fbb5bd198fcf8e777a7d858f7d671c9a662376d887b50232704194243956"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "2f064c2aeaa377162ef6e46d767ea3a1bd10082b06cc5d6ec8a019addf8e2c63"
+      "sha256": "697156c18e9eb0aeb424a2e5897700525900d7078e392c1d555000f0d246df12"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "4fed8b494b0c21184b06f3262fcc1f8721bb729eac377ca8698ed0f9f126c12f"
+      "sha256": "d6a3a31a91c4a04fdef214f412e5a08f0d5d728852ff1528609ab50f044e1aaa"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -129,23 +129,23 @@
   ],
   "counts": {
     "byType": {
-      "close-gap": 14,
+      "close-gap": 13,
       "implement-mode": 8,
-      "implement-rule": 51,
+      "implement-rule": 49,
       "import-record": 101,
-      "interpretation-gate": 8,
+      "interpretation-gate": 7,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 25
+      "verify-record": 24
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 105
+      "speedrunners": 100
     },
     "byStatus": {
-      "blocked": 126,
-      "open": 119
+      "blocked": 122,
+      "open": 118
     }
   },
   "items": [
@@ -270,44 +270,6 @@
       ],
       "tasks": [
         "T-RULES-004"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
-    {
-      "id": "gate:T-RULES-014",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation T-RULES-014 (SR-ABILITY-004)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-ability-004-conflicting-once-per-turn-activation-stacking",
-        "code": "T-RULES-014",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-ABILITY-004"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.26, last sentence under once-per-turn abilities"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.26, corresponding sentence. Both p.34 ability-attribute descriptions are also relevant; both p.25 movement sections agree that movement types accumulate."
-        }
-      ],
-      "tasks": [
-        "T-RULES-014"
       ],
       "blockedBy": [],
       "touches": [
@@ -476,81 +438,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
-    {
-      "id": "implement-rule:SR-ABILITY-004",
-      "type": "implement-rule",
-      "title": "Implement SR-ABILITY-004: Conflicting once-per-turn activation stacking",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-ability-004-conflicting-once-per-turn-activation-stacking",
-        "coverage": "rule/SR-ABILITY-004",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-ABILITY-004"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.26, cumulative once-per-turn symbols"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.26, noncumulative once-per-turn symbols"
-        }
-      ],
-      "tasks": [
-        "T-RULES-014"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-014"
-      ],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
       "id": "implement-rule:SR-BOARD-008",
@@ -1294,81 +1181,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-CARD-013",
-      "type": "implement-rule",
-      "title": "Implement SR-CARD-013: Servocanon",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-card-013-servocanon",
-        "coverage": "rule/SR-CARD-013",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-CARD-013"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.26, cumulative once-per-turn symbols"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.26, noncumulative once-per-turn symbols"
-        }
-      ],
-      "tasks": [
-        "T-RULES-014"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-014"
-      ],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "implement-rule:SR-CARD-023",
       "type": "implement-rule",
       "title": "Implement SR-CARD-023: Tsar Bomba Cybernet-wide attack",
@@ -2021,81 +1833,6 @@
       "blockedBy": [
         "gate:PREVENTION-SACRIFICE",
         "gate:PREVENTION-SIMULTANEOUS"
-      ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-action-cards-p03-c08",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Servocanon (sp-en-action-cards-p03-c08)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p03-c08",
-        "coverage": "asset/sp-en-action-cards-p03-c08",
-        "record": "action-card/servocanon"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.26, cumulative once-per-turn symbols"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.26, noncumulative once-per-turn symbols"
-        }
-      ],
-      "tasks": [
-        "T-RULES-014"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-014"
       ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
@@ -10001,62 +9738,6 @@
       "sources": [],
       "tasks": [],
       "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:action-card/servocanon",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Servocanon against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "asset": "sp-en-action-cards-p03-c08",
-        "coverage": "asset/sp-en-action-cards-p03-c08",
-        "record": "action-card/servocanon"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.26, cumulative once-per-turn symbols"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 3, card 8"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "p.26, noncumulative once-per-turn symbols"
-        }
-      ],
-      "tasks": [
-        "T-RULES-014"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-014"
-      ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "spec/provenance/speedrunners.json",

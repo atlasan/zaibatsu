@@ -3073,7 +3073,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c08",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "printed-delete-strength",
         "single-free-delete",
@@ -3105,9 +3105,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-014: English and Spanish disagree on multiple free badges. That route rejects without state/RNG changes; single-free and independent paid routes execute."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c09",
@@ -8414,7 +8412,7 @@
       "source": "sp-en-rulebook",
       "locator": "p.26, last sentence under once-per-turn abilities; cross-check `sp-es-rulebook`, p.26, corresponding sentence. Both p.34 ability-attribute descriptions are also relevant; both p.25 movement sections agree that movement types accumulate.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "printed-delete-strength",
         "single-free-delete",
@@ -8446,9 +8444,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-014: English and Spanish disagree on multiple free badges. That route rejects without state/RNG changes; single-free and independent paid routes execute."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-012",
@@ -8503,7 +8499,7 @@
       "source": "sp-en-action-cards",
       "locator": "p.3, cell 8; cross-check `sp-es-action-cards`, p.3, cell 8. Activation and marker rules: both rulebooks p.26; printed contributions p.34.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "printed-delete-strength",
         "single-free-delete",
@@ -8535,9 +8531,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-014: English and Spanish disagree on multiple free badges. That route rejects without state/RNG changes; single-free and independent paid routes execute."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-014",

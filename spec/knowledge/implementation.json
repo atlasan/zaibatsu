@@ -1966,7 +1966,7 @@
     },
     {
       "id": "asset/sp-en-action-cards-p03-c08",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -2016,13 +2016,11 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-014: English and Spanish disagree on multiple free badges. That route rejects without state/RNG changes; single-free and independent paid routes execute."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-013",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -2072,13 +2070,11 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-014: English and Spanish disagree on multiple free badges. That route rejects without state/RNG changes; single-free and independent paid routes execute."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-ABILITY-004",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -2128,9 +2124,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-014: English and Spanish disagree on multiple free badges. That route rejects without state/RNG changes; single-free and independent paid routes execute."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SH-THREAT-003",

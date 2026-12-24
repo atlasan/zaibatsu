@@ -2152,16 +2152,16 @@
       "kind": "action-card",
       "localId": "servocanon",
       "title": "Servocanon",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:delete",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Printed module adds one skull and one free Delete activation each turn. Multiple free activators have conflicting EN/ES p.26 wording and remain provisional under T-RULES-014.",
+      "summary": "Printed module adds one skull and one free Delete activation each turn. Free badges are cumulative (English p.26, ADR-0031).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",

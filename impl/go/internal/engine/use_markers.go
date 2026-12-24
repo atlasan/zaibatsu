@@ -82,50 +82,67 @@ func ensureAttachmentInstance(s *domain.GameState, att *domain.Attachment) {
 		att.InstanceID = NewAttachmentInstance(s)
 	}
 }
-func freeAbilityProvider(s *domain.GameState, gd *domain.GameData, pawnID, ability string) *domain.Attachment {
-	pawn, _ := gd.PawnByID(pawnID)
-	if pawn != nil {
+
+// freeAbilityProviders lists every physical free-badge source of a pawn's ability: the native control card
+// first (nil), then each attached card with a once-per-turn badge, in attachment order. English p.26 makes
+// the badges cumulative (ADR-0031): each gives its own free activation per turn.
+func freeAbilityProviders(s *domain.GameState, gd *domain.GameData, pawnID, ability string) []*domain.Attachment {
+	out := []*domain.Attachment{}
+	if pawn, _ := gd.PawnByID(pawnID); pawn != nil {
 		for _, a := range pawn.Abilities {
 			if a.Ability == ability && a.Activation == "once-per-turn" {
-				return nil
+				out = append(out, nil)
+				break
 			}
 		}
 	}
-	if placed := s.Cybernet.PawnByID(pawnID); placed != nil {
+	if placed := s.Cybernet.PawnByID(pawnID); placed != nil && (ability == "delete" || ability == "icebreaker") {
 		for i := range placed.Attachments {
 			att := &placed.Attachments[i]
 			card := cardByID(gd, att.CardID)
-			if ability != "delete" && ability != "icebreaker" || card == nil || card.Attach == nil {
+			if card == nil || card.Attach == nil {
 				continue
 			}
-			if ability == "delete" && card.Attach.Delete != nil && card.Attach.Delete.Activation == "once-per-turn" {
-				return att
-			}
+			free := ability == "delete" && card.Attach.Delete != nil && card.Attach.Delete.Activation == "once-per-turn"
 			for _, use := range card.Attach.AbilityUses {
-				if use.Ability == ability && use.Activation == "once-per-turn" {
-					return att
-				}
+				free = free || use.Ability == ability && use.Activation == "once-per-turn"
+			}
+			if free {
+				out = append(out, att)
 			}
 		}
 	}
-	panic("the physical free-ability source is unavailable")
+	if len(out) == 0 {
+		panic("the physical free-ability source is unavailable")
+	}
+	return out
+}
+
+// freeAbilityProvider is the first free-badge source not yet spent this turn; found is false when all are spent.
+func freeAbilityProvider(s *domain.GameState, gd *domain.GameData, pawnID, ability string) (att *domain.Attachment, found bool) {
+	for _, p := range freeAbilityProviders(s, gd, pawnID, ability) {
+		if p == nil && nativeUseCount(s, pawnID, ability) == 0 || p != nil && readUseMarkers(p.UseMarkers, ability) == 0 {
+			return p, true
+		}
+	}
+	return nil, false
 }
 func AbilityUseSpent(s *domain.GameState, gd *domain.GameData, owner *domain.Player, pawnID, ability string) bool {
 	if s.RulesVersion == "" {
 		return owner.OncePerTurnUsed[abilityUsedKey(ability, pawnID)]
 	}
-	att := freeAbilityProvider(s, gd, pawnID, ability)
-	if att != nil {
-		return readUseMarkers(att.UseMarkers, ability) > 0
-	}
-	return nativeUseCount(s, pawnID, ability) > 0
+	_, found := freeAbilityProvider(s, gd, pawnID, ability)
+	return !found
 }
 func SpendAbilityUse(s *domain.GameState, gd *domain.GameData, owner *domain.Player, pawnID, ability string) {
 	if s.RulesVersion == "" {
 		owner.OncePerTurnUsed[abilityUsedKey(ability, pawnID)] = true
 		return
 	}
-	att := freeAbilityProvider(s, gd, pawnID, ability)
+	att, found := freeAbilityProvider(s, gd, pawnID, ability)
+	if !found {
+		panic("every free-ability source is already spent")
+	}
 	if att != nil {
 		ensureAttachmentInstance(s, att)
 		spendUseMarker(&att.UseMarkers, ability)

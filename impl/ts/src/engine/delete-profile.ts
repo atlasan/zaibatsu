@@ -38,17 +38,15 @@ export function deleteProfile(gd:GameData,pawn:Pawn,atts:{cardId:string}[]=[]):D
   return {skulls,card:!cancelled&&card,freeActivators:cancelled?0:freeActivators,cancelled};
 }
 
-/** Multiple free badges are an unresolved EN/ES conflict, not a selected policy. */
+/** Multiple free badges are cumulative (English p.26, ADR-0031): one free option while any badge is unspent. */
 export function deleteActivationOptions(gd:GameData,pawn:Pawn,atts:{cardId:string}[]=[]):Ability[] {
   const profile=deleteProfile(gd,pawn,atts),options:Ability[]=[];
   if(profile.card) options.push({ability:"delete",activation:"card",skulls:profile.skulls});
-  if(profile.freeActivators===1) options.push({ability:"delete",activation:"once-per-turn",skulls:profile.skulls});
+  if(profile.freeActivators>0) options.push({ability:"delete",activation:"once-per-turn",skulls:profile.skulls});
   return options;
 }
 
 export function requireDeleteActivation(gd:GameData,pawn:Pawn,atts:{cardId:string}[]|undefined,activation:"card"|"once-per-turn"):Ability {
-  const profile=deleteProfile(gd,pawn,atts);
-  if(activation==="once-per-turn" && profile.freeActivators>1) throw new Error("multiple once-per-turn Delete activators conflict between English and Spanish; this combination remains provisional");
   const ability=deleteActivationOptions(gd,pawn,atts).find(option=>option.activation===activation);
   if(!ability) throw new Error(`pawn "${pawn.id}" cannot activate Delete by ${activation}`);
   return ability;
