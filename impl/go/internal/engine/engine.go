@@ -1113,7 +1113,11 @@ func AdvancePhase(s *domain.GameState, gd *domain.GameData) TransitionResult {
 	effects := []EngineEvent{}
 	switch s.Phase {
 	case domain.PhaseBeginning:
-		err = StartPhaseEffects(s, gd, "beginning", &effects)
+		if SkipsBeginningPhase(s, gd) {
+			s.Phase = domain.PhaseAction
+		} else {
+			err = StartPhaseEffects(s, gd, "beginning", &effects)
+		}
 	case domain.PhaseAction:
 		err = StartPhaseEffects(s, gd, "action", &effects)
 	case domain.PhaseRecycle:

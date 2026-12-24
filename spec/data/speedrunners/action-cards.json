@@ -1587,6 +1587,26 @@
         "sp-en-action-cards-p06-c05"
       ],
       "summary": "Drone armor: supplies a Module slot; once per turn this pawn may Icebreak without an action card; defense dice 1–3 shielded and 4–6 unshielded; costs three bonus counters."
+    },
+    {
+      "id": "black-cube",
+      "name": "Black Cube",
+      "type": "add-on",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "skipsBeginningPhase": true
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c04"
+      ],
+      "provisional": true,
+      "summary": "Add-on: while you control it, skip your beginning-of-turn phase. Provisional: skipping the whole phase also keeps start-of-turn markers in place (T-RULES-065)."
     }
   ]
 }

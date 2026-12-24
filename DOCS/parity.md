@@ -1252,3 +1252,7 @@ Both mirrors register op `sacrifice-attached-pawn` (`op_sacrifice_attached_pawn.
 ## Ghost in the Machine free Icebreaker (T-RULES-064)
 
 Both mirrors add `AttachedFreeIcebreaker` / `attachedFreeIcebreaker`. `checkIcebreaker` takes a `free` flag: the public `IcebreakBlock` / `IcebreakPawn` (`icebreakBlock` / `icebreakPawn` with `free` defaulting true) are the free path, and `PlayIcebreakBlock` / `PlayIcebreakPawn` pass false. Options append the free action after the Icebreaker cards, action validation accepts the attachment source, and `freeAbilityProvider` / `provider` now find once-per-turn `abilityUses` for Icebreaker as well as Delete. `ghost_in_the_machine_test.go` and `ghost-in-the-machine.test.ts` run the same two tests.
+
+## Black Cube skips the beginning phase (T-RULES-065)
+
+Both mirrors carry `Attach.SkipsBeginningPhase` / `attach.skipsBeginningPhase`. In `AdvancePhase` / `advancePhase`, the beginning branch checks `SkipsBeginningPhase` / `skipsBeginningPhase` (any attached card on a pawn the current player controls) and sets the action phase without calling `StartPhaseEffects` / `startPhaseEffects`. `black_cube_test.go` and `black-cube.test.ts` run the same two tests. The record is provisional pending the T-RULES-065 marker ruling.

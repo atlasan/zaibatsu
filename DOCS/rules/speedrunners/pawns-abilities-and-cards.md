@@ -401,6 +401,19 @@ The record carries the printed class `drone` (the pawn counts as a Drone while i
 
 Tests in both mirrors check the printed record, the Drone class and Module slot, and the free activation offered beside the card play. They also check that the free activation is refused once spent while the card play is still offered.
 
+## SR-CARD-028 — Black Cube skips the beginning phase
+
+- **Source:** `sp-en-action-cards` — page 5, cell 4; cross-check `sp-es-action-cards`, page 5, cell 4. Both rulebooks pp.8–10 (turn phases and the beginning-of-turn phase), 18 (start-of-turn markers), 32–33 (attachment) and 36–38 (Add-ons and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** provisional.
+- **Rule:** Black Cube is a one-copy Add-on with no printed cost, attached to a controlled pawn. "As long as you control this card, skip the beginning of your turn phase". Its action strip gives three movement steps or Delete activation.
+
+The typed `attach.skipsBeginningPhase` makes the controller's beginning phase advance straight to the action phase. No begin-turn effects resolve, so Hazards, Cardboard Box's discard and Berserker's sacrifice wait, and no threat reset happens.
+
+**Interpretation (T-RULES-065):** p.8 places start-of-turn marker removal inside the beginning phase, and the card skips the phase without exception. The engine therefore also keeps start-of-turn markers in place: once-per-turn abilities used on an earlier turn stay spent while the cube is controlled. The alternative reading, which skips only the phase's effects and still removes markers, has no printed support. The record stays provisional until a ruling confirms one of the two.
+
+Tests in both mirrors check the printed record, the skipped begin-turn effect, the kept markers, and the normal beginning once the cube is gone.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

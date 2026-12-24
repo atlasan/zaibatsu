@@ -296,6 +296,8 @@ export interface Attach {
   ignoresDirectionArrows?: boolean;
   /** The attached pawn cannot be targeted by Delete abilities (SR-CARD-025). */
   deleteImmune?: true;
+  /** While controlled, its controller's beginning-of-turn phase is skipped whole (SR-CARD-028, provisional). */
+  skipsBeginningPhase?: true;
   movementModifier?: number;
   phaseEffects?: PhaseEffect[];
   eliminationPrevention?: {kind:"discard-self"};

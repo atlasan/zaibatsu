@@ -5986,6 +5986,40 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-028",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 4 (Black Cube)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 4 (Black Cube)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 8–10, 18, 32–33, 36–38 (turn phases, start-of-turn markers, attachments, Add-ons)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 8–10, 18, 32–33, 36–38 (turn phases, start-of-turn markers, attachments, Add-ons)"}
+      ],
+      "records": ["action-card/black-cube"],
+      "mechanics": ["skip-beginning-phase", "start-of-turn-markers", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/black_cube_test.go", "contains": "TestBlackCubeSkipsTheWholeBeginningPhase"}],
+        "ts": [{"path": "impl/ts/test/black-cube.test.ts", "contains": "Black Cube: the controller's beginning phase is skipped whole until the cube is gone"}]
+      },
+      "sandbox": "partial",
+      "gaps": ["Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."]
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c04",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 4 (Black Cube)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 4 (Black Cube)"}
+      ],
+      "records": ["action-card/black-cube"],
+      "mechanics": ["skip-beginning-phase", "start-of-turn-markers", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/black_cube_test.go", "contains": "TestBlackCubeSkipsTheWholeBeginningPhase"}],
+        "ts": [{"path": "impl/ts/test/black-cube.test.ts", "contains": "Black Cube: the controller's beginning phase is skipped whole until the cube is gone"}]
+      },
+      "sandbox": "partial",
+      "gaps": ["Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."]
     }
   ]
 }

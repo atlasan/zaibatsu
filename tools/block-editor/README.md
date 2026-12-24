@@ -463,3 +463,5 @@ Fresh checkouts use the registered canonical layout when local image dimensions/
 The action-card form has a **Cannot be targeted by Delete abilities** toggle for `attach.deleteImmune` (Cardboard Box, SR-CARD-025). The model accepts only `true`; leave it off for every other card.
 
 The attach-phase kind **Sacrifice this pawn** (`sacrifice-self`, Berserker, SR-CARD-026) takes no amount and runs at the beginning of the turn only.
+
+The **Skips its controller's beginning phase** toggle sets `attach.skipsBeginningPhase` (Black Cube, SR-CARD-028, provisional); the model accepts only `true`.

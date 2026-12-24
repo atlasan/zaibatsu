@@ -348,3 +348,7 @@ Delivery note (Speedrunners): SR-CARD-026 imports Berserker (action cards p6 cel
 ## Ghost in the Machine free Icebreaker (T-RULES-064)
 
 Delivery note (Speedrunners): SR-CARD-027 imports Ghost in the Machine (action cards p6 cell 5) and implements its Drone class, Module slot, defense row and free once-per-turn Icebreaker in both mirrors.
+
+## Black Cube skips the beginning phase (T-RULES-065)
+
+Delivery note (Speedrunners): SR-CARD-028 imports Black Cube (action cards p5 cell 4) as provisional data. Both mirrors skip the controller's whole beginning phase, keeping start-of-turn markers in place under the documented literal reading.

@@ -3528,17 +3528,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c04",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "partial",
+      "mechanics": [
+        "skip-beginning-phase",
+        "start-of-turn-markers",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/black-cube"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/black_cube_test.go",
+            "contains": "TestBlackCubeSkipsTheWholeBeginningPhase"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/black-cube.test.ts",
+            "contains": "Black Cube: the controller's beginning phase is skipped whole until the cube is gone"
+          }
+        ]
       },
-      "sandbox": "planned",
+      "sandbox": "partial",
       "gaps": [
-        "Source-to-runtime acceptance not yet completed."
+        "Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."
       ]
     },
     {
@@ -9099,6 +9115,42 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-028",
+      "title": "Black Cube skips the beginning phase",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 5, cell 4; cross-check `sp-es-action-cards`, page 5, cell 4. Both rulebooks pp.8–10 (turn phases and the beginning-of-turn phase), 18 (start-of-turn markers), 32–33 (attachment) and 36–38 (Add-ons and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "partial",
+      "mechanics": [
+        "skip-beginning-phase",
+        "start-of-turn-markers",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/black-cube"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/black_cube_test.go",
+            "contains": "TestBlackCubeSkipsTheWholeBeginningPhase"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/black-cube.test.ts",
+            "contains": "Black Cube: the controller's beginning phase is skipped whole until the cube is gone"
+          }
+        ]
+      },
+      "sandbox": "partial",
+      "gaps": [
+        "Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."
+      ]
     },
     {
       "id": "rule/SR-PAWN-005",

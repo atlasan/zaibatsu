@@ -602,6 +602,8 @@ An attachment's `abilityUses` entry `{ability: "icebreaker", activation: "once-p
 
 The begin-turn attach-phase kind `sacrifice-self` (op `sacrifice-attached-pawn`, SR-CARD-026) sacrifices the pawn carrying the attachment; elimination cleanup discards its attachments.
 
+`Attach.skipsBeginningPhase` (only `true`, SR-CARD-028, provisional) makes `AdvancePhase` / `advancePhase` move the controller from the beginning phase straight to the action phase, without begin-turn effects, marker removal or threat reset (`SkipsBeginningPhase` / `skipsBeginningPhase`).
+
 `Attach.deleteImmune` (only `true`, SR-CARD-025) makes `Delete` / `deleteAbility` and `DeleteMulti` / `deleteMulti` reject the attached pawn as a target; area attacks and block effects do not target and still apply.
 
 `Attach.icebreakerModifier` changes only the acting pawn: union exact faces, sum extra roll dice, OR Black ICE risk/immunity. It does not create or change a target's ICE, grant an activation, or apply from a hand card's action strip. Phase-Loop uses extra die1 and immunity, together with hand limit−2 and cost1. The page-4 Bots use one exact face each (Eriela 5, Durendin 2, Gaspar 4, Ad-Zarat 3); the Cyberdecks use extra dice with or without Black ICE (Cyberspace-VII 2 black, Hyperdeck-6 1, 7G Ma-Mi 1 black). Both Icebreaker routes and cleanup use the same data. Current source state/checksum semantics are source-v25 / source-v25/cleaner-d; frozen regression is unchanged.

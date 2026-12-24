@@ -395,3 +395,19 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 	}
 	return TransitionResult{Accepted: true, Phase: s.Phase, Events: events}
 }
+
+// SkipsBeginningPhase reports whether the current player controls an attached card that skips their whole
+// beginning-of-turn phase, beginning effects and start-of-turn marker removal included (Black Cube, SR-CARD-028).
+func SkipsBeginningPhase(s *domain.GameState, gd *domain.GameData) bool {
+	for _, pawn := range s.Cybernet.Pawns {
+		if pawn.OwnerID != s.CurrentPlayerPtr().ID {
+			continue
+		}
+		for _, att := range pawn.Attachments {
+			if card := cardByID(gd, att.CardID); card != nil && card.Attach != nil && card.Attach.SkipsBeginningPhase {
+				return true
+			}
+		}
+	}
+	return false
+}

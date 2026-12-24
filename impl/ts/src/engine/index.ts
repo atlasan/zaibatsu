@@ -54,7 +54,7 @@ import { consumeCard, playDelete, playDeleteArea, playDeleteMulti, playIcebreakB
 import { attachToBlock, attachToEnemy, attachToPawn, playerAttachmentModifiers } from "./attach.ts";
 
 import { rollDelete, assignDelete, assignThreatAttack, collectThreat, resetThreats, deployThreats, awakenThreats } from "./threats.ts";
-import { startPhaseEffects, resolveOpChoice, resolvePhaseChoice, resumePhaseEffects, validatePhaseEffect } from "./phase-effects.ts";
+import { skipsBeginningPhase, startPhaseEffects, resolveOpChoice, resolvePhaseChoice, resumePhaseEffects, validatePhaseEffect } from "./phase-effects.ts";
 import { draw } from "./deck.ts";
 export * from "./threats.ts";
 export * from "./placement.ts";
@@ -760,7 +760,8 @@ export function advancePhase(s: GameState, gd: GameData): TransitionResult {
   try {
   switch (s.phase) {
     case "beginning":
-      startPhaseEffects(s,gd,"beginning",effects);
+      if (skipsBeginningPhase(s,gd)) s.phase="action";
+      else startPhaseEffects(s,gd,"beginning",effects);
       break;
     case "action":
       startPhaseEffects(s,gd,"action",effects);

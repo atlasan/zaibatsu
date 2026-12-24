@@ -342,6 +342,10 @@
         "ignoresDirectionArrows": {
           "type": "boolean"
         },
+        "skipsBeginningPhase": {
+          "const": true,
+          "description": "While its controller controls this attached card, that player's beginning-of-turn phase is skipped whole: no beginning effects and no start-of-turn marker removal (Black Cube, SR-CARD-028, provisional)."
+        },
         "deleteImmune": {
           "const": true,
           "description": "The attached pawn cannot be targeted by Delete abilities (Cardboard Box, SR-CARD-025). Area attacks do not target and still apply."

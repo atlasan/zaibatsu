@@ -176,3 +176,12 @@ export function resolvePhaseChoice(s: GameState, gd: GameData, choiceId: string|
   const outcome=answer.resolve(phaseOpContext(s,gd,effect!,events),{phase:effect!},choice,response);
   delete s.pendingChoice;s.pendingEffects!.shift();if(outcome.stoppedPawn) offerSpaceEffect(s,gd,outcome.stoppedPawn);drain(s,gd,events);
 }
+
+/**
+ * Whether the current player controls an attached card that skips their whole beginning-of-turn phase, beginning
+ * effects and start-of-turn marker removal included (Black Cube, SR-CARD-028).
+ */
+export function skipsBeginningPhase(s: GameState, gd: GameData): boolean {
+  const current = currentPlayer(s).id;
+  return s.cybernet.pawns.some((pawn) => pawn.ownerId === current && (pawn.attachments ?? []).some((att) => gd.cards.find((card) => card.id === att.cardId)?.attach?.skipsBeginningPhase === true));
+}

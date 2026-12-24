@@ -315,7 +315,7 @@ function renderInspector(draft) {
   const transcription = draft.transcription;
   const attach = card.attach ?? {};
   const vision = transcription.vision ? `<p class="hint">Vision confidence: ${Math.round(transcription.vision.confidence * 100)}%. Review is required before this can leave draft status.</p>` : "";
-  const attachActive = Boolean(attach.icebreakerModifier || attach.controllerHand || attach.delete || attach.as || attach.slot || attach.class?.length || attach.forbiddenClasses?.length || attach.forbiddenDestinations?.length || attach.grants?.length || attach.removes?.length || attach.grantsMovement?.length || attach.eliminationPrevention || attach.phaseEffects?.length || attach.grantsStealth || attach.ignoresDirectionArrows || attach.deleteImmune || attach.movementModifier !== undefined || attach.grantsSlot?.length || attach.abilityUses?.length || attach.iceModifier?.faces?.length || attach.iceModifier?.deltaDice !== undefined || attach.iceModifier?.black || attach.drawModifier !== undefined || attach.handModifier !== undefined || attach.attackModifier !== undefined || attach.blockSpace?.shape || attach.effectText || attach.effectTrigger || attach.cost !== undefined);
+  const attachActive = Boolean(attach.icebreakerModifier || attach.controllerHand || attach.delete || attach.as || attach.slot || attach.class?.length || attach.forbiddenClasses?.length || attach.forbiddenDestinations?.length || attach.grants?.length || attach.removes?.length || attach.grantsMovement?.length || attach.eliminationPrevention || attach.phaseEffects?.length || attach.grantsStealth || attach.ignoresDirectionArrows || attach.deleteImmune || attach.skipsBeginningPhase || attach.movementModifier !== undefined || attach.grantsSlot?.length || attach.abilityUses?.length || attach.iceModifier?.faces?.length || attach.iceModifier?.deltaDice !== undefined || attach.iceModifier?.black || attach.drawModifier !== undefined || attach.handModifier !== undefined || attach.attackModifier !== undefined || attach.blockSpace?.shape || attach.effectText || attach.effectTrigger || attach.cost !== undefined);
   const structuredPreview = {
     movements: card.movements ?? [],
     effects: card.effects ?? [],
@@ -383,6 +383,7 @@ function renderInspector(draft) {
       })).join("")}</fieldset>
       <label class="toggle"><input name="attach-ignore-arrows" type="checkbox" ${boolAttr(attach.ignoresDirectionArrows)}> Ignores direction arrows</label>
       <label class="toggle"><input name="attach-delete-immune" type="checkbox" ${boolAttr(attach.deleteImmune)}> Cannot be targeted by Delete abilities</label>
+      <label class="toggle"><input name="attach-skip-beginning" type="checkbox" ${boolAttr(attach.skipsBeginningPhase)}> Skips its controller's beginning phase</label>
       <label class="toggle"><input name="attach-grants-stealth" type="checkbox" ${boolAttr(attach.grantsStealth)}> Grants stealth capability</label>
       <div class="structured-grid">
         <fieldset>
@@ -495,6 +496,7 @@ function readDraft() {
   const effectTrigger = get("attach-effect-trigger").value;
   const ignoresDirectionArrows = get("attach-ignore-arrows").checked;
   const deleteImmune = get("attach-delete-immune").checked;
+  const skipsBeginningPhase = get("attach-skip-beginning").checked;
   const movementModifier = get("attach-movement-modifier").value.trim();
   const grantsStealth = get("attach-grants-stealth").checked;
   const grants = [...form.querySelectorAll("[data-attach-grant]")].filter((input) => input.checked).map((input) => input.dataset.attachGrant);
@@ -532,6 +534,7 @@ function readDraft() {
     ...(grantsMovement ? { grantsMovement } : {}),
     ...(ignoresDirectionArrows ? { ignoresDirectionArrows: true } : {}),
     ...(deleteImmune ? { deleteImmune: true } : {}),
+    ...(skipsBeginningPhase ? { skipsBeginningPhase: true } : {}),
     ...(movementModifier ? { movementModifier: Number(movementModifier) } : {}),
     ...(grantsStealth ? { grantsStealth: true } : {}),
     ...(grantsSlot.length ? { grantsSlot } : {}),
