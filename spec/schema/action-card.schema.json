@@ -367,7 +367,9 @@
                     "enum": [
                       "discard-self",
                       "discard-hand",
-                      "discard-or-sacrifice"
+                      "discard-or-sacrifice",
+                      "discard-all-hands",
+                      "discard-all-attachments"
                     ]
                   }
                 }

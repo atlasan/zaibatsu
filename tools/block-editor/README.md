@@ -302,6 +302,8 @@ Test Lab also includes **Electric Sheep sacrifice and draw**, **Jetpack relocati
 
 Typed Turn effects now also author sacrifice-and-draw and selected-discard amounts, plus discard-and-relocate with an optional reviewed threat policy. Leave that policy **Unresolved** for canonical Jetpack until SR-TURN-007/T-RULES-008 is settled. Amount fields and policies survive form refresh/export. Run the full `bun run test:play` suite for editor and play controls; the local verification recipe uses that same suite.
 
+Turn effects also offer the two Hazard kinds of SR-CARD-022: **Discard this attachment, then every player discards their hand** (`discard-all-hands`, Financial Crisis) and **Every pawn discards all attached cards** (`discard-all-attachments`, Zero-Day Attack). Both are beginning-of-turn only and need no amount.
+
 
 Test Lab's **Dummy elimination prevention** fixture gives Ada a synthetic Delete grant and Bea a synthetic unshielded defense profile, with canonical Dummy attached to Bea's starter. Roll and assign Delete, then Bea can **Discard Dummy to prevent elimination** or **Allow elimination** during Ada's turn. Buttons come from engine-owned responses; ordinary phase controls stay disabled. Save/replay/undo preserves that pending defender window. **Match history → Piece and control-card zones** shows reserve, retained Reboot, excluded starters and card locations for source-mode fixtures.
 

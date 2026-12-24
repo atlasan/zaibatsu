@@ -652,6 +652,142 @@
       ]
     },
     {
+      "id": "discard-all-attachments",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every pawn in the Cybernet discards all attached cards, the phase source included (Zero-Day Attack, beginning of the turn).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-022"
+      ],
+      "data": [
+        "zero-day-attack"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_all_attachments.go",
+        "ts": "impl/ts/src/engine/op-discard-all-attachments.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_discard_all_attachments_test.go",
+            "contains": "TestOpDiscardAllAttachmentsCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_discard_all_attachments_test.go",
+            "contains": "TestOpDiscardAllAttachmentsZeroDayStripsEveryPawn"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-discard-all-attachments.test.ts",
+            "contains": "op discard-all-attachments: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-discard-all-attachments.test.ts",
+            "contains": "op discard-all-attachments: Zero-Day Attack strips every pawn"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-discard-all-attachments.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "discard-all-hands",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Discard the phase source, then every player discards their whole hand (Financial Crisis, beginning of the turn).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": null,
+      "choice": null,
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SR-CARD-022"
+      ],
+      "data": [
+        "financial-crisis"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_all_hands.go",
+        "ts": "impl/ts/src/engine/op-discard-all-hands.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_discard_all_hands_test.go",
+            "contains": "TestOpDiscardAllHandsCatalogVectors"
+          },
+          {
+            "path": "impl/go/internal/engine/op_discard_all_hands_test.go",
+            "contains": "TestOpDiscardAllHandsFinancialCrisisAtBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-discard-all-hands.test.ts",
+            "contains": "op discard-all-hands: catalog vectors"
+          },
+          {
+            "path": "impl/ts/test/op-discard-all-hands.test.ts",
+            "contains": "op discard-all-hands: Financial Crisis discards itself, then every hand"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/op-discard-all-hands.json"
+      ],
+      "vectors": []
+    },
+    {
       "id": "discard-and-relocate",
       "class": "primitive",
       "status": "implemented",
@@ -3651,6 +3787,24 @@
     }
   ],
   "bindings": [
+    {
+      "surface": "attach-phase",
+      "kind": "discard-all-attachments",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "discard-all-attachments"
+    },
+    {
+      "surface": "attach-phase",
+      "kind": "discard-all-hands",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "discard-all-hands"
+    },
     {
       "surface": "attach-phase",
       "kind": "discard-and-relocate",

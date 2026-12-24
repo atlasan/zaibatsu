@@ -8,6 +8,8 @@ import {op as attackPawn} from "./op-attack-pawn.ts";
 import {op as choice} from "./op-choice.ts";
 import {op as collectBlockBonus} from "./op-collect-block-bonus.ts";
 import {op as controllerCore} from "./op-controller-core.ts";
+import {op as discardAllAttachments} from "./op-discard-all-attachments.ts";
+import {op as discardAllHands} from "./op-discard-all-hands.ts";
 import {op as discardAndRelocate} from "./op-discard-and-relocate.ts";
 import {op as discardCards} from "./op-discard-cards.ts";
 import {op as discardHand} from "./op-discard-hand.ts";
@@ -19,11 +21,10 @@ import {op as discardPhaseSource} from "./op-discard-phase-source.ts";
 import {op as forEach} from "./op-for-each.ts";
 import {op as gainBonus} from "./op-gain-bonus.ts";
 import {op as gainBonusAllPlayers} from "./op-gain-bonus-all-players.ts";
+import {op as gainControlCard} from "./op-gain-control-card.ts";
 import {op as gainTargetControl} from "./op-gain-target-control.ts";
 import {op as optional} from "./op-optional.ts";
 import {op as placeAdditionalControlMarker} from "./op-place-additional-control-marker.ts";
-import {op as gainControlCard} from "./op-gain-control-card.ts";
-import {op as searchActionDeck} from "./op-search-action-deck.ts";
 import {op as placeBlockBonus} from "./op-place-block-bonus.ts";
 import {op as placeControlledPawn} from "./op-place-controlled-pawn.ts";
 import {op as placeNeutralPawn} from "./op-place-neutral-pawn.ts";
@@ -33,6 +34,7 @@ import {op as preventByDiscardingSelf} from "./op-prevent-by-discarding-self.ts"
 import {op as returnControlMarker} from "./op-return-control-marker.ts";
 import {op as sacrificeAndDraw} from "./op-sacrifice-and-draw.ts";
 import {op as sacrificePerPlayer} from "./op-sacrifice-per-player.ts";
+import {op as searchActionDeck} from "./op-search-action-deck.ts";
 import {op as sequence} from "./op-sequence.ts";
 import {op as spaceAttackBonus} from "./op-space-attack-bonus.ts";
 import {op as spaceDefense} from "./op-space-defense.ts";
@@ -52,6 +54,8 @@ export function builtinOps():readonly OpDef[]{
     choice,
     collectBlockBonus,
     controllerCore,
+    discardAllAttachments,
+    discardAllHands,
     discardAndRelocate,
     discardCards,
     discardHand,

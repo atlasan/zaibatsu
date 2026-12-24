@@ -329,6 +329,19 @@ They use the existing `attach.defenseOverride`, `grantsMovement` with a once-per
 
 The rest of page 6 needs new rules and stays as import tasks: Cardboard Box (Delete-target immunity until discarded at the beginning of the turn), Ghost in the Machine (Drone, extra Module slot and free once-per-turn Icebreaker) and Berserker (free three-skull Delete and a sacrifice at the beginning of the turn).
 
+## SR-CARD-022 — Hazard add-ons that clear hands and attachments
+
+- **Source:** `sp-en-action-cards` — page 5, cells 1 and 2; cross-check `sp-es-action-cards`, page 5, the same cells. Both rulebooks pp.8–10 (beginning-of-turn phase), 32–33 (attachment, cost and discards) and 36–38 (Add-ons and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Financial Crisis and Zero-Day Attack are one-copy Hazard Add-ons attached to a controlled pawn. Their action strips give three movement steps or Delete activation.
+  - Financial Crisis (no cost): at the beginning of its controller's turn, discard this card; all players discard their hands.
+  - Zero-Day Attack (one bonus counter): at the beginning of its controller's turn, discard this card; all pawns discard all attached cards.
+
+The attach-phase kinds `discard-all-hands` and `discard-all-attachments` bind to ops of the same names. Financial Crisis discards itself first (refunding any paid counter), then every hand in seat order. Zero-Day Attack discards every pawn's attachments in board order, its own card included; paid counters return to each pawn's controller as in any attachment discard. Both are mandatory and need no choice.
+
+Tests in both mirrors cover the printed records, the beginning-of-turn resolution with discard order, hands, refunded counters and resumed action phase, and shared golden evidence.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

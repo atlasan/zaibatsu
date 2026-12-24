@@ -324,3 +324,7 @@ Delivery note (Speedrunners): SR-CARD-020 imports Bionic Implant and Cyber Brain
 ## Printed Armor defense rows (T-RULES-058)
 
 Delivery note (Speedrunners): SR-CARD-021 imports six Armor cards (action cards p6 cells 1–3, 6, 7, 9) from the bilingual sheets and implements them in both mirrors. Cardboard Box, Ghost in the Machine and Berserker need new targeting, slot-provider ability and beginning-sacrifice rules and remain open.
+
+## Hazard add-ons that clear hands and attachments (T-RULES-059)
+
+Delivery note (Speedrunners): SR-CARD-022 imports Financial Crisis and Zero-Day Attack (action cards p5 cells 1–2) and implements their beginning-of-turn effects in both mirrors through two new attach-phase ops.

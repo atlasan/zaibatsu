@@ -1009,6 +1009,53 @@
       }
     },
     {
+      "entryId": "action-card/financial-crisis",
+      "kind": "action-card",
+      "localId": "financial-crisis",
+      "title": "Financial Crisis",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Hazard add-on: at the beginning of your turn discard this card, then all players discard their hands; no bonus-counter cost.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p05-c01"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/full-body-prosthesis",
       "kind": "action-card",
       "localId": "full-body-prosthesis",
@@ -2176,6 +2223,53 @@
           "sp-en-action-cards",
           "sp-en-rulebook",
           "sp-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/zero-day-attack",
+      "kind": "action-card",
+      "localId": "zero-day-attack",
+      "title": "Zero-Day Attack",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Hazard add-on: at the beginning of your turn discard this card, and every pawn discards all attached cards; costs one bonus counter.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p05-c02"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
         ]
       }
     },

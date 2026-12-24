@@ -95,7 +95,7 @@ export interface CardEffect { kind: CardEffectKind; amount?: number; target?: st
 export interface CardAttach {
   delete?:{skulls:number;activation?:"card"|"once-per-turn"};
   eliminationPrevention?: {kind:"discard-self"};
-  phaseEffects?: Array<{trigger:"begin-turn"|"end-action";kind:"discard-self"|"discard-hand"|"discard-or-sacrifice"|"sacrifice-and-draw"|"discard-and-relocate"|"discard-cards";amount?:number;threatMode?:"normal-movement"|"placement"}>;
+  phaseEffects?: Array<{trigger:"begin-turn"|"end-action";kind:"discard-self"|"discard-hand"|"discard-or-sacrifice"|"sacrifice-and-draw"|"discard-and-relocate"|"discard-cards"|"discard-all-hands"|"discard-all-attachments";amount?:number;threatMode?:"normal-movement"|"placement"}>;
   as?: "pawn" | "enemy" | "block"; slot?: CardSlot; class?: string[]; forbiddenClasses?: string[]; forbiddenDestinations?: "central-core"[]; controllerHand?: "face-up";
   grants?: GrantableAbility[]; removes?: GrantableAbility[]; grantsMovement?: MovementValue[]; grantsStealth?: boolean; ignoresDirectionArrows?: boolean; movementModifier?: number; grantsSlot?: CardSlot[];
   icebreakerModifier?: {faces?:number[];rollDice?:number;black?:boolean;ignoresBlackIce?:boolean};

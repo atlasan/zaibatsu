@@ -3441,18 +3441,31 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c01",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "beginning-discard-all-hands",
+        "attachment-phase-effect"
+      ],
+      "records": [
+        "action-card/financial-crisis"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_discard_all_hands_test.go",
+            "contains": "TestOpDiscardAllHandsFinancialCrisisAtBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-discard-all-hands.test.ts",
+            "contains": "op discard-all-hands: Financial Crisis discards itself, then every hand"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c02",
@@ -3461,18 +3474,32 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c02",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "beginning-discard-all-attachments",
+        "attachment-phase-effect",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/zero-day-attack"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_discard_all_attachments_test.go",
+            "contains": "TestOpDiscardAllAttachmentsZeroDayStripsEveryPawn"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-discard-all-attachments.test.ts",
+            "contains": "op discard-all-attachments: Zero-Day Attack strips every pawn"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "partial",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c03",
@@ -8743,6 +8770,42 @@
         ]
       },
       "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-022",
+      "title": "Hazard add-ons that clear hands and attachments",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 5, cells 1 and 2; cross-check `sp-es-action-cards`, page 5, the same cells. Both rulebooks pp.8–10 (beginning-of-turn phase), 32–33 (attachment, cost and discards) and 36–38 (Add-ons and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "beginning-discard-all-hands",
+        "beginning-discard-all-attachments",
+        "attachment-phase-effect",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/financial-crisis",
+        "action-card/zero-day-attack"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_discard_all_hands_test.go",
+            "contains": "TestOpDiscardAllHandsFinancialCrisisAtBeginning"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-discard-all-hands.test.ts",
+            "contains": "op discard-all-hands: Financial Crisis discards itself, then every hand"
+          }
+        ]
+      },
+      "sandbox": "partial",
       "gaps": []
     },
     {

@@ -1228,3 +1228,7 @@ Bionic Implant and Cyber Brain are data on the shared granted-movement path (`Ef
 ## Printed Armor defense rows (T-RULES-058)
 
 Six page-6 Armor cards are data on the shared `EffectiveDefenseDice` / `effectiveDefenseDice` override, granted-movement options and ability removal; no engine change. `printed_armor_test.go` and `printed-armor.test.ts` run the same three tests: records and defense rows, Prosthesis/Walker once-per-turn movement, and Coffin cancelling Icebreaker and Delete.
+
+## Hazard add-ons that clear hands and attachments (T-RULES-059)
+
+Both mirrors register ops `discard-all-hands` (`op_discard_all_hands.go` / `op-discard-all-hands.ts`) and `discard-all-attachments` (`op_discard_all_attachments.go` / `op-discard-all-attachments.ts`) on the attach-phase surface, begin-turn only. Events are `card-discarded` with `playerId` for hands and `pawnId` for attachments. `op_discard_all_*_test.go` and `op-discard-all-*.test.ts` share catalog vectors, a behaviour test with the printed record, and `golden/op-discard-all-hands.json` / `golden/op-discard-all-attachments.json`.

@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "4bf4a3c091d4b9cd5c000c1958a5be81b100bbb960190930b4d93b0b2074d958"
+      "sha256": "50e1b16e470a224228feb8530feb53fdbf49cb5fa2c674c28a3b880ce93e4eb4"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "bccc0fd0363b43f129ab0ce6caf6fa5161bde411abb04150dc2ae30495c925cc"
+      "sha256": "7eaa57c3aa0e59b5a635e216ffe41c00911b91dc9ccf6147968d93ae608dc19b"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "38b6957166cda7efc5ea37a0255fa712eb6c8c4889f84ac6dba67856353d1b29"
+      "sha256": "e14a82fcbba47a8c5f51f6e937c1eff42f700f6dfce3a912f4764481eb524c42"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "c6acaa63ff6e975f31d288ed3f014dbc2f1952884e44a4726686ed5a41fd5e2a"
+      "sha256": "eebff04fb809dcd5f61289642435478fb313a6cf272aa46700ee76a2a3b47bfb"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "76684fd95314311b2188e8c46cd3e0eb31618769cc4958694d9b5b6205f4e0dc"
+      "sha256": "881b4da42061a22bfb826e41c5d1a5b41522834722637feb0c5c5efd0ab52ffe"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "2d58af116bc9977772a0f244c50f991094f7b477a7a6e3a5e0910152567a763d"
+      "sha256": "d80be54f4d5a249beae0ac6edfe87f21f2f2aa6ca24e5dfe444ba5e8a08e1a98"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 18,
       "implement-mode": 8,
       "implement-rule": 51,
-      "import-record": 111,
+      "import-record": 109,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 130
+      "speedrunners": 128
     },
     "byStatus": {
       "blocked": 134,
-      "open": 136
+      "open": 134
     }
   },
   "items": [
@@ -9985,92 +9985,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 4; asset sp-en-action-cards-p04-c04"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c01",
-      "type": "import-record",
-      "title": "Import action-card record Financial Crisis (sp-en-action-cards-p05-c01)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c01",
-        "coverage": "asset/sp-en-action-cards-p05-c01"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c01"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p05-c02",
-      "type": "import-record",
-      "title": "Import action-card record Zero-Day Attack (sp-en-action-cards-p05-c02)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p05-c02",
-        "coverage": "asset/sp-en-action-cards-p05-c02"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 5; asset sp-en-action-cards-p05-c02"
         }
       ],
       "tasks": [],

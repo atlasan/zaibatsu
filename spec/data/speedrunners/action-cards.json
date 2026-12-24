@@ -1310,6 +1310,61 @@
         "sp-en-action-cards-p06-c09"
       ],
       "summary": "Armor: this pawn cannot use Icebreaker or Delete; all six defense dice shielded; costs three bonus counters."
+    },
+    {
+      "id": "financial-crisis",
+      "name": "Financial Crisis",
+      "type": "add-on",
+      "class": [
+        "hazard"
+      ],
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "discard-all-hands"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c01"
+      ],
+      "summary": "Hazard add-on: at the beginning of your turn discard this card, then all players discard their hands; no bonus-counter cost."
+    },
+    {
+      "id": "zero-day-attack",
+      "name": "Zero-Day Attack",
+      "type": "add-on",
+      "class": [
+        "hazard"
+      ],
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 1,
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "discard-all-attachments"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p05-c02"
+      ],
+      "summary": "Hazard add-on: at the beginning of your turn discard this card, and every pawn discards all attached cards; costs one bonus counter."
     }
   ]
 }
