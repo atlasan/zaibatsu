@@ -344,6 +344,12 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		if s.PendingThreats != nil {
 			continue
 		}
+		// Activated sacrifice attacks of attached cards, in attachment order (Kamikaze, SR-CARD-030).
+		for _, att := range placed.Attachments {
+			if SacrificeAttackCard(gd, placed, att.CardID) != nil {
+				add(Action{Type: ActActivateAttachment, PawnID: pawn.ID, CardID: att.CardID})
+			}
+		}
 		ice := effectiveAbility(gd, pawn, placed.Attachments, "icebreaker")
 		iceCards := []string{}
 		if ice != nil && ice.Activation != "none" && !(ice.Activation == "once-per-turn" && AbilityUseSpent(s, gd, p, pawn.ID, "icebreaker")) {

@@ -34,7 +34,7 @@ export function phaseAreaAttack(ctx:OpContext,cardId:string,skulls:number,coord?
   for(const pawn of s.cybernet.pawns){
     if(!pawnById(gd,pawn.pawnId) || coord && (pawn.coord.q!==coord.q || pawn.coord.r!==coord.r))continue;
     if(defeats(roll,defenseProfile(s,gd,pawn))){
-      if(preventionCards(s,gd,pawn.pawnId).length)throw new Error("an area attack from a beginning-of-turn effect against a pawn that may prevent its elimination is unresolved; this combination remains provisional");
+      if(preventionCards(s,gd,pawn.pawnId).length)throw new Error("an area attack against a pawn that may prevent its elimination is unresolved; this combination remains provisional");
       defeated.push(pawn.pawnId);
     }
   }

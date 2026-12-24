@@ -692,6 +692,11 @@ function legalOptions(state: GameState, gd: GameData, scenarioId?: string) {
     }
     if (card.attach?.as === "pawn" && owned.length) addAction("attach-pawn", `Attach ${card.name} to pawn`, { cardId, targetIds: owned.map((pawn) => pawn.pawnId) });
   }
+  // Activated sacrifice attacks of attached cards (Kamikaze, SR-CARD-030).
+  for (const pawn of owned) for (const att of pawn.attachments ?? []) {
+    const card = gd.cards.find((c) => c.id === att.cardId);
+    if (card?.attach?.sacrificeAttack) addAction("activate-attachment", `Activate ${card.name}: sacrifice and attack the block`, { cardId: card.id, pawnId: pawn.pawnId });
+  }
   for (const pawnId of state.eliminated) {
     const pawnDef = pawnById(gd, pawnId);
     if (pawnDef?.abilities?.some((ability) => ability.ability === "reboot" && ability.activation === "once-per-turn")) addAction("reboot", `Reboot ${pawnDef.name}`, { pawnId });

@@ -43,7 +43,7 @@ func phaseAreaAttack(ctx *OpContext, cardID string, skulls int, coord *domain.Co
 		}
 		if Defeats(roll, defense) {
 			if len(PreventionCards(s, gd, pawn.PawnID)) > 0 {
-				return fmt.Errorf("an area attack from a beginning-of-turn effect against a pawn that may prevent its elimination is unresolved; this combination remains provisional")
+				return fmt.Errorf("an area attack against a pawn that may prevent its elimination is unresolved; this combination remains provisional")
 			}
 			defeated = append(defeated, pawn.PawnID)
 		}

@@ -425,6 +425,19 @@ The typed `attach.icebreakAdjacent` widens block targeting: the pawn may attempt
 
 Tests in both mirrors check the printed record, the adjacent option and its card play, a successful adjacent attempt, and the rejections for a pawn without Navi and for a block two steps away.
 
+## SR-CARD-030 — Kamikaze sacrifice attack
+
+- **Source:** `sp-en-action-cards` — page 5, cell 7; cross-check `sp-es-action-cards`, page 5, cell 7. Both rulebooks pp.10 (action phase), 21–23 (attacks, area attacks, sacrifice and elimination), 32–33 (attachment) and 36–38 (Add-ons, classes and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** provisional.
+- **Rule:** Kamikaze is a one-copy Explosive Add-on with no printed cost, attached to a controlled pawn. "Sacrifice this pawn: Attack each pawn in this block with" two skulls. Its action strip gives three movement steps or Delete activation.
+
+The typed `attach.sacrificeAttack` (`skulls` 2) is offered as the `activate-attachment` action. The pawn is sacrificed first as the cost, and elimination cleanup discards Kamikaze and the pawn's other attachments. Then one seeded two-skull roll applies to every pawn left in that block as a p.23 area attack, eliminating each pawn it defeats in board order. A sacrifice or a defeat that an attached prevention card may stop is refused before any change, as for the other area attacks (PREVENTION-SIMULTANEOUS).
+
+**Interpretation (T-RULES-067):** the card prints no battery and no timing word. The colon form reads as an activated cost and effect, so the engine offers it during its controller's action phase as a free action, needing no action card and no once-per-turn marker; the sacrifice cost limits it to one use. The record stays provisional until a ruling confirms this timing.
+
+Tests in both mirrors check the printed record, the offered activation, the pinned seeded sacrifice and attack, and the refusals for a pawn without the card and for another player's pawn.
+
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 
 - **Source:** `sp-en-control-cards` — p.2 cell3; `sp-es-control-cards` p.2 cell2; bilingual rulebooks pp.8, 10, 20–25, 38.

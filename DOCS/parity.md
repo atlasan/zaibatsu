@@ -1260,3 +1260,7 @@ Both mirrors carry `Attach.SkipsBeginningPhase` / `attach.skipsBeginningPhase`. 
 ## Navi adjacent-block Icebreaker (T-RULES-066)
 
 Both mirrors carry `Attach.IcebreakAdjacent` / `attach.icebreakAdjacent`. `icebreakBlockWithPayment` / `icebreakBlock` accept a neighbouring target coordinate when `IcebreaksAdjacent` / `icebreaksAdjacent` holds, and then pass an empty space id to the space ICE modifier. Options list the pawn's own block, then the six neighbours in direction order. `navi_test.go` and `navi.test.ts` run the same two tests.
+
+## Kamikaze sacrifice attack (T-RULES-067)
+
+Both mirrors carry `Attach.SacrificeAttack` / `attach.sacrificeAttack` and the action `activate-attachment` (`ActActivateAttachment`). `sacrifice_attack.go` / `sacrifice-attack.ts` define `SacrificeAttackCard` / `sacrificeAttackCard` and `ActivateSacrificeAttack` / `activateSacrificeAttack`. These refuse a missing card, another player's pawn and a sacrificed pawn with prevention cards, then eliminate the pawn by sacrifice and call `phaseAreaAttack` on its block. Its refusal text now names any area attack. Options list each activatable attachment after the Delete options. `kamikaze_test.go` and `kamikaze.test.ts` pin the same seeded roll [4,3] and events. The record is provisional pending T-RULES-067.

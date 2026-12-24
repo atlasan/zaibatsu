@@ -367,6 +367,7 @@ type Attach struct {
 	DeleteImmune           bool                   `json:"deleteImmune,omitempty"`
 	SkipsBeginningPhase    bool                   `json:"skipsBeginningPhase,omitempty"`
 	IcebreakAdjacent       bool                   `json:"icebreakAdjacent,omitempty"`
+	SacrificeAttack        *SacrificeAttack       `json:"sacrificeAttack,omitempty"`
 	MovementModifier       int                    `json:"movementModifier,omitempty"`
 	GrantsSlot             []string               `json:"grantsSlot,omitempty"`
 	AbilityUses            []AbilityUse           `json:"abilityUses,omitempty"`
@@ -727,4 +728,10 @@ type ControlCardState struct {
 	CardID  string      `json:"cardId"`
 	OwnerID string      `json:"ownerId"`
 	Zone    string      `json:"zone,omitempty"`
+}
+
+// SacrificeAttack is an attached card's activated "Sacrifice this pawn: attack each pawn in this block" (Kamikaze,
+// SR-CARD-030, provisional).
+type SacrificeAttack struct {
+	Skulls int `json:"skulls"`
 }

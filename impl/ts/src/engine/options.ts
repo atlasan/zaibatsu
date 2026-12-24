@@ -19,6 +19,7 @@ import { choiceOp } from "./ops-registry.ts";
 import { availableAttachmentSlots } from "./attachment-slots.ts";
 import { targetIceNullified } from "./attach.ts";
 import { attachedFreeIcebreaker, icebreaksAdjacent } from "./icebreaker.ts";
+import { sacrificeAttackCard } from "./sacrifice-attack.ts";
 
 export interface AvailableAction {
   action: Action;
@@ -113,6 +114,8 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
     }
     }
     if (s.pendingThreats) continue;
+    // Activated sacrifice attacks of attached cards, in attachment order (Kamikaze, SR-CARD-030).
+    for (const att of placed.attachments ?? []) if (sacrificeAttackCard(gd,placed,att.cardId)) add({type:"activate-attachment",pawnId:pawn.id,cardId:att.cardId});
     const ice=effectiveAbility(gd,pawn,placed.attachments,"icebreaker");
     const iceCards:(string|undefined)[]=ice && ice.activation!=="none" && !(ice.activation==="once-per-turn" && abilityUseSpent(s,gd,p,pawn.id,"icebreaker"))?(ice.activation==="card"?hand.filter(id=>gd.cards.find(c=>c.id===id)?.activates?.includes("icebreaker")):[undefined]):[];
     // An attachment's free once-per-turn Icebreaker sits beside card activation (SR-CARD-027).

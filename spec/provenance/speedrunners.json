@@ -730,6 +730,15 @@
       ],
       "note": "One physical Navi Cyberdeck Gadget; English and Spanish page-4 cell 4 print the same adjacent-block Icebreaker text, extra-die and hand -2 icons and two-counter cost (SR-CARD-029)."
     },
+    "action-card/kamikaze": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 10, 21–23, 32–33, 36–38"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 10, 21–23, 32–33, 36–38"}
+      ],
+      "note": "One physical Kamikaze Explosive Add-on with no printed cost; English and Spanish page-5 cell 7 print the same sacrifice-then-two-skull area attack (SR-CARD-030). Its activation timing is an interpretation, so the record is provisional (T-RULES-067)."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

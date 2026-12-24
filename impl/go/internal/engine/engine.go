@@ -56,6 +56,8 @@ const (
 	ActAttachPawn       ActionType = "attach-pawn"
 	ActAttachEnemy      ActionType = "attach-enemy"
 	ActAttachBlock      ActionType = "attach-block"
+	// ActActivateAttachment activates an attached card's printed text (Kamikaze, SR-CARD-030).
+	ActActivateAttachment ActionType = "activate-attachment"
 )
 
 // Action is a single player intent â€” a tagged union whose Type selects which
@@ -656,6 +658,8 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 			return nil, err
 		}
 		return nil, AttachToBlock(s, gd, pid, a.CardID, a.PawnID, c)
+	case ActActivateAttachment:
+		return nil, ActivateSacrificeAttack(s, gd, pid, a.PawnID, a.CardID, effects)
 	default:
 		return nil, fmt.Errorf("unknown action %q", a.Type)
 	}

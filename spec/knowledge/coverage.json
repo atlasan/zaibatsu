@@ -3647,17 +3647,34 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c07",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "partial",
+      "mechanics": [
+        "activated-attachment",
+        "sacrifice-cost",
+        "single-roll-area-attack"
+      ],
+      "records": [
+        "action-card/kamikaze"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/kamikaze_test.go",
+            "contains": "TestKamikazeSacrificesThenAttacksTheBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/kamikaze.test.ts",
+            "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"
+          }
+        ]
       },
-      "sandbox": "planned",
+      "sandbox": "supported",
       "gaps": [
-        "Source-to-runtime acceptance not yet completed."
+        "The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.",
+        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
       ]
     },
     {
@@ -9201,6 +9218,43 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-030",
+      "title": "Kamikaze sacrifice attack",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 5, cell 7; cross-check `sp-es-action-cards`, page 5, cell 7. Both rulebooks pp.10 (action phase), 21–23 (attacks, area attacks, sacrifice and elimination), 32–33 (attachment) and 36–38 (Add-ons, classes and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "partial",
+      "mechanics": [
+        "activated-attachment",
+        "sacrifice-cost",
+        "single-roll-area-attack"
+      ],
+      "records": [
+        "action-card/kamikaze"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/kamikaze_test.go",
+            "contains": "TestKamikazeSacrificesThenAttacksTheBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/kamikaze.test.ts",
+            "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": [
+        "The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.",
+        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
+      ]
     },
     {
       "id": "rule/SR-PAWN-005",

@@ -342,6 +342,15 @@
         "ignoresDirectionArrows": {
           "type": "boolean"
         },
+        "sacrificeAttack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["skulls"],
+          "properties": {
+            "skulls": {"type": "integer", "minimum": 1}
+          },
+          "description": "Activated text \"Sacrifice this pawn: attack each pawn in this block\" (Kamikaze, SR-CARD-030, provisional): during its controller's action phase, the activate-attachment action sacrifices the pawn, then one roll of these skulls attacks every pawn left in its block."
+        },
         "icebreakAdjacent": {
           "const": true,
           "description": "The attached pawn may also attempt Icebreaker against a placed block adjacent to its own (Navi, SR-CARD-029)."

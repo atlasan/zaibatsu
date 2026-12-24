@@ -356,3 +356,7 @@ Delivery note (Speedrunners): SR-CARD-028 imports Black Cube (action cards p5 ce
 ## Navi adjacent-block Icebreaker (T-RULES-066)
 
 Delivery note (Speedrunners): SR-CARD-029 imports Navi (action cards p4 cell 4) and implements its adjacent-block Icebreaker targeting, extra die and hand penalty in both mirrors.
+
+## Kamikaze sacrifice attack (T-RULES-067)
+
+Delivery note (Speedrunners): SR-CARD-030 imports Kamikaze (action cards p5 cell 7) as provisional data. Both mirrors implement its sacrifice-then-two-skull block attack through the new `activate-attachment` action, with the activation timing still awaiting a ruling.

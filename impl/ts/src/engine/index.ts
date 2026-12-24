@@ -49,6 +49,7 @@ import { effectiveAbility } from "./combat.ts";
 import { moveHexWithOption, moveStepsWithOption, movementOptionAt, type SpaceRef } from "./movement.ts";
 import { deleteAbility, deleteArea, deleteMulti } from "./combat.ts";
 import { attachedFreeIcebreaker, icebreakBlock, icebreakPawn } from "./icebreaker.ts";
+import { activateSacrificeAttack } from "./sacrifice-attack.ts";
 import { reboot, search } from "./abilities.ts";
 import { consumeCard, playDelete, playDeleteArea, playDeleteMulti, playIcebreakBlock, playIcebreakPawn, playMove, playReboot, playRebootCard, playSearch } from "./cards.ts";
 import { attachToBlock, attachToEnemy, attachToPawn, playerAttachmentModifiers } from "./attach.ts";
@@ -125,7 +126,9 @@ export type ActionType =
   | "play-reboot"
   | "attach-pawn"
   | "attach-enemy"
-  | "attach-block";
+  | "attach-block"
+  /** Activates an attached card's printed text (Kamikaze, SR-CARD-030). */
+  | "activate-attachment";
 
 /**
  * A single player intent â€” a tagged union whose `type` selects which fields are
@@ -482,6 +485,9 @@ function executeAction(s: GameState, gd: GameData, a: Action, effects:EngineEven
       return;
     case "attach-block":
       attachToBlock(s, gd, pid, a.cardId!, a.pawnId!, coord());
+      return;
+    case "activate-attachment":
+      activateSacrificeAttack(s, gd, pid, a.pawnId!, a.cardId!, effects);
       return;
     default:
       throw new Error(`unknown action "${(a as Action).type}"`);

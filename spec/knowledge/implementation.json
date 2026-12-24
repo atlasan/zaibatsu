@@ -6054,6 +6054,40 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-030",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 10, 21–23, 32–33, 36–38 (action phase, attacks, area attacks, sacrifice, attachments, Add-ons)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 10, 21–23, 32–33, 36–38 (action phase, attacks, area attacks, sacrifice, attachments, Add-ons)"}
+      ],
+      "records": ["action-card/kamikaze"],
+      "mechanics": ["activated-attachment", "sacrifice-cost", "single-roll-area-attack"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/kamikaze_test.go", "contains": "TestKamikazeSacrificesThenAttacksTheBlock"}],
+        "ts": [{"path": "impl/ts/test/kamikaze.test.ts", "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"}]
+      },
+      "sandbox": "supported",
+      "gaps": ["The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.", "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+    },
+    {
+      "id": "asset/sp-en-action-cards-p05-c07",
+      "runtime": "partial",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 7 (Kamikaze)"}
+      ],
+      "records": ["action-card/kamikaze"],
+      "mechanics": ["activated-attachment", "sacrifice-cost", "single-roll-area-attack"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/kamikaze_test.go", "contains": "TestKamikazeSacrificesThenAttacksTheBlock"}],
+        "ts": [{"path": "impl/ts/test/kamikaze.test.ts", "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"}]
+      },
+      "sandbox": "supported",
+      "gaps": ["The free action-phase activation timing is a provisional reading pending the T-RULES-067 ruling.", "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
     }
   ]
 }

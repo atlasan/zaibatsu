@@ -300,6 +300,8 @@ export interface Attach {
   skipsBeginningPhase?: true;
   /** The attached pawn may also Icebreak a placed block adjacent to its own (SR-CARD-029). */
   icebreakAdjacent?: true;
+  /** Activated "Sacrifice this pawn: attack each pawn in this block" (SR-CARD-030, provisional). */
+  sacrificeAttack?: { skulls: number };
   movementModifier?: number;
   phaseEffects?: PhaseEffect[];
   eliminationPrevention?: {kind:"discard-self"};

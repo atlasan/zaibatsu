@@ -467,3 +467,5 @@ The attach-phase kind **Sacrifice this pawn** (`sacrifice-self`, Berserker, SR-C
 The **Skips its controller's beginning phase** toggle sets `attach.skipsBeginningPhase` (Black Cube, SR-CARD-028, provisional); the model accepts only `true`.
 
 The **Icebreaks adjacent blocks** toggle sets `attach.icebreakAdjacent` (Navi, SR-CARD-029); the model accepts only `true`.
+
+The sandbox lists **Activate <card>: sacrifice and attack the block** for each controlled pawn carrying an `attach.sacrificeAttack` card (Kamikaze, SR-CARD-030, provisional). It sends the engine's `activate-attachment` action. The action-card form sets it with **Sacrifice-attack skulls** (0 leaves it off).
