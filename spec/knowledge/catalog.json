@@ -599,6 +599,53 @@
       }
     },
     {
+      "entryId": "action-card/chatsubo",
+      "kind": "action-card",
+      "localId": "chatsubo",
+      "title": "ChatsuBo",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "summary": "Printed block attachment. It sits against a free edge of the occupied block, covers the neighbouring cell and adds one space, where it places Automata under the attaching player's control (ADR-0035). Its action strip is a separate use: two movement steps or Delete activation.",
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/action-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-action-cards-p03-c09"
+        ],
+        "sourceIds": [
+          "sp-en-action-cards",
+          "sp-en-rulebook",
+          "sp-es-action-cards",
+          "sp-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/coffin",
       "kind": "action-card",
       "localId": "coffin",
@@ -10306,6 +10353,46 @@
       }
     },
     {
+      "entryId": "control-card/automata-control",
+      "kind": "control-card",
+      "localId": "automata-control",
+      "title": "Automata",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:control-card",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/control-cards.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-es-control-cards"
+        ]
+      }
+    },
+    {
       "entryId": "control-card/cleaner-a-control",
       "kind": "control-card",
       "localId": "cleaner-a-control",
@@ -12561,6 +12648,51 @@
         "assetIds": [],
         "sourceIds": [
           "sh-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/automata",
+      "kind": "pawn",
+      "localId": "automata",
+      "title": "Automata",
+      "status": "verified",
+      "expansion": "speedrunners",
+      "tags": [
+        "game:speedrunners",
+        "resource:pawn",
+        "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/speedrunners/pawns.json",
+          "spec/provenance/speedrunners.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/speedrunners.md",
+          "DOCS/rules/speedrunners/board-and-movement.md",
+          "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
+          "DOCS/rules/speedrunners/setup-and-victory.md",
+          "DOCS/rules/speedrunners/turns-and-actions.md",
+          "DOCS/rules/transcripts/speedrunners-components.en.md",
+          "DOCS/rules/transcripts/speedrunners-components.es.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.en.md",
+          "DOCS/rules/transcripts/speedrunners-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sp-en-control-cards-p02-c06"
+        ],
+        "sourceIds": [
+          "sp-en-control-cards",
+          "sp-en-pawns",
+          "sp-en-rulebook",
+          "sp-es-control-cards",
+          "sp-es-rulebook"
         ]
       }
     },

@@ -60,6 +60,15 @@
       }
     },
     {
+      "id": "automata-control",
+      "name": "Automata",
+      "expansion": "speedrunners",
+      "subject": {
+        "kind": "pawn",
+        "id": "automata"
+      }
+    },
+    {
       "id": "drone-mk-2-control",
       "name": "Drone MK-2",
       "expansion": "speedrunners",

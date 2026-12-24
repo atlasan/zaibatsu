@@ -380,3 +380,5 @@ Delivery note (ADR-0033): SR-SETUP-005, the starting-player roll with tied-high 
 Delivery note (ADR-0034): SR-CARD-007 (Dummy), SR-CARD-023 (Tsar Bomba), SR-CARD-024 (Rods from God) and SR-CARD-030 (Kamikaze) are implemented. A sacrifice is not prevented, and one protected area-attack casualty gets its decision; this supersedes the PREVENTION-SIMULTANEOUS notes above.
 
 Delivery note (ADR-0035): SR-CARD-009 (Gentleman Loser) is implemented with p.32 block-attachment geometry: a chosen free side, a covered cell and one added space. ChatsuBo and Automata remain to import (T-RULES-071).
+
+Delivery note (T-RULES-071): SR-CARD-032 (ChatsuBo) and SR-PAWN-014 (Automata) are imported and implemented on the ADR-0035 block attachment.

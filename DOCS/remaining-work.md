@@ -76,7 +76,7 @@ The main unresolved rule gates are:
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-029 | Electromagnetic Pulse global sacrifice order, retained-pawn selection and Dummy composition. |
 | T-RULES-030 /031 /047 | Finite reserve exhaustion or partial fulfillment for Bonus allocation/awards. Copyleft and Arms Industry run funded cases; strict official construction remains gated. |
-| T-RULES-012 /071 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; ChatsuBo and Automata import (Gentleman Loser executes under ADR-0035). |
+| T-RULES-012 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser and ChatsuBo execute under ADR-0035. |
 
 An ambiguous interpretation needs its evidence, proposed reading, rationale, affected behavior and dependency recorded in the owning rule module. Do not silently implement a convenient ruling or clear provisional flags to bypass a strict gate. Continue independent components while a ruling is open.
 
@@ -147,7 +147,6 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-023: complete Idoru pawn/control-card behavior.
 - T-RULES-025: settle Idoru marker repeat/lifecycle before Hacktivism.
 - T-RULES-012: attachment class/slot lifecycle.
-- T-RULES-071: import ChatsuBo and the Automata pawn (block attachment from ADR-0035).
 - T-RULES-026: Sprawl all-player discard acceptance.
 - T-RULES-006: replace revoked page-one block interpretations.
 - T-RULES-005: resolve simultaneous phase-effect ordering.

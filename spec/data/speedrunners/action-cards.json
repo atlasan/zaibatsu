@@ -529,6 +529,31 @@
       "summary": "Detach and discard this attachment to prevent its pawn from being eliminated. Attack, area-attack and Black ICE eliminations offer the decision; a sacrifice is a chosen cost and is not prevented (ADR-0034)."
     },
     {
+      "id": "chatsubo",
+      "name": "ChatsuBo",
+      "copies": 1,
+      "summary": "Printed block attachment. It sits against a free edge of the occupied block, covers the neighbouring cell and adds one space, where it places Automata under the attaching player's control (ADR-0035). Its action strip is a separate use: two movement steps or Delete activation.",
+      "activates": [
+        "delete"
+      ],
+      "effects": [
+        {
+          "kind": "place-pawn",
+          "target": "automata",
+          "trigger": "on-attach",
+          "text": "Place the Automata in this block under your control."
+        }
+      ],
+      "assetRefs": [
+        "sp-en-action-cards-p03-c09"
+      ],
+      "movement": 2,
+      "type": "block",
+      "attach": {
+        "as": "block"
+      }
+    },
+    {
       "id": "worm",
       "name": "Worm",
       "type": "add-on",

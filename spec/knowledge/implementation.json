@@ -6104,6 +6104,70 @@
       },
       "sandbox": "planned",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-032",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 3, card 9 (ChatsuBo)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 3 (Chatsubo)"}
+      ],
+      "records": ["action-card/chatsubo"],
+      "mechanics": ["block-attachment", "attachment-time-pawn-placement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/chatsubo_test.go", "contains": "TestChatsuBoAndAutomataPrintedRecords"}, {"path": "impl/go/internal/engine/chatsubo_test.go", "contains": "TestChatsuBoPlacesAutomataOnTheAddedSpace"}],
+        "ts": [{"path": "impl/ts/test/chatsubo.test.ts", "contains": "ChatsuBo and Automata: printed records"}, {"path": "impl/ts/test/chatsubo.test.ts", "contains": "ChatsuBo: places Automata on the added space"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p03-c09",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 3, card 9 (ChatsuBo)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 3 (Chatsubo)"}
+      ],
+      "records": ["action-card/chatsubo"],
+      "mechanics": ["block-attachment", "attachment-time-pawn-placement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/chatsubo_test.go", "contains": "TestChatsuBoAndAutomataPrintedRecords"}, {"path": "impl/go/internal/engine/chatsubo_test.go", "contains": "TestChatsuBoPlacesAutomataOnTheAddedSpace"}],
+        "ts": [{"path": "impl/ts/test/chatsubo.test.ts", "contains": "ChatsuBo and Automata: printed records"}, {"path": "impl/ts/test/chatsubo.test.ts", "contains": "ChatsuBo: places Automata on the added space"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-PAWN-014",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 6 (Automata)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2 (Automata)"}
+      ],
+      "records": ["pawn/automata", "control-card/automata-control"],
+      "mechanics": ["printed-defense-row", "card-activated-delete", "once-per-turn-d6-movement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/chatsubo_test.go", "contains": "TestChatsuBoAndAutomataPrintedRecords"}],
+        "ts": [{"path": "impl/ts/test/chatsubo.test.ts", "contains": "ChatsuBo and Automata: printed records"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-control-cards-p02-c06",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 6 (Automata)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2 (Automata)"}
+      ],
+      "records": ["pawn/automata", "control-card/automata-control"],
+      "mechanics": ["printed-defense-row", "card-activated-delete", "once-per-turn-d6-movement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/chatsubo_test.go", "contains": "TestChatsuBoAndAutomataPrintedRecords"}],
+        "ts": [{"path": "impl/ts/test/chatsubo.test.ts", "contains": "ChatsuBo and Automata: printed records"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

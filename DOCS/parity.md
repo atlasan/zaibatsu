@@ -1298,3 +1298,7 @@ Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add
 ## Block attachment geometry (T-RULES-013, ADR-0035)
 
 `BlockAttachmentSides` / `blockAttachmentSides`, `BlockAttachmentSpaceID` / `blockAttachmentSpaceId` and `placedBlockDef` live in `block_attachment_space.go` / `block-attachment-space.ts`. `Attachment.Side` / `side` is snapshotted only when set. `Cybernet.Occupied` / `occupied` also counts covered cells. `SpaceCapacityAt`, `StepTargets` and `firstOpenSpace` read the extended block. `AttachToBlock` / `attachToBlock` take the side and resolve on-attach effects through the card surface; the place-pawn op uses the added space. `TestSourceBlockAttachmentNeedsAFreeSide` and `TestGentlemanLoserAttachesToASideAndPlacesCracker` mirror "a block attachment needs a free side with a space" and "Gentleman Loser attaches to a side and places Cracker".
+
+## ChatsuBo and Automata (T-RULES-071)
+
+ChatsuBo, the Automata pawn and `automata-control` are shared data; no engine code is new. `TestChatsuBoAndAutomataPrintedRecords` and `TestChatsuBoPlacesAutomataOnTheAddedSpace` mirror "ChatsuBo and Automata: printed records" and "ChatsuBo: places Automata on the added space under the player's control".

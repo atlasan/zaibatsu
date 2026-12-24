@@ -68,6 +68,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/chatsubo",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/coffin",
       "to": "game/speedrunners"
     },
@@ -1453,6 +1458,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "control-card/automata-control",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "control-card/cleaner-a-control",
       "to": "game/speedrunners"
     },
@@ -1580,6 +1590,11 @@
       "type": "belongs-to-expansion",
       "from": "mode/total-war-chaos",
       "to": "game/shadowraiders"
+    },
+    {
+      "type": "belongs-to-expansion",
+      "from": "pawn/automata",
+      "to": "game/speedrunners"
     },
     {
       "type": "belongs-to-expansion",
@@ -1961,6 +1976,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-en-rulebook",
+      "locator": "page 3, card 9 (ChatsuBo) <-> pages 15, 30, 32 (valid locations, card uses, attaching a card to a block)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
       "locator": "page 4, cell 1 (Phase-Loop) <-> pages 29, 32–33, 37–38"
     },
     {
@@ -2219,6 +2240,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
+      "locator": "page 3, card 9 (ChatsuBo) <-> page 3 (Chatsubo)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
       "locator": "page 4, cell 1 (Phase-Loop) <-> page 4, cell 1 (Phase-Loop)"
     },
     {
@@ -2382,6 +2409,12 @@
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 2, cell 7 (Spammer) <-> pages 32–34, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 3, card 9 (ChatsuBo) <-> pages 15, 30, 32 (valid locations, card uses, attaching a card to a block)"
     },
     {
       "type": "cross-checks-with",
@@ -3041,6 +3074,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-control-cards",
       "to": "source/sp-en-pawns",
+      "locator": "page 2, card 6 (Automata) <-> page 2, folded pawn unit 4; opposed faces assemble one Automata"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-control-cards",
+      "to": "source/sp-en-pawns",
       "locator": "page 2, card 7 (Drone Probe) <-> page 2, folded pawn unit3; opposed front/back faces assemble one Drone Probe"
     },
     {
@@ -3096,6 +3135,12 @@
       "from": "source/sp-en-control-cards",
       "to": "source/sp-en-rulebook",
       "locator": "page 2, card 5 (Drone Hulk) <-> pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-control-cards",
+      "to": "source/sp-en-rulebook",
+      "locator": "page 2, card 6 (Automata) <-> pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"
     },
     {
       "type": "cross-checks-with",
@@ -3191,6 +3236,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-control-cards",
       "to": "source/sp-es-control-cards",
+      "locator": "page 2, card 6 (Automata) <-> page 2 (Automata)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-control-cards",
+      "to": "source/sp-es-control-cards",
       "locator": "page 2, card 7 (Drone Probe) <-> page 2, card 7 (Drone Probe)"
     },
     {
@@ -3252,6 +3303,12 @@
       "from": "source/sp-en-control-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 2, card 5 (Drone Hulk) <-> pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-control-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 2, card 6 (Automata) <-> pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"
     },
     {
       "type": "cross-checks-with",
@@ -3337,6 +3394,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/cardboard-box",
       "to": "asset/sp-en-action-cards-p06-c04"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/chatsubo",
+      "to": "asset/sp-en-action-cards-p03-c09"
     },
     {
       "type": "depicted-by-asset",
@@ -3667,6 +3729,11 @@
       "type": "depicted-by-asset",
       "from": "block/yakuza",
       "to": "asset/sp-en-blocks-a4-p04-c01"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "pawn/automata",
+      "to": "asset/sp-en-control-cards-p02-c06"
     },
     {
       "type": "depicted-by-asset",
@@ -4625,6 +4692,76 @@
     },
     {
       "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/chatsubo",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "action-card/coffin",
       "to": "doc/docs/block-editor-plan.md"
     },
@@ -11875,6 +12012,71 @@
     },
     {
       "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "control-card/automata-control",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
       "from": "control-card/cleaner-a-control",
       "to": "doc/docs/domain-model.md"
     },
@@ -13066,6 +13268,71 @@
     {
       "type": "documented-by",
       "from": "mode/speedrunners-quick-match",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "pawn/automata",
       "to": "doc/readme.md"
     },
     {
@@ -14775,6 +15042,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/chatsubo",
+      "to": "asset/sp-en-action-cards-p03-c09"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/coffin",
       "to": "asset/sp-en-action-cards-p06-c09"
     },
@@ -15358,6 +15630,30 @@
       "from": "action-card/cardboard-box",
       "to": "source/sp-es-rulebook",
       "locator": "pages 8–10, 21–23, 27, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/chatsubo",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 3, card 9 (ChatsuBo)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/chatsubo",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 15, 30, 32 (valid locations, card uses, attaching a card to a block)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/chatsubo",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 3 (Chatsubo)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/chatsubo",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 15, 30, 32 (valid locations, card uses, attaching a card to a block)"
     },
     {
       "type": "evidenced-by-source",
@@ -18171,6 +18467,18 @@
     },
     {
       "type": "evidenced-by-source",
+      "from": "control-card/automata-control",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 6 (Automata)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "control-card/automata-control",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2 (Automata)"
+    },
+    {
+      "type": "evidenced-by-source",
       "from": "control-card/cleaner-a-control",
       "to": "source/sp-en-control-cards",
       "locator": "page 1, card 3 (Cleaner A)"
@@ -18534,6 +18842,36 @@
       "from": "mode/total-war-chaos",
       "to": "source/sh-en-rulebook",
       "locator": "p. 44"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "pawn/automata",
+      "to": "source/sp-en-control-cards",
+      "locator": "page 2, card 6 (Automata)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "pawn/automata",
+      "to": "source/sp-en-pawns",
+      "locator": "page 2, folded pawn unit 4; opposed faces assemble one Automata"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "pawn/automata",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "pawn/automata",
+      "to": "source/sp-es-control-cards",
+      "locator": "page 2 (Automata)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "pawn/automata",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"
     },
     {
       "type": "evidenced-by-source",
@@ -19193,6 +19531,12 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "action-card/chatsubo",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "action-card/coffin",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
@@ -19529,6 +19873,12 @@
     },
     {
       "type": "verified-by-provenance",
+      "from": "control-card/automata-control",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
       "from": "control-card/cleaner-a-control",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
@@ -19626,6 +19976,12 @@
     {
       "type": "verified-by-provenance",
       "from": "mode/speedrunners",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "pawn/automata",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

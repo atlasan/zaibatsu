@@ -541,3 +541,22 @@ Eight equivalent tests in each mirror and golden/cleaner-c.json cover the printe
 - **Rule:** One physical Cleaner D pawn and one matching control card. No class is printed. No ICE rhombi are printed. Slots are Add-on, Weapon and Armor. Delete is card-activated and one skull. Movement is card-activated steps with no printed step count, so a movement card supplies the distance. Defense is shielded on 1–3 and unshielded on 4–6. The English and Spanish cards agree. The defense space that names face 1 overrides that face to unshielded while the pawn stands there. Standing on the skull space adds one skull to that Delete roll. No native Search, Icebreaker, Reboot, free movement or any-player-turn permission is printed.
 
 Eight equivalent tests in each mirror and golden/cleaner-d.json cover the printed pawn facts, card movement, one-skull Delete payment, the skull-space extra die, absent native abilities, Weapon attachment versus a rejected module, takeover refund and same-controller retention. The Test Lab path uses the existing engine options under SR-BOARD-026 and T-RULES-052. Full corpus and modes remain unaccepted.
+
+## SR-CARD-032 — ChatsuBo places Automata
+
+- **Source:** `sp-en-action-cards` — page 3, card 9; cross-check `sp-es-action-cards`, page 3 (Chatsubo). Rulebooks pp.15, 30 and 32.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** ChatsuBo is a one-copy Block card with no printed cost. Attached to the block its controlled pawn occupies, it places Automata in that block under the attaching player's control; the Spanish card adds that the player takes Automata's control card. Its separate action strip gives two movement steps or Delete activation.
+
+The attachment follows [ADR-0035](../../adr/0035-block-attachment-geometry.md): a chosen free side with a connecting space, a covered cell and one added space, where Automata is placed. Mirrored tests check the printed record and the placement, control and control card.
+
+## SR-PAWN-014 — Automata pawn and control card
+
+- **Source:** `sp-en-control-cards` — page 2, card 6; cross-check `sp-es-control-cards`, page 2; `sp-en-pawns` page 2, folded unit 4. Bilingual rulebooks pp.18, 20–26, 33, 35, 38.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Automata is a Cyborg with Add-on, Weapon and Armor slots and exact ICE faces 1 and 6. Its defense row is shielded on 1–4 and vulnerable on 5–6. It has a card-activated one-skull Delete and once-per-turn free 1d6 movement. It starts in the reserve and enters play through ChatsuBo.
+
+The printed defense row shows four black and two white faces; an earlier visual note that read three black faces was corrected against the card image. Mirrored tests check the record.
+

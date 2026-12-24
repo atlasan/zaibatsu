@@ -2996,6 +2996,7 @@
       "rules": [],
       "provenance": "legacy provisional-v1 fixture (blocks idoru/chiba-city underControl, card on-icebreak); Gentleman Loser on-attach places its pawn on the space its block attachment adds (ADR-0035)",
       "data": [
+        "chatsubo",
         "cracker"
       ],
       "handlers": {
@@ -3015,6 +3016,10 @@
           {
             "path": "impl/go/internal/engine/source_attachment_classes_test.go",
             "contains": "TestGentlemanLoserAttachesToASideAndPlacesCracker"
+          },
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoPlacesAutomataOnTheAddedSpace"
           }
         ],
         "ts": [
@@ -3029,6 +3034,10 @@
           {
             "path": "impl/ts/test/source-attachment-classes.test.ts",
             "contains": "Gentleman Loser attaches to a side and places Cracker"
+          },
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo: places Automata on the added space"
           }
         ]
       },

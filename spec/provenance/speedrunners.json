@@ -757,6 +757,32 @@
       ],
       "note": "One physical Spammer Malware enemy Add-on; English and Spanish print the same text and symbols (SR-CARD-016, ADR-0032)."
     },
+    "action-card/chatsubo": {
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 3, card 9 (ChatsuBo)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 3 (Chatsubo)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 15, 30, 32 (valid locations, card uses, attaching a card to a block)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 15, 30, 32 (valid locations, card uses, attaching a card to a block)"}
+      ],
+      "note": "One physical ChatsuBo Block card with no printed cost. Its attachment places Automata in the block under the attaching player's control (Spanish: place the pawn on this block and take its control card). Its action strip gives two movement steps or Delete. Geometry follows ADR-0035 (SR-CARD-032)."
+    },
+    "pawn/automata": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 6 (Automata)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2 (Automata)"},
+        {"artifactId": "sp-en-pawns", "locator": "page 2, folded pawn unit 4; opposed faces assemble one Automata"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 18, 20–26, 33, 35, 38 (defense, card activation, slots and symbols)"}
+      ],
+      "note": "One Automata pawn and one control card. Class Cyborg. Add-on, Weapon and Armor slots. Exact ICE faces 1 and 6. Shielded defense 1–4 and vulnerable 5–6 (the printed row shows four black and two white faces). Card-activated one-skull Delete and once-per-turn free 1d6 movement. It starts in the reserve and enters play through ChatsuBo (SR-PAWN-014)."
+    },
+    "control-card/automata-control": {
+      "sources": [
+        {"artifactId": "sp-en-control-cards", "locator": "page 2, card 6 (Automata)"},
+        {"artifactId": "sp-es-control-cards", "locator": "page 2 (Automata)"}
+      ],
+      "note": "The English page-2 card 6 and the Spanish page-2 Automata card are the same physical control card. It goes to the player who places Automata."
+    },
     "action-card/phase-loop": {
       "sources": [
         {

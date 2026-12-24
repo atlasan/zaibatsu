@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "dcf0d5483e1a2e8f8f062c3cb12e744e599755b6b3c1c8ef0dec9a0b8bb86339"
+      "sha256": "227768f14a75acd3bb9515429cef3fd0c76838bc9556337a5ce5ebffe81e1ad4"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "65a7c8466dd4d0275f6ac07bd3ea5ace8b5f32fdc3d4bbaa642365ce5fffce71"
+      "sha256": "a2e41ff99dc3932770eac4e52d6f4303616fa28c4419bfb801d1fcd94838979b"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -80,7 +80,7 @@
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
-      "sha256": "78182f3c809da1447eb5b8b44461ae9b834b2e75b36c0f12c2439f9313b37873"
+      "sha256": "14ed1811821effb0f40b5bd0d5ebecb8ff64d47c5c2e67b63d7ee55e314457a9"
     },
     {
       "path": "spec/data/speedrunners/mode.json",
@@ -96,11 +96,11 @@
     },
     {
       "path": "spec/data/speedrunners/pawns.json",
-      "sha256": "58fd18cc0eef2b3f88ee0bf4cca78f2b98fab8ad9aa7f24c43cb91f2259f1ad5"
+      "sha256": "60543c5b84a7c57353d447131754a7acbe069cb389db7e545be8792f32c04a65"
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "56fe59898e784f480d568235f0706b3cd72e2dad0646161ed0d9e5a9fdcaf4ae"
+      "sha256": "8b949e2ff404e43bad7c21a136004fcba97a8d93d1b7c382477156529004c154"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "fecef999af9647c1761205077e3ad6045ad0b335b603328b3d84b39cd837e082"
+      "sha256": "893d6a81c370023006d5c273e41cc7dfda700171ceef57ff0a73c58fb87e6d6e"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "5c71b59bcd04087a8cf6a961d2da4e5dca708da2a6926cf5730c9ef14856f69e"
+      "sha256": "6c5cf25a267190d5bed399ef95853db1667a94effc42556e3c18e129a9103106"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "ef8db4a432cbfb58feb2dc3ff02808be6beaed01784a4eb44ac358a48cc9d479"
+      "sha256": "d884a5d1f90c06a05f05e8598ace7b856dfb3152159eea08af63322c1aafdb40"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 8,
       "implement-mode": 8,
       "implement-rule": 44,
-      "import-record": 99,
+      "import-record": 97,
       "interpretation-gate": 4,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 83
+      "speedrunners": 81
     },
     "byStatus": {
-      "blocked": 112,
-      "open": 111
+      "blocked": 111,
+      "open": 110
     }
   },
   "items": [
@@ -8415,49 +8415,6 @@
       "guide": "DOCS/work-queue.md#import-record"
     },
     {
-      "id": "import-record:sp-en-action-cards-p03-c09",
-      "type": "import-record",
-      "title": "Import action-card record ChatsuBo (sp-en-action-cards-p03-c09)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p03-c09",
-        "coverage": "asset/sp-en-action-cards-p03-c09"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 3; asset sp-en-action-cards-p03-c09"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
       "id": "import-record:sp-en-control-cards-p02-c01",
       "type": "import-record",
       "title": "Import control-card record Cracker (sp-en-control-cards-p02-c01)",
@@ -8491,50 +8448,6 @@
         "tasks/queue.json"
       ],
       "lane": "import-record:sp-en-control-cards-p02-c01",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-control-cards-p02-c06",
-      "type": "import-record",
-      "title": "Import control-card record Automata (sp-en-control-cards-p02-c06)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p02-c06",
-        "coverage": "asset/sp-en-control-cards-p02-c06"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "PDF page 2; asset sp-en-control-cards-p02-c06"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "recipe-target:speedrunners/control-card"
-      ],
-      "touches": [
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "import-record:sp-en-control-cards-p02-c06",
       "acceptance": [
         "bun tools/validate-spec.ts",
         "bun tools/build-knowledge.ts --check",

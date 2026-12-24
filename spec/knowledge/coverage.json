@@ -3137,18 +3137,39 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c09",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-attachment",
+        "attachment-time-pawn-placement"
+      ],
+      "records": [
+        "action-card/chatsubo"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoAndAutomataPrintedRecords"
+          },
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoPlacesAutomataOnTheAddedSpace"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo and Automata: printed records"
+          },
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo: places Automata on the added space"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c01",
@@ -5483,18 +5504,33 @@
       "kind": "control-card",
       "source": "sp-en-control-cards",
       "locator": "PDF page 2; asset sp-en-control-cards-p02-c06",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "printed-defense-row",
+        "card-activated-delete",
+        "once-per-turn-d6-movement"
+      ],
+      "records": [
+        "pawn/automata",
+        "control-card/automata-control"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoAndAutomataPrintedRecords"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo and Automata: printed records"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-control-cards-p02-c07",
@@ -9664,6 +9700,82 @@
           {
             "path": "impl/ts/test/cleaner-d.test.ts",
             "contains": "Cleaner D: card movement and one-skull Delete spend a card"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-032",
+      "title": "ChatsuBo places Automata",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 3, card 9; cross-check `sp-es-action-cards`, page 3 (Chatsubo). Rulebooks pp.15, 30 and 32.",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "block-attachment",
+        "attachment-time-pawn-placement"
+      ],
+      "records": [
+        "action-card/chatsubo"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoAndAutomataPrintedRecords"
+          },
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoPlacesAutomataOnTheAddedSpace"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo and Automata: printed records"
+          },
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo: places Automata on the added space"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-PAWN-014",
+      "title": "Automata pawn and control card",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-control-cards",
+      "locator": "page 2, card 6; cross-check `sp-es-control-cards`, page 2; `sp-en-pawns` page 2, folded unit 4. Bilingual rulebooks pp.18, 20–26, 33, 35, 38.",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "printed-defense-row",
+        "card-activated-delete",
+        "once-per-turn-d6-movement"
+      ],
+      "records": [
+        "pawn/automata",
+        "control-card/automata-control"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/chatsubo_test.go",
+            "contains": "TestChatsuBoAndAutomataPrintedRecords"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/chatsubo.test.ts",
+            "contains": "ChatsuBo and Automata: printed records"
           }
         ]
       },
