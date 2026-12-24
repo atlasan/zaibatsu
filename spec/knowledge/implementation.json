@@ -1227,7 +1227,7 @@
     },
     {
       "id": "asset/sp-en-action-cards-p03-c01",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1266,13 +1266,11 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS remain unresolved under T-RULES-010; card remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-007",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -1316,10 +1314,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PREVENTION-SACRIFICE: cost-dependent benefit versus replacement is not settled.",
-        "PREVENTION-SIMULTANEOUS: multiple protected casualties require source-backed ordering."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-SETUP-004",
@@ -5762,7 +5757,7 @@
     },
     {
       "id": "rule/SR-CARD-023",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
@@ -5776,11 +5771,11 @@
         "ts": [{"path": "impl/ts/test/op-attack-cybernet.test.ts", "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"}]
       },
       "sandbox": "partial",
-      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c09",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 9 (Tsar Bomba)"}
@@ -5792,11 +5787,11 @@
         "ts": [{"path": "impl/ts/test/op-attack-cybernet.test.ts", "contains": "op attack-cybernet: Tsar Bomba discards itself, then one roll attacks every pawn"}]
       },
       "sandbox": "partial",
-      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-024",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
@@ -5810,11 +5805,11 @@
         "ts": [{"path": "impl/ts/test/op-attack-chosen-block.test.ts", "contains": "op attack-chosen-block: Rods from God offers every placed block"}]
       },
       "sandbox": "partial",
-      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c08",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 8 (Rods from God)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 8 (Rods from God)"}
@@ -5826,7 +5821,7 @@
         "ts": [{"path": "impl/ts/test/op-attack-chosen-block.test.ts", "contains": "op attack-chosen-block: Rods from God offers every placed block"}]
       },
       "sandbox": "partial",
-      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-025",
@@ -6000,7 +5995,7 @@
     },
     {
       "id": "rule/SR-CARD-030",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
@@ -6014,11 +6009,11 @@
         "ts": [{"path": "impl/ts/test/kamikaze.test.ts", "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"}]
       },
       "sandbox": "supported",
-      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c07",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {"artifactId": "sp-en-action-cards", "locator": "page 5, cell 7 (Kamikaze)"},
         {"artifactId": "sp-es-action-cards", "locator": "page 5, cell 7 (Kamikaze)"}
@@ -6030,7 +6025,7 @@
         "ts": [{"path": "impl/ts/test/kamikaze.test.ts", "contains": "Kamikaze: sacrifices its pawn, then attacks each pawn left in the block"}]
       },
       "sandbox": "supported",
-      "gaps": ["A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-031",

@@ -929,16 +929,16 @@
       "kind": "action-card",
       "localId": "dummy",
       "title": "Dummy",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:delete",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Detach and discard this attachment to prevent its pawn from being eliminated. Attack and Black ICE windows execute; sacrifice interaction and simultaneous prevention ordering remain provisional.",
+      "summary": "Detach and discard this attachment to prevent its pawn from being eliminated. Attack, area-attack and Black ICE eliminations offer the decision; a sacrifice is a chosen cost and is not prevented (ADR-0034).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",

@@ -274,16 +274,16 @@ func TestPreventionAreaAndSimultaneousWindowRollback(t *testing.T) {
 	}
 }
 
-func TestPreventionSacrificeGapRollback(t *testing.T) {
+// TestPreventionSacrificeIsNotPrevented: a sacrifice is a chosen cost, so Dummy offers no prevention and is discarded
+// by the ordinary cleanup (ADR-0034). Mirror: "prevention: a sacrifice is not offered prevention".
+func TestPreventionSacrificeIsNotPrevented(t *testing.T) {
 	gd, s, attacker, _ := preventionGame(t)
 	gd.Cards = append(gd.Cards, domain.ActionCard{ID: "fixture-sacrifice", Name: "Synthetic sacrifice", Attach: &domain.Attach{As: "pawn", Slot: "gadget", PhaseEffects: []domain.PhaseEffect{{Trigger: "begin-turn", Kind: "sacrifice-and-draw", Amount: 3}}}})
 	s.Cybernet.PawnByID(attacker).Attachments = []domain.Attachment{{CardID: "dummy", Slot: "add-on", BonusPaid: 1}, {CardID: "fixture-sacrifice", Slot: "gadget"}}
 	s.Phase = domain.PhaseBeginning
-	before := Snapshot(s)
-	rng := *s.RNG
 	r := AdvancePhase(s, gd)
-	if r.Accepted || !strings.Contains(r.Error, "sacrifice versus elimination prevention is unresolved") || Snapshot(s) != before || s.RNG.Intn(1000) != rng.Intn(1000) {
-		t.Fatal(r)
+	if !r.Accepted || s.PendingChoice != nil || len(s.PendingEliminations) != 0 || s.Cybernet.PawnByID(attacker) != nil || !slices.Contains(s.Discard, "dummy") {
+		t.Fatal(r, s.PendingChoice, s.Discard)
 	}
 }
 

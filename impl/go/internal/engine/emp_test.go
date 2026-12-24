@@ -232,7 +232,7 @@ func TestEMPThresholdRetainedControlAndNoAffectedPlayers(t *testing.T) {
 		t.Fatal("data-owned threshold")
 	}
 }
-func TestEMPRetainedOnlySearchRollbackAndExplicitPreventionGap(t *testing.T) {
+func TestEMPRetainedOnlySearchRollbackAndProtectedCandidates(t *testing.T) {
 	f := empFixture(t, false)
 	p, _ := f.gd.PawnByID("fixture-worker")
 	p.Abilities = []domain.Ability{{Ability: "reboot", Activation: "card"}}
@@ -248,10 +248,17 @@ func TestEMPRetainedOnlySearchRollbackAndExplicitPreventionGap(t *testing.T) {
 	g := empFixture(t, true)
 	empStart(t, g)
 	options := AvailableActions(g.s, g.gd, "p2")[0]
-	if len(options.Responses) != 1 || options.Responses[0].TargetID != g.target || len(options.UnresolvedTargets) != 1 || options.UnresolvedTargets[0].PawnID != "fixture-worker" {
-		t.Fatal("executable versus unresolved targets", options)
+	// A protected pawn is an ordinary sacrifice candidate: a sacrifice is not prevented (ADR-0034).
+	targets := []string{}
+	for _, r := range options.Responses {
+		targets = append(targets, r.TargetID)
 	}
-	antroReject(t, g, empResponse(g, "p2", "fixture-worker"))
+	slices.Sort(targets)
+	want := []string{"fixture-worker", g.target}
+	slices.Sort(want)
+	if !slices.Equal(targets, want) || len(options.UnresolvedTargets) != 0 {
+		t.Fatal("protected sacrifice candidates", options)
+	}
 	antroAccept(t, g, empResponse(g, "p2", g.target))
 	antroAccept(t, g, empResponse(g, "p1", "idoru"))
 	if g.s.Cybernet.PawnByID("fixture-worker").Attachments[0].CardID != "dummy" {

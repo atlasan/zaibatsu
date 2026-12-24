@@ -470,7 +470,7 @@
           },
           {
             "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
-            "contains": "TestOpAttackCybernetRefusesPreventableElimination"
+            "contains": "TestOpAttackCybernetProtectedCasualtyDecides"
           }
         ],
         "ts": [
@@ -484,7 +484,7 @@
           },
           {
             "path": "impl/ts/test/op-attack-cybernet.test.ts",
-            "contains": "op attack-cybernet: a defeated pawn that may prevent elimination is refused"
+            "contains": "op attack-cybernet: the protected casualty decides, pausing the phase until answered"
           }
         ]
       },

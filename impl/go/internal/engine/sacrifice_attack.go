@@ -36,9 +36,6 @@ func ActivateSacrificeAttack(s *domain.GameState, gd *domain.GameData, playerID,
 	if attack == nil {
 		return fmt.Errorf("pawn %q carries no activatable card %q", pawnID, cardID)
 	}
-	if len(PreventionCards(s, gd, pawnID)) > 0 {
-		return fmt.Errorf("sacrificing a pawn that may prevent its elimination is unresolved; this combination remains provisional")
-	}
 	coord := pob.Coord
 	if _, err := attemptEliminatePawn(s, gd, pawnID, "sacrifice", events); err != nil {
 		return err

@@ -20,7 +20,7 @@ export function preventionCards(s: GameState, gd: GameData, pawnId: string): str
 export function offerEliminationPrevention(s: GameState, gd: GameData, pawnId: string, cause: PendingElimination["cause"]): boolean {
   const cards = preventionCards(s,gd,pawnId);
   if (!cards.length) return false;
-  if (cause === "sacrifice") throw new Error("sacrifice versus elimination prevention is unresolved; this combination remains provisional");
+  if (cause === "sacrifice") return false; // a sacrifice is a chosen cost, not a preventable elimination (ADR-0034)
   if (s.pendingChoice || s.pendingEliminations?.length) throw new Error("simultaneous elimination-prevention ordering is unresolved; this combination remains provisional");
   const pawn = s.cybernet.pawnById(pawnId)!;
   if (!s.players.some(player => player.id === pawn.ownerId)) throw new Error("the prevention decision needs a controlling player");

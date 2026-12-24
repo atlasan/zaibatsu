@@ -107,11 +107,7 @@ func BlockSacrificeOptions(s *domain.GameState, gd *domain.GameData, id string) 
 			if pawn == nil || pawn.OwnerID != choice.PlayerID {
 				continue
 			}
-			if len(PreventionCards(s, gd, pawnID)) > 0 {
-				unresolved = append(unresolved, UnresolvedSacrificeTarget{PawnID: pawnID, Reason: "sacrifice versus elimination prevention remains unresolved"})
-			} else {
-				responses = append(responses, Action{Type: ActResolveChoice, PlayerID: choice.PlayerID, ChoiceID: choice.ID, OptionID: "sacrifice", TargetID: pawnID})
-			}
+			responses = append(responses, Action{Type: ActResolveChoice, PlayerID: choice.PlayerID, ChoiceID: choice.ID, OptionID: "sacrifice", TargetID: pawnID})
 		}
 	}
 	return responses, unresolved
@@ -157,9 +153,6 @@ func ResolveBlockSacrifice(s *domain.GameState, gd *domain.GameData, a Action, e
 		pawn := s.Cybernet.PawnByID(d.PawnID)
 		if pawn == nil || pawn.OwnerID != d.PlayerID || !slices.Contains(d.CandidatePawnIDs, pawn.PawnID) {
 			return fmt.Errorf("a committed sacrifice pawn is no longer available")
-		}
-		if len(PreventionCards(s, gd, pawn.PawnID)) > 0 {
-			return fmt.Errorf("sacrifice versus elimination prevention remains unresolved")
 		}
 	}
 	for _, d := range batch.Decisions {

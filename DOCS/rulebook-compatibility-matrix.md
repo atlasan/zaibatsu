@@ -376,3 +376,5 @@ Delivery note (T-RULES-070): Deja Vu (SR-CARD-031) is imported and implemented i
 Delivery note (ADR-0032): Spammer (SR-CARD-016) is imported and implemented in both engines.
 
 Delivery note (ADR-0033): SR-SETUP-005, the starting-player roll with tied-high rerolls, is implemented as an engine helper in both mirrors.
+
+Delivery note (ADR-0034): SR-CARD-007 (Dummy), SR-CARD-023 (Tsar Bomba), SR-CARD-024 (Rods from God) and SR-CARD-030 (Kamikaze) are implemented. A sacrifice is not prevented, and one protected area-attack casualty gets its decision; this supersedes the PREVENTION-SIMULTANEOUS notes above.

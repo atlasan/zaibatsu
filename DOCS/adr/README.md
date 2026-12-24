@@ -67,3 +67,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0031](0031-cumulative-free-activation-badges.md) | accepted | Each once-per-turn badge gives its own free activation (English p.26) |
 | [0032](0032-spammer-add-on-ban.md) | accepted | Spammer discards every attachment, itself included, and bans Add-ons until the pawn leaves the board |
 | [0033](0033-starting-player-roll-ties.md) | accepted | Highest starting roll starts; only tied-high players reroll |
+| [0034](0034-elimination-prevention-readings.md) | accepted | A sacrifice is not prevented; one protected area-attack casualty decides |

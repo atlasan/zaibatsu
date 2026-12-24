@@ -26,7 +26,6 @@ export function activateSacrificeAttack(s: GameState, gd: GameData, playerId: st
   if (pob.ownerId !== playerId) throw new Error("only the controller may activate an attached card");
   const attack = sacrificeAttackCard(gd, pob, cardId);
   if (!attack) throw new Error(`pawn "${pawnId}" carries no activatable card "${cardId}"`);
-  if (preventionCards(s, gd, pawnId).length) throw new Error("sacrificing a pawn that may prevent its elimination is unresolved; this combination remains provisional");
   const coord = {...pob.coord};
   eliminatePawn(s, pawnId, gd, "sacrifice", events);
   const ctx: OpContext = {state: s, data: gd, surface: "attach-phase", trigger: "", sourceId: cardId, actor: playerId, events};

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
@@ -86,15 +85,27 @@ func TestOpAttackCybernetTsarBombaAttacksEveryPawn(t *testing.T) {
 	}
 }
 
-func TestOpAttackCybernetRefusesPreventableElimination(t *testing.T) {
+// TestOpAttackCybernetProtectedCasualtyDecides: the one defeated pawn carrying Dummy gets its prevention decision,
+// which pauses the beginning phase until answered (ADR-0034).
+func TestOpAttackCybernetProtectedCasualtyDecides(t *testing.T) {
 	gd, s, _ := tsarBomba(t, func(s *domain.GameState) {
 		hazardDeckTake(t, s, "dummy")
 		s.Cybernet.PawnByID(s.Players[1].PawnID).Attachments = []domain.Attachment{{CardID: "dummy", Slot: "add-on"}}
 	})
-	before := Snapshot(s)
+	protected := s.Players[1].PawnID
 	r := AdvancePhase(s, gd)
-	if r.Accepted || !strings.Contains(r.Error, "unresolved") || Snapshot(s) != before {
-		t.Fatalf("accepted=%v error=%q", r.Accepted, r.Error)
+	if !r.Accepted || s.PendingChoice == nil || s.PendingChoice.Kind != "prevent-elimination" || s.PendingChoice.PawnID != protected || s.Phase != domain.PhaseBeginning {
+		t.Fatalf("accepted=%v error=%q choice=%+v", r.Accepted, r.Error, s.PendingChoice)
+	}
+	prevent := PreventionResponses(s, gd)[0]
+	if prevent.OptionID != "prevent" {
+		t.Fatalf("first response %+v", prevent)
+	}
+	if r := ApplyWithEvents(s, gd, prevent); !r.Accepted {
+		t.Fatal(r.Error)
+	}
+	if s.Cybernet.PawnByID(protected) == nil || !slices.Contains(s.Discard, "dummy") || s.Phase != domain.PhaseAction {
+		t.Fatal("prevention did not save the pawn and resume the phase")
 	}
 }
 

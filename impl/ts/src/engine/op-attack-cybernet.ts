@@ -33,10 +33,10 @@ export function phaseAreaAttack(ctx:OpContext,cardId:string,skulls:number,coord?
   const defeated:string[]=[];
   for(const pawn of s.cybernet.pawns){
     if(!pawnById(gd,pawn.pawnId) || coord && (pawn.coord.q!==coord.q || pawn.coord.r!==coord.r))continue;
-    if(defeats(roll,defenseProfile(s,gd,pawn))){
-      if(preventionCards(s,gd,pawn.pawnId).length)throw new Error("an area attack against a pawn that may prevent its elimination is unresolved; this combination remains provisional");
-      defeated.push(pawn.pawnId);
-    }
+    if(defeats(roll,defenseProfile(s,gd,pawn)))defeated.push(pawn.pawnId);
   }
+  // One protected casualty gets its prevention decision, which pauses the phase (ADR-0034). Two cannot arise from
+  // official content (one Dummy); synthetic data that tries stays refused (PREVENTION-SIMULTANEOUS).
+  if(defeated.filter(pawnId=>preventionCards(s,gd,pawnId).length).length>1)throw new Error("simultaneous elimination-prevention ordering is unresolved; this combination remains provisional");
   for(const pawnId of defeated)eliminatePawn(s,pawnId,gd,"attack",ctx.events);
 }

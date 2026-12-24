@@ -3,7 +3,8 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {runOpVectors} from "./ops-vectors.ts";
 import {loadDefault} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
-import {advancePhase,cloneGameState,newGame,snapshot} from "../src/engine/index.ts";
+import {advancePhase,applyActionWithEvents,cloneGameState,newGame,snapshot} from "../src/engine/index.ts";
+import {preventionResponses} from "../src/engine/prevention.ts";
 import {attackRoll,defeats} from "../src/engine/combat.ts";
 import {defenseProfile} from "../src/engine/defense.ts";
 import {pullCard} from "./physical-card.ts";
@@ -37,10 +38,14 @@ test("op attack-cybernet: Tsar Bomba discards itself, then one roll attacks ever
  expect(f.s.cybernet.pawns.map(p=>p.pawnId)).toEqual(all.filter(id=>!defeated.includes(id)));
  expect(f.s.discard[0]).toBe("tsar-bomba");expect(f.s.players[0]!.bonusCounters).toBe(3);expect(f.s.phase).toBe("action");
 });
-test("op attack-cybernet: a defeated pawn that may prevent elimination is refused without changing state",()=>{
+// ADR-0034. Mirror: TestOpAttackCybernetProtectedCasualtyDecides.
+test("op attack-cybernet: the protected casualty decides, pausing the phase until answered",()=>{
  const f=tsarBomba(s=>s.players[1]!.pawnId,s=>{pullCard(s,"dummy");s.cybernet.pawnById(s.players[1]!.pawnId)!.attachments=[{cardId:"dummy",slot:"add-on"}];});
- const before=snapshot(f.s),r=advancePhase(f.s,f.gd);
- expect(r.accepted).toBe(false);expect(r.error).toContain("unresolved");expect(snapshot(f.s)).toBe(before);
+ const protectedPawn=f.s.players[1]!.pawnId,r=advancePhase(f.s,f.gd);
+ expect(r.accepted).toBe(true);expect(f.s.pendingChoice).toMatchObject({kind:"prevent-elimination",pawnId:protectedPawn});expect(f.s.phase).toBe("beginning");
+ const prevent=preventionResponses(f.s,f.gd)[0]!;expect(prevent.optionId).toBe("prevent");
+ expect(applyActionWithEvents(f.s,f.gd,prevent).accepted).toBe(true);
+ expect(f.s.cybernet.pawnById(protectedPawn)).toBeDefined();expect(f.s.discard).toContain("dummy");expect(f.s.phase).toBe("action");
 });
 test("op attack-cybernet: shared golden evidence",()=>{
   const url=new URL("../../../golden/op-attack-cybernet.json",import.meta.url),value=evidence();

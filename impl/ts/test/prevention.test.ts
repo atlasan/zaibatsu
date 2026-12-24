@@ -112,10 +112,12 @@ test("prevention: area attacks hold a defender decision and unresolved simultane
   }
 });
 
-test("prevention: unresolved sacrifice reading rejects without drawing or losing attachments",()=>{
+// ADR-0034: a sacrifice is a chosen cost, so Dummy offers no prevention. Mirror: TestPreventionSacrificeIsNotPrevented.
+test("prevention: a sacrifice is not offered prevention",()=>{
   const {gd,s,attacker}=preventionGame();gd.cards.push({id:"fixture-sacrifice",name:"Synthetic sacrifice",attach:{as:"pawn",slot:"gadget",phaseEffects:[{trigger:"begin-turn",kind:"sacrifice-and-draw",amount:3}]}});
   s.cybernet.pawnById(attacker)!.attachments=[{cardId:"dummy",slot:"add-on",bonusPaid:1},{cardId:"fixture-sacrifice",slot:"gadget"}];s.phase="beginning";
-  const before=snapshot(s),rng=s.rng.clone(),result=advancePhase(s,gd);expect(result.accepted).toBe(false);expect(result.error).toContain("sacrifice versus elimination prevention is unresolved");expect(snapshot(s)).toBe(before);expect(s.rng.intn(1000)).toBe(rng.intn(1000));
+  const result=advancePhase(s,gd);expect(result.accepted).toBe(true);
+  expect(s.pendingChoice).toBeUndefined();expect(s.pendingEliminations??[]).toEqual([]);expect(s.cybernet.pawnById(attacker)).toBeUndefined();expect(s.discard).toContain("dummy");
 });
 
 

@@ -130,16 +130,16 @@ The Spanish sheet orders DJ, Octagon and Simstim differently from the English sh
 
 - **Source:** `sp-en-action-cards` — page 3, card 1; cross-check `sp-es-action-cards`, page 3, card 1. Cleanup: `sp-en-rulebook` and `sp-es-rulebook`, p.23; attachment rules: English pp.33–34.
 - **Applies to:** Speedrunners, including settled attack/Black ICE paths in the shared core.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Dummy is one add-on card costing one bonus counter. Its separate action strip offers two movement steps or Delete activation. When its attached pawn would be eliminated, the controller may detach and discard Dummy to prevent that elimination. Spending it returns its paid counter; other attachments and their continuous benefits stay attached. Declining follows the ordinary elimination cleanup. A later attack is a new elimination attempt and cannot reuse the discarded card.
 
 The specific prevention text defines a replacement decision at elimination, including a defending controller outside the active player's turn. This permission only answers that decision; it does not permit ordinary out-of-turn actions. The public attack roll and its assignments remain paid/resolved once before the defender responds. Cleanup is held until the decision; there is no premature piece removal, card release or refund of other attachments. The same typed handler serves ordinary attacks, area effects, fixed threat attacks and failed Black ICE. Basic abilities' action-phase limits are unchanged.
 
-**Unresolved interpretation — PREVENTION-SACRIFICE:** Page 23 tells players to follow elimination rules for sacrifice, while Dummy prevents elimination. The consulted text does not explicitly settle whether prevention pays a sacrifice requirement or permits a following cost-dependent benefit. Proposed readings are to permit replacement of the resulting elimination, or to require the sacrifice to occur for dependent effects. Neither is adopted. Current sacrifice/prevention combinations reject atomically before drawing or cleanup. Continue independent attack/Black ICE cases under T-RULES-010.
+**Interpretation — PREVENTION-SACRIFICE ([ADR-0034](../../adr/0034-elimination-prevention-readings.md)):** a sacrifice is a cost the controller chooses, not an elimination the pawn suffers. Dummy is not offered for it; the ordinary cleanup discards Dummy with the pawn's other attachments and the dependent effect follows. EMP lists protected pawns as ordinary sacrifice candidates.
 
-**Unresolved interpretation — PREVENTION-SIMULTANEOUS:** A batch affecting more than one protected pawn would require an ordering of replacement decisions. No normative ordering policy has been adopted. Such a combination rejects atomically, including the attack's RNG/payment, until T-RULES-010 resolves it. One protected pawn among other ordinary casualties executes; the current single-copy Dummy does not create a second Dummy by itself. The typed mechanism can represent later sourced protection cards without parsing prose.
+**Interpretation — PREVENTION-SIMULTANEOUS (ADR-0034):** when an area attack defeats exactly one protected pawn, its controller gets the ordinary decision and a beginning-phase effect pauses until it is answered. Official content holds one Dummy, so two protected casualties cannot arise; such a batch stays refused before any change, as a guard for synthetic or future data.
 
-The card stays provisional while these interactions remain open. This does not certify the complete attachment lifecycle: slot providers, grants and loss-of-slot cascades remain T-RULES-012; target eligibility now executes under SR-CARD-010.
+Dummy is no longer provisional. This does not certify the complete attachment lifecycle: slot providers, grants and loss-of-slot cascades remain T-RULES-012; target eligibility now executes under SR-CARD-010.
 
 
 ## SR-CARD-008 — Printed attachment classes are gained by the pawn
@@ -346,25 +346,25 @@ Tests in both mirrors cover the printed records, the beginning-of-turn resolutio
 
 - **Source:** `sp-en-action-cards` — page 5, cell 9; cross-check `sp-es-action-cards`, page 5, cell 9. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Tsar Bomba is a one-copy Explosive Add-on attached to a controlled pawn for three bonus counters. Its action strip gives three movement steps or Delete activation. At the beginning of its controller's turn, discard it, then attack every pawn in the Cybernet with three skulls.
 
 Page 23 makes this an area attack: the activating player makes one attack roll, and each die of that roll applies to every pawn in the area. Here the area is the whole Cybernet, so the controller's own pawns are attacked too. The attach-phase kind `attack-cybernet` (with `amount` 3) binds to op `attack-cybernet`. It discards the source and refunds its counters, rolls once through the seeded RNG and emits a `roll` event. It then eliminates every defeated pawn in board order with the usual cleanup and `elimination` events.
 
-**Provisional gap:** if a defeated pawn carries an elimination-prevention attachment (such as Dummy), the transition is refused without changing state. The order of simultaneous prevention windows is unresolved (PREVENTION-SIMULTANEOUS).
+**Prevention ([ADR-0034](../../adr/0034-elimination-prevention-readings.md)):** a defeated pawn carrying Dummy gets its controller's prevention decision, and the beginning phase pauses until it is answered. Two protected casualties cannot arise from official content and stay refused before any change.
 
-Tests in both mirrors cover the printed record, a seeded resolution with roll, eliminations, refunds and the resumed action phase, the refusal with a prevention attachment, and shared golden evidence.
+Tests in both mirrors cover the printed record, a seeded resolution with roll, eliminations, refunds and the resumed action phase, the protected casualty's decision, and shared golden evidence.
 
 ## SR-CARD-024 — Rods from God chosen-block attack
 
 - **Source:** `sp-en-action-cards` — page 5, cell 8; cross-check `sp-es-action-cards`, page 5, cell 8. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Rods from God is a one-copy Explosive Add-on attached to a controlled pawn for two bonus counters. Its action strip gives three movement steps or Delete activation. At the beginning of its controller's turn, discard it, then attack each pawn in any one block with one skull.
 
 The attach-phase kind `attack-chosen-block` (with `amount` 1) binds to op `attack-chosen-block`. It opens an `attack-block` choice for the controller with one `attack` response per placed block, Central Core included, in board order. The choice is mandatory. The answer discards the source, refunding its counters, then makes the same p.23 area attack as SR-CARD-023, limited to the pawns on the chosen block. An empty block is a legal choice: the roll is still made.
 
-**Provisional gap:** as with Tsar Bomba, a defeated pawn with an elimination-prevention attachment makes the answer fail without changing state (PREVENTION-SIMULTANEOUS).
+**Prevention (ADR-0034):** as with Tsar Bomba, a defeated pawn carrying Dummy gets its decision before the phase resumes.
 
 Tests in both mirrors cover the printed record, the offered responses, rejection of malformed and stale answers, a seeded attack with eliminations and the resumed action phase, and shared golden evidence.
 
@@ -429,10 +429,10 @@ Tests in both mirrors check the printed record, the adjacent option and its card
 
 - **Source:** `sp-en-action-cards` — page 5, cell 7; cross-check `sp-es-action-cards`, page 5, cell 7. Both rulebooks pp.10 (action phase), 21–23 (attacks, area attacks, sacrifice and elimination), 32–33 (attachment) and 36–38 (Add-ons, classes and symbols).
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Kamikaze is a one-copy Explosive Add-on with no printed cost, attached to a controlled pawn. "Sacrifice this pawn: Attack each pawn in this block with" two skulls. Its action strip gives three movement steps or Delete activation.
 
-The typed `attach.sacrificeAttack` (`skulls` 2) is offered as the `activate-attachment` action. The pawn is sacrificed first as the cost, and elimination cleanup discards Kamikaze and the pawn's other attachments. Then one seeded two-skull roll applies to every pawn left in that block as a p.23 area attack, eliminating each pawn it defeats in board order. A sacrifice or a defeat that an attached prevention card may stop is refused before any change, as for the other area attacks (PREVENTION-SIMULTANEOUS).
+The typed `attach.sacrificeAttack` (`skulls` 2) is offered as the `activate-attachment` action. The pawn is sacrificed first as the cost, and elimination cleanup discards Kamikaze and the pawn's other attachments. Then one seeded two-skull roll applies to every pawn left in that block as a p.23 area attack, eliminating each pawn it defeats in board order. The sacrificed pawn is not offered prevention; a defeated pawn carrying Dummy gets its decision ([ADR-0034](../../adr/0034-elimination-prevention-readings.md)).
 
 **Interpretation (T-RULES-067):** the card prints no battery and no timing word. The colon form reads as an activated cost and effect, so the engine offers it during its controller's action phase as a free action, needing no action card and no once-per-turn marker; the sacrifice cost limits it to one use. [ADR-0030](../../adr/0030-speedrunners-card-gate-readings.md) accepts this timing, and the record is no longer provisional.
 

@@ -1290,3 +1290,7 @@ Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add
 ## Starting-player roll (T-RULES-022, ADR-0033)
 
 `RollStartingPlayer` / `rollStartingPlayer` and `StartingSeatOrder` / `startingSeatOrder` live in `starting_player.go` / `starting-player.ts`. `TestStartingPlayerHighestRollStarts` and `TestStartingPlayerTiedHighRerollsAmongTied` mirror the two tests in `starting-player.test.ts`, with identical rounds for seeds 42 and 1.
+
+## Elimination prevention readings (T-RULES-010, ADR-0034)
+
+`offerEliminationPrevention` returns false for a sacrifice in both mirrors; EMP sacrifice options, Kamikaze and sacrifice-and-draw no longer refuse a protected pawn. `phaseAreaAttack` lets one protected casualty open its decision and refuses two or more. `TestPreventionSacrificeIsNotPrevented`, `TestOpAttackCybernetProtectedCasualtyDecides` and `TestEMPRetainedOnlySearchRollbackAndProtectedCandidates` mirror "a sacrifice is not offered prevention", "the protected casualty decides, pausing the phase until answered" and "protected pawns are ordinary sacrifice candidates". This supersedes the earlier note that Dummy remains provisional under PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS.

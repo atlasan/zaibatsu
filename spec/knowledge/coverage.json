@@ -2830,7 +2830,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 3; asset sp-en-action-cards-p03-c01",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "elimination-prevention",
         "controller-owned-reaction",
@@ -2855,9 +2855,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS remain unresolved under T-RULES-010; card remains provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c02",
@@ -3670,7 +3668,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c07",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "activated-attachment",
         "sacrifice-cost",
@@ -3694,9 +3692,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c08",
@@ -3706,7 +3702,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c08",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-chosen-block-area-attack",
         "single-roll-area-attack",
@@ -3731,9 +3727,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p05-c09",
@@ -3743,7 +3737,7 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 5; asset sp-en-action-cards-p05-c09",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-cybernet-area-attack",
         "single-roll-area-attack",
@@ -3768,9 +3762,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p06-c01",
@@ -8227,7 +8219,7 @@
       "source": "sp-en-action-cards",
       "locator": "page 3, card 1; cross-check `sp-es-action-cards`, page 3, card 1. Cleanup: `sp-en-rulebook` and `sp-es-rulebook`, p.23; attachment rules: English pp.33–34.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "elimination-prevention",
         "pending-controller-choice",
@@ -8261,10 +8253,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "PREVENTION-SACRIFICE: cost-dependent benefit versus replacement is not settled.",
-        "PREVENTION-SIMULTANEOUS: multiple protected casualties require source-backed ordering."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-008",
@@ -9007,7 +8996,7 @@
       "source": "sp-en-action-cards",
       "locator": "page 5, cell 9; cross-check `sp-es-action-cards`, page 5, cell 9. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-cybernet-area-attack",
         "single-roll-area-attack",
@@ -9032,9 +9021,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-024",
@@ -9044,7 +9031,7 @@
       "source": "sp-en-action-cards",
       "locator": "page 5, cell 8; cross-check `sp-es-action-cards`, page 5, cell 8. Both rulebooks pp.8–10 (beginning-of-turn phase), 23 (area attacks), 32–33 (attachment and cost) and 36–38 (Add-ons and symbols).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "beginning-chosen-block-area-attack",
         "single-roll-area-attack",
@@ -9069,9 +9056,7 @@
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-025",
@@ -9272,7 +9257,7 @@
       "source": "sp-en-action-cards",
       "locator": "page 5, cell 7; cross-check `sp-es-action-cards`, page 5, cell 7. Both rulebooks pp.10 (action phase), 21–23 (attacks, area attacks, sacrifice and elimination), 32–33 (attachment) and 36–38 (Add-ons, classes and symbols).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "activated-attachment",
         "sacrifice-cost",
@@ -9296,9 +9281,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "A defeated pawn with an elimination-prevention attachment is refused until PREVENTION-SIMULTANEOUS is resolved."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-031",

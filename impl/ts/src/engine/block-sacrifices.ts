@@ -34,8 +34,7 @@ export function blockSacrificeOptions(s:GameState,gd:GameData,choiceId:string):{
  if(!choice || !d)return {responses,unresolvedTargets};
  for(const pawnId of d.candidatePawnIds) {
   const pawn=s.cybernet.pawnById(pawnId);if(!pawn || pawn.ownerId!==choice.playerId)continue;
-  if(preventionCards(s,gd,pawnId).length)unresolvedTargets.push({pawnId,reason:"sacrifice versus elimination prevention remains unresolved"});
-  else responses.push({type:"resolve-choice",playerId:choice.playerId,choiceId:choice.id,optionId:"sacrifice",targetId:pawnId});
+  responses.push({type:"resolve-choice",playerId:choice.playerId,choiceId:choice.id,optionId:"sacrifice",targetId:pawnId});
  }
  return {responses,unresolvedTargets};
 }
@@ -51,7 +50,6 @@ export function resolveBlockSacrifice(s:GameState,gd:GameData,a:Action,events:En
  for(const selected of batch.decisions) {
   const pawn=selected.pawnId && s.cybernet.pawnById(selected.pawnId);
   if(!pawn || pawn.ownerId!==selected.playerId || !selected.candidatePawnIds.includes(pawn.pawnId))throw new Error("a committed sacrifice pawn is no longer available");
-  if(preventionCards(s,gd,pawn.pawnId).length)throw new Error("sacrifice versus elimination prevention remains unresolved");
  }
  for(const selected of batch.decisions)eliminatePawn(s,selected.pawnId!,gd,"sacrifice",events);
  delete s.pendingChoice;delete s.pendingBlockSacrifices;deployThreats(s,gd,batch.coord);

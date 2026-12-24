@@ -31,7 +31,7 @@ func offerEliminationPrevention(s *domain.GameState, gd *domain.GameData, pawnID
 		return false, nil
 	}
 	if cause == "sacrifice" {
-		return false, fmt.Errorf("sacrifice versus elimination prevention is unresolved; this combination remains provisional")
+		return false, nil // a sacrifice is a chosen cost, not a preventable elimination (ADR-0034)
 	}
 	if s.PendingChoice != nil || len(s.PendingEliminations) > 0 {
 		return false, fmt.Errorf("simultaneous elimination-prevention ordering is unresolved; this combination remains provisional")
