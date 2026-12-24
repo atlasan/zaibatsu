@@ -11,7 +11,9 @@ import (
 // Zero-Day Attack (SR-CARD-022). Mirrors impl/ts/test/op-discard-all-attachments.test.ts.
 
 // TestOpDiscardAllAttachmentsCatalogVectors runs this op's spec/engine/ops.json vectors.
-func TestOpDiscardAllAttachmentsCatalogVectors(t *testing.T) { runOpVectors(t, "discard-all-attachments") }
+func TestOpDiscardAllAttachmentsCatalogVectors(t *testing.T) {
+	runOpVectors(t, "discard-all-attachments")
+}
 
 // zeroDay: player 1's pawn carries Zero-Day Attack and Phase-Loop; player 2's pawn carries Hyper; each paid one counter.
 func zeroDay(t *testing.T) (*domain.GameData, *domain.GameState) {
