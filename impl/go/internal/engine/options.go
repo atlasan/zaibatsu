@@ -355,11 +355,22 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		}
 		if len(iceCards) > 0 {
 			for _, cardID := range iceCards {
-				block := s.Cybernet.At(placed.Coord)
-				if block != nil {
+				// Navi also reaches the placed blocks adjacent to the pawn's own, in direction order (SR-CARD-029).
+				reach := []domain.Coord{placed.Coord}
+				if IcebreaksAdjacent(gd, placed) {
+					for dir := 0; dir < 6; dir++ {
+						reach = append(reach, placed.Coord.Neighbor(dir))
+					}
+				}
+				for _, at := range reach {
+					block := s.Cybernet.At(at)
+					if block == nil {
+						continue
+					}
 					def, ok := gd.BlockByID(block.BlockID)
 					if ok && block.OwnerID != p.ID && (len(def.IceFaces) > 0 || def.IceValue != "" && def.IceValue != domain.IceNone) && !TargetIceNullified(gd, block.Attachments) && p.ControlMarkersPlaced < p.ControlMarkersTotal {
-						a := Action{Type: ActIcebreakBlk, PawnID: pawn.ID, CardID: cardID, Coord: func() *domain.Coord { coord := placed.Coord; return &coord }()}
+						coord := at
+						a := Action{Type: ActIcebreakBlk, PawnID: pawn.ID, CardID: cardID, Coord: &coord}
 						if cardID != "" {
 							a.Type = ActPlayIcebreakBlk
 						}

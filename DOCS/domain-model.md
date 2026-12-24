@@ -602,6 +602,8 @@ An attachment's `abilityUses` entry `{ability: "icebreaker", activation: "once-p
 
 The begin-turn attach-phase kind `sacrifice-self` (op `sacrifice-attached-pawn`, SR-CARD-026) sacrifices the pawn carrying the attachment; elimination cleanup discards its attachments.
 
+`Attach.icebreakAdjacent` (only `true`, SR-CARD-029) lets Icebreaker target a placed block adjacent to the pawn's own (`IcebreaksAdjacent` / `icebreaksAdjacent`); no space ICE modifier applies there, and options list the own block, then neighbours in direction order.
+
 `Attach.skipsBeginningPhase` (only `true`, SR-CARD-028, provisional) makes `AdvancePhase` / `advancePhase` move the controller from the beginning phase straight to the action phase, without begin-turn effects, marker removal or threat reset (`SkipsBeginningPhase` / `skipsBeginningPhase`).
 
 `Attach.deleteImmune` (only `true`, SR-CARD-025) makes `Delete` / `deleteAbility` and `DeleteMulti` / `deleteMulti` reject the attached pawn as a target; area attacks and block effects do not target and still apply.

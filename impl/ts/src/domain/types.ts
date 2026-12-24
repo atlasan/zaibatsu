@@ -298,6 +298,8 @@ export interface Attach {
   deleteImmune?: true;
   /** While controlled, its controller's beginning-of-turn phase is skipped whole (SR-CARD-028, provisional). */
   skipsBeginningPhase?: true;
+  /** The attached pawn may also Icebreak a placed block adjacent to its own (SR-CARD-029). */
+  icebreakAdjacent?: true;
   movementModifier?: number;
   phaseEffects?: PhaseEffect[];
   eliminationPrevention?: {kind:"discard-self"};

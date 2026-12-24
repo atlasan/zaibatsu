@@ -210,8 +210,12 @@ export function icebreakBlock(
   free = true,
 ): IcebreakResult {
   const { owner, atkPob, attached } = checkIcebreaker(s, gd, attackerId, free);
+  let spaceId = atkPob.spaceId;
   if (atkPob.coord.q !== coord.q || atkPob.coord.r !== coord.r) {
-    throw new Error(`attacker "${attackerId}" is not on the target block`);
+    if (!icebreaksAdjacent(gd, atkPob) || !adjacentCoord(atkPob.coord, coord)) {
+      throw new Error(`attacker "${attackerId}" is not on the target block`);
+    }
+    spaceId = "";
   }
   const pb = s.cybernet.at(coord);
   if (!pb) throw new Error(`no block at (${coord.q},${coord.r})`);
@@ -224,7 +228,7 @@ export function icebreakBlock(
   const faces = adjustIceFaces([...new Set([
     ...iceFacesFor(blockDef.iceFaces, blockDef.iceValue),
     ...attachmentModifier.faces,
-  ])], attachmentModifier.deltaDice + spaceIceModifierAmount(gd, coord, atkPob.spaceId, s));
+  ])], attachmentModifier.deltaDice + spaceIceModifierAmount(gd, coord, spaceId, s));
   if (faces.length === 0) {
     throw new Error(`block "${pb.blockId}" has no ICE value and cannot be controlled`);
   }
@@ -320,4 +324,20 @@ export function icebreakPawn(
 
   if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments, attached);
   return { roll, success, attackerEliminated };
+}
+
+/**
+ * Whether an attachment lets the pawn attempt Icebreaker against a placed block adjacent to its own (Navi,
+ * SR-CARD-029). The attacker then stands on no space of the target block, so no space ICE modifier applies.
+ */
+export function icebreaksAdjacent(gd: GameData, pob: PawnOnBoard): boolean {
+  return (pob.attachments ?? []).some((att) => gd.cards.find((card) => card.id === att.cardId)?.attach?.icebreakAdjacent === true);
+}
+
+function adjacentCoord(a: Coord, b: Coord): boolean {
+  for (let dir = 0; dir < 6; dir++) {
+    const n = neighbor(a, dir);
+    if (n.q === b.q && n.r === b.r) return true;
+  }
+  return false;
 }

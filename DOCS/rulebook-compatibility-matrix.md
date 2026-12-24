@@ -352,3 +352,7 @@ Delivery note (Speedrunners): SR-CARD-027 imports Ghost in the Machine (action c
 ## Black Cube skips the beginning phase (T-RULES-065)
 
 Delivery note (Speedrunners): SR-CARD-028 imports Black Cube (action cards p5 cell 4) as provisional data. Both mirrors skip the controller's whole beginning phase, keeping start-of-turn markers in place under the documented literal reading.
+
+## Navi adjacent-block Icebreaker (T-RULES-066)
+
+Delivery note (Speedrunners): SR-CARD-029 imports Navi (action cards p4 cell 4) and implements its adjacent-block Icebreaker targeting, extra die and hand penalty in both mirrors.

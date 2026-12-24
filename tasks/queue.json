@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "d3eb584ac9783e8d4870d249e1c82fe618cb0fbdf44c408439cd9a8fabeb57cd"
+      "sha256": "9c70a24d13081e4033261be0b657697f7456d82f3e591ffbee8177aa1e48ec3c"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "62f53220e1f1bea162354ec41cab0d112edae5f13a977a5599c8c6d7d86fcf1c"
+      "sha256": "ecb7405406bc40c759ade57cb6226285a3582a0662e4776a42a1f243dd1e9d72"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -116,15 +116,15 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "64b7e7bb3261534f95b0cab4d3d73667c38b7b7b20f1c6afa69934890e8bd97c"
+      "sha256": "b043c66771aa2b5cd3685b57dc2214b982b6da13c204b59c47dd50d92f037d82"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "7fc11283fed3d574af26f84de9ee58b5de5879b23e6dbfc19361b3df9d5f7459"
+      "sha256": "16c8091e50301aa48c476d88d03c83ab7b8989225728e7a7d68479eb64ec3470"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "41bb66be7389bbc50b1fa8618b6359fd8f45f3f3f9e4554fe8eefd5103b7e64f"
+      "sha256": "30c00b4fda32a7fa7ad455dfdc82dc2006155199601c34979ff92c2b7b51e6b2"
     }
   ],
   "counts": {
@@ -132,7 +132,7 @@
       "close-gap": 21,
       "implement-mode": 8,
       "implement-rule": 54,
-      "import-record": 103,
+      "import-record": 102,
       "interpretation-gate": 11,
       "pack-file": 2,
       "review-component": 36,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 129
+      "speedrunners": 128
     },
     "byStatus": {
       "blocked": 138,
-      "open": 131
+      "open": 130
     }
   },
   "items": [
@@ -10356,49 +10356,6 @@
         {
           "artifactId": "sp-en-action-cards",
           "locator": "PDF page 3; asset sp-en-action-cards-p03-c09"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test impl/ts/test/content_inventory.test.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#import-record"
-    },
-    {
-      "id": "import-record:sp-en-action-cards-p04-c04",
-      "type": "import-record",
-      "title": "Import action-card record Navi (sp-en-action-cards-p04-c04)",
-      "game": "speedrunners",
-      "priority": 50,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p04-c04",
-        "coverage": "asset/sp-en-action-cards-p04-c04"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "PDF page 4; asset sp-en-action-cards-p04-c04"
         }
       ],
       "tasks": [],

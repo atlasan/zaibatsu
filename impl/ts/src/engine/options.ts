@@ -18,7 +18,7 @@ import { validSearchPlacements } from "./abilities.ts";
 import { choiceOp } from "./ops-registry.ts";
 import { availableAttachmentSlots } from "./attachment-slots.ts";
 import { targetIceNullified } from "./attach.ts";
-import { attachedFreeIcebreaker } from "./icebreaker.ts";
+import { attachedFreeIcebreaker, icebreaksAdjacent } from "./icebreaker.ts";
 
 export interface AvailableAction {
   action: Action;
@@ -119,8 +119,12 @@ export function availableActions(s: GameState, gd: GameData,viewerId?:string): A
     if (attachedFreeIcebreaker(gd,pawn,placed.attachments) && !abilityUseSpent(s,gd,p,pawn.id,"icebreaker")) iceCards.push(undefined);
     if (iceCards.length) {
       for (const cardId of iceCards) {
-        const block=s.cybernet.at(placed.coord), def=gd.blocks.find(b=>b.id===block?.blockId);
-        if (block && block.ownerId!==p.id && def && ((def.iceFaces?.length??0)>0 || (def.iceValue && def.iceValue!=="none")) && !targetIceNullified(gd,block.attachments) && p.controlMarkersPlaced<p.controlMarkersTotal) add({type:cardId?"play-icebreak-block":"icebreak-block",pawnId:pawn.id,coord:placed.coord,...(cardId?{cardId}:{})});
+        // Navi also reaches the placed blocks adjacent to the pawn's own, in direction order (SR-CARD-029).
+        const reach=[placed.coord,...(icebreaksAdjacent(gd,placed)?[0,1,2,3,4,5].map(dir=>neighbor(placed.coord,dir)):[])];
+        for (const at of reach) {
+          const block=s.cybernet.at(at), def=gd.blocks.find(b=>b.id===block?.blockId);
+          if (block && block.ownerId!==p.id && def && ((def.iceFaces?.length??0)>0 || (def.iceValue && def.iceValue!=="none")) && !targetIceNullified(gd,block.attachments) && p.controlMarkersPlaced<p.controlMarkersTotal) add({type:cardId?"play-icebreak-block":"icebreak-block",pawnId:pawn.id,coord:at,...(cardId?{cardId}:{})});
+        }
         for (const target of targets) {
           const def=pawnById(gd,target.pawnId);
           if (target.ownerId!==p.id && def && ((def.iceFaces?.length??0)>0 || (def.iceValue && def.iceValue!=="none")) && !targetIceNullified(gd,target.attachments)) add({type:cardId?"play-icebreak-pawn":"icebreak-pawn",pawnId:pawn.id,targetId:target.pawnId,...(cardId?{cardId}:{})});

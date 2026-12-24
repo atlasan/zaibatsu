@@ -342,6 +342,10 @@
         "ignoresDirectionArrows": {
           "type": "boolean"
         },
+        "icebreakAdjacent": {
+          "const": true,
+          "description": "The attached pawn may also attempt Icebreaker against a placed block adjacent to its own (Navi, SR-CARD-029)."
+        },
         "skipsBeginningPhase": {
           "const": true,
           "description": "While its controller controls this attached card, that player's beginning-of-turn phase is skipped whole: no beginning effects and no start-of-turn marker removal (Black Cube, SR-CARD-028, provisional)."

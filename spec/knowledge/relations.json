@@ -198,6 +198,11 @@
     },
     {
       "type": "belongs-to-expansion",
+      "from": "action-card/navi",
+      "to": "game/speedrunners"
+    },
+    {
+      "type": "belongs-to-expansion",
       "from": "action-card/neon-heist-payday",
       "to": "game/neon-heist"
     },
@@ -1953,6 +1958,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-en-rulebook",
+      "locator": "page 4, cell 4 (Navi) <-> pages 18–20, 29, 32–33, 36–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-en-rulebook",
       "locator": "page 4, cell 5 (Gaspar) <-> pages 29, 32–33, 37–38"
     },
     {
@@ -2187,6 +2198,12 @@
       "type": "cross-checks-with",
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 4 (Navi) <-> page 4, cell 4 (Navi)"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-action-cards",
       "locator": "page 4, cell 5 (Gaspar) <-> page 4, cell 5 (Gaspar)"
     },
     {
@@ -2326,6 +2343,12 @@
       "from": "source/sp-en-action-cards",
       "to": "source/sp-es-rulebook",
       "locator": "page 4, cell 3 (Durendin) <-> pages 29, 32–33, 37–38"
+    },
+    {
+      "type": "cross-checks-with",
+      "from": "source/sp-en-action-cards",
+      "to": "source/sp-es-rulebook",
+      "locator": "page 4, cell 4 (Navi) <-> pages 18–20, 29, 32–33, 36–38"
     },
     {
       "type": "cross-checks-with",
@@ -3355,6 +3378,11 @@
       "type": "depicted-by-asset",
       "from": "action-card/military-exo-skeleton",
       "to": "asset/sp-en-action-cards-p06-c01"
+    },
+    {
+      "type": "depicted-by-asset",
+      "from": "action-card/navi",
+      "to": "asset/sp-en-action-cards-p04-c04"
     },
     {
       "type": "depicted-by-asset",
@@ -6329,6 +6357,76 @@
     {
       "type": "documented-by",
       "from": "action-card/move-3",
+      "to": "doc/readme.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/block-editor-plan.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/domain-model.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/knowledge/catalog.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/knowledge/index.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/speedrunners.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/speedrunners/board-and-movement.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/speedrunners/pawns-abilities-and-cards.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/speedrunners/setup-and-victory.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/speedrunners/turns-and-actions.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/transcripts/speedrunners-components.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.en.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
+      "to": "doc/docs/rules/transcripts/speedrunners-rulebook.es.md"
+    },
+    {
+      "type": "documented-by",
+      "from": "action-card/navi",
       "to": "doc/readme.md"
     },
     {
@@ -14493,6 +14591,11 @@
     },
     {
       "type": "drafted-from-asset",
+      "from": "action-card/navi",
+      "to": "asset/sp-en-action-cards-p04-c04"
+    },
+    {
+      "type": "drafted-from-asset",
       "from": "action-card/octagon-dex",
       "to": "asset/sp-en-action-cards-p01-c01"
     },
@@ -15409,6 +15512,30 @@
       "type": "evidenced-by-source",
       "from": "action-card/move-3",
       "to": "source/sp-en-rulebook"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/navi",
+      "to": "source/sp-en-action-cards",
+      "locator": "page 4, cell 4 (Navi)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/navi",
+      "to": "source/sp-en-rulebook",
+      "locator": "pages 18–20, 29, 32–33, 36–38"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/navi",
+      "to": "source/sp-es-action-cards",
+      "locator": "page 4, cell 4 (Navi)"
+    },
+    {
+      "type": "evidenced-by-source",
+      "from": "action-card/navi",
+      "to": "source/sp-es-rulebook",
+      "locator": "pages 18–20, 29, 32–33, 36–38"
     },
     {
       "type": "evidenced-by-source",
@@ -18782,6 +18909,12 @@
     {
       "type": "verified-by-provenance",
       "from": "action-card/military-exo-skeleton",
+      "to": "workflow-step/provenance-review",
+      "note": "spec/provenance/speedrunners.json"
+    },
+    {
+      "type": "verified-by-provenance",
+      "from": "action-card/navi",
       "to": "workflow-step/provenance-review",
       "note": "spec/provenance/speedrunners.json"
     },

@@ -301,7 +301,7 @@ The typed `attach.icebreakerModifier` combines with the acting pawn's printed mo
 
 They use the typed `attach.icebreakerModifier` of SR-CARD-018 (`faces`, `rollDice`, `black`) and `attach.handModifier`; no new engine behaviour. A Black ICE modifier makes a failed attempt eliminate the acting pawn, as Black ICE does (p.28), unless something grants immunity. Discarding, takeover, elimination and cleanup remove the benefits, the hand penalty and return paid counters through the existing attachment path.
 
-Navi (page 4, cell 4) is not part of this rule: its printed permission to Icebreak adjacent blocks is a new targeting rule and stays an import task.
+Navi (page 4, cell 4) is not part of this rule: its printed permission to Icebreak adjacent blocks is a new targeting rule (SR-CARD-029).
 
 Tests in both mirrors check each printed record, the hand penalty while attached, and a seeded Icebreak per card: Bot faces succeed on their face, plus dice roll extra dice, and a failed black attempt eliminates the attacker.
 
@@ -413,6 +413,17 @@ The typed `attach.skipsBeginningPhase` makes the controller's beginning phase ad
 **Interpretation (T-RULES-065):** p.8 places start-of-turn marker removal inside the beginning phase, and the card skips the phase without exception. The engine therefore also keeps start-of-turn markers in place: once-per-turn abilities used on an earlier turn stay spent while the cube is controlled. The alternative reading, which skips only the phase's effects and still removes markers, has no printed support. The record stays provisional until a ruling confirms one of the two.
 
 Tests in both mirrors check the printed record, the skipped begin-turn effect, the kept markers, and the normal beginning once the cube is gone.
+
+## SR-CARD-029 — Navi Icebreaks adjacent blocks
+
+- **Source:** `sp-en-action-cards` — page 4, cell 4; cross-check `sp-es-action-cards`, page 4, cell 4. Both rulebooks pp.18–20 (Icebreaker and control), 29 (Icebreaker modifier symbols), 32–33 (attachment, Gadgets and cost) and 36–38 (hand size and symbols).
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
+- **Rule:** Navi is a one-copy Cyberdeck Gadget attached to a controlled pawn for two bonus counters. Its plus die adds one Icebreaker roll die and its hand icon lowers its controller's hand size by two. "This pawn may attempt to Icebreak adjacent blocks." Its action strip gives two movement steps or Icebreaker activation.
+
+The typed `attach.icebreakAdjacent` widens block targeting: the pawn may attempt Icebreaker, free or card-activated as its own activation allows, against its own block or any placed block sharing an edge with it. Pawn targets stay co-located. Direction arrows, walls and threats do not limit this reach, because the card names adjacency, not movement. Against an adjacent block the pawn stands on none of its spaces, so no space ICE modifier applies. The block's own and attached ICE, Black ICE and its under-control effect apply as usual, and a failed Black ICE attempt eliminates the attacker.
+
+Tests in both mirrors check the printed record, the adjacent option and its card play, a successful adjacent attempt, and the rejections for a pawn without Navi and for a block two steps away.
 
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 

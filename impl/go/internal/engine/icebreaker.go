@@ -252,8 +252,12 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 	if err != nil {
 		return res, err
 	}
+	spaceID := atkPob.SpaceID
 	if atkPob.Coord != coord {
-		return res, fmt.Errorf("attacker %q is not on the target block", attackerID)
+		if !IcebreaksAdjacent(gd, atkPob) || !adjacentCoord(atkPob.Coord, coord) {
+			return res, fmt.Errorf("attacker %q is not on the target block", attackerID)
+		}
+		spaceID = ""
 	}
 	pb := s.Cybernet.At(coord)
 	if pb == nil {
@@ -280,7 +284,7 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 			faces = append(faces, face)
 		}
 	}
-	faces = adjustIceFaces(faces, modifierDelta+spaceIceModifierAmount(gd, s, coord, atkPob.SpaceID))
+	faces = adjustIceFaces(faces, modifierDelta+spaceIceModifierAmount(gd, s, coord, spaceID))
 	if len(faces) == 0 {
 		return res, fmt.Errorf("block %q has no ICE value and cannot be controlled", pb.BlockID)
 	}
@@ -425,4 +429,25 @@ func icebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID
 		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
 	return res, nil
+}
+
+// IcebreaksAdjacent reports whether an attachment lets the pawn attempt Icebreaker against a placed block adjacent
+// to its own (Navi, SR-CARD-029). The attacker then stands on no space of the target block, so no space ICE
+// modifier applies.
+func IcebreaksAdjacent(gd *domain.GameData, pob *domain.PawnOnBoard) bool {
+	for _, card := range attachmentCards(gd, pob.Attachments) {
+		if card.Attach != nil && card.Attach.IcebreakAdjacent {
+			return true
+		}
+	}
+	return false
+}
+
+func adjacentCoord(a, b domain.Coord) bool {
+	for dir := 0; dir < 6; dir++ {
+		if a.Neighbor(dir) == b {
+			return true
+		}
+	}
+	return false
 }

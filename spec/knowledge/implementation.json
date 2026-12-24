@@ -6020,6 +6020,40 @@
       },
       "sandbox": "partial",
       "gaps": ["Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."]
+    },
+    {
+      "id": "rule/SR-CARD-029",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 4 (Navi)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 4 (Navi)"},
+        {"artifactId": "sp-en-rulebook", "locator": "pages 18–20, 29, 32–33, 36–38 (Icebreaker, modifier symbols, attachments, hand size)"},
+        {"artifactId": "sp-es-rulebook", "locator": "pages 18–20, 29, 32–33, 36–38 (Icebreaker, modifier symbols, attachments, hand size)"}
+      ],
+      "records": ["action-card/navi"],
+      "mechanics": ["adjacent-block-icebreaker", "icebreaker-roll-modifier", "hand-size-modifier", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/navi_test.go", "contains": "TestNaviIcebreakerReachesAnAdjacentBlock"}],
+        "ts": [{"path": "impl/ts/test/navi.test.ts", "contains": "Navi: Icebreaker reaches an adjacent block, and only with Navi"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-action-cards-p04-c04",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-action-cards", "locator": "page 4, cell 4 (Navi)"},
+        {"artifactId": "sp-es-action-cards", "locator": "page 4, cell 4 (Navi)"}
+      ],
+      "records": ["action-card/navi"],
+      "mechanics": ["adjacent-block-icebreaker", "icebreaker-roll-modifier", "hand-size-modifier", "attachment-cost"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/navi_test.go", "contains": "TestNaviIcebreakerReachesAnAdjacentBlock"}],
+        "ts": [{"path": "impl/ts/test/navi.test.ts", "contains": "Navi: Icebreaker reaches an adjacent block, and only with Navi"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
     }
   ]
 }

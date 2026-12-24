@@ -1256,3 +1256,7 @@ Both mirrors add `AttachedFreeIcebreaker` / `attachedFreeIcebreaker`. `checkIceb
 ## Black Cube skips the beginning phase (T-RULES-065)
 
 Both mirrors carry `Attach.SkipsBeginningPhase` / `attach.skipsBeginningPhase`. In `AdvancePhase` / `advancePhase`, the beginning branch checks `SkipsBeginningPhase` / `skipsBeginningPhase` (any attached card on a pawn the current player controls) and sets the action phase without calling `StartPhaseEffects` / `startPhaseEffects`. `black_cube_test.go` and `black-cube.test.ts` run the same two tests. The record is provisional pending the T-RULES-065 marker ruling.
+
+## Navi adjacent-block Icebreaker (T-RULES-066)
+
+Both mirrors carry `Attach.IcebreakAdjacent` / `attach.icebreakAdjacent`. `icebreakBlockWithPayment` / `icebreakBlock` accept a neighbouring target coordinate when `IcebreaksAdjacent` / `icebreaksAdjacent` holds, and then pass an empty space id to the space ICE modifier. Options list the pawn's own block, then the six neighbours in direction order. `navi_test.go` and `navi.test.ts` run the same two tests.

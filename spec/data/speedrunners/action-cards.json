@@ -1607,6 +1607,33 @@
       ],
       "provisional": true,
       "summary": "Add-on: while you control it, skip your beginning-of-turn phase. Provisional: skipping the whole phase also keeps start-of-turn markers in place (T-RULES-065)."
+    },
+    {
+      "id": "navi",
+      "name": "Navi",
+      "type": "gadget",
+      "class": [
+        "cyberdeck"
+      ],
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "gadget",
+        "cost": 2,
+        "handModifier": -2,
+        "icebreakerModifier": {
+          "rollDice": 1
+        },
+        "icebreakAdjacent": true
+      },
+      "assetRefs": [
+        "sp-en-action-cards-p04-c04"
+      ],
+      "summary": "Cyberdeck gadget: this pawn may attempt Icebreaker against adjacent blocks; one extra Icebreaker die; hand size two lower; costs two bonus counters."
     }
   ]
 }

@@ -3251,18 +3251,33 @@
       "kind": "action-card",
       "source": "sp-en-action-cards",
       "locator": "PDF page 4; asset sp-en-action-cards-p04-c04",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "adjacent-block-icebreaker",
+        "icebreaker-roll-modifier",
+        "hand-size-modifier",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/navi"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/navi_test.go",
+            "contains": "TestNaviIcebreakerReachesAnAdjacentBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/navi.test.ts",
+            "contains": "Navi: Icebreaker reaches an adjacent block, and only with Navi"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c05",
@@ -9151,6 +9166,41 @@
       "gaps": [
         "Keeping start-of-turn markers while the beginning phase is skipped is a provisional literal reading pending the T-RULES-065 ruling."
       ]
+    },
+    {
+      "id": "rule/SR-CARD-029",
+      "title": "Navi Icebreaks adjacent blocks",
+      "game": "speedrunners",
+      "kind": "rule",
+      "source": "sp-en-action-cards",
+      "locator": "page 4, cell 4; cross-check `sp-es-action-cards`, page 4, cell 4. Both rulebooks pp.18–20 (Icebreaker and control), 29 (Icebreaker modifier symbols), 32–33 (attachment, Gadgets and cost) and 36–38 (hand size and symbols).",
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "adjacent-block-icebreaker",
+        "icebreaker-roll-modifier",
+        "hand-size-modifier",
+        "attachment-cost"
+      ],
+      "records": [
+        "action-card/navi"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/navi_test.go",
+            "contains": "TestNaviIcebreakerReachesAnAdjacentBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/navi.test.ts",
+            "contains": "Navi: Icebreaker reaches an adjacent block, and only with Navi"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "rule/SR-PAWN-005",
