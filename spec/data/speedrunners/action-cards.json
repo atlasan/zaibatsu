@@ -146,7 +146,7 @@
       "id": "simstim-record",
       "name": "Simstim Record",
       "copies": 1,
-      "summary": "Attach to a pawn as an add-on; while you control this card, gain one bonus counter.",
+      "summary": "Attach to a pawn as an add-on; while you control this card, hold one bonus counter from the supply (ADR-0036).",
       "activates": [
         "icebreaker"
       ],
@@ -155,13 +155,13 @@
         "slot": "add-on",
         "removes": [
           "move"
-        ]
+        ],
+        "controlledBonus": 1
       },
       "assetRefs": [
         "sp-en-action-cards-p01-c02"
       ],
-      "movement": 1,
-      "provisional": true
+      "movement": 1
     },
     {
       "id": "dj",

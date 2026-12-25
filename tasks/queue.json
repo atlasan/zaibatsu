@@ -28,7 +28,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "f5c192c89aa1e65fb9cf1c142c2196e14acffae92600832e8af5bb9276106398"
+      "sha256": "db4a9546b0706484057e06ffa92e15cc01e87c4aca222d96a10d8205b9923703"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -72,7 +72,7 @@
     },
     {
       "path": "spec/data/speedrunners/action-cards.json",
-      "sha256": "a2e41ff99dc3932770eac4e52d6f4303616fa28c4419bfb801d1fcd94838979b"
+      "sha256": "4174b911de5add5372a6fb9c41cf0dab92268f9c983c25b2bdcef444c3d48c72"
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "8f6cb899b7abab046d580c5262bd014004ab6df6b7e5455e0719a1cdc04da828"
+      "sha256": "b500ae3a51affca276a31a874bc985bf1247330580e7d19ff26a8d402006c7cf"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "7fe4661aeefd4ea94fdb4580d1d654813b1953eb7a11940a9bfb69eee893fe4c"
+      "sha256": "ffd563ee5df598474a0b76749be06e20f84fafdbc6f5900fb4bd9332031d261c"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -129,68 +129,26 @@
   ],
   "counts": {
     "byType": {
-      "close-gap": 8,
+      "close-gap": 7,
       "implement-mode": 8,
-      "implement-rule": 42,
+      "implement-rule": 41,
       "import-record": 97,
-      "interpretation-gate": 4,
+      "interpretation-gate": 3,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 21
+      "verify-record": 20
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 78
+      "speedrunners": 74
     },
     "byStatus": {
-      "blocked": 111,
-      "open": 107
+      "blocked": 108,
+      "open": 106
     }
   },
   "items": [
-    {
-      "id": "gate:SIMSTIM-COUNTER-LIFETIME",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation SIMSTIM-COUNTER-LIFETIME (SR-CARD-006)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-card-006-simstim-movement-and-unresolved-bonus-lifetime",
-        "code": "SIMSTIM-COUNTER-LIFETIME",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-CARD-006"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 2"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 3. Counter costs:"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp.18, 35."
-        }
-      ],
-      "tasks": [
-        "T-RULES-004"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
     {
       "id": "gate:T-RULES-021",
       "type": "interpretation-gate",
@@ -855,71 +813,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-CARD-006",
-      "type": "implement-rule",
-      "title": "Implement SR-CARD-006: Simstim movement and unresolved bonus lifetime",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-card-006-simstim-movement-and-unresolved-bonus-lifetime",
-        "coverage": "rule/SR-CARD-006",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-CARD-006"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 2 (Simstim Record)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 3 (Simstim Record)"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "gate:SIMSTIM-COUNTER-LIFETIME"
-      ],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "implement-rule:SR-MOVE-005",
       "type": "implement-rule",
       "title": "Implement SR-MOVE-005: Physical ability-marker identity and unresolved discard lifetime",
@@ -1189,71 +1082,6 @@
         "bun tools/work-queue.ts --check"
       ],
       "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "close-gap:sp-en-action-cards-p01-c02",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Simstim Record (sp-en-action-cards-p01-c02)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-action-cards",
-        "asset": "sp-en-action-cards-p01-c02",
-        "coverage": "asset/sp-en-action-cards-p01-c02",
-        "record": "action-card/simstim-record"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 2 (Simstim Record)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 3 (Simstim Record)"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "gate:SIMSTIM-COUNTER-LIFETIME"
-      ],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
     },
     {
       "id": "close-gap:sp-en-blocks-a4-p01-c02",
@@ -8518,52 +8346,6 @@
       "sources": [],
       "tasks": [],
       "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/action-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:action-card/simstim-record",
-      "type": "verify-record",
-      "title": "Verify provisional action-card Simstim Record against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "asset": "sp-en-action-cards-p01-c02",
-        "coverage": "asset/sp-en-action-cards-p01-c02",
-        "record": "action-card/simstim-record"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-action-cards",
-          "locator": "page 1, card 2 (Simstim Record)"
-        },
-        {
-          "artifactId": "sp-es-action-cards",
-          "locator": "page 1, card 3 (Simstim Record)"
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [
-        "gate:SIMSTIM-COUNTER-LIFETIME"
-      ],
       "touches": [
         "spec/data/speedrunners/action-cards.json",
         "spec/provenance/speedrunners.json",

@@ -385,6 +385,7 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 		*s = *backup
 		return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: "validation-failed", PlayerID: playerID, Message: err.Error()}}}
 	}
+	ReconcileControlledBonus(s, gd, &effects)
 	events := []EngineEvent{{Type: EventChoiceResolved, PlayerID: playerID, CardID: choice.CardID, ElementID: choice.ID}}
 	events = append(events, effects...)
 	events = appendUnreportedDeltas(events, deltaEvents(s, before))

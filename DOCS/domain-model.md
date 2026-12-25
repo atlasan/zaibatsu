@@ -113,9 +113,10 @@ chooses exactly one use; the others are void.
   action, independent of the pawn's once-per-turn movement
 - `activates?: Ability[]` — abilities it can activate when played
 - `effects?: { kind: gain-control-card|gain-target-control|place-pawn|area-attack|all-players|modify-ice|draw-cards|gain-bonus|sacrifice-pawn|custom, amount?: int, target?: string, text?: string, trigger?: on-attach|on-play|begin-turn|end-turn|on-control|on-icebreak|continuous }[]` — which kinds execute, and how, is the card surface of the [effect-op catalog](../spec/engine/ops.json)
-- `attach?: { as: 'pawn'|'enemy'|'block', slot?: SlotType, class?: Class[] (accepted targets), forbiddenClasses?: Class[] (excluded targets), forbiddenDestinations?: central-core[], grants?: Ability|move[], removes?: Ability|move[], grantsSlot?: SlotType[], grantsMovement?: MovementGrant[], grantsStealth?: bool, abilityUses?: AbilityUse[], defenseOverride?: DefenseDie[], nullifiesIce?: bool, iceModifier?: { faces?: int[], deltaDice?: int, black?: bool }, drawModifier?: int, handModifier?: int, effectText?: string, effectTrigger?: ... , cost?: int }`
+- `attach?: { as: 'pawn'|'enemy'|'block', slot?: SlotType, class?: Class[] (accepted targets), forbiddenClasses?: Class[] (excluded targets), forbiddenDestinations?: central-core[], grants?: Ability|move[], removes?: Ability|move[], controlledBonus?: 1, grantsSlot?: SlotType[], grantsMovement?: MovementGrant[], grantsStealth?: bool, abilityUses?: AbilityUse[], defenseOverride?: DefenseDie[], nullifiesIce?: bool, iceModifier?: { faces?: int[], deltaDice?: int, black?: bool }, drawModifier?: int, handModifier?: int, effectText?: string, effectTrigger?: ... , cost?: int }`
 - Live resolution currently uses:
   - `grants` / `removes` for ability availability;
+  - `controlledBonus` for a bonus counter held while the card is controlled (Simstim, ADR-0036); `GameState.controlledBonusGrants` records each held counter by attachment instance;
   - `effects` for typed placement handlers in frozen/synthetic fixtures; the earlier printed Gentleman Loser Icebreaker trigger was revoked under SR-CARD-009;
   - `grantsSlot` when checking whether a follow-up attachment may be equipped;
   - `grantsMovement` + move-scoped `abilityUses` for explicit granted movement options and their card / once-per-turn / `perTurn` / `d6` budgets;

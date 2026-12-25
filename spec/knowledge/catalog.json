@@ -2291,16 +2291,16 @@
       "kind": "action-card",
       "localId": "simstim-record",
       "title": "Simstim Record",
-      "status": "provisional",
+      "status": "cataloged",
       "expansion": "speedrunners",
       "tags": [
         "game:speedrunners",
         "mechanic:icebreaker",
         "resource:action-card",
-        "status:provisional",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
-      "summary": "Attach to a pawn as an add-on; while you control this card, gain one bonus counter.",
+      "summary": "Attach to a pawn as an add-on; while you control this card, hold one bonus counter from the supply (ADR-0036).",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",

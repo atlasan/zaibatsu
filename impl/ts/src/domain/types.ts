@@ -292,6 +292,8 @@ export interface Attach {
   grants?: GrantedAbilityName[];
   /** Abilities this attachment strips from its target (the cross-marked badge). */
   removes?: GrantedAbilityName[];
+  /** Bonus counters the controller holds while controlling the attachment (ADR-0036). */
+  controlledBonus?: number;
   /** Movement options this attachment gives its target. */
   grantsMovement?: MovementGrant[];
   /** The attachment grants stealth-capable movement to its target. */
@@ -469,6 +471,8 @@ export interface GameState {
   outOfGame?: string[];
   /** The recorded starting-player roll when setup ran it (SR-SETUP-005, ADR-0033). */
   startingRoll?: StartingRoll;
+  /** Each controlledBonus counter currently held, by attachment instance (ADR-0036). */
+  controlledBonusGrants?: ControlledBonusGrant[];
   players: Player[];
   currentPlayer: number;
   turn: number;
@@ -591,3 +595,9 @@ export function playerById(s: GameState, id: string): Player | undefined {
  * won; it becomes the first player.
  */
 export interface StartingRoll {rounds:number[][];start:number;}
+
+/**
+ * One bonus counter a player holds because they control an attachment with controlledBonus (ADR-0036). instanceId
+ * names the physical attachment; the grant ends when that player stops controlling it.
+ */
+export interface ControlledBonusGrant {instanceId:string;cardId:string;playerId:string;}

@@ -179,6 +179,12 @@
           },
           "description": "Abilities this attachment STRIPS from its target (the cross-marked badge)."
         },
+        "controlledBonus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1,
+          "description": "Bonus counters the attachment's controller holds from the physical supply while controlling it (Simstim Record, ADR-0036). Granted when control starts and whenever the reserve allows; one free counter returns when control ends."
+        },
         "grantsMovement": {
           "type": "array",
           "items": {

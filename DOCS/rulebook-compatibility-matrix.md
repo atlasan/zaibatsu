@@ -100,7 +100,7 @@ accepted commands through the same reducer.
 
 ## Source-foundation acceptance
 
-Canonical Central Core and four starting Speedrunners now have bilingual component evidence and mirrored attribute/setup tests. Page-one Octagon, accelerator and E-Synapse corrections execute; the Simstim movement prohibition executes but its bonus lifetime remains provisional (SR-CARD-006 / T-RULES-004). Control-card ownership currently covers the verified starter slice. These additions do not close the broader partial topics or any expansion mode.
+Canonical Central Core and four starting Speedrunners now have bilingual component evidence and mirrored attribute/setup tests. Page-one Octagon, accelerator and E-Synapse corrections execute; the Simstim movement prohibition and its while-controlled bonus counter execute (SR-CARD-006, ADR-0036). Control-card ownership currently covers the verified starter slice. These additions do not close the broader partial topics or any expansion mode.
 
 The generated `spec/knowledge/coverage.json` checklist accounts separately for every reviewed asset, governed rule entry and registered mode. `spec/knowledge/implementation.json` supplies explicit tested claims. A source-linked observation alone does not claim an executable rule. Physical print-sheet entries are source-accounting records, not extra gameplay-entity counts.
 

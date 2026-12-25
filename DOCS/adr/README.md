@@ -69,3 +69,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0033](0033-starting-player-roll-ties.md) | accepted | Highest starting roll starts; only tied-high players reroll |
 | [0034](0034-elimination-prevention-readings.md) | accepted | A sacrifice is not prevented; one protected area-attack casualty decides |
 | [0035](0035-block-attachment-geometry.md) | accepted | A block card sits on a free side, covers that cell and adds one space |
+| [0036](0036-simstim-counter-lifetime.md) | accepted | Simstim holds one supply counter while controlled; a spent counter is not recovered |

@@ -2163,9 +2163,10 @@
       "source": "sp-en-action-cards",
       "locator": "PDF page 1; asset sp-en-action-cards-p01-c02",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
-        "remove-movement"
+        "remove-movement",
+        "controlled-bonus"
       ],
       "records": [
         "action-card/simstim-record"
@@ -2175,19 +2176,33 @@
           {
             "path": "impl/go/internal/engine/source_foundation_test.go",
             "contains": "TestSourceSimstimMovementProvisionalBonus"
+          },
+          {
+            "path": "impl/go/internal/engine/simstim_test.go",
+            "contains": "TestSimstimHoldsOneCounterWhileControlled"
+          },
+          {
+            "path": "impl/go/internal/engine/simstim_test.go",
+            "contains": "TestSimstimWaitsForAnEmptyReserve"
           }
         ],
         "ts": [
           {
             "path": "impl/ts/test/source-foundation.test.ts",
             "contains": "Simstim cancels card"
+          },
+          {
+            "path": "impl/ts/test/simstim.test.ts",
+            "contains": "Simstim: holds one counter while controlled"
+          },
+          {
+            "path": "impl/ts/test/simstim.test.ts",
+            "contains": "Simstim: waits for an empty reserve"
           }
         ]
       },
-      "sandbox": "partial",
-      "gaps": [
-        "SIMSTIM-COUNTER-LIFETIME: printed while-controlled gain does not specify withdrawal, spending across other attachments, or cleanup. Do not invent counter lifecycle; component remains provisional."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p01-c03",
@@ -8249,15 +8264,16 @@
     },
     {
       "id": "rule/SR-CARD-006",
-      "title": "Simstim movement and unresolved bonus lifetime",
+      "title": "Simstim movement and bonus lifetime",
       "game": "speedrunners",
       "kind": "rule",
       "source": "sp-en-action-cards",
       "locator": "page 1, card 2; cross-check `sp-es-action-cards`, page 1, card 3. Counter costs: `sp-en-rulebook`, pp.18, 35.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
-        "remove-movement"
+        "remove-movement",
+        "controlled-bonus"
       ],
       "records": [
         "action-card/simstim-record"
@@ -8267,19 +8283,33 @@
           {
             "path": "impl/go/internal/engine/source_foundation_test.go",
             "contains": "TestSourceSimstimMovementProvisionalBonus"
+          },
+          {
+            "path": "impl/go/internal/engine/simstim_test.go",
+            "contains": "TestSimstimHoldsOneCounterWhileControlled"
+          },
+          {
+            "path": "impl/go/internal/engine/simstim_test.go",
+            "contains": "TestSimstimWaitsForAnEmptyReserve"
           }
         ],
         "ts": [
           {
             "path": "impl/ts/test/source-foundation.test.ts",
             "contains": "Simstim cancels card"
+          },
+          {
+            "path": "impl/ts/test/simstim.test.ts",
+            "contains": "Simstim: holds one counter while controlled"
+          },
+          {
+            "path": "impl/ts/test/simstim.test.ts",
+            "contains": "Simstim: waits for an empty reserve"
           }
         ]
       },
-      "sandbox": "partial",
-      "gaps": [
-        "SIMSTIM-COUNTER-LIFETIME: printed while-controlled gain does not specify withdrawal, spending across other attachments, or cleanup. Do not invent counter lifecycle; component remains provisional."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-007",

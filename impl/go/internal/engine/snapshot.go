@@ -76,6 +76,7 @@ type snapshotDTO struct {
 	UnresolvedUseCards     *[]snapAtt                     `json:"unresolvedUseCards,omitempty"`
 	AttachmentSerial       int                            `json:"attachmentSerial,omitempty"`
 	BonusCounterSupply     *int                           `json:"bonusCounterSupply,omitempty"`
+	ControlledBonusGrants  []domain.ControlledBonusGrant  `json:"controlledBonusGrants,omitempty"`
 	ControlCardMarkers     []domain.ControlCardMarker     `json:"controlCardMarkers,omitempty"`
 	BonusIcons             []snapBonus                    `json:"bonusIcons"`
 	Blocks                 []snapBlock                    `json:"blocks"`
@@ -133,7 +134,7 @@ func sortedKeys(m map[string]bool) []string {
 func Snapshot(s *domain.GameState) string {
 	dto := snapshotDTO{
 		PendingEliminations: s.PendingEliminations, DecisionSerial: s.DecisionSerial,
-		RulesVersion: s.RulesVersion, BonusCounterSupply: s.BonusCounterSupply,
+		RulesVersion: s.RulesVersion, BonusCounterSupply: s.BonusCounterSupply, ControlledBonusGrants: s.ControlledBonusGrants,
 		PendingBlockSacrifices: s.PendingBlockSacrifices, PendingBlockDiscards: s.PendingBlockDiscards, PendingPhase: s.PendingPhase, PendingEffects: s.PendingEffects, PendingChoice: s.PendingChoice, EffectContinuations: s.EffectContinuations,
 		ControlCards: s.ControlCards, ControlCardMarkers: s.ControlCardMarkers,
 		Threats: s.Threats, ThreatPile: s.ThreatPile, ClearedEvents: s.ClearedEvents, PendingAttack: s.PendingAttack, PendingThreats: s.PendingThreats,

@@ -116,14 +116,16 @@ The Spanish sheet orders DJ, Octagon and Simstim differently from the English sh
 - **Maturity:** implemented.
 - **Rule:** Transgenic Therapy, Hyper and Accela each cost one bonus counter and add one movement step. Biochip costs one and grants a separate free three-step move once per turn; Neural Interface costs two and grants a separate free five-step move once per turn. Step modifiers do not increase hex movement. Paid counters return when the attachment is discarded.
 
-## SR-CARD-006 — Simstim movement and unresolved bonus lifetime
+## SR-CARD-006 — Simstim movement and bonus lifetime
 
 - **Source:** `sp-en-action-cards` — page 1, card 2; cross-check `sp-es-action-cards`, page 1, card 3. Counter costs: `sp-en-rulebook`, pp.18, 35.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
-- **Rule:** Attached Simstim Record cancels movement, including movement paid with an action card and movement granted by another attachment.
+- **Maturity:** implemented.
+- **Rule:** Attached Simstim Record cancels movement, including movement paid with an action card and movement granted by another attachment. As long as a player controls the card, they hold one bonus counter.
 
-**Unresolved interpretation — SIMSTIM-COUNTER-LIFETIME:** Both languages say the controller gains one bonus counter while controlling the card. They do not explicitly settle withdrawal on loss, handling a supplied counter committed to another card, or whether losing this card cascades discards through unpaid costs. The proposed reading is a counter available only while controlled, with cost cleanup when withdrawn; it is not accepted or executed. The component remains provisional, supplies no invented bonus behavior, and is partial in the coverage checklist. Continue independent cards under T-RULES-004.
+**Interpretation — SIMSTIM-COUNTER-LIFETIME ([ADR-0036](../../adr/0036-simstim-counter-lifetime.md)):** the card is controlled by its pawn's controller. While controlled, the controller holds one counter from the physical reserve, taken when control starts or, with an empty reserve, as soon as one returns. When control ends (discard, cleanup with the pawn, or a change of the pawn's controller) the former holder returns one free counter; if every counter is spent nothing is returned and no paid cost is undone.
+
+`attach.controlledBonus: 1` carries the effect. `ReconcileControlledBonus` / `reconcileControlledBonus` run after every accepted action, choice and phase, keep `controlledBonusGrants` in the snapshot and emit `bonus-awarded` / `bonus-withdrawn`. Mirrored Simstim tests cover the grant, control change, the spent counter and the empty reserve.
 
 
 ## SR-CARD-007 — Dummy elimination prevention

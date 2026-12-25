@@ -351,37 +351,39 @@ type DeleteAttribute struct {
 }
 
 type Attach struct {
-	IcebreakerModifier     *IcebreakerModifier    `json:"icebreakerModifier,omitempty"`
-	ControllerHand         string                 `json:"controllerHand,omitempty"`
-	Delete                 *DeleteAttribute       `json:"delete,omitempty"`
-	EliminationPrevention  *EliminationPrevention `json:"eliminationPrevention,omitempty"`
-	PhaseEffects           []PhaseEffect          `json:"phaseEffects,omitempty"`
-	As                     string                 `json:"as"`
-	Slot                   string                 `json:"slot,omitempty"`
-	Class                  []string               `json:"class,omitempty"`
-	ForbiddenDestinations  []string               `json:"forbiddenDestinations,omitempty"`
-	ForbiddenClasses       []string               `json:"forbiddenClasses,omitempty"`
-	Grants                 []string               `json:"grants,omitempty"`
-	Removes                []string               `json:"removes,omitempty"`
-	GrantsMovement         []MovementGrant        `json:"grantsMovement,omitempty"`
-	GrantsStealth          bool                   `json:"grantsStealth,omitempty"`
-	IgnoresDirectionArrows bool                   `json:"ignoresDirectionArrows,omitempty"`
-	DeleteImmune           bool                   `json:"deleteImmune,omitempty"`
-	SkipsBeginningPhase    bool                   `json:"skipsBeginningPhase,omitempty"`
-	IcebreakAdjacent       bool                   `json:"icebreakAdjacent,omitempty"`
-	SacrificeAttack        *SacrificeAttack       `json:"sacrificeAttack,omitempty"`
-	MovementModifier       int                    `json:"movementModifier,omitempty"`
-	GrantsSlot             []string               `json:"grantsSlot,omitempty"`
-	AbilityUses            []AbilityUse           `json:"abilityUses,omitempty"`
-	IceModifier            *IceModifier           `json:"iceModifier,omitempty"`
-	DefenseOverride        []DefenseDie           `json:"defenseOverride,omitempty"`
-	NullifiesIce           bool                   `json:"nullifiesIce,omitempty"`
-	DrawModifier           int                    `json:"drawModifier,omitempty"`
-	HandModifier           int                    `json:"handModifier,omitempty"`
-	EffectText             string                 `json:"effectText,omitempty"`
-	EffectTrigger          string                 `json:"effectTrigger,omitempty"`
-	Cost                   int                    `json:"cost,omitempty"`
-	AttackModifier         int                    `json:"attackModifier,omitempty"`
+	IcebreakerModifier    *IcebreakerModifier    `json:"icebreakerModifier,omitempty"`
+	ControllerHand        string                 `json:"controllerHand,omitempty"`
+	Delete                *DeleteAttribute       `json:"delete,omitempty"`
+	EliminationPrevention *EliminationPrevention `json:"eliminationPrevention,omitempty"`
+	PhaseEffects          []PhaseEffect          `json:"phaseEffects,omitempty"`
+	As                    string                 `json:"as"`
+	Slot                  string                 `json:"slot,omitempty"`
+	Class                 []string               `json:"class,omitempty"`
+	ForbiddenDestinations []string               `json:"forbiddenDestinations,omitempty"`
+	ForbiddenClasses      []string               `json:"forbiddenClasses,omitempty"`
+	Grants                []string               `json:"grants,omitempty"`
+	Removes               []string               `json:"removes,omitempty"`
+	// ControlledBonus is the bonus counters the controller holds while controlling the attachment (ADR-0036).
+	ControlledBonus        int              `json:"controlledBonus,omitempty"`
+	GrantsMovement         []MovementGrant  `json:"grantsMovement,omitempty"`
+	GrantsStealth          bool             `json:"grantsStealth,omitempty"`
+	IgnoresDirectionArrows bool             `json:"ignoresDirectionArrows,omitempty"`
+	DeleteImmune           bool             `json:"deleteImmune,omitempty"`
+	SkipsBeginningPhase    bool             `json:"skipsBeginningPhase,omitempty"`
+	IcebreakAdjacent       bool             `json:"icebreakAdjacent,omitempty"`
+	SacrificeAttack        *SacrificeAttack `json:"sacrificeAttack,omitempty"`
+	MovementModifier       int              `json:"movementModifier,omitempty"`
+	GrantsSlot             []string         `json:"grantsSlot,omitempty"`
+	AbilityUses            []AbilityUse     `json:"abilityUses,omitempty"`
+	IceModifier            *IceModifier     `json:"iceModifier,omitempty"`
+	DefenseOverride        []DefenseDie     `json:"defenseOverride,omitempty"`
+	NullifiesIce           bool             `json:"nullifiesIce,omitempty"`
+	DrawModifier           int              `json:"drawModifier,omitempty"`
+	HandModifier           int              `json:"handModifier,omitempty"`
+	EffectText             string           `json:"effectText,omitempty"`
+	EffectTrigger          string           `json:"effectTrigger,omitempty"`
+	Cost                   int              `json:"cost,omitempty"`
+	AttackModifier         int              `json:"attackModifier,omitempty"`
 }
 
 // ActionCard is a multi-use card from the shared action deck.
@@ -580,14 +582,16 @@ type GameState struct {
 	AttachmentSerial       int                     `json:"attachmentSerial,omitempty"`
 	OutOfGame              []string                `json:"outOfGame,omitempty"`
 	// StartingRoll is the recorded starting-player roll when setup ran it (SR-SETUP-005, ADR-0033).
-	StartingRoll        *StartingRoll        `json:"startingRoll,omitempty"`
-	PendingEliminations []PendingElimination `json:"pendingEliminations,omitempty"`
-	DecisionSerial      int                  `json:"decisionSerial,omitempty"`
-	RulesVersion        string               `json:"rulesVersion,omitempty"`
-	Reserve             []string             `json:"reserve,omitempty"`
-	PendingPhase        string               `json:"pendingPhase,omitempty"`
-	PendingEffects      []PendingEffect      `json:"pendingEffects,omitempty"`
-	PendingChoice       *PendingChoice       `json:"pendingChoice,omitempty"`
+	StartingRoll *StartingRoll `json:"startingRoll,omitempty"`
+	// ControlledBonusGrants records each controlledBonus counter currently held, by attachment instance (ADR-0036).
+	ControlledBonusGrants []ControlledBonusGrant `json:"controlledBonusGrants,omitempty"`
+	PendingEliminations   []PendingElimination   `json:"pendingEliminations,omitempty"`
+	DecisionSerial        int                    `json:"decisionSerial,omitempty"`
+	RulesVersion          string                 `json:"rulesVersion,omitempty"`
+	Reserve               []string               `json:"reserve,omitempty"`
+	PendingPhase          string                 `json:"pendingPhase,omitempty"`
+	PendingEffects        []PendingEffect        `json:"pendingEffects,omitempty"`
+	PendingChoice         *PendingChoice         `json:"pendingChoice,omitempty"`
 	// EffectContinuations is the effect continuation stack (T-DATA-024), innermost frame last: the
 	// remainder of the effect resolutions an open effect choice suspended. Empty unless an effect choice
 	// opened inside a composer, a card trigger's effect list or a successful Icebreak.
@@ -749,4 +753,12 @@ type SacrificeAttack struct {
 type StartingRoll struct {
 	Rounds [][]int `json:"rounds"`
 	Start  int     `json:"start"`
+}
+
+// ControlledBonusGrant is one bonus counter a player holds because they control an attachment with controlledBonus
+// (ADR-0036). InstanceID names the physical attachment; the grant ends when that player stops controlling it.
+type ControlledBonusGrant struct {
+	InstanceID string `json:"instanceId"`
+	CardID     string `json:"cardId"`
+	PlayerID   string `json:"playerId"`
 }

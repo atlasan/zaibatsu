@@ -158,9 +158,6 @@ func TestSourceSimstimMovementProvisionalBonus(t *testing.T) {
 	if ApplyWithEvents(s, gd, Action{Type: ActPlayMove, CardID: "dj", PawnID: "speedrunner-blue", Path: []SpaceRef{{Coord: domain.Coord{}, SpaceID: "b"}}}).Accepted || Snapshot(s) != before {
 		t.Fatal("card bypassed cancellation")
 	}
-	if !cardByID(gd, "simstim-record").Provisional {
-		t.Fatal("unresolved bonus promoted")
-	}
 }
 
 func TestSourceAcceleratorStepAndCost(t *testing.T) {

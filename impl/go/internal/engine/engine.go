@@ -95,6 +95,7 @@ type EventType string
 
 const (
 	EventBonusAwarded          EventType = "bonus-awarded"
+	EventBonusWithdrawn        EventType = "bonus-withdrawn"
 	EventBonusCounterPlaced    EventType = "bonus-counter-placed"
 	EventPawnSacrificeSelected EventType = "pawn-sacrifice-selected"
 	EventBlockDrawn            EventType = "block-drawn"
@@ -1088,6 +1089,7 @@ func ApplyWithEvents(s *domain.GameState, gd *domain.GameData, a Action) Transit
 		*s = *backup
 		return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: EventValidationFail, PlayerID: playerID, ActionType: a.Type, Message: err.Error()}}}
 	}
+	ReconcileControlledBonus(s, gd, &effects)
 	events := []EngineEvent{{Type: EventActionAccepted, PlayerID: playerID, ActionType: a.Type}}
 	for _, event := range UseMarkerEvents(s, before.useMarkers) {
 		if event.Type == "ability-use-marked" {
@@ -1150,6 +1152,7 @@ func AdvancePhase(s *domain.GameState, gd *domain.GameData) TransitionResult {
 		*s = *backup
 		return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: "validation-failed", Message: err.Error()}}}
 	}
+	ReconcileControlledBonus(s, gd, &effects)
 	events := append([]EngineEvent{}, effects...)
 	if s.RulesVersion != "" {
 		events = appendUnreportedDeltas(events, deltaEvents(s, before))

@@ -71,7 +71,6 @@ test("source foundation: Simstim cancels card and granted movement; unresolved b
   const before=snapshot(s);
   expect(applyActionWithEvents(s,gd,{type:"play-move",cardId:"dj",pawnId:"speedrunner-blue",path:[{coord:{q:0,r:0},spaceId:"b"}]}).accepted).toBe(false);
   expect(snapshot(s)).toBe(before);
-  expect(gd.cards.find(c=>c.id==="simstim-record")!.provisional).toBe(true);
 });
 
 test("source foundation: printed accelerators pay costs and add exactly one step", () => {

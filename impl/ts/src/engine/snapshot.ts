@@ -42,6 +42,7 @@ export function snapshot(s: GameState): string {
     ...(s.startingRoll?{startingRoll:{rounds:s.startingRoll.rounds.map(r=>[...r]),start:s.startingRoll.start}}:{}),
     ...(s.rulesVersion ? {rulesVersion:s.rulesVersion,reserve:s.reserve??[],outOfGame:s.outOfGame??[],nativeUseMarkers:s.nativeUseMarkers??[],unresolvedUseCards:snapAtts(s.unresolvedUseCards),...(s.attachmentSerial?{attachmentSerial:s.attachmentSerial}:{})} : {}),
     ...(s.bonusCounterSupply!==undefined?{bonusCounterSupply:s.bonusCounterSupply}:{}),
+    ...(s.controlledBonusGrants?.length?{controlledBonusGrants:s.controlledBonusGrants.map(g=>({instanceId:g.instanceId,cardId:g.cardId,playerId:g.playerId}))}:{}),
     ...(s.controlCardMarkers?.length?{controlCardMarkers:s.controlCardMarkers.map(m=>({...m}))}:{}),
     bonusIcons: (s.cybernet.bonusIcons ?? []).map((icon) => ({
       key: icon.key,

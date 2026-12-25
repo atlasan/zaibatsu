@@ -4,6 +4,7 @@ import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {rollStartingPlayer,startingSeatOrder,type StartingRoll} from "./starting-player.ts";
 import {rollStartingPlayer,startingSeatOrder} from "./starting-player.ts";
+import {reconcileControlledBonus} from "./controlled-bonus.ts";
 export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
 export {cybernetControlMarkerCount} from "./block-hand-discards.ts";
@@ -174,6 +175,7 @@ export type EngineEventType =
   | "card-stolen"
   | "deck-searched"
   | "bonus-awarded"
+  | "bonus-withdrawn"
   | "bonus-counter-placed"
   | "pawn-sacrifice-selected"
   | "control-marker-placed"
@@ -640,7 +642,7 @@ export function cloneGameState(s: GameState): GameState {
   cybernet.blocks = structuredClone(s.cybernet.blocks);
   cybernet.pawns = structuredClone(s.cybernet.pawns);
   cybernet.bonusIcons = structuredClone(s.cybernet.bonusIcons);
-  return { ...s, pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices),pendingBlockDiscards:structuredClone(s.pendingBlockDiscards),controlCardMarkers:structuredClone(s.controlCardMarkers),nativeUseMarkers:structuredClone(s.nativeUseMarkers),unresolvedUseCards:structuredClone(s.unresolvedUseCards),attachmentSerial:s.attachmentSerial,outOfGame:s.outOfGame?[...s.outOfGame]:undefined, decisionSerial:s.decisionSerial, pendingEliminations:structuredClone(s.pendingEliminations), reserve: s.reserve ? [...s.reserve] : undefined, pendingEffects: structuredClone(s.pendingEffects), pendingChoice: structuredClone(s.pendingChoice), effectContinuations: structuredClone(s.effectContinuations), controlCards: structuredClone(s.controlCards), players: structuredClone(s.players), deck: [...s.deck], discard: [...s.discard], playedCardOwners:s.playedCardOwners?[...s.playedCardOwners]:undefined,playedCards: [...s.playedCards ?? []], blockPile: [...s.blockPile], eliminated: [...s.eliminated], threats: structuredClone(s.threats), threatPile: s.threatPile ? [...s.threatPile] : undefined, clearedEvents: s.clearedEvents ? [...s.clearedEvents] : undefined, pendingAttack: structuredClone(s.pendingAttack), pendingThreats: structuredClone(s.pendingThreats), cybernet, rng: s.rng.clone() };
+  return { ...s, pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices),pendingBlockDiscards:structuredClone(s.pendingBlockDiscards),controlCardMarkers:structuredClone(s.controlCardMarkers),nativeUseMarkers:structuredClone(s.nativeUseMarkers),controlledBonusGrants:structuredClone(s.controlledBonusGrants),unresolvedUseCards:structuredClone(s.unresolvedUseCards),attachmentSerial:s.attachmentSerial,outOfGame:s.outOfGame?[...s.outOfGame]:undefined, decisionSerial:s.decisionSerial, pendingEliminations:structuredClone(s.pendingEliminations), reserve: s.reserve ? [...s.reserve] : undefined, pendingEffects: structuredClone(s.pendingEffects), pendingChoice: structuredClone(s.pendingChoice), effectContinuations: structuredClone(s.effectContinuations), controlCards: structuredClone(s.controlCards), players: structuredClone(s.players), deck: [...s.deck], discard: [...s.discard], playedCardOwners:s.playedCardOwners?[...s.playedCardOwners]:undefined,playedCards: [...s.playedCards ?? []], blockPile: [...s.blockPile], eliminated: [...s.eliminated], threats: structuredClone(s.threats), threatPile: s.threatPile ? [...s.threatPile] : undefined, clearedEvents: s.clearedEvents ? [...s.clearedEvents] : undefined, pendingAttack: structuredClone(s.pendingAttack), pendingThreats: structuredClone(s.pendingThreats), cybernet, rng: s.rng.clone() };
 }
 
 /** Remove fields created by a rejected resolution as well as restoring existing ones. */
@@ -715,6 +717,7 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       else if (choice.kind==="move-path") resolveMovementChoice(s,gd,a,effects);
       else if (choice.kind==="place-block") resolveSearchPlacement(s,gd,a,effects);
       else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,effects);
+      reconcileControlledBonus(s,gd,effects);
       const events: EngineEvent[]=[{type:"choice-resolved",playerId,...(choice.cardId?{cardId:choice.cardId}:{}),elementId:choice.id},...effects];
       appendUnreportedDeltas(events,deltaEvents(s,before));
       if(s.phase!==fromPhase) events.push({type:"phase-advanced",playerId:currentPlayer(s).id,fromPhase,toPhase:s.phase});
@@ -749,6 +752,7 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
     }
     if (gd.regressionFixture==="provisional-v1" && ["search", "play-search"].includes(a.type)) for (const b of s.cybernet.blocks) deployThreats(s, gd, b.coord);
     resumePhaseEffects(s, gd, effects);
+    reconcileControlledBonus(s,gd,effects);
     const events: EngineEvent[] = [{ type: "action-accepted", playerId, actionType: a.type },...useMarkerEvents(s,before.useMarkers).filter(event=>event.type==="ability-use-marked")];
     const roll = rollFrom(result);
     if (roll) events.push({ type: "roll", playerId, actionType: a.type, roll });
@@ -797,6 +801,7 @@ export function advancePhase(s: GameState, gd: GameData): TransitionResult {
       }
       break;
   }
+  reconcileControlledBonus(s,gd,effects);
   const events: EngineEvent[]=[...effects];
   if(s.rulesVersion) appendUnreportedDeltas(events,deltaEvents(s,before));
   if(s.phase!==fromPhase) events.push({type:"phase-advanced",playerId:currentPlayer(s).id,fromPhase,toPhase:s.phase});

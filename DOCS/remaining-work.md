@@ -63,7 +63,6 @@ The main unresolved rule gates are:
 
 | Gap | Required resolution / implementation |
 |---|---|
-| T-RULES-004 | Simstim Record's temporary Bonus lifetime, withdrawal, invested counters and cleanup cascades. Movement cancellation alone is implemented. |
 | T-RULES-005 /003 /035 | Source-backed simultaneous phase-effect ordering and composition, including Gynoid plus attachment effects. Single-effect execution does not settle ordering. |
 | T-RULES-007 /026 | Underfilled mandatory discard and accepted all-player Sprawl commitment/timing policy. Sufficient-hand examples already run. |
 | T-RULES-008 | Jetpack move-versus-placement reading against threats and the resulting combat timing. |
@@ -148,4 +147,3 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-026: Sprawl all-player discard acceptance.
 - T-RULES-006: replace revoked page-one block interpretations.
 - T-RULES-005: resolve simultaneous phase-effect ordering.
-- T-RULES-004: resolve Simstim counter lifetime.
