@@ -6,7 +6,7 @@ Updated 2026-12-25 after the official Speedrunners mode (ADR-0044). This is a co
 
 **Speedrunners is the first accepted official mode** ([ADR-0044](adr/0044-official-speedrunners-mode.md)). It plays the printed inventory with the printed setup and runs seeded random-legal matches to a winner, with identical Go and TS streams, in the verify recipe. The other seven official modes are not accepted yet. Keep the original target: Speedrunners → Shadowraiders → Total War → Strategic Alliance → Cyber-Revolution → Chaos → Outbreak → Total War–Chaos.
 
-The current checks pass: 683 Bun engine tests, 328 tool tests, all Go packages, TypeScript checking and the documentation/spec/artifact checks over 55 local source originals and 22 unchanged frozen regression files. The coverage checklist has 354 rows, of which 183 are both source-verified and implemented; rows include components and rules, so this is not a count of complete components. Every printed component is implemented.
+The current checks pass: 687 Bun engine tests, 332 tool tests, the 78-test browser suite, all Go packages, TypeScript checking, the documentation/spec/artifact checks over 55 local source originals and 22 unchanged frozen regression files, and official matches to victory in both mirrors. The coverage checklist has 354 rows: 208 are source-verified and implemented and 14 are informational print material. Every Speedrunners row is one or the other.
 
 The local verification recipe in `.github/localonly_workflows/verify.yml` runs without ignored primary PDFs, generated page renders or local OCR caches. GitHub Actions does not run it. Exact transcript page-render links are optional local evidence; ordinary missing documents and anchors still fail. A local source audit can require originals with `bun tools/verify-artifacts.ts --require-originals`. Frozen regression JSON is explicitly tracked and its original bytes remain protected.
 
@@ -42,12 +42,7 @@ Every printed pawn and control card is implemented: the four starters, the drone
 
 Finish the remaining printed cells in sheet order within their mechanic families. Each needs printed movement/ability strips, slots, class eligibility, costs, restrictions, timing, copies and complete typed effects; no executable prose parsing. Keep [frozen provisional data](../spec/fixtures/provisional-v1/) separate from replacement source data.
 
-The main unresolved rule gates are:
-
-| Gap | Required resolution / implementation |
-|---|---|
-| T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
-| T-RULES-012 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser and ChatsuBo execute under ADR-0035. |
+No Speedrunners rule gate remains open: T-RULES-009 and T-RULES-012 closed under [ADR-0046](adr/0046-speedrunners-lifecycle-and-attachment-closure.md). Every Speedrunners rule, component and mode row in the coverage checklist is implemented or informational (print material such as backs and bases).
 
 An ambiguous interpretation needs its evidence, proposed reading, rationale, affected behavior and dependency recorded in the owning rule module. Do not silently implement a convenient ruling or clear provisional flags to bypass a strict gate. Continue independent components while a ruling is open.
 
@@ -71,7 +66,7 @@ See the [Shadowraiders rule modules](rules/shadowraiders.md) and [source invento
 
 | Mode, in delivery order | Remaining completion gate |
 |---|---|
-| Speedrunners | Accepted (ADR-0044): printed inventory, official setup, and official matches to victory in both mirrors. Open lifecycle and attachment readings T-RULES-009 and T-RULES-012 stay fail-closed. |
+| Speedrunners | Accepted (ADR-0044): printed inventory, official setup, and official matches to victory in both mirrors. Lifecycle and attachment gates closed by ADR-0046. |
 | Shadowraiders | Complete expansion components, Core02/threat/mission/medal systems, standard setup and victory. |
 | Total War | Validated combined component recipe, prescribed Core composition, player/setup diagrams and all sourced end conditions. |
 | Strategic Alliance | Team membership, shared team resources/ownership rules, setup composition and team victory/loss behavior. |
@@ -104,5 +99,4 @@ The goal can be called complete only when every official record/rule has verifie
 
 The exact live descriptions and current status remain in [BACKLOG](../tasks/BACKLOG.md):
 
-- T-RULES-009: source lifecycle and elimination prevention.
-- T-RULES-012: attachment class/slot lifecycle.
+- None for Speedrunners. Shadowraiders rule work is listed in the backlog.

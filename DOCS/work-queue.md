@@ -247,7 +247,11 @@ implementation claim and run `bun tools/rules-coverage.ts`.
 A record in a file that a pack declares (blocks, pawns, cards, mode,
 controlCards, threats, missions, modes) still marked `"provisional": true`.
 Homebrew packs are provisional by design and get no verify items; library packs
-hold behaviours, not records (T-DATA-037).
+hold behaviours, not records (T-DATA-037). Once a pack's single mode file is
+accepted (not provisional), its provisional records that cite no printed asset
+are pilots the official bundle leaves out (ADR-0044), and its provisional
+selectable modes are experimental profiles (ADR-0005); neither has a source to
+verify against, so neither gets an item (ADR-0046).
 The id is `verify-record:<kind>/<id>`, and the lane is the data file. Coverage
 entries that list the record supply `refs.coverage`, `tasks` and the gate
 blockers. `sources` come from the record's provenance, else from those coverage
@@ -259,7 +263,8 @@ run `bun tools/build-knowledge.ts`, since the catalog status changes with it.
 
 A planned pawn, marker, token or supporting sheet, or a mode-reference asset
 (priority 90). Its lane is its own id. Decide whether the asset maps to data,
-behaviour or reference only, and record that claim in
+behaviour or reference only (print material with no rule may be claimed
+`runtime: "informational"`, ADR-0046), and record that claim in
 `spec/knowledge/implementation.json`. Open a backlog item if it needs new
 records. Its lane is `spec/knowledge/implementation.json`, so reviews run one
 at a time.

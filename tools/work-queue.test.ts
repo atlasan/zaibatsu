@@ -121,6 +121,14 @@ describe("content packs (T-DATA-037)", () => {
     expect(all.get("verify-record:mode/speedrunners")).toMatchObject({ lane: "spec/data/speedrunners/mode.json", refs: { record: "mode/speedrunners" } });
   });
 
+  test("verify-record skips pilots and experimental profiles once the pack's official mode is accepted (ADR-0044)", () => {
+    editPack(SP_PACK, (pack) => { pack.files.mode = { path: "mode.json", schema: "spec/schema/mode.schema.json" }; });
+    write(root, "spec/data/speedrunners/mode.json", { id: "speedrunners", name: "Speedrunners" });
+    const ids = [...items().keys()].filter((id) => id.startsWith("verify-record:"));
+    // Alpha cites a printed asset and still needs verification; gamma is an unsourced pilot.
+    expect(ids).toEqual(["verify-record:block/alpha"]);
+  });
+
   test("record touches use the pack's declared file: a mode in the mode file resolves there", () => {
     expect(items().get("implement-mode:speedrunners")!.touches[0]).toBe("spec/data/speedrunners/modes.json");
     editPack(SP_PACK, (pack) => { pack.files.mode = { path: "mode.json", schema: "spec/schema/mode.schema.json" }; pack.files.blocks.path = "hexes.json"; });

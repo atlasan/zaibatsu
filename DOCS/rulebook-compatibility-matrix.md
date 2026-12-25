@@ -386,3 +386,5 @@ Delivery note (T-RULES-071): SR-CARD-032 (ChatsuBo) and SR-PAWN-014 (Automata) a
 Delivery note: SR-PAWN-015 corrects and promotes the Cracker pawn and adds its control card.
 
 Delivery note (ADR-0044, ADR-0045, T-MODE-001): the official Speedrunners mode is accepted. It plays the printed inventory through `OfficialBundle` / `officialBundle`, and the recipe plays official matches to a winner in both mirrors. Deja Vu on an Arms Industry tile whose counter was already placed adds nothing (SR-CARD-031, SR-BOARD-021).
+
+Delivery note (ADR-0046): T-RULES-009 and T-RULES-012 are closed. The eleven overview rules are implemented through their specific rules, and every Speedrunners coverage row is implemented or informational print material.

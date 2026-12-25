@@ -75,7 +75,7 @@ test("verified source scenario exposes canonical attachments and searchable evid
 async function standardSession(page: import("@playwright/test").Page) {
   await page.goto("/play/");
   await page.getByLabel("Player names (2–4, comma-separated)").fill("Ada, Bea");
-  await page.getByLabel("Explicit seed").fill("5");
+  await page.getByLabel("Explicit seed").fill("6358");
   await page.getByTestId("create-standard-session").click();
   await expect(page.getByLabel("Action")).toBeVisible();
 }
@@ -224,6 +224,8 @@ test("reboot can spend four physical copies including duplicate card ids", async
 test("a normal quick match finishes through the last paid Icebreaker and stays won", async ({ page }) => {
   const trace = JSON.parse(readFileSync(new URL("../../../golden/quick-match.trace.json", import.meta.url), "utf8"));
   const last = trace.commands.pop().action;
+  // The engine golden trace predates the starting-player roll; its setup says so.
+  trace.setup.startingRoll = false;
   await standardSession(page);
   await page.locator('input[type="file"]').setInputFiles({ name: "match.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(trace)) });
   await page.getByRole("button", { name: "I'm ready" }).click();
@@ -483,7 +485,7 @@ test("Toyeku places Idoru without control and the flat white die updates current
  await page.route("**/api/artifact/sp-en-blocks-a4-p01-c01",route=>route.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="740"><path fill="#116466" d="M320 0 640 185 640 555 320 740 0 555 0 185Z"/><circle cx="320" cy="370" r="120" fill="#68ccc3"/></svg>'}));
  const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("/play/");await page.getByText("Test Lab and content coverage",{exact:true}).click();await page.getByTestId("scenario-toyeku-neutral").click();
  await page.getByLabel("Action",{exact:true}).selectOption({label:"Play DJ: Search"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByRole("heading",{name:"Search: place the revealed block",exact:true})).toBeVisible();await page.getByLabel("Revealed block placement").selectOption("0");await page.getByRole("button",{name:"Place revealed block",exact:true}).click();
- await expect(page.getByText("✓ Place Toyeku with Idoru free of player control.",{exact:true})).toBeVisible();await page.getByRole("button",{name:"Pawn Idoru",exact:true}).click();await expect(page.locator(".inspector dd").filter({hasText:/^Uncontrolled$/})).toBeVisible();await expect(page.locator(".inspector dd").filter({hasText:"Provisional · full rules pending"})).toBeVisible();
+ await expect(page.getByText("✓ Place Toyeku with Idoru free of player control.",{exact:true})).toBeVisible();await page.getByRole("button",{name:"Pawn Idoru",exact:true}).click();await expect(page.locator(".inspector dd").filter({hasText:/^Uncontrolled$/})).toBeVisible();await expect(page.locator(".inspector dd").filter({hasText:"Provisional · full rules pending"})).toHaveCount(0);
  await page.getByRole("button",{name:"Pawn Speedrunner (Blue)",exact:true}).click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Dummy: Move 2"});
  for(const spaceId of ["idoru","defense"]) {await page.getByLabel("Next adjacent space",{exact:true}).selectOption(JSON.stringify({coord:{q:1,r:0},spaceId}));await page.getByRole("button",{name:"Add step",exact:true}).click();}await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByText("✓ Inspect vulnerable defense1 while block ICE stays 3,4,6.",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Pawn Speedrunner (Blue)",exact:true}).click();await expect(page.locator(".inspector dd").filter({hasText:/^1 vulnerable, 2 shielded/})).toBeVisible();

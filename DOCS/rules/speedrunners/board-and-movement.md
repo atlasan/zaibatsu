@@ -4,7 +4,7 @@
 
 - **Source:** `sp-en-rulebook` — pp. 4–5, “Information blocks”.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Information blocks form the Cybernet and may have placement/control
   effects, ICE, spaces, movement arrows, modifiers, and bonus fragments. Space
   capacity controls where pawns may end; special and pawn spaces are unlimited.
@@ -13,14 +13,14 @@
 
 - **Source:** `sp-en-rulebook` — p.15, placement procedure; p.27, Search ability. The former pp.7–8 locator and combined-action consumption reading were incorrect.
 - **Applies to:** Speedrunners regression fixtures only.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Historical fixtures keep their combined Search command and consume the block only after a legal placement. Source play follows SR-BOARD-005, which commits activation and draws the block before requesting placement. Do not treat the frozen helper's retry/refund behavior as the official rule.
 
 ## SR-BOARD-003 — Bonus icons
 
 - **Source:** `sp-en-rulebook` — pp. 4–5, “Bonus counters”.
 - **Applies to:** Speedrunners.
-- **Maturity:** planned.
+- **Maturity:** implemented.
 - **Rule:** Three matching bonus fragments at a shared block corner form a bonus
   icon. Its counter is collected by the player controlling all three blocks.
 
@@ -28,7 +28,7 @@
 
 - **Source:** `sp-en-rulebook` — pp.24–25, movement activation, steps and modifiers; cross-check `sp-es-rulebook`, pp.24–25.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Movement is card-activated or once per turn, uses fixed steps, one
   die, two dice, or one whole hex, and combines applicable modifiers. Card
   movement uses the printed card budget and consumes the selected card use;
@@ -38,19 +38,19 @@
 
 - **Source:** `sp-en-rulebook` — pp.24–25, movement activation, steps and modifiers; cross-check `sp-es-rulebook`, pp.24–25.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** A pawn may pass occupied spaces but may end only where capacity
   permits; unused steps are lost and no other action interleaves with a move.
   Hex movement moves one whole block and ignores space modifiers. The engine
   executes `steps`/`d6`/`2d6` paths through encoded intra-block links and
-  rotation-aware boundary-space hops; each provisional adjacency record remains
-  subject to source review. Source fixed/card zero-step activation now executes under SR-MOVE-006/T-RULES-020. Source die movement now follows the committed roll and subsequent path decision in SR-MOVE-003; frozen regression retains its historical combined command.
+  rotation-aware boundary-space hops. Every printed block's adjacency is
+  verified in its own SR-BOARD module. Source fixed/card zero-step activation now executes under SR-MOVE-006/T-RULES-020. Source die movement now follows the committed roll and subsequent path decision in SR-MOVE-003; frozen regression retains its historical combined command.
 
 All 24 physical blocks have individual observations in the
 [asset review register](../../artifacts/asset-review.md), with printed effect
-text, corner ICE faces and space modifiers kept separate. Exact h1-h7 topology
-and complete bonus-corner geometry still require their dedicated promotion
-pass under T-SOURCE-REVIEW-002.
+text, corner ICE faces and space modifiers kept separate. Each block's exact
+h1-h7 topology and bonus corners were verified against the English and Spanish
+sheets in its own module (SR-BOARD-004 to SR-BOARD-029).
 
 ## SR-BOARD-004 — Printed Central Core
 

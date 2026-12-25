@@ -26,7 +26,8 @@ import { coverageSurface } from "./coverage.ts";
 import { sha256 } from "./model.ts";
 
 export type PlayCommand = { kind: "phase" } | { kind: "action"; action: Action };
-export interface PlaySetup { playerNames: string[]; seed: number; modeId?: string; }
+/** startingRoll false marks a match trace recorded without the starting-player roll (engine golden traces, pre-roll sandbox exports). */
+export interface PlaySetup { playerNames: string[]; seed: number; modeId?: string; startingRoll?: false; }
 export interface StandardPlayTrace { format: "zaibatsu-speedrunners-trace/v1"; setup: PlaySetup; dataChecksum: string; commands: PlayCommand[]; }
 export interface FixturePlayTrace { format: "zaibatsu-speedrunners-trace/v2"; setup: PlaySetup; scenarioId: string; dataChecksum: string; commands: PlayCommand[]; }
 export type PlayTrace = StandardPlayTrace | FixturePlayTrace;
@@ -64,13 +65,15 @@ function cleanNames(names: unknown): string[] {
 
 /** Official match modes run the printed starting-player roll (SR-SETUP-005); the legacy regression sandbox keeps its seats. */
 function matchConfig(data: GameData, setup: PlaySetup) {
-  return { data, ...setup, ...(setup.modeId ? { rollStartingPlayer: true } : {}) };
+  const { startingRoll, ...config } = setup;
+  return { data, ...config, ...(setup.modeId && startingRoll !== false ? { rollStartingPlayer: true } : {}) };
 }
 
 function cleanSetup(setup: PlaySetup): PlaySetup {
   if (!Number.isSafeInteger(setup?.seed) || setup.seed < 0) throw new Error("seed must be a nonnegative whole number");
   if (setup.modeId !== undefined && !["speedrunners", "speedrunners-quick-match"].includes(setup.modeId)) throw new Error("Unknown match mode");
-  return { playerNames: cleanNames(setup.playerNames), seed: setup.seed, ...(setup.modeId ? { modeId: setup.modeId } : {}) };
+  if (setup.startingRoll !== undefined && setup.startingRoll !== false) throw new Error("startingRoll may only be false");
+  return { playerNames: cleanNames(setup.playerNames), seed: setup.seed, ...(setup.modeId ? { modeId: setup.modeId } : {}), ...(setup.startingRoll === false ? { startingRoll: false as const } : {}) };
 }
 
 const scenarios: PlayScenario[] = [

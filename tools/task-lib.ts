@@ -33,7 +33,7 @@ export interface WorkQueue {
 
 export interface CoverageEntry {
   id: string; title: string; game: string; kind: string; source: string; locator: string; sourceStatus: string;
-  runtime: "planned" | "partial" | "implemented"; mechanics: string[]; records: string[]; gaps: string[];
+  runtime: "planned" | "partial" | "implemented" | "informational"; mechanics: string[]; records: string[]; gaps: string[];
 }
 export interface RuleHeading { id: string; title: string; module: string; game: string; anchor: string; source: QueueSource | null; sources: QueueSource[] }
 interface ImplementationClaim { id: string; sources?: QueueSource[] }
@@ -435,6 +435,10 @@ export function verifyRecords(ctx: ProducerContext): QueueItem[] {
   const items: QueueItem[] = [];
   const byRecord = new Map<string, CoverageEntry[]>();
   for (const entry of ctx.coverage()) for (const record of entry.records) byRecord.set(record, [...(byRecord.get(record) ?? []), entry]);
+  // A pack whose single mode file is accepted plays an official mode (ADR-0044): its provisional records with no
+  // printed asset are pilots the official bundle leaves out, and its provisional selectable modes are experimental
+  // profiles (ADR-0005). Neither has a source to verify against, so neither is a task.
+  const officialPacks = new Set(dataFiles(ctx).filter(({ collection, path }) => collection === "mode" && ctx.read.json<{ provisional?: boolean }>(path).provisional !== true).map(({ pack }) => pack.id));
   for (const { pack, collection, path } of dataFiles(ctx)) {
     const game = pack.id;
     // Read every declared file, so each is a queue input; library packs (shared behaviours) hold reusable
@@ -445,6 +449,7 @@ export function verifyRecords(ctx: ProducerContext): QueueItem[] {
     if (pack.kind === "library" || !kind || !Array.isArray(records)) continue;
     for (const record of records as Array<Record<string, unknown>>) {
       if (record.provisional !== true) continue;
+      if (officialPacks.has(game) && (collection === "modes" || !(Array.isArray(record.assetRefs) && record.assetRefs.length))) continue;
       const key = `${kind}/${String(record.id)}`;
       const entries = (byRecord.get(key) ?? []).filter((entry) => entry.game === game || entry.game === "shared").sort((a, b) => compare(a.id, b.id));
       const gaps = entries.flatMap((entry) => entry.gaps);

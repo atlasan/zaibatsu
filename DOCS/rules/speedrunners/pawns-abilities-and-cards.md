@@ -4,7 +4,7 @@
 
 - **Source:** `sp-en-rulebook` — pp. 4–8, “Pawns” and “Control cards”.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** A pawn combines a board piece and control-card attributes: defense,
   movement, abilities, classes, optional ICE, slots, and special text. Gaining
   an uncontrolled pawn takes its card; taking an enemy pawn discards its
@@ -23,7 +23,7 @@
 
 - **Source:** `sp-en-rulebook` — pp.27–29, Search, Delete, Icebreaker and Reboot; combat/control procedure pp.22–23. Source Search sequence is specified by SR-BOARD-005.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Search discards one card to place a block; Delete rolls one d6 per
   skull against unshielded defense, and multi-skull Delete may divide or
   concentrate those dice across co-located targets. Bomb-class area Delete
@@ -31,14 +31,14 @@
   `area-attack` effects now dispatch on placement / control gain with the same
   shared-roll semantics. Reboot plays a matching card or discards four cards to return an eliminated
   pawn; and Icebreaker rolls against target ICE to gain control. A failed
-  Black-ICE Icebreaker eliminates the attacker. Exact per-component ICE faces
-  remain pending transcription.
+  Black-ICE Icebreaker eliminates the attacker. Every printed block's and
+  pawn's ICE faces are transcribed in its own module.
 
 ## SR-CARD-001 — One chosen action-card use
 
 - **Source:** `sp-en-rulebook` — pp. 8–9, “Action cards”.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Each action card supplies one chosen use only: card movement,
   matching ability activation, attachment, Search discard, or participation in
   a four-card Reboot discard, or matching-card Reboot activation. All other
@@ -55,7 +55,7 @@ cost. Illegal live plays restore the hand, board, counters, and RNG stream.
 
 - **Source:** `sp-en-rulebook` — pp. 8–9, “Attach”.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Cards may attach to a valid own pawn, enemy slot, or ICE-bearing
   block side. Slot and class restrictions apply; costs are paid with bonus
   counters placed on the card and returned to their owner when the attachment is
@@ -65,7 +65,7 @@ cost. Illegal live plays restore the hand, board, counters, and RNG stream.
 
 - **Source:** `sp-en-rulebook` — pp. 4–9, counters and card symbology.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Control markers claim blocks and determine victory, bonus counters
   pay card costs, and start-of-turn markers track once-per-turn use. Pawn class
   symbols are data-driven open strings rather than an engine-closed enum.
@@ -73,9 +73,9 @@ cost. Illegal live plays restore the hand, board, counters, and RNG stream.
 The [asset review register](../../artifacts/asset-review.md) now preserves
 all 54 printed action cards and 18 control cards individually, including
 attachment restrictions, symbol-only costs, cancelled abilities and activation
-timing. Symbol interpretation uses `sp-en-rulebook` PDF pp.37-38. Canonical
-promotion and bilingual provenance checks remain T-SOURCE-REVIEW-002; this
-review does not promote the rule maturities above.
+timing. Symbol interpretation uses `sp-en-rulebook` PDF pp.37-38. Every
+printed record was promoted with a bilingual check in its own module, which
+completes T-SOURCE-REVIEW-002 for Speedrunners.
 
 Live tabletop attacks use a public roll followed by explicit die assignment.
 Printed attack-space modifiers and typed attachment `attackModifier` values
@@ -98,7 +98,7 @@ Setup assigns the matching color and control card. Unselected starter pieces and
 - **Maturity:** implemented.
 - **Rule:** An eliminated pawn with Reboot remains on its controller's control card in that player's control zone. Only that controller may Reboot it. A pawn without Reboot returns its piece to reserve and its control card to the common area.
 
-The verified starter cards retain ownership and enforce Reboot authority. Source-mode elimination now also returns non-Reboot pieces to reserve and releases their physical control cards to the common area; typed placement consumes a reserve piece. Mirrored conservation tests cover synthetic records and the printed non-starter Drone Probe, whose eliminated piece returns to reserve while its control card is released to the common area. Elimination-prevention exceptions are tracked separately under T-RULES-009.
+The verified starter cards retain ownership and enforce Reboot authority. Source-mode elimination now also returns non-Reboot pieces to reserve and releases their physical control cards to the common area; typed placement consumes a reserve piece. Mirrored conservation tests cover synthetic records and the printed non-starter Drone Probe, whose eliminated piece returns to reserve while its control card is released to the common area. Elimination prevention is settled by ADR-0034, and T-RULES-009 is closed by ADR-0046.
 
 ## SR-CARD-004 — Octagon Dex and action strips
 
@@ -141,7 +141,7 @@ The specific prevention text defines a replacement decision at elimination, incl
 
 **Interpretation — PREVENTION-SIMULTANEOUS (ADR-0034):** when an area attack defeats exactly one protected pawn, its controller gets the ordinary decision and a beginning-phase effect pauses until it is answered. Official content holds one Dummy, so two protected casualties cannot arise; such a batch stays refused before any change, as a guard for synthetic or future data.
 
-Dummy is no longer provisional. This does not certify the complete attachment lifecycle: slot providers, grants and loss-of-slot cascades remain T-RULES-012; target eligibility now executes under SR-CARD-010.
+Dummy is no longer provisional. Slot providers, grants and loss-of-slot cascades execute under SR-CARD-008 and SR-CARD-011, target eligibility under SR-CARD-010, and T-RULES-012 is closed by ADR-0046.
 
 
 ## SR-CARD-008 — Printed attachment classes are gained by the pawn
@@ -151,7 +151,7 @@ Dummy is no longer provisional. This does not certify the complete attachment li
 - **Maturity:** implemented.
 - **Rule:** While an attachment has its own printed class, its pawn also has that class. Retain native classes and deduplicate identical grants. Removing the attachment removes that grant without changing the pawn definition. Transgenic Therapy, Hyper and Accela grant Accelerator; Biochip and Neural Interface grant E-Synapse; Selective Disclosure and Insider Trading grant Trade Secret. Their card action strips remain separate uses.
 
-Shared data now records these printed names/classes. Both mirrors fold `ActionCard.class` into effective pawn classes, and takeover/ordinary attachment loss removes the benefit. Shared query evidence is `golden/attachment-classes.json`; sandbox inspector classes come from the engine helper. This entry covers own-class grants; SR-CARD-010 now covers target-class eligibility. Provider-dependent slot cleanup now executes under SR-CARD-011; broader component exceptions remain T-RULES-012. Only explicit frozen-regression data retains placeholder `attach.class` grants.
+Shared data now records these printed names/classes. Both mirrors fold `ActionCard.class` into effective pawn classes, and takeover/ordinary attachment loss removes the benefit. Shared query evidence is `golden/attachment-classes.json`; sandbox inspector classes come from the engine helper. This entry covers own-class grants; SR-CARD-010 now covers target-class eligibility. Provider-dependent slot cleanup now executes under SR-CARD-011; no further component exception exists (ADR-0046). Only explicit frozen-regression data retains placeholder `attach.class` grants.
 
 ## SR-CARD-009 — Gentleman Loser belongs to the attachment use
 

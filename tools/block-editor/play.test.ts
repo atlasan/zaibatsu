@@ -645,6 +645,15 @@ test("match modes roll the starting player and keep the seats through replay, un
  expect(createPlaySession({playerNames:["Ada","Bea"],seed:1}).state.startingRoll).toBeUndefined();
 });
 
+test("a match trace recorded without the starting roll replays its seats exactly",()=>{
+ const trace=JSON.parse(readFileSync(join(import.meta.dir,"../../golden/quick-match.trace.json"),"utf8"));
+ const imported=importPlayTrace({...trace,setup:{...trace.setup,startingRoll:false}});
+ expect(imported.state.startingRoll).toBeUndefined();expect(imported.state.winnerId).toBe("p2");
+ expect(exportPlayTrace(imported.id).setup.startingRoll).toBe(false);
+ expect(()=>importPlayTrace(trace)).toThrow("trace command is no longer valid");
+ expect(()=>createPlaySession({playerNames:["Ada","Bea"],seed:1,modeId:"speedrunners",startingRoll:true as never})).toThrow("startingRoll may only be false");
+});
+
 test("ChatsuBo sandbox attaches to an engine-listed block side and keeps Automata through replay and undo",()=>{
  const created=createPlayScenario("chatsubo-automata");
  const options=created.legalOptions.actions.filter((o:{type:string})=>o.type==="attach-block") as Array<{type:"attach-block";cardId:string;pawnId:string;coord:{q:number;r:number};dir:number;label:string}>;

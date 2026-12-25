@@ -6319,6 +6319,568 @@
       },
       "sandbox": "supported",
       "gaps": []
+    },
+    {
+      "id": "rule/SR-SETUP-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.3-4, objective and setup"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.3-4, objective and setup"}
+      ],
+      "records": [],
+      "mechanics": ["all-control-markers-placed"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/engine_test.go", "contains": "TestWinByPlacingAllMarkers"}, {"path": "impl/go/internal/engine/control_markers_test.go", "contains": "TestIdoruMarkerImmediateVictory"}, {"path": "impl/go/internal/engine/official_bundle_test.go", "contains": "TestOfficialBundleIsThePrintedInventory"}],
+        "ts": [{"path": "impl/ts/test/engine.test.ts", "contains": "first to place all markers wins"}, {"path": "impl/ts/test/control-markers.test.ts", "contains": "Idoru: placing the last marker declares victory during acquisition"}, {"path": "impl/ts/test/official-bundle.test.ts", "contains": "official bundle: the official mode starts from exactly the printed inventory"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-TURN-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "p.8, turn phases"},
+        {"artifactId": "sp-es-rulebook", "locator": "p.8, turn phases"}
+      ],
+      "records": [],
+      "mechanics": ["turn-phases"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/engine_test.go", "contains": "TestTurnAdvances"}, {"path": "impl/go/internal/engine/engine_test.go", "contains": "TestLivePhaseAPI"}, {"path": "impl/go/internal/engine/phase_effects_test.go", "contains": "TestPhaseToxinChoiceAuthorityAndDiscard"}],
+        "ts": [{"path": "impl/ts/test/engine.test.ts", "contains": "turns advance and wrap"}, {"path": "impl/ts/test/engine.test.ts", "contains": "advances through phases and reports recycle draws"}, {"path": "impl/ts/test/phase-effects.test.ts", "contains": "Toxin pauses before marker reset"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-TURN-002",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "p.8, beginning and recycle phases"},
+        {"artifactId": "sp-es-rulebook", "locator": "p.8, beginning and recycle phases"}
+      ],
+      "records": [],
+      "mechanics": ["recycle-phase"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/engine_test.go", "contains": "TestRecycleRefillsHand"}, {"path": "impl/go/internal/engine/threats_test.go", "contains": "TestRecyclePhysicalCopiesAndRelease"}],
+        "ts": [{"path": "impl/ts/test/engine.test.ts", "contains": "recycle refills hand to max"}, {"path": "impl/ts/test/threats.test.ts", "contains": "recycle chooses physical copies"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-TURN-003",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.8-9, game zones"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.8-9, game zones"}
+      ],
+      "records": [],
+      "mechanics": ["public-and-hidden-zones"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/player_view_test.go", "contains": "TestTrojanContinuousRevealSharedEvidence"}, {"path": "impl/go/internal/engine/threats_test.go", "contains": "TestRecyclePhysicalCopiesAndRelease"}],
+        "ts": [{"path": "impl/ts/test/player-view.test.ts", "contains": "source-backed continuous reveal"}, {"path": "impl/ts/test/threats.test.ts", "contains": "recycle chooses physical copies"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-TURN-004",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.3-4 and 22-23, immediate victory"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.3-4 and 22-23, immediate victory"}
+      ],
+      "records": [],
+      "mechanics": ["immediate-victory"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/control_markers_test.go", "contains": "TestIdoruMarkerImmediateVictory"}, {"path": "impl/go/internal/engine/engine_test.go", "contains": "TestWinByPlacingAllMarkers"}],
+        "ts": [{"path": "impl/ts/test/control-markers.test.ts", "contains": "Idoru: placing the last marker declares victory during acquisition"}, {"path": "impl/ts/test/engine.test.ts", "contains": "first to place all markers wins"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-TURN-005",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "p.8, recycle actions"},
+        {"artifactId": "sp-es-rulebook", "locator": "p.8, recycle actions"}
+      ],
+      "records": [],
+      "mechanics": ["recycle-choice"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/threats_test.go", "contains": "TestRecyclePhysicalCopiesAndRelease"}, {"path": "impl/go/internal/engine/engine_test.go", "contains": "TestRecycleRefillsHand"}, {"path": "impl/go/internal/engine/black_clinic_test.go", "contains": "TestBlackClinicBilingualGeometryDecisionsCleanupAndHandRecyclingSharedByteEvidence"}],
+        "ts": [{"path": "impl/ts/test/threats.test.ts", "contains": "recycle chooses physical copies"}, {"path": "impl/ts/test/engine.test.ts", "contains": "recycle refills hand to max"}, {"path": "impl/ts/test/black-clinic.test.ts", "contains": "Black Clinic: bilingual geometry"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-BOARD-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.4-5, information blocks"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.4-5, information blocks"}
+      ],
+      "records": [],
+      "mechanics": ["block-spaces-and-capacity"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/source_foundation_test.go", "contains": "TestSourceCoreAndPrintedStarters"}, {"path": "impl/go/internal/engine/defense_spaces_test.go", "contains": "TestDefenseSpacesPrintedExamplesArmorAndPureProfiles"}, {"path": "impl/go/internal/engine/sprawl_test.go", "contains": "TestInternalArrowsDirectionsRotationsExceptionsAndCleanup"}],
+        "ts": [{"path": "impl/ts/test/source-foundation.test.ts", "contains": "Core and printed starters"}, {"path": "impl/ts/test/defense-spaces.test.ts", "contains": "bilingual page21 face-by-face examples and armor precedence"}, {"path": "impl/ts/test/sprawl.test.ts", "contains": "Internal arrows: forward/reverse links"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-BOARD-002",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "p.15 placement procedure and p.27 Search"},
+        {"artifactId": "sp-es-rulebook", "locator": "p.15 placement procedure and p.27 Search"}
+      ],
+      "records": [],
+      "mechanics": ["historical-search-placement"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/abilities_test.go", "contains": "TestSearchInvalidPlacementDoesNotConsume"}],
+        "ts": [{"path": "impl/ts/test/abilities.test.ts", "contains": "an invalid placement does not consume the block"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-BOARD-003",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.4-5, bonus counters and icons"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.4-5, bonus counters and icons"}
+      ],
+      "records": [],
+      "mechanics": ["bonus-icons"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/bonus_test.go", "contains": "TestSearchCreatesBonusIconAndIcebreakCollectsItExactlyOnce"}, {"path": "impl/go/internal/engine/copyleft_test.go", "contains": "TestPhysicalBonusAllocationPriorityTransferAndRefundConservation"}],
+        "ts": [{"path": "impl/ts/test/bonus.test.ts", "contains": "Search creates a bonus icon and Icebreak collects it exactly once"}, {"path": "impl/ts/test/copyleft.test.ts", "contains": "Bonus pool: icon allocation precedes"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-MOVE-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.24-25, movement activation and budget"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.24-25, movement activation and budget"}
+      ],
+      "records": [],
+      "mechanics": ["movement-activation"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cards_test.go", "contains": "TestPlayMoveUsesCardBudgetAndConsumesCard"}, {"path": "impl/go/internal/engine/movement_choice_test.go", "contains": "TestRolledMovementSharedWindowsAndEvents"}, {"path": "impl/go/internal/engine/use_markers_test.go", "contains": "TestPhysicalNativeMarkerControlTransferSharedEvidence"}, {"path": "impl/go/internal/engine/use_markers_test.go", "contains": "TestPhysicalDiscardedCardMarkerLeavesWithTheCard"}, {"path": "impl/go/internal/engine/zero_movement_test.go", "contains": "TestZeroMovementSharedSnapshotsEventsAndPhysicalCosts"}],
+        "ts": [{"path": "impl/ts/test/cards.test.ts", "contains": "uses the card's movement value, consumes the card, and leaves pawn movement available"}, {"path": "impl/ts/test/movement-choice.test.ts", "contains": "public dice, committed marker, occupied pass-through"}, {"path": "impl/ts/test/use-markers.test.ts", "contains": "native uses follow control-card transfer"}, {"path": "impl/ts/test/use-markers.test.ts", "contains": "a discarded card's marker leaves with the card and a redrawn copy attaches fresh"}, {"path": "impl/ts/test/zero-movement.test.ts", "contains": "isolated native activation and duplicate physical card payments"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-MOVE-002",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.24-25, movement execution"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.24-25, movement execution"}
+      ],
+      "records": [],
+      "mechanics": ["movement-execution"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/zero_movement_test.go", "contains": "TestZeroMovementSharedSnapshotsEventsAndPhysicalCosts"}, {"path": "impl/go/internal/engine/sprawl_test.go", "contains": "TestInternalArrowsDirectionsRotationsExceptionsAndCleanup"}, {"path": "impl/go/internal/engine/armament_research_test.go", "contains": "TestArmamentResearchHexMovementAndFourSkullDelete"}],
+        "ts": [{"path": "impl/ts/test/zero-movement.test.ts", "contains": "isolated native activation and duplicate physical card payments"}, {"path": "impl/ts/test/sprawl.test.ts", "contains": "Internal arrows: forward/reverse links"}, {"path": "impl/ts/test/armament-research.test.ts", "contains": "Armament Research: once-per-turn hex movement is separate from paid card steps and four-skull Delete"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-PAWN-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.4-8, pawns and control cards"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.4-8, pawns and control cards"}
+      ],
+      "records": [],
+      "mechanics": ["pawn-control"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/attach_test.go", "contains": "TestTakeoverDiscardsAttachmentsAndReturnsBonus"}, {"path": "impl/go/internal/engine/prevention_test.go", "contains": "TestLifecycleReservePlacementAndCommonCard"}, {"path": "impl/go/internal/engine/prevention_test.go", "contains": "TestPreventionDeclineRebootVersusReserve"}, {"path": "impl/go/internal/engine/cards_test.go", "contains": "TestPlayRebootConsumesFourCardsAndReturnsPawn"}],
+        "ts": [{"path": "impl/ts/test/attach.test.ts", "contains": "takeover discards attachments and returns bonus to previous owner"}, {"path": "impl/ts/test/prevention.test.ts", "contains": "typed placement consumes reserve"}, {"path": "impl/ts/test/prevention.test.ts", "contains": "declining resolves sourced Reboot retention"}, {"path": "impl/ts/test/cards.test.ts", "contains": "consumes four cards and returns the pawn to the core"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-ABILITY-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.26-27, ability activation"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.26-27, ability activation"}
+      ],
+      "records": [],
+      "mechanics": ["ability-activation"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/delete_attributes_test.go", "contains": "TestPrintedDeletePublicFreePaidSharedEvidence"}, {"path": "impl/go/internal/engine/delete_attributes_test.go", "contains": "TestPrintedDeleteCancellationAndTakeoverRefund"}],
+        "ts": [{"path": "impl/ts/test/delete-attributes.test.ts", "contains": "free versus card activations share public-roll evidence"}, {"path": "impl/ts/test/delete-attributes.test.ts", "contains": "cancellation defeats every activation"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-ABILITY-002",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.22-23 and 27-29, Search, Delete, Icebreaker and Reboot"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.22-23 and 27-29, Search, Delete, Icebreaker and Reboot"}
+      ],
+      "records": [],
+      "mechanics": ["search-delete-icebreaker-reboot"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/search_choice_test.go", "contains": "TestSourceSearchSharedWindowsAndEvents"}, {"path": "impl/go/internal/engine/delete_attributes_test.go", "contains": "TestPrintedDeletePublicFreePaidSharedEvidence"}, {"path": "impl/go/internal/engine/delete_attributes_test.go", "contains": "TestPrintedDeleteCancellationAndTakeoverRefund"}, {"path": "impl/go/internal/engine/cards_test.go", "contains": "TestPlayRebootConsumesFourCardsAndReturnsPawn"}, {"path": "impl/go/internal/engine/bonus_test.go", "contains": "TestSearchCreatesBonusIconAndIcebreakCollectsItExactlyOnce"}],
+        "ts": [{"path": "impl/ts/test/search-choice.test.ts", "contains": "commit, public reveal, retry and legal placement"}, {"path": "impl/ts/test/delete-attributes.test.ts", "contains": "free versus card activations share public-roll evidence"}, {"path": "impl/ts/test/delete-attributes.test.ts", "contains": "cancellation defeats every activation"}, {"path": "impl/ts/test/cards.test.ts", "contains": "consumes four cards and returns the pawn to the core"}, {"path": "impl/ts/test/bonus.test.ts", "contains": "Search creates a bonus icon and Icebreak collects it exactly once"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-001",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.8-9, action cards"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.8-9, action cards"}
+      ],
+      "records": [],
+      "mechanics": ["one-card-use"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/cards_test.go", "contains": "TestPlayMoveUsesCardBudgetAndConsumesCard"}, {"path": "impl/go/internal/engine/cards_test.go", "contains": "TestPlayRebootConsumesFourCardsAndReturnsPawn"}, {"path": "impl/go/internal/engine/source_foundation_test.go", "contains": "TestSourceOctagonArrowAndSearch"}],
+        "ts": [{"path": "impl/ts/test/cards.test.ts", "contains": "uses the card's movement value, consumes the card, and leaves pawn movement available"}, {"path": "impl/ts/test/cards.test.ts", "contains": "consumes four cards and returns the pawn to the core"}, {"path": "impl/ts/test/source-foundation.test.ts", "contains": "Octagon bypasses arrows"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-002",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.8-9 and 32-35, attachments and costs"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.8-9 and 32-35, attachments and costs"}
+      ],
+      "records": [],
+      "mechanics": ["attachments-and-costs"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/attach_test.go", "contains": "TestAttachCostPaidAndReturnedOnElimination"}, {"path": "impl/go/internal/engine/attach_test.go", "contains": "TestTakeoverDiscardsAttachmentsAndReturnsBonus"}, {"path": "impl/go/internal/engine/attachment_restrictions_test.go", "contains": "TestAttachmentRestrictionPenaltiesCleanupAndSharedEvidence"}, {"path": "impl/go/internal/engine/attachment_restrictions_test.go", "contains": "TestAttachmentRestrictionNativeAndGainedOperative"}, {"path": "impl/go/internal/engine/attachment_slots_test.go", "contains": "TestAttachmentSlotsPhaseCascadeSharedEvidence"}, {"path": "impl/go/internal/engine/attachment_slots_test.go", "contains": "TestAttachmentSlotsDistinctPhysicalCopiesAndChoices"}],
+        "ts": [{"path": "impl/ts/test/attach.test.ts", "contains": "cost is paid and returned on elimination"}, {"path": "impl/ts/test/attach.test.ts", "contains": "takeover discards attachments and returns bonus to previous owner"}, {"path": "impl/ts/test/attachment-restrictions.test.ts", "contains": "continuous penalties, action strips and takeover cleanup"}, {"path": "impl/ts/test/attachment-restrictions.test.ts", "contains": "native and gained Operative classes reject"}, {"path": "impl/ts/test/attachment-slots.test.ts", "contains": "phase self-discard cascades through providers"}, {"path": "impl/ts/test/attachment-slots.test.ts", "contains": "identical cards occupy distinct rooted slots"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-CARD-003",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.4-9 and 37-38, counters and symbology"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.4-9 and 37-38, counters and symbology"}
+      ],
+      "records": [],
+      "mechanics": ["counters-and-classes"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/copyleft_test.go", "contains": "TestPhysicalBonusAllocationPriorityTransferAndRefundConservation"}, {"path": "impl/go/internal/engine/use_markers_test.go", "contains": "TestPhysicalNativeMarkerControlTransferSharedEvidence"}, {"path": "impl/go/internal/engine/use_markers_test.go", "contains": "TestPhysicalDiscardedCardMarkerLeavesWithTheCard"}, {"path": "impl/go/internal/engine/source_attachment_classes_test.go", "contains": "TestSourcePrintedAttachmentOwnClasses"}],
+        "ts": [{"path": "impl/ts/test/copyleft.test.ts", "contains": "Bonus pool: icon allocation precedes"}, {"path": "impl/ts/test/use-markers.test.ts", "contains": "native uses follow control-card transfer"}, {"path": "impl/ts/test/use-markers.test.ts", "contains": "a discarded card's marker leaves with the card and a redrawn copy attaches fresh"}, {"path": "impl/ts/test/source-attachment-classes.test.ts", "contains": "printed Accelerator, E-Synapse and Trade Secret classes"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "mode/speedrunners",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.3-7, objective, components and setup"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.3-7, objective, components and setup"}
+      ],
+      "records": [],
+      "mechanics": ["official-bundle", "official-match-to-victory"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/official_bundle_test.go", "contains": "TestOfficialBundleIsThePrintedInventory"}, {"path": "impl/go/internal/engine/official_bundle_test.go", "contains": "TestOfficialBundleRefusesUnacceptedPrintedContent"}, {"path": "impl/go/internal/engine/engine_test.go", "contains": "TestWinByPlacingAllMarkers"}],
+        "ts": [{"path": "impl/ts/test/official-bundle.test.ts", "contains": "official bundle: the official mode starts from exactly the printed inventory"}, {"path": "impl/ts/test/official-bundle.test.ts", "contains": "official bundle: unaccepted printed content refuses the official mode"}, {"path": "impl/ts/test/engine.test.ts", "contains": "first to place all markers wins"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-markers-p01-sheet",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-markers", "locator": "page 1 (control markers)"},
+        {"artifactId": "sp-es-markers", "locator": "page 1 (control markers)"}
+      ],
+      "records": [],
+      "mechanics": ["control-marker-allotment"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/official_bundle_test.go", "contains": "TestOfficialBundleIsThePrintedInventory"}, {"path": "impl/go/internal/engine/engine_test.go", "contains": "TestWinByPlacingAllMarkers"}],
+        "ts": [{"path": "impl/ts/test/official-bundle.test.ts", "contains": "official bundle: the official mode starts from exactly the printed inventory"}, {"path": "impl/ts/test/engine.test.ts", "contains": "first to place all markers wins"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-markers-p02-sheet",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-markers", "locator": "page 2 (start-of-turn markers)"},
+        {"artifactId": "sp-es-markers", "locator": "page 2 (start-of-turn markers)"}
+      ],
+      "records": [],
+      "mechanics": ["physical-use-markers"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/use_markers_test.go", "contains": "TestPhysicalNativeMarkerControlTransferSharedEvidence"}, {"path": "impl/go/internal/engine/use_markers_test.go", "contains": "TestPhysicalDiscardedCardMarkerLeavesWithTheCard"}],
+        "ts": [{"path": "impl/ts/test/use-markers.test.ts", "contains": "native uses follow control-card transfer"}, {"path": "impl/ts/test/use-markers.test.ts", "contains": "a discarded card's marker leaves with the card and a redrawn copy attaches fresh"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-pawns-p01-sheet",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-pawns", "locator": "page 1 (pawn pieces)"},
+        {"artifactId": "sp-es-pawns", "locator": "page 1 (pawn pieces)"}
+      ],
+      "records": [],
+      "mechanics": ["pawn-pieces"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/official_bundle_test.go", "contains": "TestOfficialBundleIsThePrintedInventory"}, {"path": "impl/go/internal/engine/source_foundation_test.go", "contains": "TestSourceCoreAndPrintedStarters"}],
+        "ts": [{"path": "impl/ts/test/official-bundle.test.ts", "contains": "official bundle: the official mode starts from exactly the printed inventory"}, {"path": "impl/ts/test/source-foundation.test.ts", "contains": "Core and printed starters"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-pawns-p02-sheet",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-pawns", "locator": "page 2 (pawn pieces)"},
+        {"artifactId": "sp-es-pawns", "locator": "page 2 (pawn pieces)"}
+      ],
+      "records": [],
+      "mechanics": ["pawn-pieces"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/official_bundle_test.go", "contains": "TestOfficialBundleIsThePrintedInventory"}, {"path": "impl/go/internal/engine/engineering_war_test.go", "contains": "TestEngineeringWarMK2BilingualSourceMovementCombatAndSharedByteEvidence"}],
+        "ts": [{"path": "impl/ts/test/official-bundle.test.ts", "contains": "official bundle: the official mode starts from exactly the printed inventory"}, {"path": "impl/ts/test/engineering-war.test.ts", "contains": "Engineering War / Drone MK-2: exact bilingual records"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sortme-token-backs-p01-c01",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-token-backs", "locator": "PDF page 1; asset sortme-token-backs-p01-c01"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/sortme-token-backs-p03-c01",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-token-backs", "locator": "PDF page 3; asset sortme-token-backs-p03-c01"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-11a9f541e7af-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-markers-color-c", "locator": "archive member Sp 05 Markers C Base.pdf; PDF page 1; asset support-11a9f541e7af-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-11a9f541e7af-p02-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-markers-color-c", "locator": "archive member Sp 05 Markers C Base.pdf; PDF page 2; asset support-11a9f541e7af-p02-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-1311e52791a3-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-pawns-color-b", "locator": "archive member Sp 04 Pawns BC Color.pdf; PDF page 1; asset support-1311e52791a3-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-1311e52791a3-p02-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-pawns-color-b", "locator": "archive member Sp 04 Pawns BC Color.pdf; PDF page 2; asset support-1311e52791a3-p02-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-1d96a94392b9-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-pawns-acetate-c", "locator": "archive member Sp 04 Pawns C Base.pdf; PDF page 1; asset support-1d96a94392b9-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-27e7adedd88e-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-markers-color-b", "locator": "archive member Sp 05 Markers BC Color.pdf; PDF page 1; asset support-27e7adedd88e-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-27e7adedd88e-p02-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-markers-color-b", "locator": "archive member Sp 05 Markers BC Color.pdf; PDF page 2; asset support-27e7adedd88e-p02-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-2c0d88888088-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-card-backs", "locator": "archive member Sp-Sh 02b Control Backs Kot.pdf; PDF page 1; asset support-2c0d88888088-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-59ebe7180f05-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-block-backs", "locator": "archive member Sp-Sh 01b Blocks Backs Letter.pdf; PDF page 1; asset support-59ebe7180f05-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-66684dabec0b-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-card-backs", "locator": "archive member Sp-Sh 03b Action Backs Kot.pdf; PDF page 1; asset support-66684dabec0b-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-c28e07076360-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-sp-pawns-acetate-b", "locator": "archive member Sp 04 Pawns BC Acetate.pdf; PDF page 1; asset support-c28e07076360-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
+    },
+    {
+      "id": "asset/support-d40beaae84db-p01-sheet",
+      "runtime": "informational",
+      "sources": [
+        {"artifactId": "sortme-block-backs", "locator": "archive member Sp-Sh 01b Blocks Backs A4.pdf; PDF page 1; asset support-d40beaae84db-p01-sheet"}
+      ],
+      "records": [],
+      "mechanics": ["print-material"],
+      "tests": {
+        "go": [],
+        "ts": []
+      },
+      "sandbox": "informational",
+      "gaps": []
     }
   ]
 }

@@ -5,7 +5,8 @@ import { modeOwner, packByRulePrefix, readPackData, readPackRegistry, rootReader
 type Evidence = { path: string; contains: string };
 type Claim = {
   id: string;
-  runtime: "implemented" | "partial" | "planned";
+  /** informational: print material with no rules content (pawn bases, alternate colours, card and tile backs). */
+  runtime: "implemented" | "partial" | "planned" | "informational";
   sources?: Array<{ artifactId: string; locator: string }>;
   records?: string[];
   mechanics: string[];
@@ -50,6 +51,8 @@ export function buildRulesCoverage(root = repoRoot): { coverageVersion: 1; entri
       }
       const bilingual = (claim.sources ?? []).some(s => s.artifactId.includes("-en-")) && (claim.sources ?? []).some(s => s.artifactId.includes("-es-"));
       if (bilingual) item.sourceStatus = "verified";
+      // Print material carries no rule to execute: it cites its source and claims no tests, records or gaps.
+      if (claim.runtime === "informational" && (item.kind === "rule" || item.kind === "mode" || !claim.sources?.length || claim.records?.length || claim.gaps.length || claim.tests.go.length || claim.tests.ts.length || claim.sandbox !== "informational")) throw new Error(`${item.id}: informational is for print material only: a source, no records, tests or gaps, and sandbox "informational"`);
       if (claim.runtime === "implemented" && (!bilingual || claim.gaps.length || !claim.tests.go.length || !claim.tests.ts.length)) throw new Error(`${item.id}: implemented requires bilingual sources, both test suites and no gaps`);
       for (const evidence of [...claim.tests.go, ...claim.tests.ts]) {
         if (!existsSync(join(root, evidence.path)) || !readFileSync(join(root, evidence.path), "utf8").includes(evidence.contains)) throw new Error(`${item.id}: missing test evidence ${evidence.path}: ${evidence.contains}`);

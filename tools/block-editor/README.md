@@ -180,7 +180,9 @@ bun test
 `model.test.ts`, `packs.test.ts` (pack listing, targets, asset games) and
 `play-files.test.ts` (the checksum-list guard) run under `bun test`;
 `bun run test:play` runs the Playwright suite, including the pack-driven
-source groups and Expansion selects.
+source groups and Expansion selects. `run-playwright.ts` runs it on Node when
+Node is installed, else on Bun: Bun 1.4 on Windows cannot keep Playwright's
+worker processes alive.
 
 See [the editor plan](../../DOCS/block-editor-plan.md) for the next phases,
 including richer space topology and resource-type plug-ins.
@@ -257,7 +259,10 @@ Both match modes run the printed starting-player roll (SR-SETUP-005): the names
 you enter are the table seats in left-passing order, the highest roll (tied-high
 seats reroll) becomes the first player, and the recorded rounds sit in the state
 as `startingRoll`. The same seed always gives the same roll, so replay and undo
-keep the seat order. Test Lab fixtures keep their given seats.
+keep the seat order. Test Lab fixtures keep their given seats. A match trace
+recorded without the roll, such as the engine's `golden/quick-match.trace.json`,
+says so with `"startingRoll": false` in its setup. It then replays its seats
+exactly, and its export keeps the flag.
 
 Select a runner or card to filter its available actions. Search previews the
 next tile and rotation. Click highlighted board spaces or use the path

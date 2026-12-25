@@ -66,6 +66,18 @@ test("a pack with a three-letter rules prefix owns its rules and modes", () => {
   expect(entries[0]!.source).toBe("neo-en-rulebook");
 });
 
+test("print material may be informational, but never a rule or a claim with tests", () => {
+  const root = packFixture("# Heists\n\n## NEO-HEIST-001 — Crack the vault\n\n- **Source:** `neo-en-rulebook` — p. 1, vault.\n");
+  write(root, "spec/review/asset-review.json", { records: [{ assetId: "neo-backs-p01", name: "Card backs", game: "neon-heist", kind: "support", source: { artifactId: "neo-en-rulebook", locator: "p. 9" } }] });
+  const claim = { id: "asset/neo-backs-p01", runtime: "informational", sources: [{ artifactId: "neo-en-rulebook", locator: "p. 9" }], mechanics: [], tests: { go: [], ts: [] }, sandbox: "informational", gaps: [] };
+  write(root, "spec/knowledge/implementation.json", { entries: [claim] });
+  expect(buildRulesCoverage(root).entries.find(e => e.id === "asset/neo-backs-p01")!.runtime).toBe("informational");
+  write(root, "spec/knowledge/implementation.json", { entries: [{ ...claim, tests: { go: [{ path: "x", contains: "y" }], ts: [] } }] });
+  expect(() => buildRulesCoverage(root)).toThrow("informational is for print material only");
+  write(root, "spec/knowledge/implementation.json", { entries: [{ ...claim, id: "rule/NEO-HEIST-001" }] });
+  expect(() => buildRulesCoverage(root)).toThrow("informational is for print material only");
+});
+
 test("a rule prefix no pack declares is an error", () => {
   const root = packFixture("# Heists\n\n## ZZZ-HEIST-001 — Unknown\n\n- **Source:** `neo-en-rulebook` — p. 1.\n");
   expect(() => buildRulesCoverage(root)).toThrow("rule ZZZ-HEIST-001 uses prefix ZZZ, which no content pack declares as rules.prefix (spec/data/<pack>/pack.json)");

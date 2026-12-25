@@ -16,8 +16,8 @@ activation cost. A rejected action restores all state and the seeded RNG.
 
 - **Source:** `sp-en-rulebook` — p. 8, “Beginning phase” and “Recycle phase”.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
-- **Rule:** Superseded by SR-TURN-005. The earlier digest incorrectly added a
+- **Maturity:** implemented.
+- **Rule:** Superseded by SR-TURN-005, which the engine implements. The earlier digest incorrectly added a
   block-specific discard-per-pawn effect to general recycling. Do not apply
   that upkeep rule.
 
