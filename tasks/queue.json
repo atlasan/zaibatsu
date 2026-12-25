@@ -24,7 +24,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/board-and-movement.md",
-      "sha256": "8717d3f1957425ccb534bb1f9e326c3c6361d47e4bbf1a574a5f585d9029dea0"
+      "sha256": "0d5ce1a6ab2d2bf5354c12a23b234fd22b53891e4988f87b49f0e056c20a7c4d"
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
@@ -36,7 +36,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/turns-and-actions.md",
-      "sha256": "afe89327cdff01401fad1cc2d7efb798ebeaa26ed0b35df545adf040e60b8bc8"
+      "sha256": "06df380526e2bc89512beaf69f87338e72b7f6e5faac6761747c09178ec865af"
     },
     {
       "path": "spec/data/neon-heist/pack.json",
@@ -116,11 +116,11 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "49bceb02d52cb3710be8f78978e355311403adcdc7a8be3453441dcda70a4521"
+      "sha256": "0b964c63298e23b856c4e7932266b8cf49158cb5a7edc48ea83f404e0d147cdd"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "ff66ecd83e81c1798295c5ed5f9ff2cb19c8deff771f2e955482685dffffb122"
+      "sha256": "bd364ca24f59209c8dbce4c10490fb78e8e40b85ff897eef21fb30013e6b8cdf"
     },
     {
       "path": "spec/provenance/speedrunners.json",
@@ -131,9 +131,9 @@
     "byType": {
       "close-gap": 6,
       "implement-mode": 8,
-      "implement-rule": 40,
+      "implement-rule": 39,
       "import-record": 97,
-      "interpretation-gate": 2,
+      "interpretation-gate": 1,
       "pack-file": 2,
       "review-component": 36,
       "verify-record": 18
@@ -141,53 +141,14 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 69
+      "speedrunners": 67
     },
     "byStatus": {
-      "blocked": 101,
-      "open": 108
+      "blocked": 100,
+      "open": 107
     }
   },
   "items": [
-    {
-      "id": "gate:T-RULES-021",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation T-RULES-021 (SR-MOVE-005)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-move-005-physical-ability-marker-identity-and-unresolved-discard-lifetime",
-        "code": "T-RULES-021",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-MOVE-005"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "p.18, markers placed on the used ability and removed from cards under control at turn beginning; p.25, marker duration; pp.22–23 and 33, control changes/elimination/discard."
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "the same pages."
-        }
-      ],
-      "tasks": [
-        "T-RULES-019",
-        "T-RULES-021"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/board-and-movement.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
     {
       "id": "gate:T-RULES-029",
       "type": "interpretation-gate",
@@ -735,73 +696,6 @@
       "blockedBy": [],
       "touches": [
         "DOCS/rules/speedrunners/setup-and-victory.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-MOVE-005",
-      "type": "implement-rule",
-      "title": "Implement SR-MOVE-005: Physical ability-marker identity and unresolved discard lifetime",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-move-005-physical-ability-marker-identity-and-unresolved-discard-lifetime",
-        "coverage": "rule/SR-MOVE-005",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-MOVE-005"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 18, 24–25, movement and activation markers"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 18, 24–25, movement and activation markers"
-        }
-      ],
-      "tasks": [
-        "T-RULES-021"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-021"
-      ],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
         "impl/go/internal/engine",
         "impl/go/internal/domain",
         "impl/go/internal/data",

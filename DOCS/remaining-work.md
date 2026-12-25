@@ -69,7 +69,6 @@ The main unresolved rule gates are:
 | T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
-| T-RULES-021 /019 | Physical action-card copy identity through deck/hand/discard/reuse, and the lifetime of a marked attached card after discard/redraw. Existing retained metadata prevents unsupported reset/reuse. |
 | T-RULES-006 | Hacktivism's per-player Cybernet-marker sacrifice batch; ADR-0037 settles Idoru's card marker for it. |
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-029 | Electromagnetic Pulse global sacrifice order, retained-pawn selection and Dummy composition. |
@@ -138,7 +137,6 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-029: Electromagnetic Pulse global sacrifice.
 - T-RULES-027: Antro optional stop effects.
 - T-RULES-019: physical ability markers through ownership and attachment changes.
-- T-RULES-021: discarded attached-card use-marker lifetime and full physical copy reuse.
 - T-RULES-003: phase effects and pending decisions.
 - T-RULES-009: source lifecycle and elimination prevention.
 - T-RULES-012: attachment class/slot lifecycle.

@@ -48,7 +48,6 @@ func discardAttachments(s *domain.GameState, pob *domain.PawnOnBoard) {
 	if pob == nil || len(pob.Attachments) == 0 {
 		return
 	}
-	RetainDiscardedUseCards(s, pob.Attachments)
 	owner := s.PlayerByID(pob.OwnerID)
 	for _, a := range pob.Attachments {
 		s.Discard = append(s.Discard, a.CardID)
@@ -146,9 +145,6 @@ func attachToPawnElement(s *domain.GameState, gd *domain.GameData, player *domai
 	return attachToPawnElementWithEvents(s, gd, player, card, tgt, slotRef, nil)
 }
 func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, player *domain.Player, card *domain.ActionCard, tgt *domain.PawnOnBoard, slotRef string, events *[]EngineEvent) error {
-	if err := RequireResolvedCardReuse(s, card.ID); err != nil {
-		return err
-	}
 	if err := ValidateAttachmentRules(card); err != nil {
 		return err
 	}
@@ -254,9 +250,6 @@ func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, pla
 // An on-attach place-pawn effect (Gentleman Loser) then places its pawn on the added space under the player's
 // control.
 func AttachToBlock(s *domain.GameState, gd *domain.GameData, playerID, cardID, actorPawnID string, coord domain.Coord, side int, events ...*[]EngineEvent) error {
-	if err := RequireResolvedCardReuse(s, cardID); err != nil {
-		return err
-	}
 	player := s.PlayerByID(playerID)
 	if player == nil {
 		return fmt.Errorf("unknown player %q", playerID)

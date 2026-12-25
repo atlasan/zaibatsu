@@ -142,7 +142,6 @@ func DiscardPawnAttachment(s *domain.GameState, gd *domain.GameData, pawn *domai
 			retained = append(retained, att)
 		}
 	}
-	RetainDiscardedUseCards(s, removed)
 	pawn.Attachments = retained
 	owner := s.PlayerByID(pawn.OwnerID)
 	for _, att := range removed {

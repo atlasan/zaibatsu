@@ -1,8 +1,8 @@
 # ADR-0012: Physical ability use markers and source protocol v5
 
-- Status: accepted
+- Status: accepted; its discarded-card evidence and reattachment gate are superseded by [ADR-0038](0038-discarded-card-use-markers.md)
 - Date: 2026-10-17
-- Related: [ADR-0011](0011-rolled-movement-decisions.md), [movement rules](../rules/speedrunners/board-and-movement.md#sr-move-005-physical-ability-marker-identity-and-unresolved-discard-lifetime), [domain model](../domain-model.md), [backlog](../../tasks/BACKLOG.md)
+- Related: [ADR-0011](0011-rolled-movement-decisions.md), [movement rules](../rules/speedrunners/board-and-movement.md#sr-move-005-physical-ability-marker-identity-and-discard-lifetime), [domain model](../domain-model.md), [backlog](../../tasks/BACKLOG.md)
 
 ## Context
 

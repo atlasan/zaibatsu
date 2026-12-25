@@ -6933,13 +6933,13 @@
     },
     {
       "id": "rule/SR-MOVE-005",
-      "title": "Physical ability-marker identity and unresolved discard lifetime",
+      "title": "Physical ability-marker identity and discard lifetime",
       "game": "speedrunners",
       "kind": "rule",
       "source": "sp-en-rulebook",
       "locator": "p.18, markers placed on the used ability and removed from cards under control at turn beginning; p.25, marker duration; pp.22–23 and 33, control changes/elimination/discard. Cross-check `sp-es-rulebook`, the same pages.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "physical-ability-markers",
         "control-transfer",
@@ -6952,19 +6952,25 @@
           {
             "path": "impl/go/internal/engine/use_markers_test.go",
             "contains": "TestPhysicalNativeMarkerControlTransferSharedEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/use_markers_test.go",
+            "contains": "TestPhysicalDiscardedCardMarkerLeavesWithTheCard"
           }
         ],
         "ts": [
           {
             "path": "impl/ts/test/use-markers.test.ts",
             "contains": "native uses follow control-card transfer"
+          },
+          {
+            "path": "impl/ts/test/use-markers.test.ts",
+            "contains": "a discarded card's marker leaves with the card and a redrawn copy attaches fresh"
           }
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-021: discarded attached-card marker removal and physical copy identity through deck/hand reuse remain unresolved; affected reattachment and strict official limited-use bundles reject."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-MOVE-006",

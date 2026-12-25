@@ -36,12 +36,16 @@ test("Physical use markers: attachment identities survive unrelated removal and 
  f.s.phase="beginning";advancePhase(f.s,f.gd);expect(f.command({type:"move-steps",pawnId:f.actor,movementIndex:1,path:[step("a")]}).accepted).toBe(true);
 });
 
-test("Physical use markers: provider cleanup retains spent-card evidence and rejects unresolved reuse atomically",()=>{
+test("Physical use markers: a discarded card's marker leaves with the card and a redrawn copy attaches fresh",()=>{
  const f=duplicates(),cards=inventory(f.s);expect(f.command({type:"move-steps",pawnId:f.actor,movementIndex:2,path:[step("b")]}).accepted).toBe(true);const id=f.s.cybernet.pawnById(f.actor)!.attachments![2]!.instanceId;
- discardPawnAttachment(f.s,f.gd,f.s.cybernet.pawnById(f.actor)!,0);expect(f.s.unresolvedUseCards).toHaveLength(1);expect(f.s.unresolvedUseCards![0]!.instanceId).toBe(id);expect(f.s.unresolvedUseCards![0]!.useMarkers).toEqual([{ability:"move:0",uses:1}]);expect(inventory(f.s)).toEqual(cards);
- expect(f.command({type:"move-steps",pawnId:f.actor,movementIndex:1,path:[step("a")]}).accepted).toBe(true);clearControlledUseMarkers(f.s,"p1");expect(f.s.unresolvedUseCards).toHaveLength(1);
+ // ADR-0038: provider cleanup discards the spent card and its marker leaves play with it.
+ discardPawnAttachment(f.s,f.gd,f.s.cybernet.pawnById(f.actor)!,0);expect(f.s.unresolvedUseCards??[]).toEqual([]);expect(useMarkerAllocations(f.s).some(m=>m.instanceId===id)).toBe(false);
+ // Free the native gadget slot too, so a redrawn copy has somewhere to go.
+ discardPawnAttachment(f.s,f.gd,f.s.cybernet.pawnById(f.actor)!,0);
  f.s.discard.push(...f.s.deck);f.s.deck=[];let card:string|undefined;do {card=draw(f.s);if(card) f.s.players[0]!.hand.push(card);}while(card && card!=="fixture-mover");expect(card).toBe("fixture-mover");
- expect(reject(f,{type:"attach-pawn",cardId:"fixture-mover",targetId:f.actor,slotRef:"pawn:gadget"}).error).toContain("unresolved");expect(inventory(f.s)).toEqual(cards);
+ expect(f.command({type:"attach-pawn",cardId:"fixture-mover",targetId:f.actor,slotRef:"pawn:gadget"}).accepted).toBe(true);
+ for(const att of f.s.cybernet.pawnById(f.actor)!.attachments!) if(att.cardId==="fixture-mover"){expect(att.instanceId).not.toBe(id);expect(att.useMarkers??[]).toEqual([]);}
+ expect(inventory(f.s)).toEqual(cards);
 });
 
 test("Physical use markers: retained Reboot cards and common/reserve cards keep native spent state",()=>{
@@ -63,11 +67,12 @@ test("Physical use markers: native Delete, Search, Icebreaker and Reboot have in
 
 test("Physical use markers: views and snapshots clone native, active and unresolved marker records without RNG changes",()=>{
  const f=duplicates();f.command({type:"move-steps",pawnId:f.actor,movementIndex:1,path:[step("b")]});const before=snapshot(f.s),rng=f.s.rng.clone(),copy=cloneGameState(f.s),view=playerView(f.s,f.gd,"p1");copy.cybernet.pawnById(f.actor)!.attachments![1]!.useMarkers![0]!.uses=99;view.useMarkers[0]!.uses=99;view.pawns[0]!.attachments[1]!.useMarkers![0]!.uses=99;availableActions(f.s,f.gd);expect(snapshot(f.s)).toBe(before);expect(f.s.rng.clone().intn(100000)).toBe(rng.intn(100000));
- discardPawnAttachment(f.s,f.gd,f.s.cybernet.pawnById(f.actor)!,1);const pending=snapshot(f.s),clone=cloneGameState(f.s);clone.unresolvedUseCards![0]!.useMarkers![0]!.uses=99;expect(snapshot(f.s)).toBe(pending);
+ discardPawnAttachment(f.s,f.gd,f.s.cybernet.pawnById(f.actor)!,1);expect(f.s.unresolvedUseCards??[]).toEqual([]);expect(copy.unresolvedUseCards??[]).toEqual([]);
 });
 
-test("Physical use markers: official bundles reject unresolved discarded-card lifetimes",()=>{
+test("Physical use markers: official bundles accept limited-use cards",()=>{
  const gd=loadDefault("speedrunners");gd.blocks=gd.blocks.filter(b=>b.id==="central-core");gd.pawns=gd.pawns.filter(p=>p.isStarter);gd.cards=[{id:"fixture-limited",name:"Synthetic limited card",attach:{as:"pawn",slot:"gadget",grantsMovement:[{type:"fixed",amount:1}],abilityUses:[{ability:"move",perTurn:1}]}}];gd.controlCards=[];
- expect(()=>newGame({data:gd,playerNames:["A","B"],seed:42})).toThrow(/unresolved discarded-card use-marker lifetime/);
+ // ADR-0038 settles the discarded-card lifetime, so strict official construction accepts limited-use cards.
+ expect(()=>newGame({data:gd,playerNames:["A","B"],seed:42})).not.toThrow();
  expect(newGame({data:gd,playerNames:["A","B"],seed:42,allowProvisional:true}).rulesVersion).toBe("source-v25");
 });

@@ -1,4 +1,3 @@
-import {retainDiscardedUseCards} from "./use-markers.ts";
 import type {Attachment, PawnOnBoard} from "../domain/pawn_board.ts";
 import {pawnById, type GameData, type GameState} from "../domain/types.ts";
 import type {EngineEvent} from "./index.ts";
@@ -55,7 +54,6 @@ export function discardPawnAttachment(s:GameState,gd:GameData,pawn:PawnOnBoard,i
   const dependent=gd.regressionFixture==="provisional-v1" || !source ? [] : slots.filter(slot=>slot.attachmentIndex!==undefined && slot.ref.startsWith(source.ref+"/"))
     .sort((a,b)=>a.ref.split("/").length-b.ref.split("/").length || a.attachmentIndex!-b.attachmentIndex!).map(slot=>slot.attachmentIndex!);
   const removed=[index,...dependent].map(at=>pawn.attachments![at]!),indices=new Set([index,...dependent]);
-  retainDiscardedUseCards(s,removed);
   pawn.attachments=pawn.attachments.filter((_,at)=>!indices.has(at));
   const owner=s.players.find(player=>player.id===pawn.ownerId);
   for(const att of removed) {

@@ -2611,7 +2611,7 @@
     },
     {
       "id": "rule/SR-MOVE-005",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-rulebook",
@@ -2634,19 +2634,25 @@
           {
             "path": "impl/go/internal/engine/use_markers_test.go",
             "contains": "TestPhysicalNativeMarkerControlTransferSharedEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/use_markers_test.go",
+            "contains": "TestPhysicalDiscardedCardMarkerLeavesWithTheCard"
           }
         ],
         "ts": [
           {
             "path": "impl/ts/test/use-markers.test.ts",
             "contains": "native uses follow control-card transfer"
+          },
+          {
+            "path": "impl/ts/test/use-markers.test.ts",
+            "contains": "a discarded card's marker leaves with the card and a redrawn copy attaches fresh"
           }
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-021: discarded attached-card marker removal and physical copy identity through deck/hand reuse remain unresolved; affected reattachment and strict official limited-use bundles reject."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-MOVE-006",

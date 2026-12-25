@@ -71,3 +71,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0035](0035-block-attachment-geometry.md) | accepted | A block card sits on a free side, covers that cell and adds one space |
 | [0036](0036-simstim-counter-lifetime.md) | accepted | Simstim holds one supply counter while controlled; a spent counter is not recovered |
 | [0037](0037-idoru-marker-lifecycle.md) | accepted | Idoru's card marker is placed on gaining control, kept on release and never refilled |
+| [0038](0038-discarded-card-use-markers.md) | accepted | A use marker leaves play with its discarded card; a redrawn copy attaches fresh |

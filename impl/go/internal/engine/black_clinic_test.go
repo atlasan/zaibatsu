@@ -6,7 +6,6 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -258,7 +257,7 @@ func TestBlackClinicNeutralDistantEmptyTargetsAndRetainedExclusion(t *testing.T)
 	restrictionReject(t, f.s, f.gd, clinicResponse(f, f.target))
 	antroAccept(t, f, clinicResponse(f, f.actor))
 }
-func TestBlackClinicSpentDiscardMetadataPreservedAndReuseRemainsGated(t *testing.T) {
+func TestBlackClinicSpentDiscardLeavesNoMarker(t *testing.T) {
 	f := clinicFixture(t, true)
 	var id string
 	for i := range f.s.Cybernet.PawnByID(f.actor).Attachments {
@@ -272,21 +271,17 @@ func TestBlackClinicSpentDiscardMetadataPreservedAndReuseRemainsGated(t *testing
 	clinicPrepare(t, f)
 	clinicCapture(t, f)
 	antroAccept(t, f, clinicResponse(f, f.actor))
-	if len(f.s.UnresolvedUseCards) != 1 || f.s.UnresolvedUseCards[0].InstanceID != id || !slices.Equal(cards, sprawlInventory(f.s)) {
-		t.Fatal("spent physical metadata")
+	// ADR-0038: the spent marker leaves play with the discarded card.
+	if len(f.s.UnresolvedUseCards) != 0 || !slices.Equal(cards, sprawlInventory(f.s)) {
+		t.Fatal("spent physical metadata survived the discard")
 	}
-	cloned := CloneState(f.s)
-	cloned.UnresolvedUseCards[0].UseMarkers[0].Uses = 99
-	if f.s.UnresolvedUseCards[0].UseMarkers[0].Uses != 1 {
-		t.Fatal("clone aliases metadata")
+	for _, m := range UseMarkerAllocations(f.s) {
+		if m.InstanceID == id {
+			t.Fatal("the discarded card still holds its marker")
+		}
 	}
-	at := slices.Index(f.s.Discard, "ak-12km")
-	f.s.Discard = append(f.s.Discard[:at], f.s.Discard[at+1:]...)
-	f.s.Players[0].Hand = append(f.s.Players[0].Hand, "ak-12km")
-	before := Snapshot(f.s)
-	r := ApplyWithEvents(f.s, f.gd, Action{Type: ActAttachPawn, TargetID: f.actor, CardID: "ak-12km"})
-	if r.Accepted || !strings.Contains(r.Error, "lifetime") || Snapshot(f.s) != before {
-		t.Fatal("unresolved reuse bypass", r)
+	if !slices.Contains(f.s.Discard, "ak-12km") {
+		t.Fatal("the spent card is an ordinary discard")
 	}
 }
 func TestBlackClinicLargeSpecialDefenseArrowAndOctagonException(t *testing.T) {

@@ -6,7 +6,6 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -144,20 +143,23 @@ func TestPhysicalDuplicateMarkersAndUnrelatedRemoval(t *testing.T) {
 	AdvancePhase(f.s, f.gd)
 	useMarkerCommand(t, f, Action{Type: ActMoveSteps, PawnID: f.actor, MovementIndex: 1, Path: []SpaceRef{movementRef("a")}})
 }
-func TestPhysicalProviderCleanupRetainsUnresolvedMarker(t *testing.T) {
+func TestPhysicalDiscardedCardMarkerLeavesWithTheCard(t *testing.T) {
 	f := duplicateMarkerFixture(t)
 	cards := slotInventory(f.s)
 	useMarkerCommand(t, f, Action{Type: ActMoveSteps, PawnID: f.actor, MovementIndex: 2, Path: []SpaceRef{movementRef("b")}})
 	id := f.s.Cybernet.PawnByID(f.actor).Attachments[2].InstanceID
 	DiscardPawnAttachment(f.s, f.gd, f.s.Cybernet.PawnByID(f.actor), 0, nil)
-	if len(f.s.UnresolvedUseCards) != 1 || f.s.UnresolvedUseCards[0].InstanceID != id || f.s.UnresolvedUseCards[0].UseMarkers[0].Uses != 1 {
+	// ADR-0038: provider cleanup discards the spent card and its marker leaves play with it.
+	if len(f.s.UnresolvedUseCards) != 0 {
 		t.Fatal(f.s.UnresolvedUseCards)
 	}
-	useMarkerCommand(t, f, Action{Type: ActMoveSteps, PawnID: f.actor, MovementIndex: 1, Path: []SpaceRef{movementRef("a")}})
-	ClearControlledUseMarkers(f.s, "p1")
-	if len(f.s.UnresolvedUseCards) != 1 {
-		t.Fatal("unresolved marker silently cleared")
+	for _, m := range UseMarkerAllocations(f.s) {
+		if m.InstanceID == id {
+			t.Fatal("the discarded card still holds its marker")
+		}
 	}
+	// Free the native gadget slot too, so a redrawn copy has somewhere to go.
+	DiscardPawnAttachment(f.s, f.gd, f.s.Cybernet.PawnByID(f.actor), 0, nil)
 	f.s.Discard = append(f.s.Discard, f.s.Deck...)
 	f.s.Deck = nil
 	for {
@@ -170,12 +172,14 @@ func TestPhysicalProviderCleanupRetainsUnresolvedMarker(t *testing.T) {
 			break
 		}
 	}
-	r := rejectMovement(t, f, Action{Type: ActAttachPawn, CardID: "fixture-mover", TargetID: f.actor, SlotRef: "pawn:gadget"})
-	if !strings.Contains(r.Error, "unresolved") {
-		t.Fatal(r)
+	useMarkerCommand(t, f, Action{Type: ActAttachPawn, CardID: "fixture-mover", TargetID: f.actor, SlotRef: "pawn:gadget"})
+	for _, att := range f.s.Cybernet.PawnByID(f.actor).Attachments {
+		if att.CardID == "fixture-mover" && (att.InstanceID == id || len(att.UseMarkers) != 0) {
+			t.Fatal("the redrawn copy carried the old marker", att)
+		}
 	}
 	if !reflect.DeepEqual(slotInventory(f.s), cards) {
-		t.Fatal("evidence counted as additional physical card")
+		t.Fatal("physical card inventory changed")
 	}
 }
 func TestPhysicalNativeMarkerRetainedAndCommonCards(t *testing.T) {
@@ -273,15 +277,12 @@ func TestPhysicalMarkerViewsAndClonesArePure(t *testing.T) {
 		t.Fatal("view/clone mutated source state")
 	}
 	DiscardPawnAttachment(f.s, f.gd, f.s.Cybernet.PawnByID(f.actor), 1, nil)
-	before = Snapshot(f.s)
-	copy = CloneState(f.s)
-	copy.UnresolvedUseCards[0].UseMarkers[0].Uses = 99
-	if Snapshot(f.s) != before {
-		t.Fatal("unresolved evidence was shallow cloned")
+	if len(f.s.UnresolvedUseCards) != 0 || len(copy.UnresolvedUseCards) != 0 {
+		t.Fatal("a discarded card keeps no marker record")
 	}
 }
 
-func TestPhysicalMarkersOfficialBundleRejectsUnresolvedLifetime(t *testing.T) {
+func TestPhysicalMarkersOfficialBundleAcceptsLimitedUses(t *testing.T) {
 	gd, err := data.LoadDefault("speedrunners")
 	if err != nil {
 		t.Fatal(err)
@@ -290,8 +291,8 @@ func TestPhysicalMarkersOfficialBundleRejectsUnresolvedLifetime(t *testing.T) {
 	gd.Pawns = slices.DeleteFunc(gd.Pawns, func(p domain.Pawn) bool { return !p.IsStarter })
 	gd.ControlCards = nil
 	gd.Cards = []domain.ActionCard{{ID: "fixture-limited", Name: "Synthetic limited card", Attach: &domain.Attach{As: "pawn", Slot: "gadget", GrantsMovement: []domain.MovementGrant{{Type: "fixed", Amount: 1}}, AbilityUses: []domain.AbilityUse{{Ability: "move", PerTurn: 1}}}}}
-	_, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42})
-	if err == nil || !strings.Contains(err.Error(), "unresolved discarded-card use-marker lifetime") {
+	// ADR-0038 settles the discarded-card lifetime, so strict official construction accepts limited-use cards.
+	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err != nil {
 		t.Fatal(err)
 	}
 	s, err := NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42, AllowProvisional: true})

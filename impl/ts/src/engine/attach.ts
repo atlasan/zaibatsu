@@ -1,5 +1,5 @@
 import {supportsAttachmentTiming,validateAttachmentRules} from "./attachment-timing.ts";
-import {newAttachmentInstance,retainDiscardedUseCards,requireResolvedCardReuse} from "./use-markers.ts";
+import {newAttachmentInstance} from "./use-markers.ts";
 import { boundOp } from "./ops-registry.ts";
 import type {EngineEvent} from "./index.ts";
 // Card attachment: attaching action cards to pawns, enemy pawns, and blocks.
@@ -58,7 +58,6 @@ function removeCardFromHand(p: Player, cardId: string): void {
  */
 export function discardAttachments(s: GameState, pob: PawnOnBoard): void {
   if (!pob.attachments || pob.attachments.length === 0) return;
-  retainDiscardedUseCards(s,pob.attachments);
   const owner = s.players.find((p) => p.id === pob.ownerId);
   for (const a of pob.attachments) {
     s.discard.push(a.cardId);
@@ -136,7 +135,6 @@ export function targetIceNullified(
 }
 
 function attachToPawnElement(s: GameState, gd: GameData, p: Player, card: ActionCard, tgt: PawnOnBoard, slotRef?:string, events:EngineEvent[]=[]): void {
-  requireResolvedCardReuse(s,card.id);
   validateAttachmentRules(card);
   if(!supportsAttachmentTiming(card)) throw new Error("attachment-time effects require unsupported placement/choice resolution");
   const slot = card.attach?.slot;
@@ -174,7 +172,6 @@ function attachToPawnElement(s: GameState, gd: GameData, p: Player, card: Action
 
 /** Attaches a `pawn` card to a pawn the player controls. */
 export function attachToPawn(s: GameState, gd: GameData, playerId: string, cardId: string, targetPawnId: string, slotRef?:string): void {
-  requireResolvedCardReuse(s,cardId);
   const p = player(s, playerId);
   if (!p.hand.includes(cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   const card = cardById(gd, cardId);

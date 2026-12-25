@@ -23,7 +23,7 @@ import {blockSacrificeChoice,resolveBlockSacrifice} from "./block-sacrifices.ts"
 import {validateIcebreakerAttachment} from "./icebreaker-modifiers.ts";
 import {offerSpaceEffect} from "./space-effects.ts";
 import {blockDiscardChoice,resolveBlockDiscard} from "./block-discards.ts";
-import {hasLimitedAttachmentUses,useMarkerAllocations,useMarkerEvents} from "./use-markers.ts";
+import {useMarkerAllocations,useMarkerEvents} from "./use-markers.ts";
 export * from "./defense.ts";
 import {beginRolledMovement,resolveMovementChoice} from "./movement-choice.ts";
 import {beginSearch,resolveSearchPlacement,supportsSearchBlockEffect} from "./search-choice.ts";
@@ -300,7 +300,6 @@ export function newGame(cfg: Config): GameState {
   const rng = newRng(cfg.seed);
 
   if (!cfg.allowProvisional && !mode.provisional && cfg.data.cards.some(card=>!supportsAttachmentTiming(card))) throw new Error("unsupported attachment-time effects in official content");
-  if (!cfg.allowProvisional && !mode.provisional && !cfg.data.regressionFixture && cfg.data.cards.some(hasLimitedAttachmentUses)) throw new Error("unresolved discarded-card use-marker lifetime in official content");
   if(!cfg.data.regressionFixture) {const strict=!cfg.allowProvisional && !mode.provisional;for(const block of cfg.data.blocks)validateBlockContent(block,cfg.data,strict);}
   // The kind must have an op bound on the control-marker surface (T-DATA-022).
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (!boundOp("control-marker",pawn.controlMarkerEffect.kind) || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");

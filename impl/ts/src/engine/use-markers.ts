@@ -2,9 +2,6 @@ import {pawnById,type ActionCard,type GameData,type GameState,type Player,type U
 import type {Attachment} from "../domain/pawn_board.ts";
 import type {EngineEvent} from "./index.ts";
 
-export function hasLimitedAttachmentUses(card:ActionCard):boolean {
-  return card.attach?.delete?.activation==="once-per-turn" || !!card.attach?.abilityUses?.some(use=>use.activation==="once-per-turn" || !!use.perTurn || !!use.dice);
-}
 
 function read(markers:UseMarker[]|undefined,ability:string):number {return markers?.find(marker=>marker.ability===ability)?.uses??0;}
 function spend(markers:UseMarker[],ability:string):void {const marker=markers.find(marker=>marker.ability===ability);if(marker) marker.uses++;else markers.push({ability,uses:1});}
@@ -62,14 +59,8 @@ export function spendMovementUse(s:GameState,pawnId:string,attachmentIndex?:numb
   const att=s.cybernet.pawnById(pawnId)?.attachments?.[attachmentIndex];if(!att) throw new Error("the physical movement card is unavailable");ensureInstance(s,att);spend(att.useMarkers??=[],`move:${grantIndex}`);
 }
 
-/** Retain evidence instead of inventing whether a discarded ability marker resets. */
-export function retainDiscardedUseCards(s:GameState,atts:Attachment[]):void {
-  if(!s.rulesVersion) return;
-  for(const att of atts) if(att.useMarkers?.some(marker=>marker.uses>0)) {ensureInstance(s,att);(s.unresolvedUseCards??=[]).push(structuredClone(att));}
-}
-export function requireResolvedCardReuse(s:GameState,cardId:string):void {
-  if(s.rulesVersion && s.unresolvedUseCards?.some(att=>att.cardId===cardId)) throw new Error("discarded-card use-marker lifetime or physical-copy identity is unresolved; reattachment is not supported");
-}
+// A use marker leaves play with its attached card (ADR-0038): a discarded card holds no marker, so a redrawn copy
+// attaches fresh. Nothing is retained in unresolvedUseCards; the field stays for snapshot layout and old states.
 
 /** Beginning effects finish before markers clear from cards currently controlled. */
 export function clearControlledUseMarkers(s:GameState,playerId:string):void {

@@ -5,21 +5,6 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
-func HasLimitedAttachmentUses(card *domain.ActionCard) bool {
-	if card.Attach == nil {
-		return false
-	}
-	if card.Attach.Delete != nil && card.Attach.Delete.Activation == "once-per-turn" {
-		return true
-	}
-	for _, use := range card.Attach.AbilityUses {
-		if use.Activation == "once-per-turn" || use.PerTurn > 0 || use.Dice != "" {
-			return true
-		}
-	}
-	return false
-}
-
 func readUseMarkers(markers []domain.UseMarker, ability string) int {
 	for _, m := range markers {
 		if m.Ability == ability {
@@ -174,32 +159,8 @@ func SpendMovementUse(s *domain.GameState, pawnID string, attachmentIndex *int, 
 	spendUseMarker(&att.UseMarkers, fmt.Sprintf("move:%d", grantIndex))
 }
 
-// Keep the unresolved discarded-card evidence rather than adopting an unsourced reset.
-func RetainDiscardedUseCards(s *domain.GameState, atts []domain.Attachment) {
-	if s.RulesVersion == "" {
-		return
-	}
-	for i := range atts {
-		att := &atts[i]
-		if len(att.UseMarkers) == 0 {
-			continue
-		}
-		ensureAttachmentInstance(s, att)
-		copy := *att
-		copy.UseMarkers = append([]domain.UseMarker{}, att.UseMarkers...)
-		s.UnresolvedUseCards = append(s.UnresolvedUseCards, copy)
-	}
-}
-func RequireResolvedCardReuse(s *domain.GameState, cardID string) error {
-	if s.RulesVersion != "" {
-		for _, a := range s.UnresolvedUseCards {
-			if a.CardID == cardID {
-				return fmt.Errorf("discarded-card use-marker lifetime or physical-copy identity is unresolved; reattachment is not supported")
-			}
-		}
-	}
-	return nil
-}
+// A use marker leaves play with its attached card (ADR-0038): a discarded card holds no marker, so a redrawn copy
+// attaches fresh. Nothing is retained in UnresolvedUseCards; the field stays for snapshot layout and old states.
 func markerPawnOwner(s *domain.GameState, pawnID string) string {
 	for _, card := range s.ControlCards {
 		if card.Subject.Kind == "pawn" && card.Subject.ID == pawnID {

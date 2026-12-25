@@ -309,13 +309,6 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 				return nil, fmt.Errorf("unsupported attachment-time effects in official content")
 			}
 		}
-		if cfg.Data.RegressionFixture == "" {
-			for _, card := range cfg.Data.Cards {
-				if HasLimitedAttachmentUses(&card) {
-					return nil, fmt.Errorf("unresolved discarded-card use-marker lifetime in official content")
-				}
-			}
-		}
 	}
 	if cfg.Data.RegressionFixture == "" {
 		strict := !cfg.AllowProvisional && !mode.Provisional
