@@ -26,7 +26,7 @@ function evidence() {
 
 test("Sprawl: bilingual page-one geometry and independent player commitments share full evidence",()=>{
  const f=fixture(),hack=f.gd.blocks.find(b=>b.id==="hacktivism")!,sprawl=f.gd.blocks.find(b=>b.id==="chiba-city")!;expect(hack.iceFaces).toEqual([2,5,6]);expect(hack.bonusCorners).toEqual([false,true,true,true,true,true]);expect(hack.boundarySpaces).toEqual([["upper"],["right"],["lower"],["mask"],["shield"],["shield"]]);expect(hack.spaces![0]!.modifier!.dice).toEqual([{value:2,shielded:true},{value:3,shielded:true}]);expect(sprawl.iceFaces).toEqual([2,4,6]);expect(sprawl.bonusCorners).toEqual([true,true,true,false,false,true]);expect(sprawl.boundarySpaces).toEqual([["shield"],["right"],["city"],["city"],["left"],["rabbit"]]);expect(sprawl.effects?.underControl).toBeUndefined();expect(controlledPawnCount(f.s,"p1")).toBe(2);expect(controlledPawnCount(f.s,"p2")).toBe(1);expect(evidence()).toEqual(JSON.parse(readFileSync(new URL("../../../golden/sprawl.json",import.meta.url),"utf8")));
- for(const b of f.gd.blocks.filter(b=>["hacktivism","chiba-city"].includes(b.id))) {expect(b.edges).toEqual([true,true,true,true,true,true]);expect(b.spaces).toHaveLength(5);expect(b.nonPlayableZoneIds).toEqual(["h1"]);expect(!!b.provisional).toBe(b.id==="chiba-city");}
+ for(const b of f.gd.blocks.filter(b=>["hacktivism","chiba-city"].includes(b.id))) {expect(b.edges).toEqual([true,true,true,true,true,true]);expect(b.spaces).toHaveLength(5);expect(b.nonPlayableZoneIds).toEqual(["h1"]);expect(b.provisional).toBeUndefined();}
 });
 
 test("Sprawl: off-turn owners may commit their own cards; public discards wait for everyone and order is stable",()=>{
@@ -41,8 +41,14 @@ test("Sprawl: authorization, stale commitments, duplicate counts and interleavin
  expect(advancePhase(f.s,f.gd).accepted).toBe(false);expect(f.command(other).accepted).toBe(true);reject(f,other);expect(f.s.discard).toEqual(["dj"]);
 });
 
-test("Sprawl: shortfalls preserve the revealed paid Search",()=>{
- for(const id of ["chiba-city"]) {const f=fixture();f.s.deck.push(...f.s.players[1]!.hand);f.s.players[1]!.hand=[];expect(f.command({type:"play-search",pawnId:f.actor,cardId:"dj"}).accepted).toBe(true);reject(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"});expect(f.s.pendingChoice!.blockId).toBe(id);expect(f.s.discard).toEqual(["dj"]);}
+// ADR-0041: a short hand discards every card it has, and an empty hand is skipped.
+test("Sprawl: short hands discard what they have",()=>{
+ const f=fixture();f.s.deck.push(...f.s.players[1]!.hand);f.s.players[1]!.hand=[];expect(f.command({type:"play-search",pawnId:f.actor,cardId:"dj"}).accepted).toBe(true);
+ // p1 controls two pawns but keeps only one card after the Search.
+ const p1=f.s.players[0]!;f.s.deck.push(...p1.hand.slice(1));p1.hand=p1.hand.slice(0,1);const kept=p1.hand[0]!;
+ expect(f.command({type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"}).accepted).toBe(true);
+ expect(f.s.pendingBlockDiscards!.decisions.map(d=>[d.playerId,d.amount])).toEqual([["p1",1]]);
+ expect(f.command(response(f,"p1",[kept])).accepted).toBe(true);expect(f.s.pendingBlockDiscards).toBeUndefined();expect(p1.hand).toEqual([]);expect(f.s.discard).toEqual(["dj",kept]);
 });
 
 test("Internal arrows: forward/reverse links, alternate exits, rotations, Octagon exception and cleanup use one graph",()=>{

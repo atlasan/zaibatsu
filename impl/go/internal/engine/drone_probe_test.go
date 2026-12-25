@@ -295,7 +295,7 @@ func TestDroneProbeTakeoverRefundsAndPreservesBothUsesUntilNewControllerBeginnin
 		t.Fatal("new controller beginning did not clear")
 	}
 }
-func TestDroneProbeSearchSprawlShortfallRetainsFrameAndEMPMaySacrificeSearcherAfterPlacement(t *testing.T) {
+func TestDroneProbeSearchSprawlEmptyHandIsSkippedAndEMPMaySacrificeSearcherAfterPlacement(t *testing.T) {
 	short := probeFixture(t)
 	probePrepare(t, short)
 	short.s.Deck = append(short.s.Deck, short.s.Players[0].Hand...)
@@ -309,12 +309,13 @@ func TestDroneProbeSearchSprawlShortfallRetainsFrameAndEMPMaySacrificeSearcherAf
 			a = option
 		}
 	}
-	before := Snapshot(short.s)
-	rng := *short.s.RNG
+	// ADR-0041: p1's empty hand has nothing to discard, so p1 is skipped and the native reveal stays spent.
 	r := ApplyWithEvents(short.s, short.gd, a)
-	after := *short.s.RNG
-	if r.Accepted || !strings.Contains(r.Error, "shortfall") || Snapshot(short.s) != before || rng.Intn(100000) != after.Intn(100000) || short.s.PendingChoice.BlockID != "chiba-city" || probeMarkers(short.s)[0].Uses != 1 {
-		t.Fatal("shortfall undid native reveal", r)
+	if !r.Accepted || probeMarkers(short.s)[0].Uses != 1 {
+		t.Fatal("empty-hand placement", r)
+	}
+	if b := short.s.PendingBlockDiscards; b != nil && slices.ContainsFunc(b.Decisions, func(d domain.BlockDiscardDecision) bool { return d.PlayerID == "p1" }) {
+		t.Fatal("empty hand asked to discard", b)
 	}
 	f := probeFixture(t)
 	probePrepare(t, f)

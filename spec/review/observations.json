@@ -2393,7 +2393,7 @@
       "Internal one-way arrow: h2 to h3.",
       "Six connected edges; one physical tile in each alternative language sheet."
     ],
-    "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Each owner discards per controlled pawn, including retained control. Private commitment timing and hand shortfalls remain provisional T-RULES-026.",
+    "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Each owner discards per controlled pawn, including retained control. Private commitments in any order; a short hand discards what it holds (ADR-0041).",
     "actions": [
       "On placement: Each player discard one action card for each pawn under his or her control."
     ]

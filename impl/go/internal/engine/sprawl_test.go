@@ -119,7 +119,7 @@ func TestSprawlGeometryAndSharedCommitmentEvidence(t *testing.T) {
 	tiles := []any{}
 	for _, b := range f.gd.Blocks {
 		if b.ID == "hacktivism" || b.ID == "chiba-city" {
-			if len(b.Spaces) != 5 || b.Provisional != (b.ID == "chiba-city") || !reflect.DeepEqual(b.Edges, []bool{true, true, true, true, true, true}) || !reflect.DeepEqual(b.NonPlayableZoneIDs, []string{"h1"}) {
+			if len(b.Spaces) != 5 || b.Provisional || !reflect.DeepEqual(b.Edges, []bool{true, true, true, true, true, true}) || !reflect.DeepEqual(b.NonPlayableZoneIDs, []string{"h1"}) {
 				t.Fatal(b)
 			}
 			tiles = append(tiles, map[string]any{"id": b.ID, "iceFaces": b.IceFaces, "bonusCorners": b.BonusCorners, "bonusFragments": b.BonusFragments, "spaceArrows": b.SpaceArrows, "nonPlayableZoneIds": b.NonPlayableZoneIDs, "spaces": b.Spaces})
@@ -224,18 +224,31 @@ func TestSprawlRejectionsPreserveCommittedPlacementAndRNG(t *testing.T) {
 	}
 }
 
-func TestSprawlShortfallDoesNotSilentlySkipRules(t *testing.T) {
-	for _, id := range []string{"chiba-city"} {
-		f := sprawlFixture(t)
-		f.s.Deck = append(f.s.Deck, f.s.Players[1].Hand...)
-		f.s.Players[1].Hand = nil
-		if r := ApplyWithEvents(f.s, f.gd, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"}); !r.Accepted {
-			t.Fatal(r)
-		}
-		cardMarkerReject(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"})
-		if f.s.PendingChoice.BlockID != id || !reflect.DeepEqual(f.s.Discard, []string{"dj"}) {
-			t.Fatal("lost committed Search")
-		}
+// ADR-0041: a short hand discards every card it has, and an empty hand is skipped.
+func TestSprawlShortHandsDiscardWhatTheyHave(t *testing.T) {
+	f := sprawlFixture(t)
+	f.s.Deck = append(f.s.Deck, f.s.Players[1].Hand...)
+	f.s.Players[1].Hand = nil
+	if r := ApplyWithEvents(f.s, f.gd, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"}); !r.Accepted {
+		t.Fatal(r)
+	}
+	// p1 controls two pawns but keeps only one card after the Search.
+	p1 := f.s.Players[0]
+	f.s.Deck = append(f.s.Deck, p1.Hand[1:]...)
+	p1.Hand = p1.Hand[:1]
+	kept := p1.Hand[0]
+	if r := ApplyWithEvents(f.s, f.gd, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"}); !r.Accepted {
+		t.Fatal(r)
+	}
+	batch := f.s.PendingBlockDiscards
+	if batch == nil || len(batch.Decisions) != 1 || batch.Decisions[0].PlayerID != "p1" || batch.Decisions[0].Amount != 1 {
+		t.Fatal("short hands", batch)
+	}
+	if r := ApplyWithEvents(f.s, f.gd, sprawlResponse(f, "p1", kept)); !r.Accepted {
+		t.Fatal(r)
+	}
+	if f.s.PendingBlockDiscards != nil || len(p1.Hand) != 0 || !reflect.DeepEqual(f.s.Discard, []string{"dj", kept}) {
+		t.Fatal("short hand discard", f.s.Discard, p1.Hand)
 	}
 }
 

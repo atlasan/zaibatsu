@@ -3872,8 +3872,8 @@ Remaining interpretation/precision checks:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Five-space ring around h1 title: bottom double h5/h6 and four single normal circles h2/h3/h4/h7.
 - Category: information-block; class: none printed.
-- Actions: On placement: Each player discard one action card for each pawn under his or her control.; Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Each owner discards per controlled pawn, including retained control. Private commitment timing and hand shortfalls remain provisional T-RULES-026.
-- Specific instructions: Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Each owner discards per controlled pawn, including retained control. Private commitment timing and hand shortfalls remain provisional T-RULES-026.
+- Actions: On placement: Each player discard one action card for each pawn under his or her control.; Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Each owner discards per controlled pawn, including retained control. Private commitments in any order; a short hand discards what it holds (ADR-0041).
+- Specific instructions: Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Each owner discards per controlled pawn, including retained control. Private commitments in any order; a short hand discards what it holds (ADR-0041).
 
 Printed gameplay/assembly text (normalized):
 

@@ -1074,7 +1074,7 @@
     },
     {
       "id": "asset/sp-en-blocks-a4-p01-c03",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -1108,9 +1108,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-026: hand shortfalls and global private commitment timing remain unresolved."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p03-c02",
@@ -3010,7 +3008,7 @@
     },
     {
       "id": "rule/SR-BOARD-009",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -3044,9 +3042,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-026: hand shortfalls and global private commitment timing remain unresolved."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p02-c01",

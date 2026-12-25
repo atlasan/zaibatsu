@@ -1,6 +1,6 @@
 # ADR-0016: Internal arrows, global discard decisions and source protocol v9
 
-- Status: accepted
+- Status: accepted; its experimental commitment timing and shortfall are settled by [ADR-0041](0041-sprawl-discard-batch.md)
 - Date: 2026-10-17
 - Related: [movement/block rules](../rules/speedrunners/board-and-movement.md), [domain model](../domain-model.md), [backlog](../../tasks/BACKLOG.md)
 

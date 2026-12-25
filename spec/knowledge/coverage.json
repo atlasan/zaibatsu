@@ -4226,7 +4226,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 1; asset sp-en-blocks-a4-p01-c03",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "directed-space-link",
         "defense-space",
@@ -4250,9 +4250,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-026: hand shortfalls and global private commitment timing remain unresolved."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p02-c01",
@@ -7180,7 +7178,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "p.1 tile3; cross-check `sp-es-blocks-a4`, p.1 tile3; EN rulebook p.11 illustrates and labels the same tile. Both rulebooks pp.12–14/21/23.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "directed-space-link",
         "defense-space",
@@ -7204,9 +7202,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-026: hand shortfalls and global private commitment timing remain unresolved."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-SPACE-001",

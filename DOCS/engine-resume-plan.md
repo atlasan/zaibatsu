@@ -59,7 +59,7 @@ The **Idoru control-card marker** Test Lab fixture stages neutral Idoru on Toyek
 
 Final validation for this checkpoint: **330 Bun tests**, all Go packages, type checking and **37 browser checks** pass. Docs/spec/artifact checks verify **55 local originals**, **22 unchanged frozen files**, and **228 assets/557 parts/62 archive members**. Knowledge outputs contain329 entries/1880 relations; the checklist has299 items/43 fully source-verified implemented claim rows. The new Idoru rule is partial and does not increase the completed-row count.
 
-T-RULES-023 and T-RULES-025 are settled by ADR-0037, and Hacktivism's marker sacrifice by ADR-0039; Sprawl remains under T-RULES-026. Starting-roll ties T-RULES-022 and all other recorded gaps remain open. No ordinary official mode is accepted yet.
+T-RULES-023 and T-RULES-025 are settled by ADR-0037, and Hacktivism's marker sacrifice by ADR-0039; Sprawl's discards by ADR-0041. Starting-roll ties T-RULES-022 and all other recorded gaps remain open. No ordinary official mode is accepted yet.
 
 Internal-arrow/Sprawl checkpoint: page-one Hacktivism and Sprawl now replace the revoked seven-circle pilots with bilingual five-space rings around excluded h1, exact double capacities and boundaries, ICE2/5/6 or2/4/6, defense2/3 or3, and bonus V2–V6 or V1/V2/V3/V6. Their internal arrows use typed from/to links over the physical graph. Both mirrors permit the forward link, bar the reverse, preserve alternate/rotated cross-edge exits and apply Octagon's attachment exception through removal. Source/schema/constructor/editor validation checks endpoints and orientation. SR-MOVE-007 is implemented; both full tiles remain provisional for their effect gaps.
 
@@ -69,7 +69,7 @@ Test Lab **Sprawl all-player discards** exercises Search, a two-card Ada commitm
 
 Validation: **339 Bun tests**, all Go packages, type checking and **40 browser checks** pass, including source readiness and unsupported-mechanic gates independently isolated in both mirrors. The final conservation/query assertions and focused browser screenshot checks also pass. Documentation/spec/artifact checks verify55 local originals and22 unchanged frozen files; asset review verifies228 assets/557 parts/62 archive members. Knowledge has329 entries/1892 relations, and coverage has302 items/44 fully source-verified implemented claim rows. These counts do not establish complete game coverage.
 
-Source protocol/checksum is source-v9 / source-v9/internal-arrows-block-discards; prior source-v8 traces reject clearly. Frozen regression remains unchanged. T-RULES-026 still owns Sprawl shortfalls and global commitment timing (the current private-commit interpretation is experimental); T-RULES-025 still owns Idoru/Hacktivism marker removal/refill. Continue independent printed order with page2 tile1 Antro, checking its source and shared prerequisites before implementation. All earlier setup, card, pawn, corpus and mode gaps remain open; no ordinary official mode is accepted.
+Source protocol/checksum is source-v9 / source-v9/internal-arrows-block-discards; prior source-v8 traces reject clearly. Frozen regression remains unchanged. Sprawl's commitments and short hands follow ADR-0041; Idoru and Hacktivism follow ADR-0037 and ADR-0039. Continue independent printed order with page2 tile1 Antro, checking its source and shared prerequisites before implementation. All earlier setup, card, pawn, corpus and mode gaps remain open; no ordinary official mode is accepted.
 
 ## Antro and Phase-Loop delivery checkpoint
 

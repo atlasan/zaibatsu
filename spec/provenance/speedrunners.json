@@ -470,7 +470,7 @@
           "locator": "pages 11–14, 18, 21, 23"
         }
       ],
-      "note": "Source-checked geometry/ICE/defense/bonus/arrows; one physical tile, aliases are not extra copies. Hacktivism's marker sacrifice runs under ADR-0039; Sprawl's full effect acceptance remains T-RULES-026. Internal arrows execute in both mirrors; normal-hand Sprawl commitments use an explicitly provisional timing interpretation."
+      "note": "Source-checked geometry/ICE/defense/bonus/arrows; one physical tile, aliases are not extra copies. Hacktivism's marker sacrifice runs under ADR-0039 and Sprawl's discards under ADR-0041. Internal arrows execute in both mirrors; normal-hand Sprawl commitments use an explicitly provisional timing interpretation."
     },
     "block/chiba-city": {
       "sources": [
@@ -491,7 +491,7 @@
           "locator": "pages 11–14, 18, 21, 23"
         }
       ],
-      "note": "Source-checked geometry/ICE/defense/bonus/arrows; one physical tile, aliases are not extra copies. Hacktivism's marker sacrifice runs under ADR-0039; Sprawl's full effect acceptance remains T-RULES-026. Internal arrows execute in both mirrors; normal-hand Sprawl commitments use an explicitly provisional timing interpretation."
+      "note": "Source-checked geometry/ICE/defense/bonus/arrows; one physical tile, aliases are not extra copies. Hacktivism's marker sacrifice runs under ADR-0039 and Sprawl's discards under ADR-0041. Internal arrows execute in both mirrors; normal-hand Sprawl commitments use an explicitly provisional timing interpretation."
     },
     "block/antro": {
       "sources": [

@@ -629,7 +629,7 @@ SR-BOARD-006/007 and SR-DEFENSE-001 execute in both mirrors. `PlaceNeutralPawn` 
 
 `toyeku_test.go` / `toyeku.test.ts` assert `golden/toyeku.json` for the verified tile, initial/pending/placed snapshots, 36 public placement responses, observer state and ordered neutral events. Equivalent tests cover exact topology/capacity/ICE/corners, matching space/card zones, physical-piece conservation, real movement, no phantom center shortcut, repeated block control without pawn capture, invalid reserve/card states, clone isolation and unchanged RNG. The retained id `idoru` is a block alias, not proof that the provisional Idoru pawn is complete.
 
-`defense_spaces_test.go` / `defense-spaces.test.ts` assert `golden/defense-spaces.json` against p.21's exact profiles and armor/space composition. Both mirrors cover every pawn attack route, fixed threat retaliation, moving away, detached queries/data, numeric/malformed rejection and preservation of a committed public roll. Strict official construction rejects unsupported numeric defense modifiers. Sandbox host/browser checks cover real Toyeku placement, neutral inspector/events, current defense, replay/undo and persisted editor dice/title-zone controls. There is no temporary mirror gap. Idoru is settled by ADR-0037 and Hacktivism by ADR-0039; Sprawl remains T-RULES-006/026.
+`defense_spaces_test.go` / `defense-spaces.test.ts` assert `golden/defense-spaces.json` against p.21's exact profiles and armor/space composition. Both mirrors cover every pawn attack route, fixed threat retaliation, moving away, detached queries/data, numeric/malformed rejection and preservation of a committed public roll. Strict official construction rejects unsupported numeric defense modifiers. Sandbox host/browser checks cover real Toyeku placement, neutral inspector/events, current defense, replay/undo and persisted editor dice/title-zone controls. There is no temporary mirror gap. Idoru is settled by ADR-0037, Hacktivism by ADR-0039 and Sprawl by ADR-0041.
 
 ## Control-card markers and Idoru source correction
 
@@ -645,7 +645,7 @@ Source protocol is now `source-v9`, checksum stamp `source-v9/internal-arrows-bl
 
 `sprawl_test.go` / `sprawl.test.ts` assert golden/sprawl.json for both corrected tiles, initial/revealed/placement/first-commit/final snapshots, each owner's options, masked projections and ordered semantic events. Equivalent tests cover forward/reverse/alternate links, a rotated cross-edge exit, Octagon attachment/removal, malformed arrow schemas, retained ownership, duplicate cards, reverse response order, stale/wrong/extra choices, phase/action interleaving, shortfalls and unchanged state/RNG. Host/browser tests exercise placement, partial commitments, replay/undo and actual arrow-filtered movement; model/browser tests retain authored links through save/load/export. There is no mirror gap.
 
-Source protocol is source-v9, checksum stamp source-v9/internal-arrows-block-discards. Source goldens refresh under these semantics; old source-v8 traces reject clearly and frozen fixture bytes/checksums/behavior stay intact. SR-MOVE-007 is implemented. Hacktivism is implemented under ADR-0039; Sprawl remains partial/provisional for T-RULES-026; no full mode is accepted.
+Source protocol is source-v9, checksum stamp source-v9/internal-arrows-block-discards. Source goldens refresh under these semantics; old source-v8 traces reject clearly and frozen fixture bytes/checksums/behavior stay intact. SR-MOVE-007 is implemented. Hacktivism is implemented under ADR-0039 and Sprawl under ADR-0041.
 
 ### Antro optional stops and Phase-Loop (source-v10)
 
@@ -1314,3 +1314,7 @@ ChatsuBo, the Automata pawn and `automata-control` are shared data; no engine co
 ## EMP sacrifice order and retained pawns (T-RULES-029, ADR-0040)
 
 `BeginBlockSacrifices` / `beginBlockSacrifices` skip an affected player with no pawn in the Cybernet instead of rejecting the placement, and `ValidateBlockSacrifices` / `validateBlockSacrifices` no longer refuse strict official bundles. `TestEMPRetainedOnlyControllerIsSkippedAndProtectedCandidates` and `TestEMPMalformedDescriptorsAndOfficialConstruction` mirror their TS twins. Electromagnetic Pulse is no longer provisional. There is no temporary Go/TS gap.
+
+## Sprawl short hands (T-RULES-026, ADR-0041)
+
+`BeginBlockDiscards` / `beginBlockDiscards` cap each player's amount at their hand size and skip an empty hand instead of rejecting the placement. `TestSprawlShortHandsDiscardWhatTheyHave` and the Drone Probe empty-hand test mirror their TS twins. Sprawl is no longer provisional. There is no temporary Go/TS gap.

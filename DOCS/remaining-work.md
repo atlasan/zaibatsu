@@ -28,7 +28,6 @@ These are printed asset rows, not counts of unique executable definitions. The s
 
 | Printed title | Primary English locator | Coverage |
 |---|---|---|
-| Sprawl | sp-en-blocks-a4-p01-c03 | partial |
 | Antro | sp-en-blocks-a4-p02-c01 | partial |
 | Copyleft | sp-en-blocks-a4-p02-c03 | partial |
 | Arms Industry | sp-en-blocks-a4-p06-c01 | partial |
@@ -62,12 +61,11 @@ The main unresolved rule gates are:
 | Gap | Required resolution / implementation |
 |---|---|
 | T-RULES-005 /003 /035 | Source-backed simultaneous phase-effect ordering and composition, including Gynoid plus attachment effects. Single-effect execution does not settle ordering. |
-| T-RULES-007 /026 | Underfilled mandatory discard and accepted all-player Sprawl commitment/timing policy. Sufficient-hand examples already run. |
+| T-RULES-007 | Underfilled mandatory discard outside Sprawl; ADR-0041 settles Sprawl's commitments and short hands. Sufficient-hand examples already run. |
 | T-RULES-008 | Jetpack move-versus-placement reading against threats and the resulting combat timing. |
 | T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
-| T-RULES-006 / 026 | Sprawl's commitment timing and underfilled-hand policy; Hacktivism is done (ADR-0039). |
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-030 /031 /047 | Finite reserve exhaustion or partial fulfillment for Bonus allocation/awards. Copyleft and Arms Industry run funded cases; strict official construction remains gated. |
 | T-RULES-012 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser and ChatsuBo execute under ADR-0035. |
@@ -136,6 +134,4 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-003: phase effects and pending decisions.
 - T-RULES-009: source lifecycle and elimination prevention.
 - T-RULES-012: attachment class/slot lifecycle.
-- T-RULES-026: Sprawl all-player discard acceptance.
-- T-RULES-006: replace revoked page-one block interpretations.
 - T-RULES-005: resolve simultaneous phase-effect ordering.

@@ -1677,7 +1677,7 @@
           },
           {
             "path": "impl/go/internal/engine/sprawl_test.go",
-            "contains": "TestSprawlShortfallDoesNotSilentlySkipRules"
+            "contains": "TestSprawlShortHandsDiscardWhatTheyHave"
           }
         ],
         "ts": [
@@ -1687,16 +1687,14 @@
           },
           {
             "path": "impl/ts/test/sprawl.test.ts",
-            "contains": "Sprawl: shortfalls preserve the revealed paid Search"
+            "contains": "Sprawl: short hands discard what they have"
           }
         ]
       },
       "goldens": [
         "golden/sprawl.json"
       ],
-      "gaps": [
-        "T-RULES-026: global commitment order and hand shortfall remain provisional interpretations"
-      ],
+      "gaps": [],
       "vectors": [
         {
           "name": "printed-chiba-city",
@@ -1731,8 +1729,7 @@
             "search": false
           }
         }
-      ],
-      "provisional": true
+      ]
     },
     {
       "id": "discard-phase-source",

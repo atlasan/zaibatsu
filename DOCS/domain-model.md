@@ -593,7 +593,7 @@ Typed block effect `discard-per-controlled-pawn` creates `pendingBlockDiscards: 
 
 Selections are validated as physical multisets, retained as metadata without moving cards, and published/discarded only when every affected player submits. Revalidate all selections before any hand/pile mutation. Apply them in seat and original-hand order, making final state independent of response order. Source views publish per-player required/submitted metadata, expose only the viewer's pending decision/options, and omit private selections; snapshots and clones retain trusted recovery state. Owner-attributed discard events suppress duplicate generic deltas while retaining one event per physical copy.
 
-This normal-hand commitment policy remains experimental under SR-BOARD-009/T-RULES-026. A hand shortfall rejects placement against the accepted revealed Search, preserving full state and RNG; no discard-as-many rule is invented. The typed Hacktivism return-control-marker instruction also rejects explicitly pending T-RULES-025. Their corrected geometry/ICE/defense/bonus data does not promote these full components. Source protocol/checksum is now source-v25 / source-v25/cleaner-d; the frozen corpus remains unchanged.
+This normal-hand commitment policy is settled by ADR-0041: each amount is capped at the hand size, so a short hand discards every card it holds and an empty hand is skipped. Hacktivism's return-control-marker runs under ADR-0039. Both tiles are no longer provisional. Source protocol/checksum is now source-v25 / source-v25/cleaner-d; the frozen corpus remains unchanged.
 
 ### Optional stopping-space effects and acting Icebreaker attachments
 

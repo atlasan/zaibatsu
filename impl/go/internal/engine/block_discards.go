@@ -45,10 +45,8 @@ func BeginBlockDiscards(s *domain.GameState, gd *domain.GameData, coord domain.C
 	serial := s.DecisionSerial + 1
 	decisions := []domain.BlockDiscardDecision{}
 	for _, p := range s.Players {
-		amount := ControlledPawnCount(s, p.ID)
-		if len(p.Hand) < amount {
-			return fmt.Errorf("Sprawl hand shortfall is unresolved; preserve the pending Search placement for source review")
-		}
+		// A short hand discards every card it has; an empty hand has nothing to discard (ADR-0041).
+		amount := min(ControlledPawnCount(s, p.ID), len(p.Hand))
 		if amount > 0 {
 			decisions = append(decisions, domain.BlockDiscardDecision{ID: fmt.Sprintf("block:%d:%s", serial, p.ID), PlayerID: p.ID, Amount: amount})
 		}

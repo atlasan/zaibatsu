@@ -16,8 +16,8 @@ export function blockDiscardChoice(s:GameState,id?:string):PendingChoice|undefin
 export function beginBlockDiscards(s:GameState,gd:GameData,coord:Coord):void {
  if(!s.rulesVersion || s.pendingChoice || s.pendingBlockDiscards || s.pendingAttack || s.pendingThreats) throw new Error("block discard requires an independent source resolution window");
  const blockId=s.cybernet.at(coord)?.blockId;if(!blockId) throw new Error("block discard requires a placed block");
- const counts=s.players.map(p=>({playerId:p.id,amount:controlledPawnCount(s,p.id)}));
- if(counts.some(c=>s.players.find(p=>p.id===c.playerId)!.hand.length<c.amount)) throw new Error("Sprawl hand shortfall is unresolved; preserve the pending Search placement for source review");
+ // A short hand discards every card it has; an empty hand has nothing to discard (ADR-0041).
+ const counts=s.players.map(p=>({playerId:p.id,amount:Math.min(controlledPawnCount(s,p.id),p.hand.length)}));
  const serial=(s.decisionSerial??0)+1,decisions=counts.filter(c=>c.amount>0).map(c=>({id:`block:${serial}:${c.playerId}`,...c,submitted:false}));
  if(!decisions.length) return;
  s.decisionSerial=serial;s.pendingBlockDiscards={blockId,coord:{...coord},decisions};s.pendingChoice=blockDiscardChoice(s,decisions[0]!.id);
