@@ -95,7 +95,7 @@ Shared mode data now supplies the physical24-counter pool. Both mirrors derive r
 
 Validation: **378 Bun tests**, all Go packages, TypeScript checking and **46 browser checks** pass. Documentation/spec/artifact checks verify **55 local originals** and **22 unchanged frozen files**; asset review retains228 assets/557 parts/62 archive members. Knowledge has333 entries/2001 relations; coverage has308 items/46 source-verified implemented claim rows. These are individual claim counts, not complete components or modes. Whitespace checks pass and frozen fixture bytes remain unchanged.
 
-Current source protocol/checksum is source-v12 / source-v12/physical-bonus-reserve; prior v11 source traces reject. SR-BOARD-012/SR-BONUS-001 and T-RULES-030/031 retain the unresolved reserve-exhaustion/partial-fulfillment policy. Experimental underfunded placements reject atomically against the already paid Search reveal; strict official construction rejects the unaccepted Copyleft family independently of flags. No ordinary official mode is accepted. Continue independent printed block order at **p3 tile1 (saved observation: Clandestine Broadcast)**, verifying its actual source and prerequisites first. All earlier card/pawn/setup/corpus/mode gaps remain open.
+Current source protocol/checksum is source-v12 / source-v12/physical-bonus-reserve; prior v11 source traces reject. SR-BOARD-012/SR-BONUS-001 and T-RULES-030/031 retain the unresolved reserve-exhaustion/partial-fulfillment policy. Experimental underfunded placements reject atomically against the already paid Search reveal; strict official construction rejects the unaccepted Copyleft family independently of flags. No ordinary official mode is accepted. (ADR-0042 later settled reserve exhaustion.) Continue independent printed block order at **p3 tile1 (saved observation: Clandestine Broadcast)**, verifying its actual source and prerequisites first. All earlier card/pawn/setup/corpus/mode gaps remain open.
 
 ## Clandestine Broadcast delivery checkpoint
 
@@ -209,7 +209,7 @@ SR-BOARD-022/SR-PAWN-009/T-RULES-048 verify EN/ES p6 tile2 Cleaner (B), the EN/E
 
 The pawn is classless, has no ICE rhombi, card-activated movement without a printed step count, card-activated one-skull Delete, Add-on/Weapon/Armor slots, and shielded defense 1–4. Eight tests per mirror and golden/cleaner-b.json cover capture, cleanup, modifiers, the arrow, rejection and victory timing. The Test Lab path and editor save/load use those same options. Source protocol/checksum is v21/cleaner-b-placement. Current source evidence refreshes because the new block changes the pile shuffle; the 22 frozen fixture files stay unchanged. The mixed corpus has 21 blocks, 12 pawns and 10 control cards. Those counts are not physical completeness.
 
-Continue independent printed order at p6 tile3 Cleaner A. Arms Industry remains partial under T-RULES-031/047. No official mode is accepted.
+Continue independent printed order at p6 tile3 Cleaner A. Arms Industry remained partial under T-RULES-031/047 until ADR-0042. No official mode is accepted.
 
 ## Cleaner A controlled-placement checkpoint
 
@@ -223,7 +223,7 @@ SR-BOARD-024/SR-PAWN-011/T-RULES-050 verify EN/ES p7 tile1 Armament Research, th
 
 The pawn is a Drone, with one Module slot, exact ICE face 5, card-activated four-skull Delete, once-per-turn hex movement, and shielded defense 1–5 / unshielded 6. Paid card movement stays available after the native marker is spent. Eight tests per mirror and golden/armament-research.json cover capture, cleanup, the hand-size space, hex movement, Delete, rejection and victory timing. The Test Lab path and editor save/load use those same options. Source protocol/checksum is v23/armament-research. Current source evidence refreshes because the new block changes the pile shuffle; the 22 frozen fixture files stay unchanged. The mixed corpus has 23 blocks, 14 pawns and 12 control cards. Those counts are not physical completeness.
 
-Continue independent printed order at p8 tile1 Freeside. Cleaner D is T-RULES-052 on the existing place-controlled-pawn handler. Arms Industry remains partial under T-RULES-031/047. No official mode is accepted.
+Continue independent printed order at p8 tile1 Freeside. Cleaner D is T-RULES-052 on the existing place-controlled-pawn handler. Arms Industry remained partial under T-RULES-031/047 until ADR-0042. No official mode is accepted.
 
 ## Clean-checkout publication validation
 

@@ -12,13 +12,12 @@ export const op=defineOp({
   id:"gain-bonus",status:"implemented",class:"primitive",suspends:"never",params:["amount","text"],
   actorScoped:true,
   bindings:[{surface:"card",kind:"gain-bonus",triggers:["on-play","begin-turn","end-turn","on-control","on-icebreak","continuous","on-attach"]}],
-  // T-DATA-013: the counters the award takes, summed by for-each before it mutates.
+  // T-DATA-013: the counters the award asks for (a short reserve gives what it holds; ADR-0042).
   demand:(_s,e)=>amountFromCardEffect(e.card!),
   resolve:(ctx,e)=>{
     const s=ctx.state,playerId=ctx.actor;
     if(!playerById(s,playerId))return undefined;
-    const amount=amountFromCardEffect(e.card!);
-    grantBonusCounters(s,playerId,amount);
+    const amount=grantBonusCounters(s,playerId,amountFromCardEffect(e.card!));
     return {kind:"gain-bonus",playerId,amount};
   },
 });

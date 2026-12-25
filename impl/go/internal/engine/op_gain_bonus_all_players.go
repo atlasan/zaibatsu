@@ -24,12 +24,12 @@ func init() {
 			if effect.Amount < 1 || effect.Target != "" {
 				return nil, fmt.Errorf("unsupported all-player bonus award descriptor")
 			}
-			if err := RequireBonusReserve(s, len(s.Players)*effect.Amount); err != nil {
-				return nil, err
-			}
+			// From the active player in turn order, each player takes the full amount while the reserve lasts
+			// (ADR-0042).
 			ids := []string{}
-			for _, p := range s.Players {
-				if err := GrantBonusCounters(s, p.ID, effect.Amount); err != nil {
+			for i := range s.Players {
+				p := s.Players[(s.CurrentPlayer+i)%len(s.Players)]
+				if _, err := GrantBonusCounters(s, p.ID, effect.Amount); err != nil {
 					return nil, err
 				}
 				ids = append(ids, p.ID)

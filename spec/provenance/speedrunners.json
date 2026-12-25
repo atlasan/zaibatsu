@@ -10,7 +10,7 @@
         "sp-en-blocks-letter",
         "sp-en-rulebook"
       ],
-      "note": "Verified implemented records: Central Core, Toyeku Company, Clandestine Broadcast, Pink District, Yakuza, Corporate Scandal, Black Clinic, Engineering War, Combat Prototypes and Military Development. Reviewed provisional Hacktivism/Sprawl, Antro, Electromagnetic Pulse and Copyleft retain their explicit marker/commitment/target/sacrifice/reserve-shortfall gaps. Other pilot records remain provisional; complete physical block corpus is not accepted. Arms Industry topology and funded physical-counter placement/collection are source-verified and executable, with strict official acceptance still gated on T-RULES-031 reserve exhaustion."
+      "note": "Verified implemented records: Central Core, Toyeku Company, Clandestine Broadcast, Pink District, Yakuza, Corporate Scandal, Black Clinic, Engineering War, Combat Prototypes and Military Development. Reviewed provisional Antro retains its explicit target gap; Hacktivism/Sprawl, Electromagnetic Pulse and Copyleft run under ADR-0039..0042. Other pilot records remain provisional; complete physical block corpus is not accepted. Arms Industry topology and physical-counter placement/collection are source-verified and executable, with reserve exhaustion settled by ADR-0042."
     },
     "data/speedrunners/pawns.json": {
       "candidateSources": [
@@ -62,7 +62,7 @@
           "locator": "pages 4, 6, 15–18, 35 (24-counter supply, allocation and refunds)"
         }
       ],
-      "note": " Physical bonus-counter supply24 and icon allocation before placement effects are implemented; shortage policy remains T-RULES-031."
+      "note": " Physical bonus-counter supply24 and icon allocation before placement effects are implemented; a short reserve gives what it holds (ADR-0042)."
     },
     "pawn/cracker": {
       "sources": [
@@ -859,7 +859,7 @@
           "locator": "pages 1–2, complete18-card set (no EKO pawn)"
         }
       ],
-      "note": "Four-space geometry, exact faces/bonus/defense/arrows, one tile and all-player reserve award verified. EKO is artwork, not a new pawn or unlimited pawn space. Full reserve-exhaustion acceptance remains T-RULES-030/031."
+      "note": "Four-space geometry, exact faces/bonus/defense/arrows, one tile and all-player reserve award verified. EKO is artwork, not a new pawn or unlimited pawn space. Reserve exhaustion follows ADR-0042: the icon funds first, then players from the active one in turn order while counters last."
     },
     "block/clandestine-broadcast": {
       "sources": [
@@ -1231,7 +1231,7 @@
           "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
         }
       ],
-      "note": "One physical Arms Industry tile; language/layout variants are aliases. Four normal single spaces h2/h3/h7/h6 form upper-right–upper-left–left–hand; hand−1 on h6. H1 counter storage and h4/h5 effect artwork are not movement spaces. Entrances E1/E4/E5/E6; own Black ICE6 at V5; fragmentsV2/V3/V4/V6, no V1 fragment or white connector arrows. Teal lettering is artwork. Typed placement allocates one physical reserve counter on the block; control collects that same counter once, retaining collectedBy receipt. Counter ownership is distinct from three-block icons and player free/invested pools. Combined new-icon and block funding is checked before placement; collection works at empty reserve. Real source Search/capture, shared snapshots/events/views,11 tests in each mirror, sandbox replay/Undo/reset and editor pairing execute funded behavior. Placement reserve exhaustion remains T-RULES-031; record and strict official bundle acceptance remain provisional under T-RULES-047."
+      "note": "One physical Arms Industry tile; language/layout variants are aliases. Four normal single spaces h2/h3/h7/h6 form upper-right–upper-left–left–hand; hand−1 on h6. H1 counter storage and h4/h5 effect artwork are not movement spaces. Entrances E1/E4/E5/E6; own Black ICE6 at V5; fragmentsV2/V3/V4/V6, no V1 fragment or white connector arrows. Teal lettering is artwork. Typed placement allocates one physical reserve counter on the block; control collects that same counter once, retaining collectedBy receipt. Counter ownership is distinct from three-block icons and player free/invested pools. Combined new-icon and block funding is checked before placement; collection works at empty reserve. Real source Search/capture, shared snapshots/events/views,11 tests in each mirror, sandbox replay/Undo/reset and editor pairing execute funded behavior. With the reserve empty the tile is placed holding no counter (ADR-0042); the record is accepted for strict official bundles."
     },
     "block/cleaner-b": {
       "sources": [

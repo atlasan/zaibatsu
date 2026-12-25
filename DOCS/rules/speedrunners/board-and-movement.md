@@ -207,12 +207,12 @@ Each affected controller owns the decision, including outside the active player'
 
 - **Source:** `sp-en-blocks-a4` — p.2 tile3; cross-check `sp-es-blocks-a4`, p.2 tile3. Both rulebooks pp.4/19 (complete pawn/control-card inventory), 12–16 (spaces, bonus fragments and ordered placement); EN/ES control sheets pp.1–2.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Copyleft has four normal ring spaces around non-playable h1 title/effect art: left h2/h7 double (capacity2, shielded defense4), upper-right h3 single, right h4 single, lower h5/h6 double (capacity2). The arrow permits h3→h4. All six sides connect. Exact ICE2/3/6 is at V3; V1/V2/V5 are bonus fragments. The ICE visible outside the tile near V2 belongs to adjacent Electromagnetic Pulse and is not a second Copyleft ICE group. On placement every player takes one bonus counter from reserve, independently of pawn or block control.
 
 The lower portrait's label is EKO artwork, not an additional pawn prerequisite: the complete 16-pawn/18-control-card set contains no such pawn, the tile has no pawn-placement instruction, and its space is a normal double space. The previous Eiko/pawn-prerequisite planning note is revoked. Do not invent a pawn, common control card or unlimited pawn space from that image.
 
-Placement first allocates counters to newly completed bonus icons, then activates this effect (both rulebooks p.15 steps4/5). The physical pool is finite under SR-BONUS-001. **T-RULES-030/031:** reserve exhaustion does not specify a smaller award, priority or substitute counter. The experimental engine rejects an underfunded entire placement against the already accepted Search reveal; pure placement options withhold those destinations. This preserves resources/RNG and all players' full intended awards rather than inventing a partial payment. Copyleft remains provisional and strict official loading rejects this unaccepted shortage family even if flags are cleared.
+Placement first allocates counters to newly completed bonus icons, then activates this effect (both rulebooks p.15 steps4/5). The physical pool is finite under SR-BONUS-001. **ADR-0042** settles reserve exhaustion, which the sources leave open: the new icons take counters first, then the award runs from the active player in turn order, each player taking the full amount while counters last. Nobody receives a substitute counter, and every orientation stays placeable. Copyleft is not provisional.
 
 ## SR-BOARD-013 — Clandestine Broadcast and optional Core use
 
@@ -302,10 +302,10 @@ Thirteen equivalent tests in each mirror and golden/drone-turret.json assert sou
 
 - **Source:** `sp-en-blocks-a4` — p.6 tile1; cross-check `sp-es-blocks-a4` p.6 tile1; bilingual rulebooks pp.12–18, 28, 31, 35, 38 (spaces, counters, Black ICE, hand symbols and costs).
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Arms Industry has four single normal spaces h2 upper-left, h3 upper-right, h7 left and h6 lower-left hand−1. Links form upper-right–upper-left–left–hand. H1 holds a Bonus counter and is not a movement space; h4/h5 contain effect artwork and are excluded. Entrances are E1/E4/E5/E6. Own Black ICE6 is at V5; bonus fragments are V2/V3/V4/V6, with no fragment at V1. Teal lettering and inner-circle artwork create no arrows or pawn abilities.
 
-On placement, put one physical Bonus counter from the reserve on this block. On obtaining control, transfer that counter to the new controller. Keep its allocation distinct from three-block bonus icons. A collected receipt prevents repeated capture from creating another counter; the printed placement instruction does not recur on takeover. Collection transfers an existing piece and works at empty reserve. Final-marker victory stops before the under-control effect. Wrong timing, corrupt allocation or a duplicated placement rejects atomically. Funded behavior is implemented under T-RULES-047; placement with insufficient reserve remains the explicit T-RULES-031 gap. Strict official construction must keep this gate even if a provisional flag is removed.
+On placement, put one physical Bonus counter from the reserve on this block. On obtaining control, transfer that counter to the new controller. Keep its allocation distinct from three-block bonus icons. A collected receipt prevents repeated capture from creating another counter; the printed placement instruction does not recur on takeover. Collection transfers an existing piece and works at empty reserve. Final-marker victory stops before the under-control effect. Wrong timing, corrupt allocation or a duplicated placement rejects atomically. With the reserve empty the tile is placed holding no counter, after any new icons take theirs (ADR-0042); control then collects nothing. Arms Industry is not provisional.
 
 ## SR-BOARD-022 — Cleaner B controlled placement
 

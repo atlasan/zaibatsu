@@ -188,7 +188,7 @@ Antro delivery: optional effect-space family authoring and exact physical respon
 
 Electromagnetic Pulse delivery adds typed minimum-controlled-pawn authoring, owner-scoped pawn sacrifice buttons, public batch selections, separate unresolved-target explanations and selection events. Pending public choices survive player views, replay/recovery/undo and editor save/load/export. The synthetic worker distinguishes retained Reboot cleanup from reserve/common release. Source-v11 versions this slice; SR-BOARD-011 is implemented under ADR-0040.
 
-Copyleft delivery adds a typed all-player reserve award, physical icon counters, public pool summaries and funded-orientation previews. The sandbox demonstrates allocation before awards, investment and collection at empty reserve with replay/recovery/undo; the editor retains the placement effect through save/load/export. EKO artwork is a normal double space, not a pawn prerequisite. Source-v12 versions the state/resource semantics; T-RULES-030/031 and full mode acceptance remain open.
+Copyleft delivery adds a typed all-player reserve award, physical icon counters, public pool summaries and placement previews. The sandbox demonstrates allocation before awards, investment and collection at empty reserve with replay/recovery/undo; the editor retains the placement effect through save/load/export. EKO artwork is a normal double space, not a pawn prerequisite. Source-v12 versions the state/resource semantics; ADR-0042 settles reserve exhaustion.
 
 ### Clandestine Broadcast Reboot destinations
 

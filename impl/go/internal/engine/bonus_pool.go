@@ -71,35 +71,42 @@ func BonusCounterPool(s *domain.GameState) (*BonusPool, error) {
 	}
 	return p, nil
 }
-func RequireBonusReserve(s *domain.GameState, amount int) error {
+
+// AvailableBonusCounters is how many of amount the reserve can supply: all of it for legacy unlimited states, or
+// what the physical reserve holds (ADR-0042). Counters are never created.
+func AvailableBonusCounters(s *domain.GameState, amount int) (int, error) {
 	if amount < 0 {
-		return fmt.Errorf("invalid bonus-counter award amount")
+		return 0, fmt.Errorf("invalid bonus-counter award amount")
 	}
 	if amount == 0 {
-		return nil
+		return 0, nil
 	}
 	p, err := BonusCounterPool(s)
 	if err != nil {
-		return err
+		return 0, err
 	}
-	if p == nil && s.RulesVersion != "" {
-		return fmt.Errorf("source bonus awards require a configured physical supply")
+	if p == nil {
+		if s.RulesVersion != "" {
+			return 0, fmt.Errorf("source bonus awards require a configured physical supply")
+		}
+		return amount, nil
 	}
-	if p != nil && p.Reserve < amount {
-		return fmt.Errorf("bonus reserve shortfall is unresolved; preserve the accepted resolution window")
-	}
-	return nil
+	return min(amount, p.Reserve), nil
 }
-func GrantBonusCounters(s *domain.GameState, playerID string, amount int) error {
+
+// GrantBonusCounters gives a player up to amount counters from the reserve and returns how many it gave. A short
+// reserve gives what it holds; an empty one gives nothing (ADR-0042).
+func GrantBonusCounters(s *domain.GameState, playerID string, amount int) (int, error) {
 	p := s.PlayerByID(playerID)
 	if p == nil {
-		return fmt.Errorf("unknown bonus-counter recipient")
+		return 0, fmt.Errorf("unknown bonus-counter recipient")
 	}
-	if err := RequireBonusReserve(s, amount); err != nil {
-		return err
+	given, err := AvailableBonusCounters(s, amount)
+	if err != nil {
+		return 0, err
 	}
-	p.BonusCounters += amount
-	return nil
+	p.BonusCounters += given
+	return given, nil
 }
 func ValidateGlobalBonusEffect(block *domain.Block, strict bool) error {
 	for _, entry := range []struct {
@@ -112,9 +119,6 @@ func ValidateGlobalBonusEffect(block *domain.Block, strict bool) error {
 		}
 		if entry.trigger != "inCybernet" || e.Amount < 1 || e.Target != "" || e.MinimumControlledPawns != 0 {
 			return fmt.Errorf("unsupported all-player bonus award descriptor")
-		}
-		if strict {
-			return fmt.Errorf("global bonus reserve shortfall policy remains unresolved in official content")
 		}
 	}
 	return nil

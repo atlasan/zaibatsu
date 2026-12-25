@@ -51,7 +51,7 @@ func ReconcileControlledBonus(s *domain.GameState, gd *domain.GameData, events *
 		for _, grant := range s.ControlledBonusGrants {
 			granted = granted || grant.InstanceID == h.instance
 		}
-		if granted || RequireBonusReserve(s, 1) != nil {
+		if available, err := AvailableBonusCounters(s, 1); granted || err != nil || available == 0 {
 			continue
 		}
 		s.PlayerByID(h.owner).BonusCounters++

@@ -53,7 +53,7 @@ func copyleftFixture(t *testing.T, formation bool, names ...string) malwareFixtu
 }
 func copyleftGrant(t *testing.T, s *domain.GameState, id string, amount int) {
 	t.Helper()
-	if err := GrantBonusCounters(s, id, amount); err != nil {
+	if _, err := GrantBonusCounters(s, id, amount); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -159,38 +159,38 @@ func TestPhysicalBonusAllocationPriorityTransferAndRefundConservation(t *testing
 		t.Fatal("refund/cards")
 	}
 }
-func TestCopyleftReserveShortfallPreservesRevealAndPureFundedOptions(t *testing.T) {
+
+// ADR-0042: a short reserve gives what it holds. The new icon takes a counter first, then the award runs from
+// the active player in turn order while counters last; every orientation stays offered.
+func TestCopyleftShortReserveGivesWhatItHolds(t *testing.T) {
 	f := copyleftFixture(t, true)
 	copyleftGrant(t, f.s, "p1", 22)
 	copyleftReveal(t, f)
 	before := Snapshot(f.s)
 	rng := *f.s.RNG
 	responses := AvailableActions(f.s, f.gd)[0].Responses
-	if len(responses) == 0 {
-		t.Fatal("all orientations hidden")
-	}
-	for _, a := range responses {
-		if a.OptionID == "place:0:0" {
-			t.Fatal("unfunded orientation offered")
-		}
+	if !slices.ContainsFunc(responses, func(a Action) bool { return a.OptionID == "place:0:0" }) {
+		t.Fatal("a short reserve withheld an orientation")
 	}
 	check := *f.s.RNG
 	if Snapshot(f.s) != before || check.Intn(100000) != rng.Intn(100000) {
 		t.Fatal("preview changed state/RNG")
 	}
-	a := Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"}
-	antroReject(t, f, a)
-	r := ApplyWithEvents(f.s, f.gd, a)
-	if !strings.Contains(r.Error, "reserve shortfall") || f.s.Players[0].BonusCounters != 22 || f.s.Players[1].BonusCounters != 0 || !reflect.DeepEqual(f.s.Discard, []string{"dj"}) || len(f.s.Cybernet.BonusIcons) != 0 {
-		t.Fatal("paid reveal/award atomicity", r)
+	copyleftPlace(t, f)
+	if len(f.s.Cybernet.BonusIcons) != 1 || f.s.Players[0].BonusCounters != 23 || f.s.Players[1].BonusCounters != 0 || copyleftPool(t, f.s).Reserve != 0 {
+		t.Fatal("icon first, then the active player", f.s.Players[0].BonusCounters, f.s.Players[1].BonusCounters)
 	}
 	g := copyleftFixture(t, false, "A", "B", "C", "D")
 	copyleftGrant(t, g.s, "p1", 21)
 	copyleftReveal(t, g)
-	if len(AvailableActions(g.s, g.gd)[0].Responses) != 0 {
-		t.Fatal("underfunded four-player award")
+	copyleftPlace(t, g)
+	got := []int{}
+	for _, p := range g.s.Players {
+		got = append(got, p.BonusCounters)
 	}
-	antroReject(t, g, Action{Type: ActResolveChoice, ChoiceID: g.s.PendingChoice.ID, OptionID: "place:0:0"})
+	if !slices.Equal(got, []int{22, 1, 1, 0}) {
+		t.Fatal("four-player award in turn order", got)
+	}
 }
 func TestCopyleftFourPlayerAwardAndDetachedPublicPoolQueries(t *testing.T) {
 	f := copyleftFixture(t, false, "A", "B", "C", "D")
@@ -259,20 +259,17 @@ func TestPhysicalBonusCardThreatGuardsAndInvalidAllocationRejection(t *testing.T
 	if result, err := ApplyCardEffectsForTrigger(f.s, f.gd, "p2", "fixture-award", "on-play", nil); err != nil || len(result) != 1 {
 		t.Fatal(err)
 	}
+	// ADR-0042: an award from an empty reserve gives nothing and is not an error.
 	before := Snapshot(f.s)
-	if _, err := ApplyCardEffectsForTrigger(f.s, f.gd, "p2", "fixture-award", "on-play", nil); err == nil || Snapshot(f.s) != before {
-		t.Fatal("card reserve guard")
+	if _, err := ApplyCardEffectsForTrigger(f.s, f.gd, "p2", "fixture-award", "on-play", nil); err != nil || Snapshot(f.s) != before {
+		t.Fatal("empty-reserve card award", err)
 	}
 	f.gd.Threats = []domain.Threat{{ID: "fixture-token", Name: "Synthetic token", Type: "token"}}
 	f.s.Threats = []domain.ThreatOnBoard{{ID: "token-1", ThreatID: "fixture-token", Coord: domain.Coord{}, SpaceID: "core", Status: "eliminated"}}
-	antroReject(t, f, Action{Type: ActCollectThreat, PawnID: f.actor, TargetID: "token-1"})
-	if len(f.s.Threats) != 1 {
-		t.Fatal("token removed on shortfall")
-	}
-	f.s.Players[0].BonusCounters--
+	held := f.s.Players[0].BonusCounters
 	antroAccept(t, f, Action{Type: ActCollectThreat, PawnID: f.actor, TargetID: "token-1"})
-	if copyleftPool(t, f.s).Reserve != 0 {
-		t.Fatal("threat award")
+	if copyleftPool(t, f.s).Reserve != 0 || f.s.Players[0].BonusCounters != held {
+		t.Fatal("an empty-reserve token reward gives nothing")
 	}
 	f.s.Players[0].BonusCounters = 25
 	if _, err := BonusCounterPool(f.s); err == nil {
@@ -304,8 +301,9 @@ func TestPhysicalBonusRegressionAndOfficialReadinessGates(t *testing.T) {
 	gd.Pawns = slices.DeleteFunc(gd.Pawns, func(p domain.Pawn) bool { return !p.IsStarter })
 	gd.Cards = nil
 	gd.ControlCards = slices.DeleteFunc(gd.ControlCards, func(c domain.ControlCard) bool { return !c.IsStarter })
-	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || !strings.Contains(err.Error(), "global bonus reserve") {
-		t.Fatal("strict shortage gate", err)
+	// ADR-0042 settles reserve shortage, so strict official construction accepts Copyleft.
+	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err != nil {
+		t.Fatal("strict construction", err)
 	}
 	gd.Blocks = slices.DeleteFunc(gd.Blocks, func(b domain.Block) bool { return !b.IsCentralCore })
 	negative := -1
@@ -333,7 +331,7 @@ func TestCopyleftMalformedAmountsTargetsAndTiming(t *testing.T) {
 	}
 }
 
-func TestPhysicalBonusMultipleIconsAndStandalonePlacementRollback(t *testing.T) {
+func TestPhysicalBonusMultipleIconsFundInCreationOrder(t *testing.T) {
 	addPeer := func(f malwareFixture) {
 		core, _ := f.gd.BlockByID("central-core")
 		peer := *core
@@ -348,14 +346,12 @@ func TestPhysicalBonusMultipleIconsAndStandalonePlacementRollback(t *testing.T) 
 	f := copyleftFixture(t, true)
 	addPeer(f)
 	copyleftGrant(t, f.s, "p1", 23)
-	before := Snapshot(f.s)
-	rng := *f.s.RNG
-	if _, err := PlaceBlock(f.s, domain.Coord{}, 0, f.gd, "copyleft", 0); err == nil || !strings.Contains(err.Error(), "reserve shortfall") {
-		t.Fatal("standalone placement budget", err)
+	// ADR-0042: one counter left funds the first new icon; the icon it cannot fund is not created.
+	if _, err := PlaceBlock(f.s, domain.Coord{}, 0, f.gd, "copyleft", 0); err != nil {
+		t.Fatal("standalone placement", err)
 	}
-	check := *f.s.RNG
-	if Snapshot(f.s) != before || check.Intn(100000) != rng.Intn(100000) {
-		t.Fatal("standalone placement rollback")
+	if len(f.s.Cybernet.BonusIcons) != 1 || !f.s.Cybernet.BonusIcons[0].CounterPlaced || copyleftPool(t, f.s).Reserve != 0 {
+		t.Fatal("icons in creation order", f.s.Cybernet.BonusIcons)
 	}
 	g := copyleftFixture(t, true)
 	addPeer(g)

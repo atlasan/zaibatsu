@@ -2449,7 +2449,7 @@
       "Internal arrow h3→h4.",
       "EKO is a lower normal-double artwork label, not a pawn/control-card component."
     ],
-    "specificInstructions": "EN/ES A4 p2 tile3 and rulebooks pp4/12–19 checked. Award all players from the finite24-counter supply after allocating counters to new bonus icons (p15 steps4/5). No EKO/Eiko pawn exists in the complete component set and no pawn-placement effect is printed. Reserve shortfall/partial-fulfillment policy remains T-RULES-030/031; unsupported placements preserve the paid Search reveal.",
+    "specificInstructions": "EN/ES A4 p2 tile3 and rulebooks pp4/12–19 checked. Award all players from the finite24-counter supply after allocating counters to new bonus icons (p15 steps4/5). No EKO/Eiko pawn exists in the complete component set and no pawn-placement effect is printed. A short reserve gives what it holds (ADR-0042): the icon funds first, then players from the active one in turn order while counters last.",
     "actions": [
       "On placement: each player collects one bonus counter from reserve."
     ]
@@ -2618,7 +2618,7 @@
       "Hand−1 at h6.",
       "E1/E4/E5/E6 entrances; no connector arrows."
     ],
-    "specificInstructions": "One physical Arms Industry tile; language/layout variants are aliases. Four normal single spaces h2/h3/h7/h6 form upper-right–upper-left–left–hand; hand−1 on h6. H1 counter storage and h4/h5 effect artwork are not movement spaces. Entrances E1/E4/E5/E6; own Black ICE6 at V5; fragmentsV2/V3/V4/V6, no V1 fragment or white connector arrows. Teal lettering is artwork. Typed placement allocates one physical reserve counter on the block; control collects that same counter once, retaining collectedBy receipt. Counter ownership is distinct from three-block icons and player free/invested pools. Combined new-icon and block funding is checked before placement; collection works at empty reserve. Real source Search/capture, shared snapshots/events/views,11 tests in each mirror, sandbox replay/Undo/reset and editor pairing execute funded behavior. Placement reserve exhaustion remains T-RULES-031; record and strict official bundle acceptance remain provisional under T-RULES-047.",
+    "specificInstructions": "One physical Arms Industry tile; language/layout variants are aliases. Four normal single spaces h2/h3/h7/h6 form upper-right–upper-left–left–hand; hand−1 on h6. H1 counter storage and h4/h5 effect artwork are not movement spaces. Entrances E1/E4/E5/E6; own Black ICE6 at V5; fragmentsV2/V3/V4/V6, no V1 fragment or white connector arrows. Teal lettering is artwork. Typed placement allocates one physical reserve counter on the block; control collects that same counter once, retaining collectedBy receipt. Counter ownership is distinct from three-block icons and player free/invested pools. New icons fund before the block counter; collection works at empty reserve. Real source Search/capture, shared snapshots/events/views,11 tests in each mirror, sandbox replay/Undo/reset and editor pairing execute funded behavior. With the reserve empty the tile is placed holding no counter (ADR-0042); the record is accepted for strict official bundles.",
     "actions": [
       "On placement, put one reserve Bonus counter on this block.",
       "On control, collect the existing block counter once."

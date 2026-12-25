@@ -835,9 +835,7 @@
       "goldens": [
         "golden/arms-industry.json"
       ],
-      "gaps": [
-        "T-RULES-031: reserve-shortage policy keeps strict official construction rejecting the place/collect pair"
-      ],
+      "gaps": [],
       "vectors": [
         {
           "name": "lone-collection",
@@ -1864,7 +1862,7 @@
           },
           {
             "path": "impl/go/internal/engine/op_for_each_test.go",
-            "contains": "TestOpForEachReserveShortfallRejectsAtomically"
+            "contains": "TestOpForEachShortReserveGivesWhatItHolds"
           },
           {
             "path": "impl/go/internal/engine/op_for_each_test.go",
@@ -1878,7 +1876,7 @@
           },
           {
             "path": "impl/ts/test/op-for-each.test.ts",
-            "contains": "op for-each: a reserve shortfall rejects atomically"
+            "contains": "op for-each: a short reserve gives what it holds"
           },
           {
             "path": "impl/ts/test/op-for-each.test.ts",
@@ -1895,7 +1893,7 @@
       "id": "gain-bonus",
       "class": "primitive",
       "status": "implemented",
-      "summary": "The playing player takes `amount` counters (1 when absent or not positive) from the physical reserve, rejecting on reserve shortfall; does nothing for an unknown player. Its demand (`amount`) is what for-each sums before it mutates.",
+      "summary": "The playing player takes `amount` counters (1 when absent or not positive) from the physical reserve, or what it holds when short (ADR-0042); does nothing for an unknown player. Its demand (`amount`) is the placement budget a block award adds to its new icons.",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -1943,14 +1941,12 @@
         "ts": [
           {
             "path": "impl/ts/test/copyleft.test.ts",
-            "contains": "Bonus pool: card and threat awards share the reserve guard"
+            "contains": "Bonus pool: card and threat awards take what the reserve holds"
           }
         ]
       },
       "goldens": [],
-      "gaps": [
-        "T-RULES-031: reserve-shortage policy; the award rejects atomically on shortfall"
-      ],
+      "gaps": [],
       "vectors": [],
       "provisional": true
     },
@@ -1958,7 +1954,7 @@
       "id": "gain-bonus-all-players",
       "class": "primitive",
       "status": "implemented",
-      "summary": "Every player, in s.Players order, takes `amount` counters from the physical reserve; the whole award rejects on shortfall.",
+      "summary": "From the active player in turn order, every player takes `amount` counters from the physical reserve while counters last; a short reserve gives what it holds (ADR-0042).",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -2011,6 +2007,10 @@
           {
             "path": "impl/go/internal/engine/copyleft_test.go",
             "contains": "TestCopyleftMalformedAmountsTargetsAndTiming"
+          },
+          {
+            "path": "impl/go/internal/engine/copyleft_test.go",
+            "contains": "TestCopyleftShortReserveGivesWhatItHolds"
           }
         ],
         "ts": [
@@ -2021,15 +2021,17 @@
           {
             "path": "impl/ts/test/copyleft.test.ts",
             "contains": "Copyleft: malformed amount, phantom target and wrong trigger"
+          },
+          {
+            "path": "impl/ts/test/copyleft.test.ts",
+            "contains": "Copyleft: a short reserve gives what it holds"
           }
         ]
       },
       "goldens": [
         "golden/copyleft.json"
       ],
-      "gaps": [
-        "T-RULES-030/031: reserve exhaustion policy keeps strict official construction rejecting the award"
-      ],
+      "gaps": [],
       "vectors": [
         {
           "name": "printed-copyleft",
@@ -2042,7 +2044,7 @@
           "expect": {
             "search": true,
             "validate": "ok",
-            "validateStrict": "global bonus reserve shortfall policy remains unresolved in official content",
+            "validateStrict": "ok",
             "demand": 4
           }
         },
@@ -2469,7 +2471,7 @@
       "id": "place-block-bonus",
       "class": "primitive",
       "status": "implemented",
-      "summary": "Put one physical bonus counter from the reserve on the newly placed source block, rejecting the placement on shortfall.",
+      "summary": "Put one physical bonus counter from the reserve on the newly placed source block; with the reserve empty the block holds none (ADR-0042).",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -2521,6 +2523,10 @@
           {
             "path": "impl/go/internal/engine/arms_industry_test.go",
             "contains": "TestArmsMalformedPairsAndDisguisedOfficialContentRejectInsteadOfIgnoring"
+          },
+          {
+            "path": "impl/go/internal/engine/arms_industry_test.go",
+            "contains": "TestArmsEmptyReservePlacesTheTileWithoutACounter"
           }
         ],
         "ts": [
@@ -2531,15 +2537,17 @@
           {
             "path": "impl/ts/test/arms-industry.test.ts",
             "contains": "Arms Industry: malformed effect pairs and disguised official content reject"
+          },
+          {
+            "path": "impl/ts/test/arms-industry.test.ts",
+            "contains": "Arms Industry: an empty reserve places the tile without a counter"
           }
         ]
       },
       "goldens": [
         "golden/arms-industry.json"
       ],
-      "gaps": [
-        "T-RULES-031: reserve-shortage policy keeps strict official construction rejecting the place/collect pair"
-      ],
+      "gaps": [],
       "vectors": [
         {
           "name": "printed-arms-industry",

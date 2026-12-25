@@ -394,7 +394,7 @@ func CollectThreat(s *domain.GameState, gd *domain.GameData, pawnID, targetID st
 			return fmt.Errorf("clear the other threats before collecting")
 		}
 	}
-	if err := GrantBonusCounters(s, s.CurrentPlayerPtr().ID, 1); err != nil {
+	if _, err := GrantBonusCounters(s, s.CurrentPlayerPtr().ID, 1); err != nil {
 		return err
 	}
 	key := fmt.Sprintf("%d,%d:%s", target.Coord.Q, target.Coord.R, target.SpaceID)

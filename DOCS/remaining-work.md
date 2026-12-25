@@ -29,13 +29,11 @@ These are printed asset rows, not counts of unique executable definitions. The s
 | Printed title | Primary English locator | Coverage |
 |---|---|---|
 | Antro | sp-en-blocks-a4-p02-c01 | partial |
-| Copyleft | sp-en-blocks-a4-p02-c03 | partial |
-| Arms Industry | sp-en-blocks-a4-p06-c01 | partial |
 | Freeside | sp-en-blocks-a4-p08-c01 | implemented (T-RULES-053) |
 | Google ex Machina | sp-en-blocks-a4-p08-c02 | implemented (T-RULES-055) |
 | Financial Sector | sp-en-blocks-a4-p08-c03 | implemented (T-RULES-054) |
 
-Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside, Google ex Machina and Financial Sector are implemented, completing the printed block sheets. Independently settle the six partial blocks. Arms Industry's funded placement/collection is implemented in both engines and sandbox, but reserve exhaustion still gates its full acceptance.
+Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside, Google ex Machina and Financial Sector are implemented, completing the printed block sheets. Copyleft and Arms Industry are implemented under ADR-0042 (reserve exhaustion). Antro is the only partial block.
 
 ### Pawn/control-card work
 
@@ -67,7 +65,6 @@ The main unresolved rule gates are:
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
-| T-RULES-030 /031 /047 | Finite reserve exhaustion or partial fulfillment for Bonus allocation/awards. Copyleft and Arms Industry run funded cases; strict official construction remains gated. |
 | T-RULES-012 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser and ChatsuBo execute under ADR-0035. |
 
 An ambiguous interpretation needs its evidence, proposed reading, rationale, affected behavior and dependency recorded in the owning rule module. Do not silently implement a convenient ruling or clear provisional flags to bypass a strict gate. Continue independent components while a ruling is open.
@@ -125,10 +122,7 @@ The goal can be called complete only when every official record/rule has verifie
 
 The exact live descriptions and current status remain in [BACKLOG](../tasks/BACKLOG.md):
 
-- T-RULES-047: Arms Industry physical block Bonus counter.
 - T-RULES-035: Gynoid native beginning theft.
-- T-RULES-030: Copyleft global bonus award.
-- T-RULES-031: physical bonus supply and icon counters.
 - T-RULES-027: Antro optional stop effects.
 - T-RULES-019: physical ability markers through ownership and attachment changes.
 - T-RULES-003: phase effects and pending decisions.

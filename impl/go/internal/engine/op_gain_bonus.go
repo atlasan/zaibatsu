@@ -19,11 +19,11 @@ func init() {
 			if player == nil {
 				return nil, nil
 			}
-			amount := amountFromCardEffect(*e.Card)
-			if err := GrantBonusCounters(s, playerID, amount); err != nil {
+			given, err := GrantBonusCounters(s, playerID, amountFromCardEffect(*e.Card))
+			if err != nil {
 				return nil, err
 			}
-			return &EffectResolution{Kind: "gain-bonus", PlayerID: playerID, Amount: amount}, nil
+			return &EffectResolution{Kind: "gain-bonus", PlayerID: playerID, Amount: given}, nil
 		},
 	})
 }

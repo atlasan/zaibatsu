@@ -162,7 +162,7 @@ SR-BOARD-011 corrects the p2 tile2 observation: six single ring spaces/title exc
 
 ### Copyleft and physical bonus counters
 
-SR-BOARD-012 verifies Copyleft's real four-space graph, defense4, h3→h4 arrow, own ICE2/3/6 and bonusV1/V2/V5. EKO is artwork on a normal double space, with no new pawn prerequisite. Its typed all-player reserve award follows p15 icon allocation. SR-BONUS-001 implements24-counter source accounting across reserve, free, invested and on-icon locations, including guarded awards, collection transfers, refunds, public pure queries and funded placement previews. Mirrored byte snapshots/events, rejection/RNG/conservation tests and sandbox/editor traces cover this slice. Source-v12 isolates changed state/checksums; frozen regression remains explicit. Both rules stay partial for reserve exhaustion/partial-fulfillment under T-RULES-030/031; full setup/content/mode gates remain open.
+SR-BOARD-012 verifies Copyleft's real four-space graph, defense4, h3→h4 arrow, own ICE2/3/6 and bonusV1/V2/V5. EKO is artwork on a normal double space, with no new pawn prerequisite. Its typed all-player reserve award follows p15 icon allocation. SR-BONUS-001 implements24-counter source accounting across reserve, free, invested and on-icon locations, including guarded awards, collection transfers, refunds, public pure queries and funded placement previews. Mirrored byte snapshots/events, rejection/RNG/conservation tests and sandbox/editor traces cover this slice. Source-v12 isolates changed state/checksums; frozen regression remains explicit. ADR-0042 settles reserve exhaustion (icons first, then awards in turn order while counters last), so both rules are implemented.
 
 ### Clandestine Broadcast
 
@@ -231,7 +231,7 @@ Current source protocol/checksum is source-v19 / source-v19/any-turn-abilities. 
 
 | Rule/component | Primary evidence | Implemented and tested | Acceptance gap |
 |---|---|---|---|
-| SR-BOARD-021 / Arms Industry | EN/ES block p6 tile1; spaces/counter/Black ICE/hand rulebook pages | Four-space chain, storage/title exclusions, exact entrances/ICE/fragments/hand−1, paired counter effects and sandbox/editor support | T-RULES-031/047 reserve exhaustion; record remains provisional and strict official construction rejects. |
+| SR-BOARD-021 / Arms Industry | EN/ES block p6 tile1; spaces/counter/Black ICE/hand rulebook pages | Four-space chain, storage/title exclusions, exact entrances/ICE/fragments/hand−1, paired counter effects and sandbox/editor support | None: ADR-0042 places the tile without a counter at empty reserve; the record is not provisional. |
 | SR-BONUS-002 / counter on a block | EN/ES p6 tile1 placement/control text; physical reserve/counter rules pp6/16–18/35 | Shared public allocation/receipt, combined placement funding, existing-piece transfer at empty reserve, conservation, snapshots/views,11 mirror tests and golden/arms-industry.json | No invented partial award or replacement-counter rule; full source acceptance remains gated. |
 
 Current protocol/checksum at that delivery: source-v20 / source-v20/block-bonus-counters. Resolve the separate reserve-policy gate before claiming Arms Industry complete.

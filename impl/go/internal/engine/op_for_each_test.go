@@ -61,7 +61,7 @@ func TestOpForEachCatalogVectors(t *testing.T) { runOpVectors(t, "for-each") }
 
 // forEachEvidence resolves the node block's each-controlled-pawn for-each, then the node card's on-play
 // effects (the each-player for-each and the guarded top-level node), then the same card again with the
-// reserve one counter short of the for-each demand.
+// reserve one counter short of the for-each demand, which gives what the reserve holds (ADR-0042).
 func forEachEvidence(t *testing.T) map[string]any {
 	t.Helper()
 	gd := forEachData(t)
@@ -87,10 +87,19 @@ func forEachEvidence(t *testing.T) map[string]any {
 	}
 	// The card's for-each demands 5 (2 + 1 for p1, who now controls two pawns, and 2 for p2): leave 4.
 	s.Players[1].BonusCounters += pool.Reserve - 4
-	before := Snapshot(s)
-	_, shortfall := ApplyCardEffectsForTrigger(s, gd, s.Players[0].ID, sequenceCard, "on-play", nil)
-	if shortfall == nil {
-		t.Fatal("the short reserve must reject the for-each")
+	short, err := ApplyCardEffectsForTrigger(s, gd, s.Players[0].ID, sequenceCard, "on-play", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shortAmounts := []int{}
+	for _, r := range short {
+		for _, leaf := range effectLeaves(r) {
+			shortAmounts = append(shortAmounts, leaf.Amount)
+		}
+	}
+	after, err := BonusCounterPool(s)
+	if err != nil {
+		t.Fatal(err)
 	}
 	cardLeaves := []string{}
 	for _, r := range card {
@@ -100,7 +109,7 @@ func forEachEvidence(t *testing.T) map[string]any {
 		"initial": initial, "placed": map[string]any{"coord": pb.Coord, "rotation": pb.Rotation},
 		"block": block, "blockEvents": blockEvents, "blockLeaves": leafKinds(block),
 		"card": card, "cardLeaves": cardLeaves, "afterCard": afterCard,
-		"shortfall": map[string]any{"error": shortfall.Error(), "unchanged": Snapshot(s) == before},
+		"shortfall": map[string]any{"amounts": shortAmounts, "reserve": after.Reserve},
 	}
 	raw, _ := json.Marshal(value)
 	var got map[string]any
@@ -157,7 +166,9 @@ func TestOpForEachIteratesSelectedActorsInOrder(t *testing.T) {
 	}
 }
 
-func TestOpForEachReserveShortfallRejectsAtomically(t *testing.T) {
+// TestOpForEachShortReserveGivesWhatItHolds: the iterations pay in order while counters last; the one the
+// reserve cannot cover gives what is left and later ones give nothing (ADR-0042).
+func TestOpForEachShortReserveGivesWhatItHolds(t *testing.T) {
 	gd := forEachData(t)
 	s, err := sequenceConstruct(gd)
 	if err != nil {
@@ -167,18 +178,18 @@ func TestOpForEachReserveShortfallRejectsAtomically(t *testing.T) {
 	if err != nil || pool == nil {
 		t.Fatalf("bonus pool %+v %v", pool, err)
 	}
-	// Demand 4 (2 per player; no player controls two pawns): a reserve of 3 would pay p1 and fail on p2.
+	// Demand 4 (2 per player; no player controls two pawns): a reserve of 3 pays p1 2 and p2 1.
 	s.Players[1].BonusCounters += pool.Reserve - 3
-	before := Snapshot(s)
-	if _, err := ApplyCardEffectsForTrigger(s, gd, s.Players[0].ID, sequenceCard, "on-play", nil); err == nil || err.Error() != "bonus reserve shortfall is unresolved; preserve the accepted resolution window" {
-		t.Fatalf("shortfall error %v", err)
+	p1, p2 := s.Players[0].BonusCounters, s.Players[1].BonusCounters
+	card, err := ApplyCardEffectsForTrigger(s, gd, s.Players[0].ID, sequenceCard, "on-play", nil)
+	if err != nil || len(card) != 1 || len(card[0].Steps) != 2 {
+		t.Fatalf("a short reserve still runs every iteration: %+v %v", card, err)
 	}
-	if Snapshot(s) != before {
-		t.Fatal("a rejected for-each must leave the state unchanged")
+	if s.Players[0].BonusCounters != p1+2 || s.Players[1].BonusCounters != p2+1 {
+		t.Fatalf("paid in order: p1 +%d, p2 +%d", s.Players[0].BonusCounters-p1, s.Players[1].BonusCounters-p2)
 	}
-	s.Players[1].BonusCounters--
-	if card, err := ApplyCardEffectsForTrigger(s, gd, s.Players[0].ID, sequenceCard, "on-play", nil); err != nil || len(card) != 1 || len(card[0].Steps) != 2 {
-		t.Fatalf("an exact reserve pays every player: %+v %v", card, err)
+	if after, _ := BonusCounterPool(s); after.Reserve != 0 {
+		t.Fatal("the reserve is spent", after.Reserve)
 	}
 }
 

@@ -4334,7 +4334,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 2; asset sp-en-blocks-a4-p02-c03",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "all-player-bonus-award",
         "normal-double-space",
@@ -4359,9 +4359,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-030/031: exhausted reserve and partial fulfillment remain unresolved; full mode/setup acceptance stays open."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p03-c01",
@@ -4704,7 +4702,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 6; asset sp-en-blocks-a4-p06-c01",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "physical-block-bonus-placement",
         "one-time-existing-counter-transfer",
@@ -4732,10 +4730,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-031: reserve exhaustion/partial fulfillment is not sourced; strict official construction remains gated.",
-        "T-RULES-047: funded behavior executes in both mirrors and sandbox; do not declare the component or mode fully accepted."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p06-c02",
@@ -6390,7 +6385,7 @@
       "source": "sp-en-rulebook",
       "locator": "p.4 (24 counters), p.6 (reserve setup), p.15 steps4/5 and p.16 (one counter per completed icon), pp.17–18 (collection), p.35 (attachment investment/refunds). Cross-check `sp-es-rulebook`, the same pages.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "finite-bonus-supply",
         "on-icon-counter-allocation",
@@ -6416,9 +6411,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-030/031: exhausted reserve and partial fulfillment remain unresolved; full mode/setup acceptance stays open."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BONUS-002",
@@ -6428,7 +6421,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "p.6 tile1, placement and under-control instructions; cross-check `sp-es-blocks-a4` p.6 tile1; bilingual rulebooks pp.6, 16–18, 35 (physical reserve, placement, collection and invested costs).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "physical-block-bonus-placement",
         "one-time-existing-counter-transfer",
@@ -6456,10 +6449,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-031: reserve exhaustion/partial fulfillment is not sourced; strict official construction remains gated.",
-        "T-RULES-047: funded behavior executes in both mirrors and sandbox; do not declare the component or mode fully accepted."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-TURN-001",
@@ -7323,7 +7313,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "p.2 tile3; cross-check `sp-es-blocks-a4`, p.2 tile3. Both rulebooks pp.4/19 (complete pawn/control-card inventory), 12–16 (spaces, bonus fragments and ordered placement); EN/ES control sheets pp.1–2.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "all-player-bonus-award",
         "normal-double-space",
@@ -7348,9 +7338,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-030/031: exhausted reserve and partial fulfillment remain unresolved; full mode/setup acceptance stays open."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-013",
@@ -7659,7 +7647,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "p.6 tile1; cross-check `sp-es-blocks-a4` p.6 tile1; bilingual rulebooks pp.12–18, 28, 31, 35, 38 (spaces, counters, Black ICE, hand symbols and costs).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "physical-block-bonus-placement",
         "one-time-existing-counter-transfer",
@@ -7687,10 +7675,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-031: reserve exhaustion/partial fulfillment is not sourced; strict official construction remains gated.",
-        "T-RULES-047: funded behavior executes in both mirrors and sandbox; do not declare the component or mode fully accepted."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-022",

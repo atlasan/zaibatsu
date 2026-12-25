@@ -262,8 +262,8 @@ func TestOpChoiceConstructionRejectsUnexecutableNodes(t *testing.T) {
 }
 
 // TestOpChoiceOffersOnlyResolvableOptions: an option is offered only if answering with it resolves (a dry run on
-// a cloned state), so a `choice`, which has no `skip`, never strands its chooser on a response the reducer
-// rejects; a composer option whose steps outrun the reserve is not offered, and with no option left the node
+// a clone). A short bonus reserve no longer makes an option fail: it gives what it holds (ADR-0042). An op that
+// errors, here a bonus award over a corrupt counter allocation, is not offered, and with no option left the node
 // resolves to nothing. The dry run leaves the real state, its RNG and its events untouched.
 func TestOpChoiceOffersOnlyResolvableOptions(t *testing.T) {
 	twice := `{"op":"choice","trigger":"on-play","params":{"options":[{"op":"sequence","params":{"steps":[{"op":"gain-bonus"},{"op":"gain-bonus"}]}},{"op":"gain-bonus"}]}}`
@@ -277,31 +277,47 @@ func TestOpChoiceOffersOnlyResolvableOptions(t *testing.T) {
 		t.Fatalf("bonus pool %+v %v", pool, err)
 	}
 	s.Players[0].BonusCounters += pool.Reserve - 1
-	resolved, err := ApplyCardEffectsForTrigger(s, gd, "p2", sequenceCard, "on-play", nil)
-	if err != nil || len(resolved) != 1 || resolved[0].Kind != "pending-effect-choice" {
+	if resolved, err := ApplyCardEffectsForTrigger(s, gd, "p2", sequenceCard, "on-play", nil); err != nil || len(resolved) != 1 || resolved[0].Kind != "pending-effect-choice" {
 		t.Fatalf("open with one reserve counter: %+v %v", resolved, err)
 	}
-	before, rng := CloneState(s), *s.RNG
-	snapshot, _ := json.Marshal(s)
-	if got := responseOptions(EffectChoiceResponses(s, gd)); got != "option:1" {
+	if got := responseOptions(EffectChoiceResponses(s, gd)); got != "option:0,option:1" {
 		t.Fatalf("responses with one reserve counter: %s", got)
+	}
+	before := s.Players[1].BonusCounters
+	if result := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, PlayerID: "p2", ChoiceID: s.PendingChoice.ID, OptionID: "option:0"}); !result.Accepted || s.PendingChoice != nil || s.Players[1].BonusCounters != before+1 {
+		t.Fatalf("option 0 gives the one counter left: %+v", result)
+	}
+	failing := choiceNodeData(t, choiceBlockNode, `{"op":"choice","trigger":"on-play","params":{"options":[{"op":"gain-bonus"},{"op":"place-pawn","params":{"target":"cracker"}}]}}`)
+	s, err = sequenceConstruct(failing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Players[0].BonusCounters += pool.Reserve + 1
+	resolved, err := ApplyCardEffectsForTrigger(s, failing, "p2", sequenceCard, "on-play", nil)
+	if err != nil || len(resolved) != 1 || resolved[0].Kind != "pending-effect-choice" {
+		t.Fatalf("open over a corrupt allocation: %+v %v", resolved, err)
+	}
+	rng := *s.RNG
+	snapshot, _ := json.Marshal(s)
+	if got := responseOptions(EffectChoiceResponses(s, failing)); got != "option:1" {
+		t.Fatalf("responses over a corrupt allocation: %s", got)
 	}
 	if after, _ := json.Marshal(s); string(after) != string(snapshot) || *s.RNG != rng {
 		t.Fatal("listing the responses changed the state")
 	}
-	if result := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, PlayerID: "p2", ChoiceID: s.PendingChoice.ID, OptionID: "option:0"}); result.Accepted || result.Error != "choose one of the current effect options" {
+	if result := ApplyWithEvents(s, failing, Action{Type: ActResolveChoice, PlayerID: "p2", ChoiceID: s.PendingChoice.ID, OptionID: "option:0"}); result.Accepted {
 		t.Fatalf("unresolvable option 0: %+v", result)
 	}
-	if result := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, PlayerID: "p2", ChoiceID: s.PendingChoice.ID, OptionID: "option:1"}); !result.Accepted || s.PendingChoice != nil || s.Players[1].BonusCounters != before.Players[1].BonusCounters+1 {
-		t.Fatalf("option 1: %+v", result)
+	if after, _ := json.Marshal(s); string(after) != string(snapshot) {
+		t.Fatal("a rejected option changed the state")
 	}
-	// The reviewed deadlock: the only option outruns the reserve, so the choice does not open.
-	only := choiceNodeData(t, choiceBlockNode, `{"op":"choice","params":{"options":[{"op":"sequence","params":{"steps":[{"op":"gain-bonus"},{"op":"gain-bonus"}]}}]}}`)
+	// The reviewed deadlock: the only option cannot resolve, so the choice does not open.
+	only := choiceNodeData(t, choiceBlockNode, `{"op":"choice","params":{"options":[{"op":"gain-bonus"}]}}`)
 	s, err = sequenceConstruct(only)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.Players[0].BonusCounters += pool.Reserve - 1
+	s.Players[0].BonusCounters += pool.Reserve + 1
 	if resolved, err := ApplyCardEffectsForTrigger(s, only, "p2", sequenceCard, "on-play", nil); err != nil || len(resolved) != 0 || s.PendingChoice != nil {
 		t.Fatalf("unresolvable only option: %+v %v %+v", resolved, err, s.PendingChoice)
 	}

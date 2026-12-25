@@ -59,7 +59,7 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0024](0024-global-pawn-detachment-and-space-hand-limits.md) | accepted | Mandatory Cybernet pawn choices, all-attachment cleanup, current hand-space profiles and protocol v16 |
 
 | [0025](0025-any-player-turn-abilities-and-played-card-owners.md) | accepted | Typed permitted-turn abilities, authorized public assignments and paying-player recycling |
-| [0026](0026-physical-bonus-counters-on-blocks.md) | accepted | Physical block counters, ordered transfer and explicit reserve-shortage gate |
+| [0026](0026-physical-bonus-counters-on-blocks.md) | accepted | Physical block counters and ordered transfer (shortage settled by ADR-0042) |
 | [0027](0027-effect-op-registry.md) | accepted | Effect ops dispatch through one-op-per-file registries checked against the shared spec/engine/ops.json catalog |
 | [0028](0028-content-packs.md) | accepted | Content ships as packs: the dependsOn closure decides availability, the selected mode's expansions decide play |
 | [0029](0029-player-ordered-phase-effects.md) | accepted | The active player picks, one at a time, which of several due phase effects resolves next |
@@ -75,3 +75,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0039](0039-hacktivism-marker-sacrifice.md) | accepted | Hacktivism: every player with a placed marker sacrifices one in a public batch |
 | [0040](0040-emp-sacrifice-batch.md) | accepted | EMP's sacrifice is one public batch; a retained-only controller is skipped |
 | [0041](0041-sprawl-discard-batch.md) | accepted | Sprawl's discards are private commitments; a short hand discards what it holds |
+| [0042](0042-bonus-reserve-shortfall.md) | accepted | A short bonus reserve gives what it holds: icons first, then awards in turn order |

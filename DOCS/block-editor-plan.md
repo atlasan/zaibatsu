@@ -221,7 +221,7 @@ Antro delivery: optional effect-space family authoring and exact physical respon
 
 Electromagnetic Pulse delivery adds typed minimum-controlled-pawn authoring, owner-scoped pawn sacrifice buttons, public batch selections, separate unresolved-target explanations and selection events. Pending public choices survive player views, replay/recovery/undo and editor save/load/export. The synthetic worker distinguishes retained Reboot cleanup from reserve/common release. Source-v11 versions this slice; SR-BOARD-011 is implemented under ADR-0040.
 
-Copyleft delivery adds a typed all-player reserve award, physical icon counters, public pool summaries and funded-orientation previews. The sandbox demonstrates allocation before awards, investment and collection at empty reserve with replay/recovery/undo; the editor retains the placement effect through save/load/export. EKO artwork is a normal double space, not a pawn prerequisite. Source-v12 versions the state/resource semantics; T-RULES-030/031 and full mode acceptance remain open.
+Copyleft delivery adds a typed all-player reserve award, physical icon counters, public pool summaries and placement previews. The sandbox demonstrates allocation before awards, investment and collection at empty reserve with replay/recovery/undo; the editor retains the placement effect through save/load/export. EKO artwork is a normal double space, not a pawn prerequisite. Source-v12 versions the state/resource semantics; ADR-0042 settles reserve exhaustion.
 
 ### Optional controller Core authoring
 
@@ -245,6 +245,6 @@ Combat Prototypes authoring uses the existing controlled-placement target `drone
 
 Military Development/Turret authoring retains the existing controlled-placement target, three-space matching home/hand+1 geometry, excluded title/effect zones and two entrances. Model/source/browser save/load tests prove target/patch support; no prose parsing is added. Canonical timing/card-owner behavior is SR-PAWN-008/SR-TURN-009 and ADR-0025, not editor policy.
 
-Arms Industry authoring adds typed place-block-bonus(amount1) and collect-block-bonus as a required placement/control pair, with no extra target/cost/optional policy. Model/source/browser persistence tests cover save/load/export and reject malformed pairing. Center storage remains non-playable; canonical model/acceptance policy is SR-BOARD-021/SR-BONUS-002 and ADR-0026, including the strict reserve-shortage gate.
+Arms Industry authoring adds typed place-block-bonus(amount1) and collect-block-bonus as a required placement/control pair, with no extra target/cost/optional policy. Model/source/browser persistence tests cover save/load/export and reject malformed pairing. Center storage remains non-playable; canonical model/acceptance policy is SR-BOARD-021/SR-BONUS-002 and ADR-0026; ADR-0042 settles reserve exhaustion.
 
 Clean-checkout acceptance now exercises the canonical geometry fallback as well as source-aligned geometry. Entrance labels have a fixed compact width so their hit regions do not intercept the adjacent placement-center click. Synthetic vision/layering fixtures test UI contracts without local evidence; they do not promote component source data.

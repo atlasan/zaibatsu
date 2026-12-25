@@ -47,8 +47,8 @@ func TestOpOptionalSkipOrResolve(t *testing.T) {
 	if result := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, PlayerID: "p2", ChoiceID: s.PendingChoice.ID, OptionID: "option:0"}); !result.Accepted || s.Players[1].BonusCounters != before+2 {
 		t.Fatalf("option 0: %+v, counters %d", result, s.Players[1].BonusCounters)
 	}
-	// An option that would not resolve is not offered (a dry run): with one counter left, only the
-	// sequence (one counter and Cracker) remains; with none, no option does and the optional does not open.
+	// A short reserve gives what it holds (ADR-0042): with one counter left every option stays offered and
+	// the two-counter option gives the one that remains.
 	pool, err := BonusCounterPool(s)
 	if err != nil || pool == nil {
 		t.Fatalf("bonus pool %+v %v", pool, err)
@@ -57,12 +57,11 @@ func TestOpOptionalSkipOrResolve(t *testing.T) {
 	if _, err := ApplyCardEffectsForTrigger(s, gd, "p2", sequenceCard, "on-play", nil); err != nil {
 		t.Fatal(err)
 	}
-	if got := responseOptions(EffectChoiceResponses(s, gd)); got != "skip,option:1" {
+	if got := responseOptions(EffectChoiceResponses(s, gd)); got != "skip,option:0,option:1" {
 		t.Fatalf("responses with one reserve counter: %s", got)
 	}
-	s.PendingChoice = nil
-	s.Players[0].BonusCounters++
-	if resolved, err := ApplyCardEffectsForTrigger(s, gd, "p2", sequenceCard, "on-play", nil); err != nil || len(resolved) != 0 || s.PendingChoice != nil {
-		t.Fatalf("empty reserve: %+v %v %+v", resolved, err, s.PendingChoice)
+	before = s.Players[1].BonusCounters
+	if result := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, PlayerID: "p2", ChoiceID: s.PendingChoice.ID, OptionID: "option:0"}); !result.Accepted || s.Players[1].BonusCounters != before+1 {
+		t.Fatalf("short option 0: %+v", result)
 	}
 }

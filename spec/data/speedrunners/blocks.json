@@ -1,5 +1,5 @@
 {
-  "$comment": "Mixed corpus. Central Core, Toyeku (legacy id idoru), Clandestine Broadcast and Pink District have verified geometry and implemented block behavior. Idoru/Gynoid pawn exceptions and other explicit effect dependencies remain provisional. Hacktivism, Sprawl, Antro, Electromagnetic Pulse and Copyleft retain reviewed geometry and open interpretation gates. Other fixtures do not establish source coverage; historical definitions remain frozen under spec/fixtures/provisional-v1.",
+  "$comment": "Mixed corpus. Central Core, Toyeku (legacy id idoru), Clandestine Broadcast and Pink District have verified geometry and implemented block behavior. Idoru/Gynoid pawn exceptions and other explicit effect dependencies remain provisional. Antro retains reviewed geometry and an open interpretation gate; Hacktivism, Sprawl, Electromagnetic Pulse, Copyleft and Arms Industry run under ADR-0039..0042. Other fixtures do not establish source coverage; historical definitions remain frozen under spec/fixtures/provisional-v1.",
   "blocks": [
     {
       "id": "central-core",
@@ -1079,8 +1079,7 @@
       },
       "assetRefs": [
         "sp-en-blocks-a4-p02-c03"
-      ],
-      "provisional": true
+      ]
     },
     {
       "id": "clandestine-broadcast",
@@ -2169,8 +2168,7 @@
       },
       "assetRefs": [
         "sp-en-blocks-a4-p06-c01"
-      ],
-      "provisional": true
+      ]
     },
     {
       "id": "cleaner-b",

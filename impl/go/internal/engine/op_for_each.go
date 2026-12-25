@@ -15,9 +15,8 @@ import (
 //
 // Steps must be actor-scoped (composerStepError); a step may suspend only on an effect choice, which asks
 // the iteration's actor (a card's for-each only: on a block an effect choice asks the controller). Planning is atomic:
-// the actors, every step's `when` and the reserve demand are all read from the state before anything
-// changes, the summed Demand of the steps that will run is checked with RequireBonusReserve, and only
-// then do the steps resolve, iteration by iteration. When one suspends, the remaining planned iterations
+// the actors and every step's `when` are read from the state before anything changes, and only then do
+// the steps resolve, iteration by iteration. A short bonus reserve gives what it holds (ADR-0042). When one suspends, the remaining planned iterations
 // are deferred on the effect continuation stack (T-DATA-024) and resolve, without re-planning, once the
 // choice is answered. Its resolution lists the non-nil step resolutions
 // in that order. Catalog: spec/engine/ops.json (for-each). Mirror: impl/ts/src/engine/op-for-each.ts.
@@ -46,12 +45,11 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 		return nil, err
 	}
 	planned := []domain.EffectIteration{}
-	demand := 0
 	for _, actor := range actors {
 		iteration := *ctx
 		iteration.Actor = actor
 		for i, step := range steps {
-			child, effect, err := nodeEffect(ctx.Surface, step)
+			child, _, err := nodeEffect(ctx.Surface, step)
 			if err != nil {
 				return nil, err
 			}
@@ -63,14 +61,8 @@ func resolveForEach(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			} else if !ok {
 				continue
 			}
-			if child.Demand != nil {
-				demand += child.Demand(ctx.State, effect)
-			}
 			planned = append(planned, domain.EffectIteration{Actor: actor, Step: i})
 		}
-	}
-	if err := RequireBonusReserve(ctx.State, demand); err != nil {
-		return nil, err
 	}
 	out := &EffectResolution{Kind: "for-each", Steps: []*EffectResolution{}}
 	if err := resolveForEachFrom(ctx, steps, planned, 0, len(ctx.State.EffectContinuations), out); err != nil {

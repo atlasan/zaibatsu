@@ -14,7 +14,7 @@ Represent a public optional bonusCounter on PlacedBlock. Presence means the plac
 
 Before placement, preview the combined cost of new Bonus icons and this block's allocation. Allocate icons before placement effects. During successful control, record control then icon transfer before the block transfer, keeping semantic event order equal to execution order. Collect the existing piece without reserve funding; never mint another on takeover. Stop the under-control effect on immediate victory. Reject duplicate placement, corrupt allocation and malformed pairs atomically.
 
-Reserve exhaustion remains unsourced under T-RULES-031. Arms Industry therefore remains provisional and strict official construction rejects its mechanics even if the provisional flag is removed. Funded implementation is complete and tested; it does not establish a shortage or replacement-counter rule.
+Reserve exhaustion is settled by [ADR-0042](0042-bonus-reserve-shortfall.md): with the reserve empty the tile is placed holding no counter. Arms Industry is no longer provisional.
 
 ## Evidence
 

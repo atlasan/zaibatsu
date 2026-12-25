@@ -152,26 +152,33 @@ test("op choice: construction rejects unexecutable nodes",()=>{
 
 test("op choice: offers only resolvable options",()=>{
   // Mirrors TestOpChoiceOffersOnlyResolvableOptions: an option is offered only if answering with it resolves (a dry
-  // run on a cloned state), so a `choice`, which has no `skip`, never strands its chooser on a response the reducer
-  // rejects; a composer option whose steps outrun the reserve is not offered, and with no option left the node
-  // resolves to nothing. The dry run leaves the real state, its RNG and its events untouched.
-  const outrun:EffectNode={op:"sequence",params:{steps:[{op:"gain-bonus"},{op:"gain-bonus"}]}};
-  const gd=choiceData(choiceBlockNode,[{op:"choice",trigger:"on-play",params:{options:[outrun,{op:"gain-bonus"}]}}]);
+  // run on a cloned state). A short bonus reserve no longer makes an option fail: it gives what it holds (ADR-0042).
+  // An op that errors, here a bonus award over a corrupt counter allocation, is not offered, and with no option left
+  // the node resolves to nothing. The dry run leaves the real state, its RNG and its events untouched.
+  const twice:EffectNode={op:"sequence",params:{steps:[{op:"gain-bonus"},{op:"gain-bonus"}]}};
+  const gd=choiceData(choiceBlockNode,[{op:"choice",trigger:"on-play",params:{options:[twice,{op:"gain-bonus"}]}}]);
   let s=construct(gd);
   const reserve=bonusCounterPool(s)!.reserve;
   s.players[0]!.bonusCounters+=reserve-1;
   expect(applyCardEffectsForTrigger(s,gd,"p2",NODE_CARD,"on-play")).toEqual([{kind:"pending-effect-choice"}]);
-  const before=JSON.stringify(snapshot(s)),rng=s.rng.clone().intn(1_000_000_007),counters=s.players[1]!.bonusCounters;
-  expect(responseOptions(effectChoiceResponses(s,gd))).toBe("option:1");
+  expect(responseOptions(effectChoiceResponses(s,gd))).toBe("option:0,option:1");
+  const counters=s.players[1]!.bonusCounters;
+  const short=applyActionWithEvents(s,gd,{type:"resolve-choice",playerId:"p2",choiceId:s.pendingChoice!.id,optionId:"option:0"});
+  expect([short.accepted,s.pendingChoice,s.players[1]!.bonusCounters]).toEqual([true,undefined,counters+1]);
+  const failing=choiceData(choiceBlockNode,[{op:"choice",trigger:"on-play",params:{options:[{op:"gain-bonus"},{op:"place-pawn",params:{target:"cracker"}}]}}]);
+  s=construct(failing);
+  s.players[0]!.bonusCounters+=reserve+1;
+  expect(applyCardEffectsForTrigger(s,failing,"p2",NODE_CARD,"on-play")).toEqual([{kind:"pending-effect-choice"}]);
+  const before=JSON.stringify(snapshot(s)),rng=s.rng.clone().intn(1_000_000_007);
+  expect(responseOptions(effectChoiceResponses(s,failing))).toBe("option:1");
   expect([JSON.stringify(snapshot(s)),s.rng.clone().intn(1_000_000_007)]).toEqual([before,rng]);
-  const unresolvable=applyActionWithEvents(s,gd,{type:"resolve-choice",playerId:"p2",choiceId:s.pendingChoice!.id,optionId:"option:0"});
-  expect([unresolvable.accepted,unresolvable.error]).toEqual([false,"choose one of the current effect options"]);
-  const chosen=applyActionWithEvents(s,gd,{type:"resolve-choice",playerId:"p2",choiceId:s.pendingChoice!.id,optionId:"option:1"});
-  expect([chosen.accepted,s.pendingChoice,s.players[1]!.bonusCounters]).toEqual([true,undefined,counters+1]);
-  // The reviewed deadlock: the only option outruns the reserve, so the choice does not open.
-  const only=choiceData(choiceBlockNode,[{op:"choice",params:{options:[outrun]}}]);
+  const unresolvable=applyActionWithEvents(s,failing,{type:"resolve-choice",playerId:"p2",choiceId:s.pendingChoice!.id,optionId:"option:0"});
+  expect(unresolvable.accepted).toBe(false);
+  expect(JSON.stringify(snapshot(s))).toBe(before);
+  // The reviewed deadlock: the only option cannot resolve, so the choice does not open.
+  const only=choiceData(choiceBlockNode,[{op:"choice",params:{options:[{op:"gain-bonus"}]}}]);
   s=construct(only);
-  s.players[0]!.bonusCounters+=reserve-1;
+  s.players[0]!.bonusCounters+=reserve+1;
   expect([applyCardEffectsForTrigger(s,only,"p2",NODE_CARD,"on-play"),s.pendingChoice]).toEqual([[],undefined]);
 });
 

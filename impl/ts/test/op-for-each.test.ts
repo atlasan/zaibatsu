@@ -41,7 +41,7 @@ test("op for-each: catalog vectors",()=>{expect(runOpVectors("for-each")).toEqua
 /**
  * Resolves the node block's each-controlled-pawn for-each, then the node card's on-play effects (the each-player
  * for-each and the guarded top-level node), then the same card again with the reserve one counter short of the
- * for-each demand.
+ * for-each demand, which gives what the reserve holds (ADR-0042).
  */
 function evidence():unknown{
   const gd=nodeData(),s=construct(gd),initial=snapshot(s);
@@ -52,12 +52,11 @@ function evidence():unknown{
   const afterCard=snapshot(s);
   // The card's for-each demands 5 (2 + 1 for p1, who now controls two pawns, and 2 for p2): leave 4.
   s.players[1]!.bonusCounters+=reserve(s)-4;
-  const before=snapshot(s);
-  let shortfall="";
-  try{applyCardEffectsForTrigger(s,gd,s.players[0]!.id,NODE_CARD,"on-play");}catch(error){shortfall=(error as Error).message;}
-  if(!shortfall)throw new Error("the short reserve must reject the for-each");
+  // ADR-0042: the short reserve gives what it holds, in iteration order.
+  const short=applyCardEffectsForTrigger(s,gd,s.players[0]!.id,NODE_CARD,"on-play");
+  const amounts=short.flatMap(r=>effectLeaves(r).map(leaf=>(leaf as {amount?:number}).amount??0));
   return {initial,placed:{coord:pb.coord,rotation:pb.rotation},block,blockEvents,blockLeaves:leafKinds(block),
-    card,cardLeaves:card.flatMap(leafKinds),afterCard,shortfall:{error:shortfall,unchanged:snapshot(s)===before}};
+    card,cardLeaves:card.flatMap(leafKinds),afterCard,shortfall:{amounts,reserve:reserve(s)}};
 }
 test("op for-each: shared golden evidence",()=>{
   const url=new URL("../../../golden/op-for-each.json",import.meta.url),value=evidence();
@@ -83,18 +82,18 @@ test("op for-each: iterates the selected actors in order",()=>{
   expect(forEachActors(s,"each-controlled-pawn").join(",")).toBe("p1,p1,p2");
 });
 
-test("op for-each: a reserve shortfall rejects atomically",()=>{
-  // Mirrors TestOpForEachReserveShortfallRejectsAtomically.
+test("op for-each: a short reserve gives what it holds",()=>{
+  // Mirrors TestOpForEachShortReserveGivesWhatItHolds: the iterations pay in order while counters last; the one the
+  // reserve cannot cover gives what is left and later ones give nothing (ADR-0042).
   const gd=nodeData(),s=construct(gd);
-  // Demand 4 (2 per player; no player controls two pawns): a reserve of 3 would pay p1 and fail on p2.
+  // Demand 4 (2 per player; no player controls two pawns): a reserve of 3 pays p1 2 and p2 1.
   s.players[1]!.bonusCounters+=reserve(s)-3;
-  const before=snapshot(s);
-  expect(()=>applyCardEffectsForTrigger(s,gd,s.players[0]!.id,NODE_CARD,"on-play")).toThrow("bonus reserve shortfall is unresolved; preserve the accepted resolution window");
-  expect(snapshot(s)).toBe(before);
-  s.players[1]!.bonusCounters--;
+  const [p1,p2]=s.players.map(p=>p.bonusCounters);
   const card=applyCardEffectsForTrigger(s,gd,s.players[0]!.id,NODE_CARD,"on-play");
   expect(card).toHaveLength(1);
   expect(card[0]?.kind==="for-each"?card[0].steps.length:-1).toBe(2);
+  expect(s.players.map(p=>p.bonusCounters)).toEqual([p1!+2,p2!+1]);
+  expect(reserve(s)).toBe(0);
 });
 
 test("predicate actor-controls-pawns: counts the actor's controlled pawns",()=>{

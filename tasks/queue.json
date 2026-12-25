@@ -24,7 +24,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/board-and-movement.md",
-      "sha256": "39abe92b2eb9d86ec4fb9b56872576f5efa4f3b8fec0bc60a0e2ef764d109d9b"
+      "sha256": "5451d7ebaa188422c48feb3d505247fb639a036fe7b910d7588e1e5bf6a15b3e"
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
@@ -32,7 +32,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
-      "sha256": "cbf0b91a9b193caa0cc5b6453b3dcef7ee019448577c21d727202e164159b3b2"
+      "sha256": "6ea06e195be0b544f269a8b82e2dbca9638fc3c4e19bd2522248e6b557b659ba"
     },
     {
       "path": "DOCS/rules/speedrunners/turns-and-actions.md",
@@ -76,7 +76,7 @@
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
-      "sha256": "0ce22916790a84f312b0f0e3b902b611c3424748b2e7cf6fe055387d7b533007"
+      "sha256": "7fcd341cd3f71188f455de115a02e6a3eb46d289ceb6875b071429e2d32ab2ba"
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "72f7f73028a753321725a7ca4f68b3400e9970a87d6f78aba97f0ffbae345d4f"
+      "sha256": "e2b9b22ad2c0cb99e14dd2c95996a8b54db5946c574291717272261ab6ea7eac"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,35 +116,35 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "67132cca30884020759a1f390a9e6f98281b9c9766ef50d57e3df4b729a6639a"
+      "sha256": "ff43e0ce1c36aff2dec636983f42ee142dc588585e8b7697934cce338f9f4446"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "3ccc665f78c34d166773624a87ec1d554b8a3e71bf1aef82ce6d7cb75b74dabd"
+      "sha256": "da0469c20b889d45ce33ad62f8ec42c7305ef3004f6010f48e75097a06384002"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "7972be6a0610f72f4bac88cf5567658fecbf027f27c51d7a47f75af6b014cde2"
+      "sha256": "fa9987deb70e0ce1781620707ab0d43296b09e4bac793c6fd446ea38cb7af97e"
     }
   ],
   "counts": {
     "byType": {
-      "close-gap": 3,
+      "close-gap": 1,
       "implement-mode": 8,
-      "implement-rule": 36,
+      "implement-rule": 32,
       "import-record": 97,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 15
+      "verify-record": 13
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 57
+      "speedrunners": 49
     },
     "byStatus": {
       "blocked": 97,
-      "open": 100
+      "open": 92
     }
   },
   "items": [
@@ -177,286 +177,6 @@
       "blockedBy": [],
       "touches": [
         "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BOARD-012",
-      "type": "implement-rule",
-      "title": "Implement SR-BOARD-012: Copyleft and the global bonus award",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-board-012-copyleft-and-the-global-bonus-award",
-        "coverage": "rule/SR-BOARD-012",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-BOARD-012"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 3 (Copyleft)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 3 (Copyleft)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-030",
-        "T-RULES-031"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BOARD-021",
-      "type": "implement-rule",
-      "title": "Implement SR-BOARD-021: Arms Industry and its physical block counter",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-board-021-arms-industry-and-its-physical-block-counter",
-        "coverage": "rule/SR-BOARD-021",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-BOARD-021"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-031",
-        "T-RULES-047"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BONUS-001",
-      "type": "implement-rule",
-      "title": "Implement SR-BONUS-001: Finite physical bonus counters",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-bonus-001-finite-physical-bonus-counters",
-        "coverage": "rule/SR-BONUS-001",
-        "module": "DOCS/rules/speedrunners/setup-and-victory.md",
-        "rule": "SR-BONUS-001"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 4, 6, 15–18, 35 (24-counter supply, allocation and refunds)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 4, 6, 15–18, 35 (24-counter supply, allocation and refunds)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-030",
-        "T-RULES-031"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/setup-and-victory.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-BONUS-002",
-      "type": "implement-rule",
-      "title": "Implement SR-BONUS-002: Bonus counters held on information blocks",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-bonus-002-bonus-counters-held-on-information-blocks",
-        "coverage": "rule/SR-BONUS-002",
-        "module": "DOCS/rules/speedrunners/setup-and-victory.md",
-        "rule": "SR-BONUS-002"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-031",
-        "T-RULES-047"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/setup-and-victory.md",
         "impl/go/internal/engine",
         "impl/go/internal/domain",
         "impl/go/internal/data",
@@ -646,146 +366,6 @@
       ],
       "tasks": [
         "T-RULES-027"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-blocks-a4-p02-c03",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Copyleft (sp-en-blocks-a4-p02-c03)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p02-c03",
-        "coverage": "asset/sp-en-blocks-a4-p02-c03",
-        "record": "block/copyleft"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 3 (Copyleft)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 3 (Copyleft)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-030",
-        "T-RULES-031"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-blocks-a4-p06-c01",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Arms Industry (sp-en-blocks-a4-p06-c01)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p06-c01",
-        "coverage": "asset/sp-en-blocks-a4-p06-c01",
-        "record": "block/arms-industry"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-031",
-        "T-RULES-047"
       ],
       "blockedBy": [],
       "touches": [
@@ -7682,61 +7262,6 @@
       "guide": "DOCS/work-queue.md#verify-record"
     },
     {
-      "id": "verify-record:block/arms-industry",
-      "type": "verify-record",
-      "title": "Verify provisional block Arms Industry against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "asset": "sp-en-blocks-a4-p06-c01",
-        "coverage": "asset/sp-en-blocks-a4-p06-c01",
-        "record": "block/arms-industry"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 6, tile 1 (Arms Industry)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 6, 12–18, 28, 31, 35, 38 (physical reserve, spaces, counters, control, Black ICE and hand symbols)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-031",
-        "T-RULES-047"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
       "id": "verify-record:block/black-market",
       "type": "verify-record",
       "title": "Verify provisional block Black Market against its sources",
@@ -7748,69 +7273,6 @@
       },
       "sources": [],
       "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:block/copyleft",
-      "type": "verify-record",
-      "title": "Verify provisional block Copyleft against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "asset": "sp-en-blocks-a4-p02-c03",
-        "coverage": "asset/sp-en-blocks-a4-p02-c03",
-        "record": "block/copyleft"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 3 (Copyleft)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 3 (Copyleft)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 4, 12–19 (spaces, inventory and ordered placement)"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 4, 12–19 (spaces, inventory and ordered placement)"
-        },
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "pages 1–2, complete18-card set (no EKO pawn)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "pages 1–2, complete18-card set (no EKO pawn)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-030",
-        "T-RULES-031"
-      ],
       "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/blocks.json",

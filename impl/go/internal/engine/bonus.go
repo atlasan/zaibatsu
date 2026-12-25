@@ -136,15 +136,20 @@ func BonusPlacementError(s *domain.GameState, gd *domain.GameData, placed *domai
 			}
 		}
 	}
-	return RequireBonusReserve(s, len(bonusCandidates(&virtual, gd, placed))+award)
+	// A short reserve never blocks placement (ADR-0042); the pool is still read so a corrupt allocation rejects.
+	_, err := AvailableBonusCounters(s, len(bonusCandidates(&virtual, gd, placed))+award)
+	return err
 }
 
-// All icon allocation succeeds or no icon is added. Placement effects run afterward.
+// New icons take reserve counters in creation order before placement effects run. An icon the reserve cannot
+// fund has no counter to hold and is not created (ADR-0042).
 func DetectBonusIconsAfterPlacement(s *domain.GameState, gd *domain.GameData, placed *domain.PlacedBlock) ([]*domain.BonusIcon, error) {
 	created := bonusCandidates(s, gd, placed)
-	if err := RequireBonusReserve(s, len(created)); err != nil {
+	available, err := AvailableBonusCounters(s, len(created))
+	if err != nil {
 		return nil, err
 	}
+	created = created[:available]
 	if s.BonusCounterSupply != nil {
 		for _, icon := range created {
 			icon.CounterPlaced = true

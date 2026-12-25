@@ -3329,7 +3329,7 @@
     },
     {
       "id": "asset/sp-en-blocks-a4-p02-c03",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -3364,13 +3364,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-030/031: exhausted reserve and partial fulfillment remain unresolved; full mode/setup acceptance stays open."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-012",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -3405,13 +3403,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-030/031: exhausted reserve and partial fulfillment remain unresolved; full mode/setup acceptance stays open."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BONUS-001",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-rulebook",
@@ -3447,9 +3443,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-030/031: exhausted reserve and partial fulfillment remain unresolved; full mode/setup acceptance stays open."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p03-c01",
@@ -4784,7 +4778,7 @@
     },
     {
       "id": "asset/sp-en-blocks-a4-p06-c01",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -4830,14 +4824,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-031: reserve exhaustion/partial fulfillment is not sourced; strict official construction remains gated.",
-        "T-RULES-047: funded behavior executes in both mirrors and sandbox; do not declare the component or mode fully accepted."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-021",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -4883,14 +4874,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-031: reserve exhaustion/partial fulfillment is not sourced; strict official construction remains gated.",
-        "T-RULES-047: funded behavior executes in both mirrors and sandbox; do not declare the component or mode fully accepted."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BONUS-002",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -4936,10 +4924,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-031: reserve exhaustion/partial fulfillment is not sourced; strict official construction remains gated.",
-        "T-RULES-047: funded behavior executes in both mirrors and sandbox; do not declare the component or mode fully accepted."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p06-c02",

@@ -1,5 +1,5 @@
 import {validateBlockBonus} from "./block-bonus.ts";
-import {requireBonusReserve,validateGlobalBonusEffect} from "./bonus-pool.ts";
+import {availableBonusCounters,validateGlobalBonusEffect} from "./bonus-pool.ts";
 import {boundOp} from "./ops-registry.ts";
 import { newCybernet,coordKey, neighbor, type BonusIcon, type Coord, type PlacedBlock } from "../domain/hex.ts";
 import { blockById, playerById, type Block, type GameData, type GameState } from "../domain/types.ts";
@@ -66,12 +66,14 @@ export function bonusPlacementError(s:GameState,gd:GameData,placed:PlacedBlock):
   if(block){validateGlobalBonusEffect(block);validateBlockBonus(block);}
   // T-DATA-006: the placement's own award is its bound op's reserve demand (an effect node has no bound kind: 0, as in Go).
   const effect=block?.effects?.inCybernet,descriptor=typeof effect==="object" && effect.kind!==undefined?effect:undefined,op=descriptor?boundOp("block",descriptor.kind):undefined,award=op?.demand&&descriptor?op.demand(s,{block:descriptor}):0;
-  requireBonusReserve(s,bonusCandidates(virtual,gd,placed).length+award);
+  // A short reserve never blocks placement (ADR-0042); the pool is still read so a corrupt allocation rejects.
+  availableBonusCounters(s,bonusCandidates(virtual,gd,placed).length+award);
  }catch(error){return (error as Error).message;}
 }
-/** Allocate every newly formed icon atomically before any placement effect. */
+/** New icons take reserve counters in creation order before placement effects run. An icon the reserve cannot fund
+ * has no counter to hold and is not created (ADR-0042). */
 export function detectBonusIconsAfterPlacement(s:GameState,gd:GameData,placed:PlacedBlock):BonusIcon[] {
- const created=bonusCandidates(s,gd,placed);requireBonusReserve(s,created.length);if(s.bonusCounterSupply!==undefined)for(const icon of created)icon.counterPlaced=true;s.cybernet.bonusIcons.push(...created);return created;
+ const candidates=bonusCandidates(s,gd,placed),created=candidates.slice(0,availableBonusCounters(s,candidates.length));if(s.bonusCounterSupply!==undefined)for(const icon of created)icon.counterPlaced=true;s.cybernet.bonusIcons.push(...created);return created;
 }
 /** Transfer existing board counters exactly once; reserve does not change. */
 export function collectControlledBonusIcons(s:GameState,playerId:string):BonusIcon[] {

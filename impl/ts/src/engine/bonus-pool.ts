@@ -12,14 +12,18 @@ export function bonusCounterPool(s:GameState):BonusPool|undefined {
  if(reserve<0)throw new Error("physical bonus-counter allocations exceed the configured supply");
  return {supply,reserve,free,invested,onBoard};
 }
-export function requireBonusReserve(s:GameState,amount:number):void {
- if(!Number.isInteger(amount)||amount<0)throw new Error("invalid bonus-counter award amount");if(!amount)return;
+/** How many of amount the reserve can supply: all of it for legacy unlimited states, or what the physical reserve
+ * holds (ADR-0042). Counters are never created. Mirror: AvailableBonusCounters in bonus_pool.go. */
+export function availableBonusCounters(s:GameState,amount:number):number {
+ if(!Number.isInteger(amount)||amount<0)throw new Error("invalid bonus-counter award amount");if(!amount)return 0;
  const pool=bonusCounterPool(s);if(!pool && s.rulesVersion)throw new Error("source bonus awards require a configured physical supply");
- if(pool && pool.reserve<amount)throw new Error("bonus reserve shortfall is unresolved; preserve the accepted resolution window");
+ return pool?Math.min(amount,pool.reserve):amount;
 }
-export function grantBonusCounters(s:GameState,playerId:string,amount:number):void {
- const player=s.players.find(p=>p.id===playerId);if(!player)throw new Error("unknown bonus-counter recipient");requireBonusReserve(s,amount);player.bonusCounters+=amount;
+/** Give a player up to amount counters from the reserve and return how many it gave; a short reserve gives what it
+ * holds and an empty one gives nothing (ADR-0042). */
+export function grantBonusCounters(s:GameState,playerId:string,amount:number):number {
+ const player=s.players.find(p=>p.id===playerId);if(!player)throw new Error("unknown bonus-counter recipient");const given=availableBonusCounters(s,amount);player.bonusCounters+=given;return given;
 }
 export function validateGlobalBonusEffect(block:Block,strict=false):void {
- for(const trigger of ["inCybernet","underControl"] as const) {const e=block.effects?.[trigger];if(!e || typeof e==="string" || e.kind!=="gain-bonus-all-players")continue;if(trigger!=="inCybernet" || !Number.isInteger(e.amount) || e.amount!<1 || !!e.target || e.minimumControlledPawns!==undefined)throw new Error("unsupported all-player bonus award descriptor");if(strict)throw new Error("global bonus reserve shortfall policy remains unresolved in official content");}
+ for(const trigger of ["inCybernet","underControl"] as const) {const e=block.effects?.[trigger];if(!e || typeof e==="string" || e.kind!=="gain-bonus-all-players")continue;if(trigger!=="inCybernet" || !Number.isInteger(e.amount) || e.amount!<1 || !!e.target || e.minimumControlledPawns!==undefined)throw new Error("unsupported all-player bonus award descriptor");}
 }

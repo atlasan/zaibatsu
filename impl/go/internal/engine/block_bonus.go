@@ -21,9 +21,6 @@ func ValidateBlockBonus(block *domain.Block, strict bool) error {
 			return fmt.Errorf("block bonus cannot add a target, optional policy or other costs")
 		}
 	}
-	if strict {
-		return fmt.Errorf("block bonus reserve shortfall policy remains unresolved in official content")
-	}
 	return nil
 }
 
@@ -45,7 +42,8 @@ func PlaceBlockBonus(s *domain.GameState, gd *domain.GameData, coord domain.Coor
 	if placed.BonusCounter != nil {
 		return fmt.Errorf("this physical block counter has already been placed")
 	}
-	if err := RequireBonusReserve(s, 1); err != nil {
+	// With the reserve empty there is no counter to place, so the block holds none (ADR-0042).
+	if available, err := AvailableBonusCounters(s, 1); err != nil || available == 0 {
 		return err
 	}
 	placed.BonusCounter = &domain.BlockBonusCounter{}

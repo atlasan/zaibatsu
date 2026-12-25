@@ -32,12 +32,12 @@ test("op optional: skip or resolve one option",()=>{
   expect([wrongPlayer.accepted,wrongPlayer.error]).toEqual([false,"only the pending choice's player may resolve it"]);
   const chosen=applyActionWithEvents(s,gd,{type:"resolve-choice",playerId:"p2",choiceId:s.pendingChoice!.id,optionId:"option:0"});
   expect([chosen.accepted,s.players[1]!.bonusCounters]).toEqual([true,before+2]);
-  // An option that would not resolve is not offered (a dry run): with one counter left, only the sequence (one
-  // counter and Cracker) remains; with none, no option does and the optional does not open.
+  // A short reserve gives what it holds (ADR-0042): with one counter left every option stays offered and the
+  // two-counter option gives the one that remains.
   s.players[0]!.bonusCounters+=bonusCounterPool(s)!.reserve-1;
   applyCardEffectsForTrigger(s,gd,"p2",NODE_CARD,"on-play");
-  expect(responseOptions(effectChoiceResponses(s,gd))).toBe("skip,option:1");
-  delete s.pendingChoice;
-  s.players[0]!.bonusCounters++;
-  expect([applyCardEffectsForTrigger(s,gd,"p2",NODE_CARD,"on-play"),s.pendingChoice]).toEqual([[],undefined]);
+  expect(responseOptions(effectChoiceResponses(s,gd))).toBe("skip,option:0,option:1");
+  const held=s.players[1]!.bonusCounters;
+  const short=applyActionWithEvents(s,gd,{type:"resolve-choice",playerId:"p2",choiceId:s.pendingChoice!.id,optionId:"option:0"});
+  expect([short.accepted,s.players[1]!.bonusCounters]).toEqual([true,held+1]);
 });

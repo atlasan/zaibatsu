@@ -67,7 +67,7 @@ func armsTile(f malwareFixture) *domain.PlacedBlock { return f.s.Cybernet.At(dom
 func TestArmsIndustryBilingualFundedPlacementCollectionAndSharedByteEvidence(t *testing.T) {
 	f := armsFixture(t, true)
 	b, _ := f.gd.BlockByID("arms-industry")
-	if !reflect.DeepEqual(b.Edges, []bool{true, false, false, true, true, true}) || !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"upper-right"}, {}, {}, {"hand"}, {"left"}, {"upper-left"}}) || !slices.Equal(b.IceFaces, []int{6}) || !b.BlackIce || !reflect.DeepEqual(b.BonusCorners, []bool{false, true, true, true, false, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h1", "h4", "h5"}) || len(b.Spaces) != 4 || b.Effects.InCybernet.Kind != "place-block-bonus" || b.Effects.InCybernet.Amount != 1 || b.Effects.UnderControl.Kind != "collect-block-bonus" || !b.Provisional {
+	if !reflect.DeepEqual(b.Edges, []bool{true, false, false, true, true, true}) || !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"upper-right"}, {}, {}, {"hand"}, {"left"}, {"upper-left"}}) || !slices.Equal(b.IceFaces, []int{6}) || !b.BlackIce || !reflect.DeepEqual(b.BonusCorners, []bool{false, true, true, true, false, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h1", "h4", "h5"}) || len(b.Spaces) != 4 || b.Effects.InCybernet.Kind != "place-block-bonus" || b.Effects.InCybernet.Amount != 1 || b.Effects.UnderControl.Kind != "collect-block-bonus" || b.Provisional {
 		t.Fatal("source facts")
 	}
 	for _, sp := range b.Spaces {
@@ -135,25 +135,28 @@ func TestArmsRevealAllocatesNothingPlacementHasOnePublicDetachedCounterAndPureOp
 		t.Fatal("view/clone alias")
 	}
 }
-func TestArmsPlacementShortagePreservesAcceptedRevealAndRNGWithoutExecutableOptions(t *testing.T) {
+
+// ADR-0042: with the reserve empty there is no counter to place, so the tile is placed holding none.
+func TestArmsEmptyReservePlacesTheTileWithoutACounter(t *testing.T) {
 	f := armsFixture(t, false)
 	copyleftGrant(t, f.s, "p1", 24)
 	armsReveal(t, f)
-	if len(AvailableActions(f.s, f.gd)[0].Responses) != 0 {
-		t.Fatal("unfunded options")
+	if len(AvailableActions(f.s, f.gd)[0].Responses) == 0 {
+		t.Fatal("an empty reserve withheld placement")
 	}
-	restrictionReject(t, f.s, f.gd, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"})
-	if f.s.PendingChoice.BlockID != "arms-industry" || !slices.Equal(f.s.Discard, []string{"dj"}) || armsTile(f) != nil {
-		t.Fatal("accepted reveal lost")
+	armsPlace(t, f)
+	if armsTile(f) == nil || armsTile(f).BonusCounter != nil {
+		t.Fatal("empty-reserve placement", armsTile(f))
 	}
 }
 func TestArmsCombinedIconAndBlockFundingAndCollectionAtEmptyReserve(t *testing.T) {
+	// ADR-0042: the new icon takes the last counter first, so the block's own counter is not placed.
 	short := armsFixture(t, true)
 	copyleftGrant(t, short.s, "p1", 23)
 	armsReveal(t, short)
-	restrictionReject(t, short.s, short.gd, Action{Type: ActResolveChoice, ChoiceID: short.s.PendingChoice.ID, OptionID: "place:0:0"})
-	if len(short.s.Cybernet.BonusIcons) != 0 {
-		t.Fatal("partial allocation")
+	armsPlace(t, short)
+	if len(short.s.Cybernet.BonusIcons) != 1 || !short.s.Cybernet.BonusIcons[0].CounterPlaced || armsTile(short).BonusCounter != nil {
+		t.Fatal("icons fund first", short.s.Cybernet.BonusIcons, armsTile(short))
 	}
 	f := armsFixture(t, true)
 	copyleftGrant(t, f.s, "p1", 22)
@@ -324,7 +327,8 @@ func TestArmsMalformedPairsAndDisguisedOfficialContentRejectInsteadOfIgnoring(t 
 	f.gd.Cards = []domain.ActionCard{}
 	f.gd.Pawns = slices.DeleteFunc(f.gd.Pawns, func(p domain.Pawn) bool { return !p.IsStarter })
 	f.gd.ControlCards = slices.DeleteFunc(f.gd.ControlCards, func(c domain.ControlCard) bool { return !c.IsStarter })
-	if _, err := NewGame(Config{Data: f.gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || !strings.Contains(err.Error(), "shortfall policy") {
+	// ADR-0042 settles reserve shortage, so strict official construction accepts the tile.
+	if _, err := NewGame(Config{Data: f.gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -1,6 +1,6 @@
 import type {Attachment} from "../domain/pawn_board.ts";
 import {playerById,type GameData,type GameState} from "../domain/types.ts";
-import {requireBonusReserve} from "./bonus-pool.ts";
+import {availableBonusCounters} from "./bonus-pool.ts";
 import type {EngineEvent} from "./index.ts";
 import {newAttachmentInstance} from "./use-markers.ts";
 
@@ -35,7 +35,7 @@ export function reconcileControlledBonus(s:GameState,gd:GameData,events:EngineEv
   s.controlledBonusGrants=kept;
   for(const h of wanted){
     if(s.controlledBonusGrants.some(grant=>grant.instanceId===h.instance)) continue;
-    try{requireBonusReserve(s,1);}catch{continue;}
+    try{if(!availableBonusCounters(s,1))continue;}catch{continue;}
     playerById(s,h.owner)!.bonusCounters++;
     s.controlledBonusGrants.push({instanceId:h.instance,cardId:h.card,playerId:h.owner});
     events.push({type:"bonus-awarded",playerId:h.owner,cardId:h.card,amount:1});
