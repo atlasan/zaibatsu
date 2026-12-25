@@ -5371,7 +5371,7 @@
       "source": "sp-en-control-cards",
       "locator": "PDF page 2; asset sp-en-control-cards-p02-c02",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "control-card-marker",
         "pawn-control",
@@ -5396,9 +5396,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-023/025: marker refill and same-owner reacquisition remain unresolved; common retention is explicitly experimental."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-control-cards-p02-c03",
@@ -8875,7 +8873,7 @@
       "source": "sp-en-control-cards",
       "locator": "p.2, card 2 (Idoru); `sp-es-control-cards` — p.2, third card in the top row. Both rulebooks pp.18 (markers), 20–23 (attributes, control and elimination), 24–25 (movement), 36 (Armor), 38 (symbols).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "control-card-marker",
         "pawn-control",
@@ -8900,9 +8898,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-023/025: marker refill and same-owner reacquisition remain unresolved; common retention is explicitly experimental."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-018",

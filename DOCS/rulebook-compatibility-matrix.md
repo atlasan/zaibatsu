@@ -144,7 +144,7 @@ SR-BOARD-006/007 now replace Toyeku's revoked pilot with the real four-space rin
 
 ### Idoru acquisition and card-marker allocations
 
-Speedrunners now has bilingual-corrected Idoru attributes (classless, defense1 shielded, ICE1/6, card movement, no native abilities, Add-on/Armor) and typed counted card markers in both mirrors. Actual pawn acquisition places a marker, takeover returns the former owner's marker, and a last marker wins immediately. Shared states/events, pure queries, rollback/RNG, public projection and sandbox victory/replay cover these paths under source-v8. Idoru remains `partial`: common-card retention is an explicitly provisional literal interpretation, same-owner marked-card reacquisition rejects, and marker-removal/refill timing remains T-RULES-025. Hacktivism must await that dependency. Full setup, component corpus and mode replay gates remain open.
+Speedrunners now has bilingual-corrected Idoru attributes (classless, defense1 shielded, ICE1/6, card movement, no native abilities, Add-on/Armor) and typed counted card markers in both mirrors. Actual pawn acquisition places a marker, takeover returns the former owner's marker, and a last marker wins immediately. Shared states/events, pure queries, rollback/RNG, public projection and sandbox victory/replay cover these paths under source-v8. ADR-0037 settles the rest: common-card retention is accepted, same-owner reacquisition keeps the existing marker, and a removed card marker is never refilled without a new gain of control. Idoru is implemented; Hacktivism's per-player decision batch is the remaining dependency. Full setup, component corpus and mode replay gates remain open.
 
 ### Page-one internal arrows and global discards
 

@@ -70,7 +70,7 @@ The main unresolved rule gates are:
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
 | T-RULES-021 /019 | Physical action-card copy identity through deck/hand/discard/reuse, and the lifetime of a marked attached card after discard/redraw. Existing retained metadata prevents unsupported reset/reuse. |
-| T-RULES-023 /025 /006 | Idoru marker removal/refill/reacquisition and its interaction with Hacktivism. Current common-card marker retention is experimental. |
+| T-RULES-006 | Hacktivism's per-player Cybernet-marker sacrifice batch; ADR-0037 settles Idoru's card marker for it. |
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-029 | Electromagnetic Pulse global sacrifice order, retained-pawn selection and Dummy composition. |
 | T-RULES-030 /031 /047 | Finite reserve exhaustion or partial fulfillment for Bonus allocation/awards. Copyleft and Arms Industry run funded cases; strict official construction remains gated. |
@@ -141,8 +141,6 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-021: discarded attached-card use-marker lifetime and full physical copy reuse.
 - T-RULES-003: phase effects and pending decisions.
 - T-RULES-009: source lifecycle and elimination prevention.
-- T-RULES-023: complete Idoru pawn/control-card behavior.
-- T-RULES-025: settle Idoru marker repeat/lifecycle before Hacktivism.
 - T-RULES-012: attachment class/slot lifecycle.
 - T-RULES-026: Sprawl all-player discard acceptance.
 - T-RULES-006: replace revoked page-one block interpretations.

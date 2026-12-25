@@ -27,7 +27,7 @@ function evidence() {
 }
 
 test("Idoru: bilingual attributes correct the class, all six defense faces, movement and ICE 1/6",()=>{
- const {gd,s}=fixture(),p=gd.pawns.find(p=>p.id==="idoru")!;expect(p.class).toEqual([]);expect(p.abilities).toEqual([]);expect(p.iceFaces).toEqual([1,6]);expect(p.defense.map(d=>d.shielded)).toEqual([true,false,false,false,false,false]);expect(p.movement).toEqual({type:"steps",activation:"card"});expect(p.slots).toEqual(["add-on","armor"]);expect(p.provisional).toBe(true);expect(s.controlCards!.find(c=>c.subject.id==="idoru")!.zone).toBe("common");
+ const {gd,s}=fixture(),p=gd.pawns.find(p=>p.id==="idoru")!;expect(p.class).toEqual([]);expect(p.abilities).toEqual([]);expect(p.iceFaces).toEqual([1,6]);expect(p.defense.map(d=>d.shielded)).toEqual([true,false,false,false,false,false]);expect(p.movement).toEqual({type:"steps",activation:"card"});expect(p.slots).toEqual(["add-on","armor"]);expect(p.provisional).toBeUndefined();expect(s.controlCards!.find(c=>c.subject.id==="idoru")!.zone).toBe("common");
  expect(evidence()).toEqual(JSON.parse(readFileSync(new URL("../../../golden/idoru-control-markers.json",import.meta.url),"utf8")));
 });
 
@@ -49,9 +49,13 @@ test("Idoru: missing cards, exhausted or malformed markers and unsupported handl
  }
 });
 
-test("Idoru: literal card-marker retention on reserve release is explicit; same-owner reacquisition stays unresolved",()=>{
+test("Idoru: literal card-marker retention on reserve release; same-owner reacquisition keeps the marker",()=>{
  const f=fixture();expect(applyActionWithEvents(f.s,f.gd,f.action()).accepted).toBe(true);expect(eliminatePawn(f.s,"idoru",f.gd)).toBe(true);expect(f.s.reserve).toContain("idoru");expect(f.s.controlCards!.find(c=>c.subject.id==="idoru")!.zone).toBe("common");expect(f.s.controlCardMarkers).toHaveLength(1);expect(f.s.players[0]!.controlMarkersPlaced).toBe(1);
- const before=snapshot(f.s);expect(()=>gainPawnControl(f.s,f.gd,"idoru","p1")).toThrow(/source ruling/);expect(snapshot(f.s)).toBe(before);
+ // ADR-0037: regaining the card that still bears your marker keeps that marker and places no second one.
+ const events:EngineEvent[]=[];gainPawnControl(f.s,f.gd,"idoru","p1",events);
+ expect(f.s.controlCardMarkers!.map(m=>m.playerId)).toEqual(["p1"]);expect(f.s.players[0]!.controlMarkersPlaced).toBe(1);
+ expect(f.s.controlCards!.find(c=>c.subject.id==="idoru")).toMatchObject({zone:"control",ownerId:"p1"});
+ expect(events.some(e=>e.type==="control-marker-returned" || e.type==="control-marker-placed")).toBe(false);
 });
 
 test("Idoru: a failed roll spends its card without a marker; takeover discards and refunds a paid attachment",()=>{

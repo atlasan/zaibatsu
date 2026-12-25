@@ -95,7 +95,7 @@
           "locator": "pages 18, 20–23, 24–25, 36, 38"
         }
       ],
-      "note": "Printed attributes verified: no class badge/native ability; defense1 shielded/2–6 vulnerable, ICE1/6 (six-dot rhombus), card move, Add-on/Armor; one physical card/pawn. Acquisition/counting/takeover/victory execute. Full rule stays provisional under SR-PAWN-004/T-RULES-023/025: common retention is literal experimental policy, same-owner marked reacquisition rejects, and marker-removal refill timing remains unaccepted."
+      "note": "Printed attributes verified: no class badge/native ability; defense1 shielded/2–6 vulnerable, ICE1/6 (six-dot rhombus), card move, Add-on/Armor; one physical card/pawn. Acquisition/counting/takeover/victory execute. ADR-0037 settles the lifecycle: retention in common, same-owner reacquisition keeping the existing marker, and no refill after a marker removal without a new gain of control (SR-PAWN-004)."
     },
     "pawn/gynoid": {
       "sources": [
@@ -449,7 +449,7 @@
           "locator": "pages 18, 20–23, 24–25, 36, 38"
         }
       ],
-      "note": "Printed attributes verified: no class badge/native ability; defense1 shielded/2–6 vulnerable, ICE1/6 (six-dot rhombus), card move, Add-on/Armor; one physical card/pawn. Acquisition/counting/takeover/victory execute. Full rule stays provisional under SR-PAWN-004/T-RULES-023/025: common retention is literal experimental policy, same-owner marked reacquisition rejects, and marker-removal refill timing remains unaccepted."
+      "note": "Printed attributes verified: no class badge/native ability; defense1 shielded/2–6 vulnerable, ICE1/6 (six-dot rhombus), card move, Add-on/Armor; one physical card/pawn. Acquisition/counting/takeover/victory execute. ADR-0037 settles the lifecycle: retention in common, same-owner reacquisition keeping the existing marker, and no refill after a marker removal without a new gain of control (SR-PAWN-004)."
     },
     "block/hacktivism": {
       "sources": [

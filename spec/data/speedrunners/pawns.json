@@ -436,7 +436,6 @@
         "armor"
       ],
       "special": "Place a Control marker on this card. This marker counts as being in the Cybernet.",
-      "provisional": true,
       "iceFaces": [
         1,
         6

@@ -2803,7 +2803,7 @@
       "gaps": []
     },
     {
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-control-cards",
@@ -2846,13 +2846,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-023/025: marker refill and same-owner reacquisition remain unresolved; common retention is explicitly experimental."
-      ],
+      "gaps": [],
       "id": "asset/sp-en-control-cards-p02-c02"
     },
     {
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-control-cards",
@@ -2895,9 +2893,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-023/025: marker refill and same-owner reacquisition remain unresolved; common retention is explicitly experimental."
-      ],
+      "gaps": [],
       "id": "rule/SR-PAWN-004"
     },
     {

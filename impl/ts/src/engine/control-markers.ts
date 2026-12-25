@@ -31,7 +31,8 @@ export function gainPawnControl(s: GameState, gd: GameData, pawnId: string, owne
   if(marked.length>1) throw new Error("duplicate control-card marker allocation");
   if(effect && cards.length!==1) throw new Error("control-marker effect requires one physical control card");
   if(effect && cards[0]!.ownerId===ownerId) return; // zone synchronization never repeats the instruction
-  if(marked.some(m=>m.playerId===ownerId)) throw new Error("reacquiring a common card with your own marker needs a source ruling");
+  // The card still bears this player's marker (ADR-0037): it keeps counting and no second marker is placed.
+  if(marked.some(m=>m.playerId===ownerId)) {setPawnControl(s,pawnId,ownerId);changed();return;}
   if(marked.some(m=>m.amount!==1 || !playerById(s,m.playerId) || playerById(s,m.playerId)!.controlMarkersPlaced<1)) throw new Error("invalid control-card marker allocation");
   if(effect && owner.controlMarkersPlaced>=owner.controlMarkersTotal) throw new Error("no control marker remains for the control card");
   for(const marker of marked) {playerById(s,marker.playerId)!.controlMarkersPlaced-=marker.amount;events?.push({type:"control-marker-returned",playerId:marker.playerId,cardId:marker.cardId,element:"control-card",elementId:marker.cardId});}

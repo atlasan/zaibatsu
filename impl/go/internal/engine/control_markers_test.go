@@ -50,7 +50,7 @@ func cardMarkerAction(f malwareFixture, i int) Action {
 func TestIdoruAttributesAndSharedControlMarkerEvidence(t *testing.T) {
 	f := cardMarkerFixture(t)
 	p, _ := f.gd.PawnByID("idoru")
-	if len(p.Class) != 0 || len(p.Abilities) != 0 || !reflect.DeepEqual(p.IceFaces, []int{1, 6}) || !p.Provisional || p.Movement.Activation != "card" || p.Movement.Steps != 0 || !reflect.DeepEqual(p.Slots, []string{"add-on", "armor"}) {
+	if len(p.Class) != 0 || len(p.Abilities) != 0 || !reflect.DeepEqual(p.IceFaces, []int{1, 6}) || p.Provisional || p.Movement.Activation != "card" || p.Movement.Steps != 0 || !reflect.DeepEqual(p.Slots, []string{"add-on", "armor"}) {
 		t.Fatal(p)
 	}
 	for i, d := range p.Defense {
@@ -175,7 +175,7 @@ func TestIdoruMalformedAllocationsRejectAtomically(t *testing.T) {
 	}
 }
 
-func TestIdoruCommonCardRetentionAndUnresolvedReacquisition(t *testing.T) {
+func TestIdoruCommonCardRetentionAndSameOwnerReacquisition(t *testing.T) {
 	f := cardMarkerFixture(t)
 	if r := ApplyWithEvents(f.s, f.gd, cardMarkerAction(f, 0)); !r.Accepted {
 		t.Fatal(r)
@@ -191,10 +191,23 @@ func TestIdoruCommonCardRetentionAndUnresolvedReacquisition(t *testing.T) {
 			t.Fatal(c)
 		}
 	}
-	before := Snapshot(f.s)
-	err := GainPawnControl(f.s, f.gd, "idoru", "p1")
-	if err == nil || !strings.Contains(err.Error(), "source ruling") || Snapshot(f.s) != before {
+	// ADR-0037: regaining the card that still bears your marker keeps that marker and places no second one.
+	events := []EngineEvent{}
+	if err := GainPawnControl(f.s, f.gd, "idoru", "p1", &events); err != nil {
 		t.Fatal(err)
+	}
+	if len(f.s.ControlCardMarkers) != 1 || f.s.ControlCardMarkers[0].PlayerID != "p1" || f.s.Players[0].ControlMarkersPlaced != 1 {
+		t.Fatalf("marker %v placed %d", f.s.ControlCardMarkers, f.s.Players[0].ControlMarkersPlaced)
+	}
+	for _, c := range f.s.ControlCards {
+		if c.Subject.ID == "idoru" && (c.Zone != "control" || c.OwnerID != "p1") {
+			t.Fatal(c)
+		}
+	}
+	for _, e := range events {
+		if e.Type == "control-marker-returned" || e.Type == "control-marker-placed" {
+			t.Fatalf("no marker moves: %v", events)
+		}
 	}
 }
 

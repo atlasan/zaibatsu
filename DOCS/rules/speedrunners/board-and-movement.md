@@ -158,7 +158,7 @@ Use `spaceArrows: [{from, to}]` over the physical symmetric neighbor graph. This
 - **Maturity:** partial.
 - **Rule:** Hacktivism has ICE2/5/6, six connected sides, bonus fragments V2–V6, and a five-space ring around non-playable h1 title art. The left double space h2/h7 shields defense2/3; h3, h4, h5 and h6 are single normal spaces. An arrow permits h3 to h4, forbidding that link in reverse. Placement tells every player to return one Cybernet control marker.
 
-The geometry/attributes replace the revoked seven-circle pilot. Typed `return-control-marker` records the actual placement instruction. It must reject as unsupported while T-RULES-025 leaves Idoru's counted-card removal/refill and related lost-control lifecycle unaccepted. Keeping a typed unsupported effect prevents experimental Search from silently ignoring the printed rule. This tile remains provisional and is not accepted as complete.
+The geometry/attributes replace the revoked seven-circle pilot. Typed `return-control-marker` records the actual placement instruction. ADR-0037 now settles Idoru's card marker for it (the card marker may be chosen and is not refilled), but the op still rejects as unsupported until the per-player decision batch is built. Keeping a typed unsupported effect prevents experimental Search from silently ignoring the printed rule. This tile remains provisional and is not accepted as complete.
 
 ## SR-BOARD-009 — Sprawl printed topology and global discard
 

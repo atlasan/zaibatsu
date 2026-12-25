@@ -89,7 +89,10 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 	}
 	for _, m := range marked {
 		if m.PlayerID == ownerID {
-			return fmt.Errorf("reacquiring a common card with your own marker needs a source ruling")
+			// The card still bears this player's marker (ADR-0037): it keeps counting and no second marker is placed.
+			SetPawnControl(s, pawnID, ownerID)
+			changed()
+			return nil
 		}
 		p := s.PlayerByID(m.PlayerID)
 		if m.Amount != 1 || p == nil || p.ControlMarkersPlaced < 1 {

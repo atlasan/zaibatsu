@@ -97,8 +97,8 @@ func TestLoadProvidesOptionalContentCollections(t *testing.T) {
 		if card.IsStarter {
 			starters++
 		}
-		if card.ID == "idoru-control" && !card.Provisional {
-			t.Fatal("Idoru card was promoted")
+		if card.ID == "idoru-control" && card.Provisional {
+			t.Fatal("Idoru card is settled by ADR-0037")
 		}
 	}
 	if starters != 4 {

@@ -24,11 +24,11 @@
     },
     {
       "path": "DOCS/rules/speedrunners/board-and-movement.md",
-      "sha256": "790095ea82268de39b14e1c95300d36e7b091e55a31ffe19bfe0461ba229a76e"
+      "sha256": "8717d3f1957425ccb534bb1f9e326c3c6361d47e4bbf1a574a5f585d9029dea0"
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "db4a9546b0706484057e06ffa92e15cc01e87c4aca222d96a10d8205b9923703"
+      "sha256": "699368808f3af940267975bf5e9a669269fb09ebb34835f0131242b4111099cc"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -80,7 +80,7 @@
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
-      "sha256": "99b44122596e83c11f83f987ff3a364d78d6fe8e9791ee64d396361a3136c3bf"
+      "sha256": "2e63e90fa770ddc864b928593d8d70aab99ab654f8c09367bbdbbc280ca235fd"
     },
     {
       "path": "spec/data/speedrunners/mode.json",
@@ -96,7 +96,7 @@
     },
     {
       "path": "spec/data/speedrunners/pawns.json",
-      "sha256": "45aa151cd937a89be7c2bcdf7775c88c03aa68625f0e2c9a0be9c8dae47739bf"
+      "sha256": "4a0b9080aaa93182ee82205ab1d48e647e1a781c6e733c24b001cd8bea1e94bd"
     },
     {
       "path": "spec/engine/ops.json",
@@ -116,36 +116,36 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "b500ae3a51affca276a31a874bc985bf1247330580e7d19ff26a8d402006c7cf"
+      "sha256": "49bceb02d52cb3710be8f78978e355311403adcdc7a8be3453441dcda70a4521"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "ffd563ee5df598474a0b76749be06e20f84fafdbc6f5900fb4bd9332031d261c"
+      "sha256": "ff66ecd83e81c1798295c5ed5f9ff2cb19c8deff771f2e955482685dffffb122"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "1be7458303a516e26af080ee4fa4fdcc2b78130100d91f21523bd2bbdc48c6de"
+      "sha256": "4ccc18a387afc6689c25cc5f2b858ba827aa009046378f95e0d1b2537c9a239c"
     }
   ],
   "counts": {
     "byType": {
-      "close-gap": 7,
+      "close-gap": 6,
       "implement-mode": 8,
-      "implement-rule": 41,
+      "implement-rule": 40,
       "import-record": 97,
-      "interpretation-gate": 3,
+      "interpretation-gate": 2,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 20
+      "verify-record": 18
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 74
+      "speedrunners": 69
     },
     "byStatus": {
-      "blocked": 108,
-      "open": 106
+      "blocked": 101,
+      "open": 108
     }
   },
   "items": [
@@ -182,45 +182,6 @@
         "tasks/queue.json"
       ],
       "lane": "DOCS/rules/speedrunners/board-and-movement.md",
-      "acceptance": [
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#interpretation-gate"
-    },
-    {
-      "id": "gate:T-RULES-023",
-      "type": "interpretation-gate",
-      "title": "Resolve unresolved interpretation T-RULES-023 (SR-PAWN-004)",
-      "game": "speedrunners",
-      "priority": 10,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-pawn-004-idoru-attributes-and-counted-control-card-marker",
-        "code": "T-RULES-023",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-PAWN-004"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "p.2, card 2 (Idoru)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "p.2, third card in the top row. Both rulebooks pp.18 (markers), 20–23 (attributes, control and elimination), 24–25 (movement), 36 (Armor), 38 (symbols)."
-        }
-      ],
-      "tasks": [
-        "T-RULES-023",
-        "T-RULES-025"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "tasks/queue.json"
-      ],
-      "lane": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
       "acceptance": [
         "bun tools/validate-docs.ts",
         "bun tools/work-queue.ts --check"
@@ -273,7 +234,7 @@
       "title": "Implement SR-BOARD-008: Hacktivism printed topology and marker-effect gap",
       "game": "speedrunners",
       "priority": 20,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "anchor": "sr-board-008-hacktivism-printed-topology-and-marker-effect-gap",
         "coverage": "rule/SR-BOARD-008",
@@ -293,9 +254,7 @@
       "tasks": [
         "T-RULES-025"
       ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
+      "blockedBy": [],
       "touches": [
         "DOCS/rules/speedrunners/board-and-movement.md",
         "impl/go/internal/engine",
@@ -943,82 +902,6 @@
       "guide": "DOCS/work-queue.md#implement-rule"
     },
     {
-      "id": "implement-rule:SR-PAWN-004",
-      "type": "implement-rule",
-      "title": "Implement SR-PAWN-004: Idoru attributes and counted control-card marker",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "blocked",
-      "refs": {
-        "anchor": "sr-pawn-004-idoru-attributes-and-counted-control-card-marker",
-        "coverage": "rule/SR-PAWN-004",
-        "module": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "rule": "SR-PAWN-004"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 2 (Idoru)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, top row third card (Idoru)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        }
-      ],
-      "tasks": [
-        "T-RULES-023",
-        "T-RULES-025"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
-      "touches": [
-        "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
       "id": "implement-rule:SR-SPACE-001",
       "type": "implement-rule",
       "title": "Implement SR-SPACE-001: Optional attachment discard on stopping",
@@ -1089,7 +972,7 @@
       "title": "Close runtime gaps for Hacktivism (sp-en-blocks-a4-p01-c02)",
       "game": "speedrunners",
       "priority": 25,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "artifact": "sp-en-blocks-a4",
         "asset": "sp-en-blocks-a4-p01-c02",
@@ -1109,9 +992,7 @@
       "tasks": [
         "T-RULES-025"
       ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/blocks.json",
         "impl/go/internal/engine",
@@ -1452,83 +1333,6 @@
       "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/blocks.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
-    {
-      "id": "close-gap:sp-en-control-cards-p02-c02",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Idoru (sp-en-control-cards-p02-c02)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "blocked",
-      "refs": {
-        "artifact": "sp-en-control-cards",
-        "asset": "sp-en-control-cards-p02-c02",
-        "coverage": "asset/sp-en-control-cards-p02-c02",
-        "record": "pawn/idoru"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 2 (Idoru)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, top row third card (Idoru)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        }
-      ],
-      "tasks": [
-        "T-RULES-023",
-        "T-RULES-025"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
-      "touches": [
-        "spec/data/speedrunners/pawns.json",
-        "spec/data/speedrunners/control-cards.json",
         "impl/go/internal/engine",
         "impl/go/internal/domain",
         "impl/go/internal/data",
@@ -8754,7 +8558,7 @@
       "title": "Verify provisional block Hacktivism against its sources",
       "game": "speedrunners",
       "priority": 60,
-      "status": "blocked",
+      "status": "open",
       "refs": {
         "asset": "sp-en-blocks-a4-p01-c02",
         "coverage": "asset/sp-en-blocks-a4-p01-c02",
@@ -8781,9 +8585,7 @@
       "tasks": [
         "T-RULES-025"
       ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
+      "blockedBy": [],
       "touches": [
         "spec/data/speedrunners/blocks.json",
         "spec/provenance/speedrunners.json",
@@ -8838,62 +8640,6 @@
       "guide": "DOCS/work-queue.md#verify-record"
     },
     {
-      "id": "verify-record:control-card/idoru-control",
-      "type": "verify-record",
-      "title": "Verify provisional control-card Idoru against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "coverage": "asset/sp-en-control-cards-p02-c02",
-        "record": "control-card/idoru-control"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 2 (Idoru)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, top row third card (Idoru)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        }
-      ],
-      "tasks": [
-        "T-RULES-023",
-        "T-RULES-025"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
-      "touches": [
-        "spec/data/speedrunners/control-cards.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/control-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
       "id": "verify-record:mode/speedrunners-quick-match",
       "type": "verify-record",
       "title": "Verify provisional mode Quick match against its sources",
@@ -8915,62 +8661,6 @@
         "tasks/queue.json"
       ],
       "lane": "spec/data/speedrunners/modes.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:pawn/idoru",
-      "type": "verify-record",
-      "title": "Verify provisional pawn Idoru against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "blocked",
-      "refs": {
-        "coverage": "asset/sp-en-control-cards-p02-c02",
-        "record": "pawn/idoru"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-control-cards",
-          "locator": "page 2, card 2 (Idoru)"
-        },
-        {
-          "artifactId": "sp-es-control-cards",
-          "locator": "page 2, top row third card (Idoru)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 18, 20–23, 24–25, 36, 38"
-        }
-      ],
-      "tasks": [
-        "T-RULES-023",
-        "T-RULES-025"
-      ],
-      "blockedBy": [
-        "gate:T-RULES-023"
-      ],
-      "touches": [
-        "spec/data/speedrunners/pawns.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/pawns.json",
       "acceptance": [
         "bun tools/validate-spec.ts",
         "bun tools/build-knowledge.ts --check",
