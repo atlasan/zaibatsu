@@ -179,14 +179,25 @@ func TestAntroGadgetRemovalSkipAndStopTiming(t *testing.T) {
 		t.Fatal("pass-through triggered")
 	}
 }
-func TestAntroMalformedIdentityRollbackAndStrictOfficialRejection(t *testing.T) {
+// ADR-0043: strict official construction accepts Antro's typed effect spaces; an untyped one still rejects.
+func TestAntroMalformedIdentityRollbackAndStrictOfficialAcceptance(t *testing.T) {
 	f := antroFixture(t, true)
 	antroStart(t, f)
 	f.s.Cybernet.PawnByID(f.actor).Attachments[0].InstanceID = ""
 	antroReject(t, f, Action{Type: ActPlayMove, PawnID: f.actor, CardID: "move-2", Path: []SpaceRef{{Coord: domain.Coord{Q: 1}, SpaceID: "dance"}, {Coord: domain.Coord{Q: 1}, SpaceID: "add-on"}}})
 	antro, _ := f.gd.BlockByID("antro")
-	if err := ValidateSpaceEffects(antro, true); err == nil {
-		t.Fatal("strict effect-space loading")
+	if err := ValidateSpaceEffects(antro, true); err != nil {
+		t.Fatal("strict effect-space loading", err)
+	}
+	untyped := *antro
+	untyped.Spaces = slices.Clone(antro.Spaces)
+	for i := range untyped.Spaces {
+		if untyped.Spaces[i].Type == "effect" {
+			untyped.Spaces[i].Effect = nil
+		}
+	}
+	if err := ValidateSpaceEffects(&untyped, true); err == nil {
+		t.Fatal("an untyped official effect space was accepted")
 	}
 }
 func TestPhaseLoopPrintedAttributesAndBothActingRoutes(t *testing.T) {
@@ -363,7 +374,9 @@ func TestPhaseLoopSeparateActionStrip(t *testing.T) {
 	}
 }
 
-func TestAntroHexStoppingAndThreatOverlapRollback(t *testing.T) {
+// ADR-0043: a threat on Antro does not block the stop. The optional space choice resolves first and the threat
+// combat the same stop awakened continues afterwards.
+func TestAntroHexStoppingAndThreatAfterSpaceChoice(t *testing.T) {
 	f := antroFixture(t, true)
 	antroStart(t, f)
 	b, _ := f.gd.BlockByID("antro")
@@ -387,9 +400,22 @@ func TestAntroHexStoppingAndThreatOverlapRollback(t *testing.T) {
 	actor.Coord = domain.Coord{Q: 1}
 	actor.SpaceID = "dance"
 	g.s.Threats = []domain.ThreatOnBoard{{ID: "test-threat", ThreatID: "synthetic", Coord: domain.Coord{Q: 1}, SpaceID: "upper", Status: "inactive"}}
-	antroReject(t, g, Action{Type: ActPlayMove, PawnID: g.actor, CardID: "move-1", Path: []SpaceRef{{Coord: domain.Coord{Q: 1}, SpaceID: "add-on"}}})
-	if g.s.PendingThreats != nil || g.s.Threats[0].Status != "inactive" {
-		t.Fatal("threat overlap escaped rollback")
+	antroAccept(t, g, Action{Type: ActPlayMove, PawnID: g.actor, CardID: "move-1", Path: []SpaceRef{{Coord: domain.Coord{Q: 1}, SpaceID: "add-on"}}})
+	if g.s.PendingChoice == nil || g.s.PendingChoice.Kind != "space-discard" || g.s.PendingThreats == nil || g.s.Threats[0].Status != "active" {
+		t.Fatal("the stop opens the space choice with the threat awake", g.s.PendingChoice, g.s.PendingThreats)
+	}
+	for _, a := range AvailableActions(g.s, g.gd) {
+		if a.Action.Type == ActAssignThreatAttack {
+			t.Fatal("threat combat offered before the space choice")
+		}
+	}
+	antroAccept(t, g, antroResponses(t, g)[0])
+	threatTurn := false
+	for _, a := range AvailableActions(g.s, g.gd) {
+		threatTurn = threatTurn || a.Action.Type == ActAssignThreatAttack
+	}
+	if g.s.PendingChoice != nil || g.s.PendingThreats == nil || !threatTurn {
+		t.Fatal("threat combat continues after the space choice", g.s.PendingThreats)
 	}
 }
 func TestAntroLegacyAddonFamilyAndOpponentGadget(t *testing.T) {

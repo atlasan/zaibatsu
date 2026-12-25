@@ -77,7 +77,7 @@ Antro (EN/ES A4 p2 tile1) now has verified ring geometry, title exclusion, ICE3/
 
 Validation: **355 Bun tests**, all Go packages, type checking and **42 browser checks** pass. Docs/spec/artifact checks retain **55 local originals** and **22 unchanged frozen files**; review sidecars retain228 assets/557 parts/62 archive members. Knowledge has331 entries/1943 relations; coverage has305 items/46 fully source-verified implemented claim rows. Claims count asset/rule rows, not whole modes.
 
-Current source protocol/checksum is source-v10 / source-v10/optional-space-discard; prior source-v9 traces reject. Antro remains partial under T-RULES-027 (target scope, zero/placement/relocation stop boundaries, threat timing). No official mode is accepted. Continue independent printed block order with page2 tile2 **Electromagnetic Pulse**, checking the bilingual source and mechanic prerequisites first. Gadget order resumes with **Eriela** p4c2 when that family is processed. All earlier pawn/card/deck/setup/mode and interpretation gates remain open.
+Current source protocol/checksum is source-v10 / source-v10/optional-space-discard; prior source-v9 traces reject. Antro remained partial under T-RULES-027 (target scope, zero/placement/relocation stop boundaries, threat timing) until ADR-0043. No official mode is accepted. Continue independent printed block order with page2 tile2 **Electromagnetic Pulse**, checking the bilingual source and mechanic prerequisites first. Gadget order resumes with **Eriela** p4c2 when that family is processed. All earlier pawn/card/deck/setup/mode and interpretation gates remain open.
 
 ## Electromagnetic Pulse delivery checkpoint
 

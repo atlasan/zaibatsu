@@ -154,7 +154,7 @@ Hacktivism's placement effect now runs (SR-BOARD-008, ADR-0039): every player wi
 
 ### Antro and the first printed Gadget
 
-SR-BOARD-010/SR-SPACE-001 implement Antro's verified four-space geometry and optional physical Add-on/Gadget discard window in both mirrors and the sandbox. Source targeting/stop/threat ambiguity remains T-RULES-027, so the full block is partial and strict official loading rejects it. SR-CARD-018 completes the verified Phase-Loop record: acting Icebreaker die+1, Black ICE immunity, controller hand−2, cost1, Cyberdeck/Gadget, one copy and two-step/Icebreaker strip. Mirrored behavior/rejection/cleanup tests and the shared Antro golden cover the delivery. Source protocol v10 isolates changed traces; full54-card deck composition, remaining content and all mode acceptance gates stay open.
+SR-BOARD-010/SR-SPACE-001 implement Antro's verified four-space geometry and optional physical Add-on/Gadget discard window in both mirrors and the sandbox. ADR-0043 settles the targeting, stop and threat readings, so the block is implemented and strict official loading accepts it. SR-CARD-018 completes the verified Phase-Loop record: acting Icebreaker die+1, Black ICE immunity, controller hand−2, cost1, Cyberdeck/Gadget, one copy and two-step/Icebreaker strip. Mirrored behavior/rejection/cleanup tests and the shared Antro golden cover the delivery. Source protocol v10 isolates changed traces; full54-card deck composition, remaining content and all mode acceptance gates stay open.
 
 ### Electromagnetic Pulse
 

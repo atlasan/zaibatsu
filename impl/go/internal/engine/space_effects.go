@@ -14,8 +14,10 @@ func ValidateSpaceEffects(block *domain.Block, strict ...bool) error {
 		if e != nil && (space.Type != "effect" || boundOp(OpSurfaceSpaceEffect, e.Kind) == nil || (e.CardType != "add-on" && e.CardType != "gadget") || e.Scope != "cybernet" || !e.Optional) {
 			return fmt.Errorf("unsupported or malformed optional space effect")
 		}
-		if len(strict) > 0 && strict[0] && (e != nil || space.Type == "effect") {
-			return fmt.Errorf("unresolved effect-space targeting or timing in official content")
+		// ADR-0043 settles Antro's target scope and stop timing, so official content accepts typed effect
+		// spaces; an untyped one still needs source review.
+		if len(strict) > 0 && strict[0] && e == nil && space.Type == "effect" {
+			return fmt.Errorf("an official effect space needs a typed stop effect")
 		}
 	}
 	return nil
@@ -52,13 +54,10 @@ func SpaceStopError(s *domain.GameState, gd *domain.GameData, pawnID string, des
 	if space.Effect == nil {
 		return fmt.Errorf("untyped effect space requires source review")
 	}
-	if s.PendingAttack != nil || s.PendingThreats != nil {
-		return fmt.Errorf("effect-space versus threat timing is unresolved")
-	}
-	for _, t := range s.Threats {
-		if t.Status != "eliminated" && t.Coord == coord {
-			return fmt.Errorf("effect-space versus threat timing is unresolved")
-		}
+	// A threat on the block does not block the stop (ADR-0043): the optional space choice resolves first and
+	// the threat combat the same stop awakened continues after it.
+	if s.PendingAttack != nil {
+		return fmt.Errorf("resolve the pending attack before stopping on an effect space")
 	}
 	return nil
 }

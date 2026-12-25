@@ -14623,10 +14623,10 @@
       "actions": [
         "Optional Add-on discard on left effect space.",
         "Optional Gadget discard on right effect space.",
-        "EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Experimental scope selects any matching physical attachment in Cybernet; targeting, relocation and threat ordering remain T-RULES-027. Full tile stays provisional."
+        "EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043)."
       ],
       "inheritedRules": [],
-      "specificInstructions": "EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Experimental scope selects any matching physical attachment in Cybernet; targeting, relocation and threat ordering remain T-RULES-027. Full tile stays provisional.",
+      "specificInstructions": "EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).",
       "parts": [],
       "unresolved": [
         "Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass."

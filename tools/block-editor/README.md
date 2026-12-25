@@ -383,7 +383,7 @@ Commitments stay private and a short hand discards every card it holds, while an
 
 ### Antro and acting Icebreaker authoring
 
-The Antro Test Lab starts on its ordinary lower space with real Gunhed/AK-12kM/Phase-Loop and opposing Dummy. Move to a side space, then decline or choose one engine-listed physical attachment. Gunhed removes its dependent weapon; paid counters return to their controller. Replay, recovery and Undo retain the exact decision and attachment identity. The pawn inspector shows additional Icebreaker dice and Black ICE immunity. This fixture uses provisional targeting/stop policy T-RULES-027 and is not an accepted official match.
+The Antro Test Lab starts on its ordinary lower space with real Gunhed/AK-12kM/Phase-Loop and opposing Dummy. Move to a side space, then decline or choose one engine-listed physical attachment. Gunhed removes its dependent weapon; paid counters return to their controller. Replay, recovery and Undo retain the exact decision and attachment identity. The pawn inspector shows additional Icebreaker dice and Black ICE immunity. Targeting, stopping and threat order follow ADR-0043; this fixture is not a complete official match.
 
 For a block effect space, choose **Optional attachment discard** (Add-on or Gadget), then save/load/export. The typed optional Cybernet scope is retained; source review is still required. The card editor separates **Acting Icebreaker modifier** from **Target ICE modifier**. Author extra acting dice, faces, Black ICE risk or immunity there; Phase-Loop uses1 extra die and immunity. The controls do not grant Icebreaker activation. Current source traces use v10 rules checksums; earlier source traces reject, while frozen traces retain compatibility.
 

@@ -3852,7 +3852,7 @@
       "id": "space-discard-attachment",
       "class": "primitive",
       "status": "implemented",
-      "summary": "A pawn stopping on the space may discard one of its attachments of the authored card type (Antro).",
+      "summary": "The controller of a pawn stopping on the space may discard one attachment of the authored card type from any pawn in the Cybernet (Antro, ADR-0043); a threat on the block waits for this choice.",
       "params": {
         "type": "object",
         "additionalProperties": false,

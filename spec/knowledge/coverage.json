@@ -4260,7 +4260,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 2; asset sp-en-blocks-a4-p02-c01",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "optional-effect-space",
         "authorized-choice",
@@ -4285,9 +4285,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-027: target scope, stopping/relocation and threat timing remain provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p02-c02",
@@ -7224,7 +7222,7 @@
       "source": "sp-en-rulebook",
       "locator": "p.13, Effect space; pp.24–25, completing movement; pp.33/35, attachment discard and refunds. Cross-check `sp-es-rulebook`, the same pages. Printed instructions: both A4 block sheets p.2 tile1 (Antro).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "optional-effect-space",
         "authorized-choice",
@@ -7249,9 +7247,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-027: target scope, stopping/relocation and threat timing remain provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-010",
@@ -7261,7 +7257,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "p.2 tile1; cross-check `sp-es-blocks-a4`, p.2 tile1. Both rulebooks pp.12–14/21 and SR-SPACE-001.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "optional-effect-space",
         "authorized-choice",
@@ -7286,9 +7282,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-027: target scope, stopping/relocation and threat timing remain provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-011",

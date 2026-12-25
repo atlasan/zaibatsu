@@ -24,11 +24,11 @@
     },
     {
       "path": "DOCS/rules/speedrunners/board-and-movement.md",
-      "sha256": "5451d7ebaa188422c48feb3d505247fb639a036fe7b910d7588e1e5bf6a15b3e"
+      "sha256": "fdd1b40ce45e4177278923b2cd3bfaed19f7abb89e753c10e867852735faf9dc"
     },
     {
       "path": "DOCS/rules/speedrunners/pawns-abilities-and-cards.md",
-      "sha256": "2c7da5d509493a9b60f9ec73c1efc7ee3ff0e321736b4b22ae637fc0b95474c4"
+      "sha256": "d35b4e7520f96712e44fc4274c0cbff23ee6f6f00555b17552351322d969b374"
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
@@ -76,7 +76,7 @@
     },
     {
       "path": "spec/data/speedrunners/blocks.json",
-      "sha256": "7fcd341cd3f71188f455de115a02e6a3eb46d289ceb6875b071429e2d32ab2ba"
+      "sha256": "5a828481cbc0edb7268c26e140e195f75a25c107381bcbd51828a685f1b02e01"
     },
     {
       "path": "spec/data/speedrunners/control-cards.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "spec/engine/ops.json",
-      "sha256": "e2b9b22ad2c0cb99e14dd2c95996a8b54db5946c574291717272261ab6ea7eac"
+      "sha256": "d20981bf68c2f4d7ae0f49ae4e92ac5cc034775719a2a89b599d62fe8613f9db"
     },
     {
       "path": "spec/ingest/shadowraiders.recipe.json",
@@ -116,233 +116,37 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "278aa283d1199c6cf1f7150e1301f31ab733516708bc91e218b7e7a09fd61d39"
+      "sha256": "1d0834851e86b6b0b29f224e1c9a3c0e3ae6b00bd025b66388b8e8bf0d28d980"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "4408a07cae864bea20eb2df2b932f31c9a8c75b93588036ba09c77750b6e1c4b"
+      "sha256": "c21ec87565aa2ea52e0ee7ee4da2f1b0369c960bc0809637674486ec8676f2ff"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "fa9987deb70e0ce1781620707ab0d43296b09e4bac793c6fd446ea38cb7af97e"
+      "sha256": "294c70d3d2c1978d56f5d70fc7506d2ae82045b35ceaf6a1f7db2ca4f141eb92"
     }
   ],
   "counts": {
     "byType": {
-      "close-gap": 1,
       "implement-mode": 8,
-      "implement-rule": 30,
+      "implement-rule": 28,
       "import-record": 96,
       "pack-file": 2,
       "review-component": 36,
-      "verify-record": 13
+      "verify-record": 12
     },
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 46
+      "speedrunners": 42
     },
     "byStatus": {
       "blocked": 96,
-      "open": 90
+      "open": 86
     }
   },
   "items": [
-    {
-      "id": "implement-rule:SR-BOARD-010",
-      "type": "implement-rule",
-      "title": "Implement SR-BOARD-010: Antro printed spaces and optional discard effects",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-board-010-antro-printed-spaces-and-optional-discard-effects",
-        "coverage": "rule/SR-BOARD-010",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-BOARD-010"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-027"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-SPACE-001",
-      "type": "implement-rule",
-      "title": "Implement SR-SPACE-001: Optional attachment discard on stopping",
-      "game": "speedrunners",
-      "priority": 20,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-space-001-optional-attachment-discard-on-stopping",
-        "coverage": "rule/SR-SPACE-001",
-        "module": "DOCS/rules/speedrunners/board-and-movement.md",
-        "rule": "SR-SPACE-001"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-027"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/board-and-movement.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "close-gap:sp-en-blocks-a4-p02-c01",
-      "type": "close-gap",
-      "title": "Close runtime gaps for Antro (sp-en-blocks-a4-p02-c01)",
-      "game": "speedrunners",
-      "priority": 25,
-      "status": "open",
-      "refs": {
-        "artifact": "sp-en-blocks-a4",
-        "asset": "sp-en-blocks-a4-p02-c01",
-        "coverage": "asset/sp-en-blocks-a4-p02-c01",
-        "record": "block/antro"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        }
-      ],
-      "tasks": [
-        "T-RULES-027"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#close-gap"
-    },
     {
       "id": "implement-rule:SH-MISSION-001",
       "type": "implement-rule",
@@ -7026,60 +6830,6 @@
         "tasks/queue.json"
       ],
       "lane": "spec/data/speedrunners/action-cards.json",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/promote.ts drift --game speedrunners --strict",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#verify-record"
-    },
-    {
-      "id": "verify-record:block/antro",
-      "type": "verify-record",
-      "title": "Verify provisional block Antro against its sources",
-      "game": "speedrunners",
-      "priority": 60,
-      "status": "open",
-      "refs": {
-        "asset": "sp-en-blocks-a4-p02-c01",
-        "coverage": "asset/sp-en-blocks-a4-p02-c01",
-        "record": "block/antro"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        },
-        {
-          "artifactId": "sp-es-blocks-a4",
-          "locator": "page 2, tile 1 (Antro)"
-        },
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pages 13, 21, 33"
-        },
-        {
-          "artifactId": "sp-es-rulebook",
-          "locator": "pages 13, 21, 33"
-        }
-      ],
-      "tasks": [
-        "T-RULES-027"
-      ],
-      "blockedBy": [],
-      "touches": [
-        "spec/data/speedrunners/blocks.json",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "tasks/queue.json"
-      ],
-      "lane": "spec/data/speedrunners/blocks.json",
       "acceptance": [
         "bun tools/validate-spec.ts",
         "bun tools/build-knowledge.ts --check",

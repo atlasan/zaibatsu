@@ -174,22 +174,22 @@ Typed `discard-per-controlled-pawn` records this instruction. The experimental d
 ## SR-SPACE-001 — Optional attachment discard on stopping
 
 - **Source:** `sp-en-rulebook` — p.13, Effect space; pp.24–25, completing movement; pp.33/35, attachment discard and refunds. Cross-check `sp-es-rulebook`, the same pages. Printed instructions: both A4 block sheets p.2 tile1 (Antro).
-- **Applies to:** Speedrunners; broader mode timing remains unaccepted.
-- **Maturity:** partial.
+- **Applies to:** Speedrunners.
+- **Maturity:** implemented.
 - **Rule:** When a pawn stops on an effect space, its controller may use the printed effect or treat the space as normal. Antro's left effect space permits discarding one attached Add-on; its right permits one attached Gadget. This is a sourced discard permission, not general voluntary attachment removal. Printed defense6 shielding applies continuously whether the optional effect is used or declined.
 
-The experimental literal target reading permits a matching printed card type on any pawn currently in Cybernet because the text supplies no owner/range restriction. It targets the card directly, rather than activating a pawn ability. EN/ES p.13 and the tile do not expressly resolve a narrower own-pawn/co-located interpretation; T-RULES-027 keeps this scope provisional. Use typed card-type/scope/optional fields and physical equipped attachment ids, never parse the printed text. Discard through normal slot-provider cleanup, returning paid counters; a spent card's use marker leaves with it (ADR-0038).
+**Settled — scope ([ADR-0043](../../adr/0043-antro-scope-stop-and-threat-order.md)):** the controller may discard a matching printed card type attached to any pawn currently in Cybernet, because the text supplies no owner or range restriction. It targets the card directly, rather than activating a pawn ability. Use typed card-type/scope/optional fields and physical equipped attachment ids, never parse the printed text. Discard through normal slot-provider cleanup, returning paid counters; a spent card's use marker leaves with it (ADR-0038).
 
-A supported actual movement completion offers a controller-owned decision, with a decline response even if no eligible attachment exists. Pass-through does not stop. The provisional stop boundary excludes zero-step activation and explicit placement/Reboot; a positive path returning to its origin is a new completed movement. Explicit normal relocation can suspend phase bookkeeping for the decision and resume afterward. Unspecified relocation policy and overlapping threat/stop resolution reject rather than guessing priority. Counts/costs/committed movement rolls survive rejected responses. All these unresolved boundary/priority cases remain T-RULES-027 (and inherited T-RULES-008); strict official construction must reject this unaccepted effect-space family even if a caller clears record provisional flags.
+A supported actual movement completion offers a controller-owned decision, with a decline response even if no eligible attachment exists. Pass-through does not stop. **Settled — stopping (ADR-0043):** only a movement of at least one step that ends on the space is a stop, including relocation that counts as normal movement; zero-step activation, placement and Reboot are not stops, and a positive path returning to its origin is a new completed movement. Explicit normal relocation can suspend phase bookkeeping for the decision and resume afterward. **Settled — threats (ADR-0043):** a threat on the block does not block the stop; the optional space choice resolves first and the threat combat the same stop awakened continues afterwards. An unauthored relocation threat mode is not printed content and still rejects. Counts/costs/committed movement rolls survive rejected responses. Strict official construction accepts typed effect spaces and rejects an untyped one.
 
 ## SR-BOARD-010 — Antro printed spaces and optional discard effects
 
 - **Source:** `sp-en-blocks-a4` — p.2 tile1; cross-check `sp-es-blocks-a4`, p.2 tile1. Both rulebooks pp.12–14/21 and SR-SPACE-001.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Antro is one physical tile with four spaces around non-playable h1 artwork. Upper h2/h3 and lower h5/h6 are normal double spaces (capacity2). Left h7 and right h4 are capacity1 effect spaces. Upper shields defense3/4/5; each effect space shields6. The left permits Add-on discard, the right Gadget discard. There is no block placement/control effect and no arrow. Exact block ICE is3/5/6, six sides connect, and bonus fragments are at V3/V5/V6; the ICE corner V2 is not a bonus fragment.
 
-The graph is upper–left–lower–right–upper, with no artwork shortcut. Boundaries E1–E6 are upper/right/lower/lower/left/upper. The printed dashed decorative borders do not create extra spaces or remove the two-pawn capsule capacities. Geometry and continuous shielding are verified; the full block stays provisional for SR-SPACE-001/T-RULES-027 target and stop interpretation acceptance.
+The graph is upper–left–lower–right–upper, with no artwork shortcut. Boundaries E1–E6 are upper/right/lower/lower/left/upper. The printed dashed decorative borders do not create extra spaces or remove the two-pawn capsule capacities. Geometry and continuous shielding are verified, and SR-SPACE-001's target, stop and threat readings are settled by ADR-0043, so the block is not provisional.
 
 ## SR-BOARD-011 — Electromagnetic Pulse and required pawn sacrifice
 

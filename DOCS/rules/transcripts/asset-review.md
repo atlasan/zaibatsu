@@ -3900,8 +3900,8 @@ Remaining interpretation/precision checks:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Four-space ring: upper double h2/h3, left effect h7, right effect h4, lower double h5/h6; h1 is non-playable art.
 - Category: information-block; class: none printed.
-- Actions: Optional Add-on discard on left effect space.; Optional Gadget discard on right effect space.; EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Experimental scope selects any matching physical attachment in Cybernet; targeting, relocation and threat ordering remain T-RULES-027. Full tile stays provisional.
-- Specific instructions: EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Experimental scope selects any matching physical attachment in Cybernet; targeting, relocation and threat ordering remain T-RULES-027. Full tile stays provisional.
+- Actions: Optional Add-on discard on left effect space.; Optional Gadget discard on right effect space.; EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).
+- Specific instructions: EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).
 
 Printed gameplay/assembly text (normalized):
 

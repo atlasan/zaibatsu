@@ -3118,7 +3118,7 @@
     },
     {
       "id": "asset/sp-en-blocks-a4-p02-c01",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -3153,13 +3153,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-027: target scope, stopping/relocation and threat timing remain provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-010",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -3194,13 +3192,11 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-027: target scope, stopping/relocation and threat timing remain provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-SPACE-001",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -3235,9 +3231,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-027: target scope, stopping/relocation and threat timing remain provisional."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-action-cards-p04-c01",

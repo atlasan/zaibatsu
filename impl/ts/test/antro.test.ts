@@ -4,7 +4,7 @@ import {loadDefault} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
 import {newGame,applyActionWithEvents,availableActions,snapshot,advancePhase,playerAttachmentModifiers,effectiveIcebreakerModifier,icebreakBlock,icebreakPawn,discardPawnAttachment,cloneGameState,spaceEffectResponses,resolvePhaseChoice,type Action} from "../src/engine/index.ts";
 import {boundOp,choiceOp} from "../src/engine/ops-registry.ts";
-import {resolveSpaceEffect} from "../src/engine/space-effects.ts";
+import {resolveSpaceEffect,validateSpaceEffects} from "../src/engine/space-effects.ts";
 
 function fixture(equip=true) {
  const gd=loadDefault("speedrunners"),s=newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42});s.phase="action";s.deck.push(...s.players.flatMap(p=>p.hand));for(const p of s.players)p.hand=[];
@@ -38,9 +38,11 @@ test("Antro: Gadget removal restores hand size and acting modifiers; skip and st
  expect(f.command({type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord:{q:1,r:0},spaceId:"upper"},{coord:{q:1,r:0},spaceId:"gadget"}]}).accepted).toBe(true);expect(responses(f)).toHaveLength(1);expect(f.command(responses(f)[0]!).accepted).toBe(true);
  const pass=fixture();start(pass);expect(pass.command({type:"play-move",pawnId:pass.actor,cardId:"move-3",path:[{coord:{q:1,r:0},spaceId:"dance"},{coord:{q:1,r:0},spaceId:"add-on"},{coord:{q:1,r:0},spaceId:"upper"}]}).accepted).toBe(true);expect(pass.s.pendingChoice).toBeUndefined();
 });
-test("Antro: malformed physical identities roll back the move and strict official loading refuses provisional targeting",()=>{
+// ADR-0043: strict official construction accepts Antro's typed effect spaces; an untyped one still rejects.
+test("Antro: malformed physical identities roll back the move and strict official loading accepts typed effect spaces",()=>{
  const f=fixture();start(f);f.s.cybernet.pawnById(f.actor)!.attachments![0]!.instanceId=undefined;reject(f,{type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord:{q:1,r:0},spaceId:"dance"},{coord:{q:1,r:0},spaceId:"add-on"}]});
- const gd=loadDefault("speedrunners");for(const b of gd.blocks)b.provisional=false;for(const p of gd.pawns)p.provisional=false;for(const c of gd.cards)c.provisional=false;expect(()=>newGame({data:gd,playerNames:["A","B"],seed:42})).toThrow();
+ const antro=f.gd.blocks.find(b=>b.id==="antro")!;expect(()=>validateSpaceEffects(antro,true)).not.toThrow();
+ const untyped={...antro,spaces:antro.spaces!.map(s=>s.type==="effect"?{...s,effect:undefined}:s)};expect(()=>validateSpaceEffects(untyped,true)).toThrow("an official effect space needs a typed stop effect");
 });
 test("Phase-Loop: bilingual printed fields, no granted activation and both acting Icebreaker routes",()=>{
  for(const route of ["block","pawn"]) {const f=fixture(),card=f.gd.cards.find(c=>c.id==="phase-loop")!;expect(card).toMatchObject({type:"gadget",copies:1,class:["cyberdeck"],movement:2,activates:["icebreaker"],attach:{as:"pawn",slot:"gadget",cost:1,handModifier:-2,icebreakerModifier:{rollDice:1,ignoresBlackIce:true}}});expect(card.attach!.grants).toBeUndefined();
@@ -62,10 +64,13 @@ test("Phase-Loop: the action strip pays one physical card and does not apply att
  const f=fixture(false);start(f);const actor=f.s.cybernet.pawnById(f.actor)!;actor.coord={q:1,r:0};actor.spaceId="dance";f.gd.blocks.find(b=>b.id==="antro")!.iceFaces=[1,2,3,4,5,6];const r=f.command({type:"play-icebreak-block",pawnId:f.actor,cardId:"phase-loop",coord:actor.coord});expect(r.accepted).toBe(true);expect(r.events.filter(e=>e.type==="roll")[0]!.roll).toHaveLength(1);expect(f.s.playedCards).toContain("phase-loop");expect(f.s.players[0]!.bonusCounters).toBe(3);expect(playerAttachmentModifiers(f.s,f.gd,"p1").handModifier).toBe(0);expect(effectiveIcebreakerModifier(f.gd,actor).rollDice).toBeUndefined();
 });
 
-test("Antro: whole-block movement opens the same decision and threat overlap rolls back",()=>{
+// ADR-0043: a threat on Antro does not block the stop; the optional space choice resolves first and the threat
+// combat the same stop awakened continues afterwards.
+test("Antro: whole-block movement opens the same decision, and a threat waits for the space choice",()=>{
  const f=fixture();start(f);const block=f.gd.blocks.find(b=>b.id==="antro")!;block.spaces!.unshift(block.spaces!.splice(1,1)[0]!); // Synthetic first-open landing order isolates the stop hook.
  f.gd.pawns.find(p=>p.id===f.actor)!.movement={type:"hex",activation:"once-per-turn"};expect(f.command({type:"move-hex",pawnId:f.actor,dir:0}).accepted).toBe(true);expect(f.s.pendingChoice!.spaceId).toBe("add-on");const copy=cloneGameState(f.s);copy.pendingChoice!.reference!.q=99;copy.pendingChoice!.spaceId="elsewhere";expect(f.s.pendingChoice!.reference!.q).toBe(1);expect(f.command(responses(f)[0]!).accepted).toBe(true);
- const g=fixture();start(g);const actor=g.s.cybernet.pawnById(g.actor)!;actor.coord={q:1,r:0};actor.spaceId="dance";g.s.threats=[{id:"test-threat",threatId:"synthetic",coord:{q:1,r:0},spaceId:"upper",status:"inactive"}];reject(g,{type:"play-move",pawnId:g.actor,cardId:"move-1",path:[{coord:{q:1,r:0},spaceId:"add-on"}]});expect(g.s.pendingThreats).toBeUndefined();expect(g.s.threats![0]!.status).toBe("inactive");
+ const g=fixture();start(g);const actor=g.s.cybernet.pawnById(g.actor)!;actor.coord={q:1,r:0};actor.spaceId="dance";g.s.threats=[{id:"test-threat",threatId:"synthetic",coord:{q:1,r:0},spaceId:"upper",status:"inactive"}];expect(g.command({type:"play-move",pawnId:g.actor,cardId:"move-1",path:[{coord:{q:1,r:0},spaceId:"add-on"}]}).accepted).toBe(true);expect(g.s.pendingChoice?.kind).toBe("space-discard");expect(g.s.pendingThreats).toBeDefined();expect(g.s.threats![0]!.status).toBe("active");expect(availableActions(g.s,g.gd).some(a=>a.action.type==="assign-threat-attack")).toBe(false);
+ expect(g.command(responses(g)[0]!).accepted).toBe(true);expect(g.s.pendingChoice).toBeUndefined();expect(g.s.pendingThreats).toBeDefined();expect(availableActions(g.s,g.gd).some(a=>a.action.type==="assign-threat-attack")).toBe(true);
 });
 test("Antro: old slot-authored Add-ons and opposing Gadgets use the printed family and physical copy",()=>{
  const f=fixture();start(f);f.take(0,"octagon-dex");f.attach("octagon-dex");arrive(f);const card=f.s.cybernet.pawnById(f.actor)!.attachments!.find(a=>a.cardId==="octagon-dex")!;expect(f.command(responses(f).find(a=>a.attachmentId===card.instanceId)!).accepted).toBe(true);expect(f.s.cybernet.pawnById(f.actor)!.attachments!.map(a=>a.cardId)).toEqual(["weapon-gunhed","ak-12km","phase-loop"]);

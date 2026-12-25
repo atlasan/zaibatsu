@@ -512,7 +512,7 @@
           "locator": "pages 13, 21, 33"
         }
       ],
-      "note": "Printed geometry, faces, fragments, effect families and copies verified. Full effect targeting/stop timing remains provisional T-RULES-027."
+      "note": "Printed geometry, faces, fragments, effect families and copies verified. Effect targeting, stop timing and threat order follow ADR-0043."
     },
     "action-card/eriela": {
       "sources": [

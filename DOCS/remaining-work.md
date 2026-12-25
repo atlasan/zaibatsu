@@ -6,7 +6,7 @@ Updated 2026-11-13 after the Cleaner D controlled-placement delivery. This is a 
 
 **No complete official mode is accepted yet.** The executable local quick match and focused scenarios prove substantial engine behavior, but do not prove all printed content, official setup or every end condition. Keep the original target: Speedrunners → Shadowraiders → Total War → Strategic Alliance → Cyber-Revolution → Chaos → Outbreak → Total War–Chaos.
 
-The current checks pass: 683 Bun engine tests, 328 tool tests, all Go packages, TypeScript checking and the documentation/spec/artifact checks over 55 local source originals and 22 unchanged frozen regression files. The coverage checklist has 354 rows, of which 183 are both source-verified and implemented; rows include components and rules, so this is not a count of complete components. The only printed component short of implemented is Antro (T-RULES-027).
+The current checks pass: 683 Bun engine tests, 328 tool tests, all Go packages, TypeScript checking and the documentation/spec/artifact checks over 55 local source originals and 22 unchanged frozen regression files. The coverage checklist has 354 rows, of which 183 are both source-verified and implemented; rows include components and rules, so this is not a count of complete components. Every printed component is implemented.
 
 The local verification recipe in `.github/localonly_workflows/verify.yml` runs without ignored primary PDFs, generated page renders or local OCR caches. GitHub Actions does not run it. Exact transcript page-render links are optional local evidence; ordinary missing documents and anchors still fail. A local source audit can require originals with `bun tools/verify-artifacts.ts --require-originals`. Frozen regression JSON is explicitly tracked and its original bytes remain protected.
 
@@ -18,7 +18,7 @@ Physical targets from [inventory](../spec/inventory.json): 24 blocks including C
 
 | Printed English sheet entries | Implemented | Partial | Planned |
 |---|---:|---:|---:|
-| Blocks: 24 | 23 | 1 | 0 |
+| Blocks: 24 | 24 | 0 | 0 |
 | Control cards: 18 | 18 | 0 | 0 |
 | Action-card cells/copies: 54 | 54 | 0 | 0 |
 
@@ -28,12 +28,11 @@ These are printed asset rows, not counts of unique executable definitions. The s
 
 | Printed title | Primary English locator | Coverage |
 |---|---|---|
-| Antro | sp-en-blocks-a4-p02-c01 | partial |
 | Freeside | sp-en-blocks-a4-p08-c01 | implemented (T-RULES-053) |
 | Google ex Machina | sp-en-blocks-a4-p08-c02 | implemented (T-RULES-055) |
 | Financial Sector | sp-en-blocks-a4-p08-c03 | implemented (T-RULES-054) |
 
-Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside, Google ex Machina and Financial Sector are implemented, completing the printed block sheets. Copyleft and Arms Industry are implemented under ADR-0042 (reserve exhaustion). Antro is the only partial block.
+Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside, Google ex Machina and Financial Sector are implemented, completing the printed block sheets. Copyleft and Arms Industry are implemented under ADR-0042 (reserve exhaustion) and Antro under ADR-0043.
 
 ### Pawn/control-card work
 
@@ -59,7 +58,6 @@ The main unresolved rule gates are:
 | Gap | Required resolution / implementation |
 |---|---|
 | T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
-| T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-012 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser and ChatsuBo execute under ADR-0035. |
 
 An ambiguous interpretation needs its evidence, proposed reading, rationale, affected behavior and dependency recorded in the owning rule module. Do not silently implement a convenient ruling or clear provisional flags to bypass a strict gate. Continue independent components while a ruling is open.
@@ -117,6 +115,5 @@ The goal can be called complete only when every official record/rule has verifie
 
 The exact live descriptions and current status remain in [BACKLOG](../tasks/BACKLOG.md):
 
-- T-RULES-027: Antro optional stop effects.
 - T-RULES-009: source lifecycle and elimination prevention.
 - T-RULES-012: attachment class/slot lifecycle.

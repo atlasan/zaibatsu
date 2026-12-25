@@ -39,7 +39,7 @@
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
-          "sha256": "7fcd341cd3f71188f455de115a02e6a3eb46d289ceb6875b071429e2d32ab2ba"
+          "sha256": "5a828481cbc0edb7268c26e140e195f75a25c107381bcbd51828a685f1b02e01"
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
@@ -136,7 +136,7 @@
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
-          "sha256": "7fcd341cd3f71188f455de115a02e6a3eb46d289ceb6875b071429e2d32ab2ba"
+          "sha256": "5a828481cbc0edb7268c26e140e195f75a25c107381bcbd51828a685f1b02e01"
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",
@@ -242,7 +242,7 @@
         },
         {
           "path": "spec/data/speedrunners/blocks.json",
-          "sha256": "7fcd341cd3f71188f455de115a02e6a3eb46d289ceb6875b071429e2d32ab2ba"
+          "sha256": "5a828481cbc0edb7268c26e140e195f75a25c107381bcbd51828a685f1b02e01"
         },
         {
           "path": "spec/data/speedrunners/control-cards.json",

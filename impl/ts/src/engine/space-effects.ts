@@ -13,7 +13,9 @@ export function validateSpaceEffects(block:Block,strict=false):void {
  for(const space of block.spaces??[]) {
   const effect=space.effect;
   if(effect && (space.type!=="effect" || !boundOp("space-effect",effect.kind) || !["add-on","gadget"].includes(effect.cardType) || effect.scope!=="cybernet" || effect.optional!==true)) throw new Error("unsupported or malformed optional space effect");
-  if(strict && (effect || space.type==="effect")) throw new Error("unresolved effect-space targeting or timing in official content");
+  // ADR-0043 settles Antro's target scope and stop timing, so official content accepts typed effect spaces; an
+  // untyped one still needs source review.
+  if(strict && !effect && space.type==="effect") throw new Error("an official effect space needs a typed stop effect");
  }
 }
 
@@ -25,7 +27,9 @@ export function spaceStopError(s:GameState,gd:GameData,pawnId:string,destination
  if(!space?.effect && space?.type!=="effect") return;
  try {if(block)validateSpaceEffects(block);} catch(error) {return (error as Error).message;}
  if(!space?.effect) return "untyped effect space requires source review";
- if(s.pendingAttack || s.pendingThreats || s.threats?.some(t=>t.status!=="eliminated" && t.coord.q===coord.q && t.coord.r===coord.r)) return "effect-space versus threat timing is unresolved";
+ // A threat on the block does not block the stop (ADR-0043): the optional space choice resolves first and the
+ // threat combat the same stop awakened continues after it.
+ if(s.pendingAttack) return "resolve the pending attack before stopping on an effect space";
 }
 
 function context(s:GameState,gd:GameData):{space:Space;pawnId:string} {
