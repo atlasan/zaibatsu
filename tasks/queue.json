@@ -32,7 +32,7 @@
     },
     {
       "path": "DOCS/rules/speedrunners/setup-and-victory.md",
-      "sha256": "da066d604c7c753861322ef09cfcb4dcfe3094ea5e9871617033727795685a04"
+      "sha256": "cbf0b91a9b193caa0cc5b6453b3dcef7ee019448577c21d727202e164159b3b2"
     },
     {
       "path": "DOCS/rules/speedrunners/turns-and-actions.md",
@@ -116,22 +116,22 @@
     },
     {
       "path": "spec/knowledge/coverage.json",
-      "sha256": "5d3d7714658ec2f44fb774a56c17bf36b6aca116313792a0d45c06e618029607"
+      "sha256": "8f6cb899b7abab046d580c5262bd014004ab6df6b7e5455e0719a1cdc04da828"
     },
     {
       "path": "spec/knowledge/implementation.json",
-      "sha256": "76d047562783e4cdb5a46dd468932adc720d9b4f8657659eaebb7b98d9074599"
+      "sha256": "7fe4661aeefd4ea94fdb4580d1d654813b1953eb7a11940a9bfb69eee893fe4c"
     },
     {
       "path": "spec/provenance/speedrunners.json",
-      "sha256": "66c17b92545c8c55d5d3f584bbd4a373bd960e210b753feecb0452445b9e82b4"
+      "sha256": "1be7458303a516e26af080ee4fa4fdcc2b78130100d91f21523bd2bbdc48c6de"
     }
   ],
   "counts": {
     "byType": {
       "close-gap": 8,
       "implement-mode": 8,
-      "implement-rule": 44,
+      "implement-rule": 42,
       "import-record": 97,
       "interpretation-gate": 4,
       "pack-file": 2,
@@ -141,11 +141,11 @@
     "byGame": {
       "shadowraiders": 132,
       "shared": 8,
-      "speedrunners": 80
+      "speedrunners": 78
     },
     "byStatus": {
       "blocked": 111,
-      "open": 109
+      "open": 107
     }
   },
   "items": [
@@ -3127,124 +3127,6 @@
         {
           "artifactId": "sp-en-rulebook",
           "locator": "pp. 3–4, “Objective” and “Setup”."
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/setup-and-victory.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-SETUP-002",
-      "type": "implement-rule",
-      "title": "Implement SR-SETUP-002: Components and control-marker count",
-      "game": "speedrunners",
-      "priority": 30,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-setup-002-components-and-control-marker-count",
-        "coverage": "rule/SR-SETUP-002",
-        "module": "DOCS/rules/speedrunners/setup-and-victory.md",
-        "rule": "SR-SETUP-002"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp. 2–4, “Components” and “Setup”."
-        }
-      ],
-      "tasks": [],
-      "blockedBy": [],
-      "touches": [
-        "DOCS/rules/speedrunners/setup-and-victory.md",
-        "impl/go/internal/engine",
-        "impl/go/internal/domain",
-        "impl/go/internal/data",
-        "impl/ts/src/engine",
-        "impl/ts/src/domain",
-        "impl/ts/src/data",
-        "impl/ts/test",
-        "golden",
-        "spec/data/speedrunners",
-        "spec/schema",
-        "spec/provenance/speedrunners.json",
-        "spec/validation/manifest.json",
-        "DOCS/domain-model.md",
-        "DOCS/rules/speedrunners",
-        "spec/knowledge/implementation.json",
-        "spec/knowledge/coverage.json",
-        "spec/knowledge/catalog.json",
-        "spec/knowledge/relations.json",
-        "DOCS/parity.md",
-        "DOCS/rulebook-compatibility-matrix.md",
-        "tasks/BACKLOG.md",
-        "tasks/queue.json"
-      ],
-      "lane": "engine",
-      "acceptance": [
-        "bun tools/validate-spec.ts",
-        "bun tools/build-knowledge.ts --check",
-        "bun tools/rules-coverage.ts --check",
-        "bun test",
-        "(cd impl/go && go test ./...)",
-        "(cd impl/ts && bun run typecheck)",
-        "bun tools/validate-docs.ts",
-        "bun tools/work-queue.ts --check"
-      ],
-      "guide": "DOCS/work-queue.md#implement-rule"
-    },
-    {
-      "id": "implement-rule:SR-SETUP-003",
-      "type": "implement-rule",
-      "title": "Implement SR-SETUP-003: Setup and opening hand",
-      "game": "speedrunners",
-      "priority": 30,
-      "status": "open",
-      "refs": {
-        "anchor": "sr-setup-003-setup-and-opening-hand",
-        "coverage": "rule/SR-SETUP-003",
-        "module": "DOCS/rules/speedrunners/setup-and-victory.md",
-        "rule": "SR-SETUP-003"
-      },
-      "sources": [
-        {
-          "artifactId": "sp-en-rulebook",
-          "locator": "pp.5–7, “Game Setup” and opening-hand table."
         }
       ],
       "tasks": [],

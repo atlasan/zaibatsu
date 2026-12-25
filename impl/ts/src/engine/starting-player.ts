@@ -1,12 +1,8 @@
 import type {Rng} from "../domain/rng.ts";
+import type {StartingRoll} from "../domain/types.ts";
 
-/**
- * The printed starting-player procedure (SR-SETUP-005, ADR-0033): every player rolls one die, the highest roll starts
- * and play passes left. Players tied for the highest roll reroll among themselves until one is highest. `rounds` holds
- * one entry per seat for each round; a seat that did not roll in a round holds 0.
- * Mirror: impl/go/internal/engine/starting_player.go.
- */
-export interface StartingRoll {rounds:number[][];start:number;}
+/** The recorded starting-player roll (domain StartingRoll). Mirror: impl/go/internal/engine/starting_player.go. */
+export type {StartingRoll};
 
 /** Runs the starting-player roll for `players` seats with the seeded RNG. */
 export function rollStartingPlayer(rng:Rng,players:number):StartingRoll {

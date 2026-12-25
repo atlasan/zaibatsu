@@ -18,6 +18,9 @@ type Config struct {
 	PlayerNames      []string
 	Seed             uint64
 	AllowProvisional bool
+	// RollStartingPlayer runs the printed starting-player roll (SR-SETUP-005) with the game RNG before any other
+	// setup draw. PlayerNames are then the table seats in left-passing order, and the winner becomes p1.
+	RollStartingPlayer bool
 }
 
 // ActionType enumerates the player actions the engine understands. Each maps to
@@ -353,6 +356,13 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			return nil, err
 		}
 	}
+	names := cfg.PlayerNames
+	var startingRoll *domain.StartingRoll
+	if cfg.RollStartingPlayer {
+		roll := RollStartingPlayer(rng, n)
+		startingRoll = &roll
+		names = StartingSeatOrder(cfg.PlayerNames, roll.Start)
+	}
 	starters := starterPawnIDs(cfg.Data)
 	if len(starters) < n {
 		return nil, fmt.Errorf("not enough starter pawns (%d) for %d players", len(starters), n)
@@ -366,7 +376,7 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 	}
 
 	players := make([]*domain.Player, n)
-	for i, name := range cfg.PlayerNames {
+	for i, name := range names {
 		color := colors[i%len(colors)]
 		if pawn, ok := cfg.Data.PawnByID(starters[i]); ok && pawn.Color != "" {
 			color = pawn.Color
@@ -427,6 +437,7 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 		Cybernet:      cybernet,
 		Eliminated:    []string{},
 		RNG:           rng,
+		StartingRoll:  startingRoll,
 	}
 
 	if cfg.Data.RegressionFixture == "" {

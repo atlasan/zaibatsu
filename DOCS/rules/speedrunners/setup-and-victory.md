@@ -12,23 +12,25 @@
 
 - **Source:** `sp-en-rulebook` — pp. 2–4, “Components” and “Setup”.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** The base game uses the Central Core, information blocks, action and
   control cards, pawns, control/bonus/start-of-turn markers, and dice. Each
   player receives 10 markers at two players, 8 at three, and 6 at four.
+
+`mode.json` carries the per-count allotment and the 24-counter bonus supply; `NewGame` / `newGame` give each seated player exactly that allotment, and no other colour enters the match. Mirrored official-setup tests check the allotment for two, three and four players.
 
 ## SR-SETUP-003 — Setup and opening hand
 
 - **Source:** `sp-en-rulebook` — pp.5–7, “Game Setup” and opening-hand table.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Randomly assign Speedrunner control cards and matching pawns, place
   the Central Core, seed every active pawn there, shuffle the action deck and
   block pile through the seeded RNG, choose a starting player, then play left.
   The one-time opening hand is 3/4/5/5 cards for players one through four;
   later recycle draws use the normal maximum hand size.
 
-Runtime boundary: the caller currently supplies names in starting-seat order; the printed starting-player die procedure is not executed by the engine yet (T-RULES-011). This entry does not certify complete official setup.
+With `Config.RollStartingPlayer` / `rollStartingPlayer`, `NewGame` runs the starting roll (SR-SETUP-005) with the game RNG before any other setup draw. The given names are the table seats in left-passing order; the winner becomes `p1` and receives the three-card opening hand, and the state records the roll as `startingRoll`. The sandbox's official modes set the flag; regression fixtures and existing seeded games keep their given seat order. Mirrored official-setup tests check markers, seat-ordered opening hands, starters on the Core, unused-starter exclusion and complete deck accounting for every player count (T-RULES-011).
 
 ## SR-SETUP-005 — Starting-player roll
 
@@ -37,7 +39,7 @@ Runtime boundary: the caller currently supplies names in starting-seat order; th
 - **Maturity:** implemented.
 - **Rule:** Every player rolls one die. The highest roll starts and play passes left. Players tied for the highest roll reroll among themselves until one is highest ([ADR-0033](../../adr/0033-starting-player-roll-ties.md)).
 
-`RollStartingPlayer` / `rollStartingPlayer` run the procedure with the seeded RNG and record each round (0 for a seat that did not roll). `StartingSeatOrder` / `startingSeatOrder` rotate player names into the starting-seat order `NewGame` expects. Mirrored tests pin a single-round start for seed 42 and a three-round tie sequence for seed 1. Wiring the roll into the sandbox's official setup stays under T-RULES-011.
+`RollStartingPlayer` / `rollStartingPlayer` run the procedure with the seeded RNG and record each round (0 for a seat that did not roll). `StartingSeatOrder` / `startingSeatOrder` rotate player names into the starting-seat order `NewGame` expects. Mirrored tests pin a single-round start for seed 42 and a three-round tie sequence for seed 1. `NewGame` runs it when `RollStartingPlayer` is set and records it in the snapshot (SR-SETUP-003).
 
 ## Local experimental profile
 
@@ -57,7 +59,7 @@ Full official match readiness still requires component and mechanic completion.
 
 The engine tracks excluded pawn ids in `outOfGame` and excluded control cards with `zone: out-of-game`. Tests cover two, three and four players, distinguish reserve from excluded starters, and retain the full definition catalog for physical accounting. This corrects the earlier source-foundation explanation that placed unused starting cards in the common area. Historical frozen scenarios retain their original experimental setup.
 
-The same printed setup also removes unused physical control markers. That separate inventory/allocation requirement remains partial under SR-SETUP-002/T-RULES-011; SR-SETUP-004 certifies the starting pawn/card exclusion only.
+The same printed setup also removes unused physical control markers: only seated players receive an allotment (SR-SETUP-002).
 
 ## SR-ZONE-001 — Public zones and hidden hands and piles
 

@@ -14,7 +14,7 @@ Every player rolls one die with the match's seeded RNG. If one player rolled hig
 
 ## Consequences
 
-Hosts can run the printed procedure deterministically from a seed and replay it. `NewGame` keeps its contract (names arrive in starting-seat order), so existing seeded games and goldens are unchanged. Wiring the roll into the sandbox's official setup remains part of T-RULES-011.
+Hosts can run the printed procedure deterministically from a seed and replay it. `NewGame` keeps its contract (names arrive in starting-seat order), so existing seeded games and goldens are unchanged. `Config.RollStartingPlayer` opts a game into the roll; the sandbox's official modes set it (T-RULES-011).
 
 ## Alternatives considered
 

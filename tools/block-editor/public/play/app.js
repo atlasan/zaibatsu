@@ -265,6 +265,12 @@ function playerPanel() {
     panel.append(row);
     row.append(el("progress", { max: entry.markersTotal, value: entry.markersPlaced, "aria-label": `${entry.name} block control` }));
   });
+  const roll = session.state.startingRoll;
+  if (roll) {
+    // Rounds are indexed by table seat (the names as entered); 0 marks a seat that did not reroll.
+    const seats = (session.setup.playerNames || []).map((name, seat) => `${name} ${roll.rounds.map((round) => round[seat]).filter(Boolean).join("·")}`);
+    panel.append(el("p", { class: "hint", "data-testid": "starting-roll" }, `Starting roll: ${seats.join(", ")} — ${session.setup.playerNames[roll.start]} starts`));
+  }
   panel.append(el("p", { class: "hint" }, `Deck ${session.counts.deck} · discard ${session.counts.discard} · blocks ${session.counts.blockPile} · eliminated ${session.counts.eliminated}`));
   return panel;
 }
@@ -519,6 +525,7 @@ function actionPanel() {
     if (option.spaceId) action.spaceId = option.spaceId;
     if (option.slotRef) action.slotRef = option.slotRef;
     if (option.joint) action.joint = true;
+    if (option.dir !== undefined && action.dir === undefined) action.dir = option.dir; // a block side (ADR-0035)
     if (option.movementIndex !== undefined) action.movementIndex = option.movementIndex;
     if (option.type === "pass") passAndEndTurn();
     else {
@@ -658,8 +665,8 @@ function tile(placed) {
   });
   // A card attached to a side (ADR-0035) adds one space just outside that edge.
   for (const att of (placed.attachments || []).filter((a) => a.side !== undefined)) {
-    const [left, top] = attachedSpacePosition(att.side);
-    button.append(el("span", { class: "zone attached-space", style: { left: `${left}%`, top: `${top}%` }, title: `${att.cardId}: attached card space, capacity 1` }, "card"));
+    const [left, top] = attachedSpacePosition(att.side, 1.32); // the card sits past the edge; its pawn stands just inside
+    button.append(el("span", { class: "zone attached-space", style: { left: `${left}%`, top: `${top}%` }, title: `${cardLabel(att.cardId)}: attached to side ${att.side}, one added space` }, cardLabel(att.cardId)));
   }
   (definition?.edges || []).forEach((open, index) => { const pos = [[75,14],[96,50],[75,86],[25,86],[4,50],[25,14]][(index + placed.rotation) % 6]; button.append(el("span", { class: `edge ${open ? "" : "closed"}`, style: { left: `${pos[0]}%`, top: `${pos[1]}%` } }, open ? "" : "×")); });
   if (placed.ownerId) button.append(el("span", { class: "control" }, `${player(placed.ownerId)?.name || placed.ownerId} control`));
@@ -683,9 +690,9 @@ function tile(placed) {
 }
 
 /** Position of a block attachment's added space, past the edge facing grid direction side (ADR-0035). */
-function attachedSpacePosition(side) {
+function attachedSpacePosition(side, reach = 0.85) {
   const [x, y] = [[75,14],[96,50],[75,86],[25,86],[4,50],[25,14]][side];
-  return [50 + (x - 50) * 0.85, 50 + (y - 50) * 0.85]; // inside the tile clip, next to that edge
+  return [50 + (x - 50) * reach, 50 + (y - 50) * reach]; // 0.85: inside the tile, next to that edge; 1.32: clear of it, outside the tile
 }
 
 function spacePosition(definition, spaceId, rotation = 0) {

@@ -68,6 +68,7 @@ type snapshotDTO struct {
 	PlayedCardOwners       []string                       `json:"playedCardOwners,omitempty"`
 	BlockPile              []string                       `json:"blockPile"`
 	Eliminated             []string                       `json:"eliminated"`
+	StartingRoll           *domain.StartingRoll           `json:"startingRoll,omitempty"`
 	RulesVersion           string                         `json:"rulesVersion,omitempty"`
 	Reserve                *[]string                      `json:"reserve,omitempty"`
 	OutOfGame              *[]string                      `json:"outOfGame,omitempty"`
@@ -147,6 +148,7 @@ func Snapshot(s *domain.GameState) string {
 		PlayedCardOwners: s.PlayedCardOwners,
 		BlockPile:        strSlice(s.BlockPile),
 		Eliminated:       strSlice(s.Eliminated),
+		StartingRoll:     s.StartingRoll,
 		BonusIcons:       []snapBonus{},
 		Blocks:           make([]snapBlock, 0),
 		Pawns:            make([]snapPawn, 0),

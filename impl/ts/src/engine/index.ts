@@ -3,6 +3,7 @@ import {validateBlockContent} from "./block-validation.ts";
 import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {rollStartingPlayer,startingSeatOrder,type StartingRoll} from "./starting-player.ts";
+import {rollStartingPlayer,startingSeatOrder} from "./starting-player.ts";
 export {handSizeProfile} from "./hand-size.ts";
 import {resolveBlockDetach} from "./block-detach.ts";
 export {cybernetControlMarkerCount} from "./block-hand-discards.ts";
@@ -95,6 +96,11 @@ export interface Config {
   seed: number | bigint;
   /** Explicit opt-in for source-review fixtures; never official-match readiness. */
   allowProvisional?: boolean;
+  /**
+   * Runs the printed starting-player roll (SR-SETUP-005) with the game RNG before any other setup draw. playerNames
+   * are then the table seats in left-passing order, and the winner becomes p1.
+   */
+  rollStartingPlayer?: boolean;
 }
 
 export type ActionType =
@@ -301,6 +307,8 @@ export function newGame(cfg: Config): GameState {
   if(!cfg.data.regressionFixture) for(const card of cfg.data.controlCards??[])validateControlCardPhaseEffects(card);
   // Fail closed on reserved, unbound and string-form effect kinds in every mode (T-DATA-009).
   if(!cfg.data.regressionFixture) validateDeclaredOps(cfg.data);
+  const startingRoll=cfg.rollStartingPlayer?rollStartingPlayer(rng,n):undefined;
+  const names=startingRoll?startingSeatOrder(cfg.playerNames,startingRoll.start):cfg.playerNames;
   const starters = starterPawnIds(cfg.data);
   if (starters.length < n) {
     throw new Error(
@@ -312,7 +320,7 @@ export function newGame(cfg: Config): GameState {
   const markers = controlMarkersFor(mode, n);
   const maxHand = mode.maxHandSize && mode.maxHandSize >= 1 ? mode.maxHandSize : 5;
 
-  const players: Player[] = cfg.playerNames.map((name, i) => ({
+  const players: Player[] = names.map((name, i) => ({
     id: `p${i + 1}`,
     name,
     color: pawnById(cfg.data, starters[i]!)?.color ?? COLORS[i % COLORS.length]!,
@@ -360,6 +368,7 @@ export function newGame(cfg: Config): GameState {
     cybernet,
     eliminated: [],
     rng,
+    ...(startingRoll?{startingRoll}:{}),
   };
 
   if (!cfg.data.regressionFixture) {

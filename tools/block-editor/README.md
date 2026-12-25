@@ -252,6 +252,12 @@ This experimental profile supports the current seven-block corpus. Official
 Speedrunners keeps its 10/8/6 marker allotment and still needs complete source
 content and printed recycle/effect support.
 
+Both match modes run the printed starting-player roll (SR-SETUP-005): the names
+you enter are the table seats in left-passing order, the highest roll (tied-high
+seats reroll) becomes the first player, and the recorded rounds sit in the state
+as `startingRoll`. The same seed always gives the same roll, so replay and undo
+keep the seat order. Test Lab fixtures keep their given seats.
+
 Select a runner or card to filter its available actions. Search previews the
 next tile and rotation. Click highlighted board spaces or use the path
 controls to move. Full spaces can be crossed but cannot be endpoints. Cards
@@ -261,8 +267,12 @@ selected hand entries, including duplicate copies.
 
 A Block card such as Gentleman Loser offers one **Attach … to block side N**
 action per free side with a connecting space (ADR-0035). The attached card's
-space is drawn as a "card" zone next to that edge, and pawns on it, such as
-the placed Cracker, appear there.
+card is drawn as a labelled marker just past that edge, and pawns on its added
+space, such as the placed Cracker or Automata, stand just inside it. The chosen
+side travels with the command, so replay and undo keep it. The **ChatsuBo side
+attachment and Automata** Test Lab scenario stages a runner on Data Haven with
+ChatsuBo in hand: attach it to either listed side and Automata enters under
+your control with its control card.
 
 **End turn** handles the implemented phases and hides the next player's hand
 until **I'm ready**. Combat rolls and the cumulative event log explain results.

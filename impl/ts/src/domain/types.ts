@@ -467,6 +467,8 @@ export interface GameState {
   /** Physical pawn pieces available outside the Cybernet. */
   reserve?: string[];
   outOfGame?: string[];
+  /** The recorded starting-player roll when setup ran it (SR-SETUP-005, ADR-0033). */
+  startingRoll?: StartingRoll;
   players: Player[];
   currentPlayer: number;
   turn: number;
@@ -581,3 +583,11 @@ export function currentPlayer(s: GameState): Player {
 export function playerById(s: GameState, id: string): Player | undefined {
   return s.players.find((p) => p.id === id);
 }
+
+/**
+ * The printed starting-player procedure (SR-SETUP-005, ADR-0033): every player rolls one die, the highest roll starts
+ * and play passes left. Players tied for the highest roll reroll among themselves until one is highest. `rounds` holds
+ * one entry per table seat for each round; a seat that did not roll in a round holds 0. `start` is the table seat that
+ * won; it becomes the first player.
+ */
+export interface StartingRoll {rounds:number[][];start:number;}

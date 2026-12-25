@@ -6099,10 +6099,10 @@
       "records": [],
       "mechanics": ["starting-player-roll"],
       "tests": {
-        "go": [{"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestStartingPlayerHighestRollStarts"}, {"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestStartingPlayerTiedHighRerollsAmongTied"}],
-        "ts": [{"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: the highest roll starts and play passes left"}, {"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: players tied for the highest roll reroll among themselves"}]
+        "go": [{"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestStartingPlayerHighestRollStarts"}, {"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestStartingPlayerTiedHighRerollsAmongTied"}, {"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestNewGameRollsTheStartingPlayerBeforeSetup"}],
+        "ts": [{"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: the highest roll starts and play passes left"}, {"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: players tied for the highest roll reroll among themselves"}, {"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: newGame rolls the starting player before setup"}]
       },
-      "sandbox": "planned",
+      "sandbox": "supported",
       "gaps": []
     },
     {
@@ -6181,6 +6181,38 @@
       "tests": {
         "go": [{"path": "impl/go/internal/engine/cracker_test.go", "contains": "TestCrackerPrintedRecord"}, {"path": "impl/go/internal/engine/cracker_test.go", "contains": "TestCrackerAddsADieOnlyAgainstAnotherPlayersBlock"}],
         "ts": [{"path": "impl/ts/test/cracker.test.ts", "contains": "Cracker: printed record"}, {"path": "impl/ts/test/cracker.test.ts", "contains": "Cracker: adds a die only against another player's block"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-SETUP-002",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.2-5, components and control markers per player count"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.2-5, components and control markers per player count"}
+      ],
+      "records": [],
+      "mechanics": ["control-marker-allotment"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestOfficialSetupAccountsForEveryComponent"}],
+        "ts": [{"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: official setup accounts for every component"}]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "rule/SR-SETUP-003",
+      "runtime": "implemented",
+      "sources": [
+        {"artifactId": "sp-en-rulebook", "locator": "pp.5-7, game setup and opening hand"},
+        {"artifactId": "sp-es-rulebook", "locator": "pp.5-7, game setup and opening hand"}
+      ],
+      "records": [],
+      "mechanics": ["official-setup"],
+      "tests": {
+        "go": [{"path": "impl/go/internal/engine/starting_player_test.go", "contains": "TestOfficialSetupAccountsForEveryComponent"}],
+        "ts": [{"path": "impl/ts/test/starting-player.test.ts", "contains": "starting player: official setup accounts for every component"}]
       },
       "sandbox": "supported",
       "gaps": []

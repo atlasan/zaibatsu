@@ -68,7 +68,6 @@ The main unresolved rule gates are:
 | T-RULES-007 /026 | Underfilled mandatory discard and accepted all-player Sprawl commitment/timing policy. Sufficient-hand examples already run. |
 | T-RULES-008 | Jetpack move-versus-placement reading against threats and the resulting combat timing. |
 | T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
-| T-RULES-011 /022 | Printed starting-player rolls, tied-high treatment, seat order, exact full setup and physical marker accounting. Current names are supplied in starting-seat order. |
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
 | T-RULES-021 /019 | Physical action-card copy identity through deck/hand/discard/reuse, and the lifetime of a marked attached card after discard/redraw. Existing retained metadata prevents unsupported reset/reuse. |
@@ -143,7 +142,6 @@ The exact live descriptions and current status remain in [BACKLOG](../tasks/BACK
 - T-RULES-021: discarded attached-card use-marker lifetime and full physical copy reuse.
 - T-RULES-003: phase effects and pending decisions.
 - T-RULES-009: source lifecycle and elimination prevention.
-- T-RULES-011: complete official setup procedure.
 - T-RULES-023: complete Idoru pawn/control-card behavior.
 - T-RULES-025: settle Idoru marker repeat/lifecycle before Hacktivism.
 - T-RULES-012: attachment class/slot lifecycle.

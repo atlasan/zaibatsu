@@ -2,14 +2,9 @@ package engine
 
 import "github.com/zaibatsu/zaibatsu-go/internal/domain"
 
-// StartingRoll records the printed starting-player procedure (SR-SETUP-005, ADR-0033): every player rolls one die,
-// the highest roll starts and play passes left. Players tied for the highest roll reroll among themselves until
-// one is highest. Rounds holds one entry per seat for each round; a seat that did not roll in a round holds 0.
+// StartingRoll is the recorded starting-player roll (domain.StartingRoll).
 // Mirror: impl/ts/src/engine/starting-player.ts.
-type StartingRoll struct {
-	Rounds [][]int `json:"rounds"`
-	Start  int     `json:"start"`
-}
+type StartingRoll = domain.StartingRoll
 
 // RollStartingPlayer runs the starting-player roll for players seats with the seeded RNG.
 func RollStartingPlayer(rng *domain.RNG, players int) StartingRoll {

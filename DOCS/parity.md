@@ -538,7 +538,7 @@ Both prevention suites verify a defender response during another player's turn, 
 
 Direct bilingual p.5 review corrected unused starters: source-mode pieces/cards go out of game. Source-foundation tests cover two/three/four-player exclusion. Canonical source goldens now include version, reserve/excluded pools and card zones; frozen snapshots and corpus bytes are unchanged. Go block-effect APIs now return errors alongside results so replacement failures propagate through Search and Icebreaker. TypeScript mirrors the same failure behavior by throwing to the atomic reducer.
 
-Dummy remains provisional under PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS (T-RULES-010). Full source control-card content, starting-player die setup, attachment class/slot cascades and later modes remain shared gaps. No temporary language gap is introduced. The sandbox has an explicit Dummy fixture and public piece/card-zone projection; it replays/undoes defender-owned pending decisions with canonical checksums.
+Dummy remains provisional under PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS (T-RULES-010). Full source control-card content, attachment class/slot cascades and later modes remain shared gaps. No temporary language gap is introduced. The sandbox has an explicit Dummy fixture and public piece/card-zone projection; it replays/undoes defender-owned pending decisions with canonical checksums.
 
 
 The same re-audit adds SR-CARD-008 own-class grants and corrects printed Accelerator/E-Synapse names and classifications in shared data. Both `source_attachment_classes_test.go` and `source-attachment-classes.test.ts` verify grant/native-definition isolation, paid takeover cleanup and `golden/attachment-classes.json` query parity across seven records. The inspector shows these engine-computed classes.
@@ -1289,7 +1289,7 @@ Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add
 
 ## Starting-player roll (T-RULES-022, ADR-0033)
 
-`RollStartingPlayer` / `rollStartingPlayer` and `StartingSeatOrder` / `startingSeatOrder` live in `starting_player.go` / `starting-player.ts`. `TestStartingPlayerHighestRollStarts` and `TestStartingPlayerTiedHighRerollsAmongTied` mirror the two tests in `starting-player.test.ts`, with identical rounds for seeds 42 and 1.
+`RollStartingPlayer` / `rollStartingPlayer` and `StartingSeatOrder` / `startingSeatOrder` live in `starting_player.go` / `starting-player.ts`. `TestStartingPlayerHighestRollStarts` and `TestStartingPlayerTiedHighRerollsAmongTied` mirror the two tests in `starting-player.test.ts`, with identical rounds for seeds 42 and 1. `Config.RollStartingPlayer` / `rollStartingPlayer` runs the roll inside `NewGame` / `newGame` and stores `GameState.StartingRoll` / `startingRoll`, snapshotted after `eliminated`; `TestNewGameRollsTheStartingPlayerBeforeSetup` and `TestOfficialSetupAccountsForEveryComponent` mirror the `newGame rolls the starting player before setup` and `official setup accounts for every component` tests.
 
 ## Elimination prevention readings (T-RULES-010, ADR-0034)
 

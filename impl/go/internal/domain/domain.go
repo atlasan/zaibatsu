@@ -579,13 +579,15 @@ type GameState struct {
 	UnresolvedUseCards     []Attachment            `json:"unresolvedUseCards,omitempty"`
 	AttachmentSerial       int                     `json:"attachmentSerial,omitempty"`
 	OutOfGame              []string                `json:"outOfGame,omitempty"`
-	PendingEliminations    []PendingElimination    `json:"pendingEliminations,omitempty"`
-	DecisionSerial         int                     `json:"decisionSerial,omitempty"`
-	RulesVersion           string                  `json:"rulesVersion,omitempty"`
-	Reserve                []string                `json:"reserve,omitempty"`
-	PendingPhase           string                  `json:"pendingPhase,omitempty"`
-	PendingEffects         []PendingEffect         `json:"pendingEffects,omitempty"`
-	PendingChoice          *PendingChoice          `json:"pendingChoice,omitempty"`
+	// StartingRoll is the recorded starting-player roll when setup ran it (SR-SETUP-005, ADR-0033).
+	StartingRoll        *StartingRoll        `json:"startingRoll,omitempty"`
+	PendingEliminations []PendingElimination `json:"pendingEliminations,omitempty"`
+	DecisionSerial      int                  `json:"decisionSerial,omitempty"`
+	RulesVersion        string               `json:"rulesVersion,omitempty"`
+	Reserve             []string             `json:"reserve,omitempty"`
+	PendingPhase        string               `json:"pendingPhase,omitempty"`
+	PendingEffects      []PendingEffect      `json:"pendingEffects,omitempty"`
+	PendingChoice       *PendingChoice       `json:"pendingChoice,omitempty"`
 	// EffectContinuations is the effect continuation stack (T-DATA-024), innermost frame last: the
 	// remainder of the effect resolutions an open effect choice suspended. Empty unless an effect choice
 	// opened inside a composer, a card trigger's effect list or a successful Icebreak.
@@ -738,4 +740,13 @@ type ControlCardState struct {
 // SR-CARD-030, provisional).
 type SacrificeAttack struct {
 	Skulls int `json:"skulls"`
+}
+
+// StartingRoll records the printed starting-player procedure (SR-SETUP-005, ADR-0033): every player rolls one die,
+// the highest roll starts and play passes left. Players tied for the highest roll reroll among themselves until
+// one is highest. Rounds holds one entry per table seat for each round; a seat that did not roll in a round holds 0.
+// Start is the table seat that won; it becomes the first player.
+type StartingRoll struct {
+	Rounds [][]int `json:"rounds"`
+	Start  int     `json:"start"`
 }

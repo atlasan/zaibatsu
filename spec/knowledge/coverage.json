@@ -6191,18 +6191,28 @@
       "kind": "rule",
       "source": "sp-en-rulebook",
       "locator": "pp. 2–4, “Components” and “Setup”.",
-      "sourceStatus": "documented",
-      "runtime": "planned",
-      "mechanics": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "control-marker-allotment"
+      ],
       "records": [],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/starting_player_test.go",
+            "contains": "TestOfficialSetupAccountsForEveryComponent"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/starting-player.test.ts",
+            "contains": "starting player: official setup accounts for every component"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "rule/SR-SETUP-003",
@@ -6211,18 +6221,28 @@
       "kind": "rule",
       "source": "sp-en-rulebook",
       "locator": "pp.5–7, “Game Setup” and opening-hand table.",
-      "sourceStatus": "documented",
-      "runtime": "planned",
-      "mechanics": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "official-setup"
+      ],
       "records": [],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/starting_player_test.go",
+            "contains": "TestOfficialSetupAccountsForEveryComponent"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/starting-player.test.ts",
+            "contains": "starting player: official setup accounts for every component"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "rule/SR-SETUP-005",
@@ -6246,6 +6266,10 @@
           {
             "path": "impl/go/internal/engine/starting_player_test.go",
             "contains": "TestStartingPlayerTiedHighRerollsAmongTied"
+          },
+          {
+            "path": "impl/go/internal/engine/starting_player_test.go",
+            "contains": "TestNewGameRollsTheStartingPlayerBeforeSetup"
           }
         ],
         "ts": [
@@ -6256,10 +6280,14 @@
           {
             "path": "impl/ts/test/starting-player.test.ts",
             "contains": "starting player: players tied for the highest roll reroll among themselves"
+          },
+          {
+            "path": "impl/ts/test/starting-player.test.ts",
+            "contains": "starting player: newGame rolls the starting player before setup"
           }
         ]
       },
-      "sandbox": "planned",
+      "sandbox": "supported",
       "gaps": []
     },
     {

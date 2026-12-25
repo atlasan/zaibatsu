@@ -14,6 +14,7 @@ import { loadDefault, loadRegression, loadMode, loadThreats } from "../../impl/t
 import { validSearchPlacements } from "../../impl/ts/src/engine/abilities.ts";
 import { effectivePawnClasses, targetIceNullified } from "../../impl/ts/src/engine/attach.ts";
 import { blockAttachmentSides } from "../../impl/ts/src/engine/block-attachment-space.ts";
+import { edgeHasSpace } from "../../impl/ts/src/engine/placement.ts";
 import { pawnAttachmentSlots } from "../../impl/ts/src/engine/attachment-slots.ts";
 import { advancePhase, applyActionWithEvents, cloneGameState, controlMarkersFor, gainPawnControl,newGame, availableActions, movementStepModifier, type Action, type TransitionResult,eliminatePawn } from "../../impl/ts/src/engine/index.ts";
 import { effectiveAbility } from "../../impl/ts/src/engine/combat.ts";
@@ -46,7 +47,7 @@ const regressionChecksum = sha256([
 ].map((file) => readFileSync(join(repoRoot, "spec/fixtures/provisional-v1/spec/data/speedrunners", file), "utf8")).join("\n") + readFileSync(join(repoRoot, "spec/fixtures/provisional-v1/spec/data/shadowraiders/threats.json"), "utf8"));
 const canonicalChecksum = sha256("source-v25/cleaner-d\n"+["blocks.json", "pawns.json", "action-cards.json", "control-cards.json", "mode.json", "modes.json"].map(file => readFileSync(join(repoRoot, "spec/data/speedrunners", file), "utf8")).join("\n"));
 function checksumFor(setup: PlaySetup, scenarioId?: string): string {
-  return ["cleaner-d","cleaner-c","armament-research","cleaner-a","cleaner-b","arms-industry","drone-turret","drone-probe","engineering-mk2","black-clinic","corporate-scandal","yakuza-attack","pink-control","gynoid-theft","broadcast-reboot","copyleft-bonus","emp-sacrifice","antro-discard","sprawl-discard","internal-arrows","idoru-marker-victory","toyeku-neutral","zero-step-movement","physical-use-markers","rolled-movement","source-search","trojan-reveal","virus-control","lima-flag","printed-delete","attachment-slots","attachment-restrictions","source-foundation","phase-choices","phase-jetpack","phase-insider-trading","phase-electric-sheep","elimination-prevention"].includes(scenarioId ?? "") || (!scenarioId && setup.modeId === "speedrunners") ? canonicalChecksum : regressionChecksum;
+  return ["cleaner-d","cleaner-c","armament-research","cleaner-a","cleaner-b","arms-industry","drone-turret","drone-probe","engineering-mk2","black-clinic","corporate-scandal","yakuza-attack","pink-control","gynoid-theft","chatsubo-automata","broadcast-reboot","copyleft-bonus","emp-sacrifice","antro-discard","sprawl-discard","internal-arrows","idoru-marker-victory","toyeku-neutral","zero-step-movement","physical-use-markers","rolled-movement","source-search","trojan-reveal","virus-control","lima-flag","printed-delete","attachment-slots","attachment-restrictions","source-foundation","phase-choices","phase-jetpack","phase-insider-trading","phase-electric-sheep","elimination-prevention"].includes(scenarioId ?? "") || (!scenarioId && setup.modeId === "speedrunners") ? canonicalChecksum : regressionChecksum;
 }
 const layout = JSON.parse(readFileSync(join(repoRoot, "spec/data/block-layouts.json"), "utf8")).layouts[0];
 const sessions = new Map<string, PlaySession>();
@@ -59,6 +60,11 @@ function cleanNames(names: unknown): string[] {
   const cleaned = names.map((name) => typeof name === "string" ? name.trim() : "").filter(Boolean);
   if (cleaned.length < 2 || cleaned.length > 4) throw new Error("Speedrunners requires 2–4 named players");
   return cleaned;
+}
+
+/** Official match modes run the printed starting-player roll (SR-SETUP-005); the legacy regression sandbox keeps its seats. */
+function matchConfig(data: GameData, setup: PlaySetup) {
+  return { data, ...setup, ...(setup.modeId ? { rollStartingPlayer: true } : {}) };
 }
 
 function cleanSetup(setup: PlaySetup): PlaySetup {
@@ -82,6 +88,7 @@ const scenarios: PlayScenario[] = [
  {id:"yakuza-attack",title:"Yakuza optional adjacent attack",description:"Search, enter and capture the printed Yakuza tile. Its controller may decline or select a pawn on an adjacent block before rolling one skull. Bea has a paid Dummy attachment and may respond to a hit during Ada's turn. Tile capture and the source target/roll/prevention sequence use ordinary engine actions; this is a focused rule fixture.",checkpoints:["Capture Yakuza and open its optional target choice.","Select an adjacent pawn and resolve its one-skull attack.","Let Bea decide whether Dummy prevents elimination."]},
  {id:"pink-control",title:"Pink District and controlled Gynoid placement",description:"Search the printed Pink District tile, then enter its unlimited Gynoid space and Icebreak the block. Tile placement alone leaves the physical pawn in reserve. Capturing it puts Gynoid on her matching space under your control. Her separate beginning theft and simultaneous-order gap are tracked independently.",checkpoints:["Place Pink District without granting Gynoid.","Capture the block to place and control its one Gynoid.","Inspect the matching home and printed movement arrow."]},
  {id:"gynoid-theft",title:"Gynoid beginning-of-turn theft",description:"Gynoid's control and Pink District are staged. Begin Ada's turn, then decline or choose another pawn's controller for one random hand card. Another friendly pawn is legal under the unqualified printed text. Empty-handed targets are unavailable. Simultaneous beginning-effect ordering remains provisional T-RULES-005.",checkpoints:["Open Gynoid's optional beginning decision.","Transfer one random physical card from Bea's hand.","Keep the private decision and result through replay and undo."]},
+ {id:"chatsubo-automata",title:"ChatsuBo side attachment and Automata",description:"Ada's runner stands on Data Haven east of the Core. Select ChatsuBo and attach it to one of the free block sides the engine lists. The card covers that side, adds one normal space there, and Automata enters it under Ada's control with its control card. Undo and replay keep the chosen side (ADR-0035).",checkpoints:["Attach ChatsuBo to a free side of Data Haven.","Automata enters the added space under Ada's control.","Keep the side, space and control card through replay and undo."]},
  {id:"broadcast-reboot",title:"Clandestine Broadcast Reboot destinations",description:"The printed Broadcast tile is controlled by Ada and her starter is retained after elimination. Reboot onto its large special space or the original Core using a matching card or four-card payment. Tile control and elimination are staged fixture setup, not an ordinary complete match.",checkpoints:["Choose the controlled Broadcast as a Reboot destination.","Return the retained starter to its large special space.","Retain the destination through replay and undo."]},
  {id:"copyleft-bonus",title:"Copyleft and physical bonus counters",description:"Printed Copyleft on a clearly synthetic two-peer bonus setup. Only three of the 24 counters remain in reserve. Placement puts one on the completed icon before awarding one to each player. Attach Phase-Loop, then move onto Copyleft and Icebreak it to transfer the existing icon counter at empty reserve. EKO is artwork, not a pawn. Reserve shortfalls remain provisional T-RULES-030/031.",checkpoints:["Place Copyleft: allocate the icon counter before both reserve awards.","Invest one existing counter in Phase-Loop.","Collect the existing board counter without creating another."]},
  {id:"emp-sacrifice",title:"Electromagnetic Pulse pawn sacrifices",description:"Search the printed Electromagnetic Pulse tile. Each player controls two pawns and must select one to sacrifice. A synthetic non-Reboot worker lets the fixture compare reserve/common release with retained starter Reboot. Selections are public; cleanup waits for both. Global timing and retained/Dummy eligibility remain provisional T-RULES-029.",checkpoints:["Place Electromagnetic Pulse and open the controller choices.","Commit one public pawn selection without early elimination.","Finish both selections and inspect physical cleanup and refunds."]},
@@ -128,7 +135,7 @@ function playDataForScenario(id?: string, modeId?: string): GameData {
   if(id==="arms-industry"){const gd=loadDefault("speedrunners");for(const id of ["fixture-arms-peer-a","fixture-arms-peer-b"])gd.blocks.push({...structuredClone(gd.blocks.find(b=>b.isCentralCore)!),id,name:"Synthetic Arms bonus peer",isCentralCore:false,bonusCorners:Array(6).fill(true),provisional:true});return gd;}
 
   if(id==="cleaner-d" || id==="cleaner-c" || id==="armament-research" || id==="cleaner-a" || id==="cleaner-b" || id==="drone-turret" || id==="drone-probe" || id==="engineering-mk2" || id==="black-clinic" || id==="corporate-scandal" || id==="yakuza-attack" || id==="pink-control" || id==="gynoid-theft")return loadDefault("speedrunners");
-  if(id==="broadcast-reboot")return loadDefault("speedrunners");
+  if(id==="broadcast-reboot" || id==="chatsubo-automata")return loadDefault("speedrunners");
   if(id==="copyleft-bonus") {const gd=loadDefault("speedrunners");for(const id of ["fixture-peer-a","fixture-peer-b"])gd.blocks.push({...structuredClone(gd.blocks.find(b=>b.isCentralCore)!),id,name:"Synthetic bonus peer",isCentralCore:false,bonusCorners:Array(6).fill(true),provisional:true});return gd;}
   if(id==="emp-sacrifice") {const gd=loadDefault("speedrunners"),worker={...structuredClone(gd.pawns.find(p=>p.isStarter)!),id:"fixture-worker",name:"Synthetic non-Reboot worker",isStarter:false,abilities:[],provisional:true};gd.pawns.push(worker);gd.controlCards!.push({id:"fixture-worker-control",name:worker.name,expansion:"speedrunners",subject:{kind:"pawn",id:worker.id},provisional:true});return gd;}
   if(id==="antro-discard" || id==="sprawl-discard" || id==="internal-arrows") return loadDefault("speedrunners");
@@ -309,6 +316,13 @@ function fixtureState(id: string, setup: PlaySetup, gd: GameData): GameState {
     if(id==="pink-control"){state.blockPile.push("pink-district");state.rng=newRng(1);}
     else {state.cybernet.blocks.push({blockId:"pink-district",coord:{q:1,r:0},rotation:0,ownerId:"p1"});state.players[0]!.controlMarkersPlaced=1;state.reserve=state.reserve!.filter(p=>p!=="gynoid");state.cybernet.placePawn({pawnId:"gynoid",ownerId:"",coord:{q:1,r:0},spaceId:"gynoid"});gainPawnControl(state,gd,"gynoid","p1");state.phase="beginning";state.rng=newRng(11);}
     return state;
+  }
+  if(id==="chatsubo-automata") {
+    state.phase="action";state.deck.push(...state.players.flatMap(p=>p.hand));for(const p of state.players)p.hand=[];
+    for(const id of ["chatsubo","move-2"]){const at=state.deck.indexOf(id);if(at<0)throw new Error("Missing fixture card");state.deck.splice(at,1);state.players[0]!.hand.push(id);}
+    const haven=gd.blocks.find(b=>b.id==="data-haven")!,coord=neighbor({q:0,r:0},0);let rotation=0;while(!edgeHasSpace(haven,rotation,3))rotation++;
+    state.blockPile=state.blockPile.filter(id=>id!=="data-haven");state.cybernet.blocks.push({blockId:"data-haven",coord,rotation,ownerId:""});
+    const pawn=state.cybernet.pawnById(state.players[0]!.pawnId)!;pawn.coord={...coord};pawn.spaceId="a";return state;
   }
   if(id==="broadcast-reboot") {
     state.phase="action";state.deck.push(...state.players.flatMap(p=>p.hand));for(const p of state.players)p.hand=[];
@@ -524,7 +538,7 @@ function fixtureState(id: string, setup: PlaySetup, gd: GameData): GameState {
 
 function replay(setup: PlaySetup, commands: PlayCommand[], scenarioId?: string): { data: GameData; state: GameState; events: TransitionResult["events"] } {
   const gd = playDataForScenario(scenarioId, setup.modeId);
-  const state = scenarioId ? fixtureState(scenarioId, setup, gd) : newGame({ data: gd, ...setup });
+  const state = scenarioId ? fixtureState(scenarioId, setup, gd) : newGame(matchConfig(gd, setup));
   let events: TransitionResult["events"] = [];
   for (const command of commands) {
     const result = command.kind === "phase" ? advancePhase(state, gd) : applyActionWithEvents(state, gd, command.action);
@@ -943,6 +957,7 @@ function scenarioCheckpoint(session: PlaySession, index: number): boolean {
     case "yakuza-attack": return index===0?session.state.cybernet.blocks.some(b=>b.blockId==="yakuza" && b.ownerId==="p1"):index===1?session.events.some(e=>e.type==="block-attack-targeted"):session.events.some(e=>e.type==="elimination-prevented" || e.type==="elimination");
     case "pink-control": {const p=session.state.cybernet.pawnById("gynoid");return index===0?session.events.some(e=>e.type==="block-placed" && e.elementId==="pink-district"):index===1?p?.ownerId==="p1" && p.spaceId==="gynoid":p?.spaceId==="gynoid";}
     case "gynoid-theft":return index===0?session.events.some(e=>e.type==="choice-required"):session.events.some(e=>e.type==="card-stolen" && e.fromOwnerId==="p2");
+    case "chatsubo-automata": {const pw=session.state.cybernet.pawnById("automata"),att=session.state.cybernet.at({q:1,r:0})?.attachments?.find(a=>a.cardId==="chatsubo");return index===0?att?.side!==undefined:index===1?pw?.ownerId==="p1" && pw.spaceId==="attached:chatsubo" && !!session.state.controlCards?.some(c=>c.subject.id==="automata" && c.ownerId==="p1"):session.commands.length>0 && att?.side!==undefined;}
     case "broadcast-reboot": {const p=session.state.cybernet.pawnById(session.state.players[0]!.pawnId);return index===0?session.commands.some(c=>c.kind==="action" && c.action.coord?.q===1 && c.action.spaceId==="broadcast"):index===1?p?.spaceId==="broadcast" && p.coord.q===1:session.commands.length>0 && p?.spaceId==="broadcast";}
     case "reboot-and-turn": return index === 0 ? !session.state.eliminated.includes("speedrunner-red") : index === 1 ? session.state.turn > 1 : session.commands.length > 0;
     default: return false;
@@ -954,7 +969,7 @@ export function createPlaySession(setup: PlaySetup) {
   const sessionData = playDataForScenario(undefined, normalized.modeId);
   if (normalized.modeId === "speedrunners" && [...sessionData.blocks, ...sessionData.pawns, ...sessionData.cards].some(record=>record.provisional)) throw new Error("Official Speedrunners is not ready: source data and effects remain provisional. Choose Quick match.");
   if (normalized.modeId && controlMarkersFor(sessionData.mode, normalized.playerNames.length) > sessionData.blocks.filter((block) => !block.isCentralCore && block.iceValue !== "none").length) throw new Error("Official match needs more transcribed blocks to reach victory. Choose Quick match.");
-  const state = newGame({ data: sessionData, ...normalized });
+  const state = newGame(matchConfig(sessionData, normalized));
   const session: PlaySession = { id: `play-${hostIdentity}-${nextSessionID++}`, setup: normalized, commands: [], data: sessionData, state, events: [] };
   sessions.set(session.id, session);
   return view(session);
