@@ -179,6 +179,7 @@ func TestAntroGadgetRemovalSkipAndStopTiming(t *testing.T) {
 		t.Fatal("pass-through triggered")
 	}
 }
+
 // ADR-0043: strict official construction accepts Antro's typed effect spaces; an untyped one still rejects.
 func TestAntroMalformedIdentityRollbackAndStrictOfficialAcceptance(t *testing.T) {
 	f := antroFixture(t, true)
