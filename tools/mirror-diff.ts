@@ -7,6 +7,8 @@
 //   bun tools/mirror-diff.ts                          default matrix (what the verify recipe runs)
 //   bun tools/mirror-diff.ts --seeds 1-50 --players 2,4 --steps 600
 //   bun tools/mirror-diff.ts --regression --seeds 7   one profile only
+//   bun tools/mirror-diff.ts --official --seeds 1 --players 2,4 --steps 2500 --expect-winner
+//                                                     official matches, each played to a winner (ADR-0044)
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -24,6 +26,18 @@ export const DEFAULT_PROFILES: Profile[] = [
   { name: "source", args: [] },
   { name: "regression", args: ["--regression"] },
 ];
+
+/** Strict official construction with the printed starting-player roll; opt-in, not in the default matrix. */
+export const OFFICIAL_PROFILE: Profile = { name: "official", args: ["--official"] };
+
+/** The winner recorded in a stream's last state, or null when the run ended without one. */
+export function streamWinner(stream: string): string | null {
+  const last = stream.trimEnd().split("\n").at(-1);
+  if (!last) return null;
+  const record: unknown = JSON.parse(last);
+  const state = isObject(record) ? record.state : undefined;
+  return isObject(state) && typeof state.winnerId === "string" && state.winnerId !== "" ? state.winnerId : null;
+}
 
 const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 const key = (path: string, k: string) => (/^[A-Za-z_$][\w$]*$/.test(k) ? `${path}.${k}` : `${path}[${JSON.stringify(k)}]`);
@@ -92,6 +106,8 @@ export async function main(argv: string[], root = repoRoot): Promise<number> {
       steps: { type: "string", default: "300" },
       regression: { type: "boolean", default: false },
       source: { type: "boolean", default: false },
+      official: { type: "boolean", default: false },
+      "expect-winner": { type: "boolean", default: false },
       mode: { type: "string" },
       pack: { type: "string" },
       jobs: { type: "string", default: "8" },
@@ -100,6 +116,7 @@ export async function main(argv: string[], root = repoRoot): Promise<number> {
   const custom = [...(values.pack ? ["--pack", values.pack] : []), ...(values.mode ? ["--mode", values.mode] : [])];
   let profiles = DEFAULT_PROFILES.map((p) => ({ ...p, args: [...p.args, ...custom] }));
   if (values.regression || values.source) profiles = profiles.filter((p) => (p.name === "regression" ? values.regression : values.source));
+  if (values.official) profiles = [...(values.regression || values.source ? profiles : []), { ...OFFICIAL_PROFILE, args: [...OFFICIAL_PROFILE.args, ...custom] }];
   const runs: Run[] = profiles.flatMap((profile) => parseList(values.seeds!).flatMap((seed) =>
     parseList(values.players!).map((players) => ({ profile, seed, players, steps: Number(values.steps) }))));
 
@@ -109,7 +126,7 @@ export async function main(argv: string[], root = repoRoot): Promise<number> {
   const started = performance.now();
   try {
     await capture([resolveProgram("go", root), "build", "-o", bin, "./cmd/mirror-play"], goDir);
-    const results: { run: Run; divergence: Divergence | null; steps: number }[] = [];
+    const results: { run: Run; divergence: Divergence | null; steps: number; winner: string | null }[] = [];
     let next = 0;
     const worker = async () => {
       while (next < runs.length) {
@@ -118,7 +135,7 @@ export async function main(argv: string[], root = repoRoot): Promise<number> {
           capture([bin, ...runArgs(run)], goDir),
           capture([process.execPath, "src/mirror-play.ts", ...runArgs(run)], tsDir),
         ]);
-        results.push({ run, divergence: firstDivergence(goOut, tsOut), steps: goOut.trimEnd().split("\n").length - 1 });
+        results.push({ run, divergence: firstDivergence(goOut, tsOut), steps: goOut.trimEnd().split("\n").length - 1, winner: streamWinner(goOut) });
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, Number(values.jobs)) }, worker));
@@ -136,7 +153,10 @@ export async function main(argv: string[], root = repoRoot): Promise<number> {
     }
     const summary = `${runs.length} runs, ${totalSteps} steps, ${((performance.now() - started) / 1000).toFixed(1)}s`;
     console.log(diverged.length ? `mirror-diff: ${diverged.length} of ${summary} diverged` : `mirror-diff: Go and TS agree on all ${summary}`);
-    return diverged.length ? 1 : 0;
+    const unwon = values["expect-winner"] ? results.filter((r) => !r.winner).sort((a, b) => order(a.run) - order(b.run)) : [];
+    for (const { run, steps } of unwon) console.log(`NO WINNER ${run.profile.name} seed=${run.seed} players=${run.players} after ${steps} steps`);
+    if (values["expect-winner"] && !unwon.length) console.log(`mirror-diff: every run reached a winner (${results.map((r) => `seed=${r.run.seed}/p${r.run.players}:${r.winner}@${r.steps}`).join(", ")})`);
+    return diverged.length || unwon.length ? 1 : 0;
   } catch (error) {
     console.error(`mirror-diff: ${(error as Error).message}`);
     return 2;

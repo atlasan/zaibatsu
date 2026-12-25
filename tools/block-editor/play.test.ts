@@ -26,8 +26,12 @@ test("Antro sandbox exposes physical choices, modifier cleanup, replay and recov
  expect(resetPlaySession(created.id).state).toEqual(created.state);
 });
 
-test("official play rejects provisional content even when the old block-count gate would pass", () => {
-  expect(()=>createPlaySession({playerNames:["A","B","C","D"],seed:42,modeId:"speedrunners"})).toThrow(/Official Speedrunners is not ready/);
+test("official play starts from the printed inventory and leaves the pilot records out (ADR-0044)", () => {
+  for (const [n,markers] of [[2,10],[3,8],[4,6]] as const) {
+    const created=createPlaySession({playerNames:["A","B","C","D"].slice(0,n),seed:42,modeId:"speedrunners"});
+    expect(created.state.players.map((p:any)=>p.markersTotal)).toEqual(Array(n).fill(markers));
+    expect(JSON.stringify(created)).not.toContain("move-1");
+  }
 });
 
 test("phase choice sandbox replays a pending decision and a physical duplicate discard", () => {

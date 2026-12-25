@@ -1,5 +1,6 @@
 // Command mirror-play plays a seeded random-legal game for N steps and prints one
-// canonical JSON record per step (NDJSON). It is the Go half of the
+// canonical JSON record per step (NDJSON). --official builds the match strictly, as an official mode
+// does, and runs the printed starting-player roll (ADR-0044). It is the Go half of the
 // differential parity harness; impl/ts/src/mirror-play.ts is its mirror and
 // tools/mirror-diff.ts compares the two streams. See DOCS/parity.md
 // ("Differential parity harness").
@@ -24,14 +25,15 @@ import (
 const policySalt = 0x5EED
 
 // candidates expands the engine's action templates into concrete actions, in
-// template order: responses as listed, one action per direction, a one-space
+// template order: responses as listed (then, for a template that also lists
+// targets, such as a move that may stop in place or step, its targets), one action per direction, a one-space
 // path per target (for a resolve-choice also the target as coord + spaceId,
 // with option "relocate" when unset),
 // otherwise the template itself (when it needs no completion).
 // An assign-delete template is followed by one concentrated assignment (every
 // die on that target) per non-attacking pawn, then per live threat, at the
 // attack's coordinate. A bare resolve-choice template is followed by a discard
-// of the responder's first max(amount, 1) hand cards (when its option is unset
+// of the responder's first min(max(amount, 1), hand size) hand cards (a short hand discards what it holds, ADR-0030) (when its option is unset
 // or "discard"), then by "sacrifice" (when its option is unset).
 func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.Action {
 	out := []engine.Action{}
@@ -61,9 +63,9 @@ func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.
 		}
 		if c := s.PendingChoice; o.Action.Type == engine.ActResolveChoice && c != nil && len(o.Responses) == 0 && len(o.Targets) == 0 && len(o.Directions) == 0 && len(o.UnresolvedTargets) == 0 {
 			out = append(out, o.Action)
-			if p := s.PlayerByID(c.PlayerID); p != nil && len(p.Hand) >= max(c.Amount, 1) && len(o.Action.CardIDs) == 0 && (o.Action.OptionID == "" || o.Action.OptionID == "discard") {
+			if p := s.PlayerByID(c.PlayerID); p != nil && len(o.Action.CardIDs) == 0 && (o.Action.OptionID == "" || o.Action.OptionID == "discard") {
 				a := o.Action
-				a.OptionID, a.CardIDs = "discard", append([]string{}, p.Hand[:max(c.Amount, 1)]...)
+				a.OptionID, a.CardIDs = "discard", append([]string{}, p.Hand[:min(max(c.Amount, 1), len(p.Hand))]...)
 				out = append(out, a)
 			}
 			if o.Action.OptionID == "" {
@@ -73,9 +75,8 @@ func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.
 			}
 			continue
 		}
+		out = append(out, o.Responses...)
 		switch {
-		case len(o.Responses) > 0:
-			out = append(out, o.Responses...)
 		case len(o.Directions) > 0:
 			for _, d := range o.Directions {
 				a := o.Action
@@ -98,7 +99,7 @@ func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.
 					out = append(out, r)
 				}
 			}
-		default:
+		case len(o.Responses) == 0:
 			out = append(out, o.Action)
 		}
 	}
@@ -117,6 +118,7 @@ func main() {
 	pack := flag.String("pack", "speedrunners", "content pack to load")
 	mode := flag.String("mode", "", "mode id within the pack (default: the pack's default mode)")
 	regression := flag.Bool("regression", false, "load the frozen provisional-v1 regression corpus")
+	official := flag.Bool("official", false, "strict official construction with the printed starting-player roll (ADR-0044)")
 	seed := flag.Uint64("seed", 1, "game seed (the policy stream uses seed+0x5EED)")
 	players := flag.Int("players", 2, "player count")
 	steps := flag.Int("steps", 100, "maximum number of steps after setup")
@@ -136,6 +138,9 @@ func main() {
 	default:
 		gd, err = data.LoadDefault(*pack)
 	}
+	if err == nil && *official {
+		gd, err = engine.OfficialBundle(gd)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "load:", err)
 		os.Exit(2)
@@ -149,7 +154,7 @@ func main() {
 	emit := func(fields ...string) {
 		out.WriteString("{" + strings.Join(fields, ",") + "}\n")
 	}
-	s, err := engine.NewGame(engine.Config{Data: gd, PlayerNames: names, Seed: *seed, AllowProvisional: true})
+	s, err := engine.NewGame(engine.Config{Data: gd, PlayerNames: names, Seed: *seed, AllowProvisional: !*official, RollStartingPlayer: *official})
 	if err != nil {
 		emit(`"kind":"setup-error"`, `"step":0`)
 		return

@@ -247,10 +247,11 @@ work.
 ### Play a match
 
 Run `run-sandbox.bat`, open `/play/`, enter 2–4 names and a seed, then choose
-**Start quick match**. First to control four blocks through Icebreaker wins.
-This experimental profile supports the current seven-block corpus. Official
-Speedrunners keeps its 10/8/6 marker allotment and still needs complete source
-content and printed recycle/effect support.
+**Start official match** or **Start quick match**. The official match plays the
+printed inventory (24 blocks, 54 action cards, 16 pawns, 18 control cards) with
+10/8/6 control markers; the pilot records stay out (ADR-0044). Placing all your
+markers wins. The quick match is the experimental four-marker profile on the
+current seven-block pilot corpus. Pressing Enter starts the official match.
 
 Both match modes run the printed starting-player roll (SR-SETUP-005): the names
 you enter are the table seats in left-passing order, the highest roll (tied-high
@@ -308,7 +309,7 @@ Action-card authoring includes **Ignores direction arrows** and **Movement step 
 
 The content coverage panel has a searchable **Rule and component checklist** with independent source/runtime status and remaining gaps. Rebuild with `bun tools/rules-coverage.ts`; verify the checked-in output with `--check`.
 
-Quick matches and older Test Lab scenarios use the frozen provisional corpus. Canonical source-foundation traces have a separate checksum; importing a trace against the wrong corpus is rejected. Full official content and later mechanics remain incomplete. The canonical checksum hashes the speedrunners data files only, not the shared behaviours library (`spec/data/shared/behaviours.json`, T-DATA-012). No canonical record uses a `{use}` reference yet, so this changes nothing today; the first record that adopts one must add the library to the checksum (T-DATA-026).
+Quick matches and older Test Lab scenarios use the frozen provisional corpus. Canonical source-foundation traces have a separate checksum; importing a trace against the wrong corpus is rejected. Official matches use the canonical checksum and the official bundle (ADR-0044). The canonical checksum hashes the speedrunners data files only, not the shared behaviours library (`spec/data/shared/behaviours.json`, T-DATA-012). No canonical record uses a `{use}` reference yet, so this changes nothing today; the first record that adopts one must add the library to the checksum (T-DATA-026).
 
 The **Beginning-turn choices** Test Lab scenario exercises Toxin. Start the action phase, then explicitly discard one physical card or sacrifice the pawn. Phase controls stay disabled until the choice resolves; save/replay and undo preserve the pending decision. The action-card editor exposes typed **Turn effects** controls. Rootkit and Selective Disclosure also execute their single phase obligation. Multiple simultaneous obligations remain a visible provisional gap.
 

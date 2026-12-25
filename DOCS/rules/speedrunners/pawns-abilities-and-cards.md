@@ -449,9 +449,9 @@ Tests in both mirrors check the printed record, the offered activation, the pinn
 - **Maturity:** implemented.
 - **Rule:** Deja Vu is a one-copy Add-on with no printed class or cost, attached to a controlled pawn. "Discard this card at the beginning of your turn: Activate this block's" in-Cybernet effect. Spanish names the block "where this pawn is located". Its action strip gives three movement steps or Delete activation.
 
-The begin-turn phase effect `activate-block-effect` discards Deja Vu, then activates the in-Cybernet effect of the block its pawn occupies, as if the block had just been placed. A block with no in-Cybernet effect does nothing more. Like the Hazard cards, the effect is mandatory. An effect that needs decisions (Chiba City discards, the EMP sacrifices) pauses the beginning phase; answering the last decision resumes it. Simultaneous phase effects follow ADR-0029.
+The begin-turn phase effect `activate-block-effect` discards Deja Vu, then activates the in-Cybernet effect of the block its pawn occupies, as if the block had just been placed. A block with no in-Cybernet effect does nothing more. Like the Hazard cards, the effect is mandatory. An effect that needs decisions (Chiba City discards, the EMP sacrifices) pauses the beginning phase; answering the last decision resumes it. Simultaneous phase effects follow ADR-0029. On a block whose single physical counter was already placed (Arms Industry), the re-activation adds nothing more: Deja Vu is still discarded and the phase continues ([ADR-0045](../../adr/0045-deja-vu-spent-block-counter.md)).
 
-Tests in both mirrors check the printed record, an immediate effect (every player gains a bonus counter) and an effect whose discards pause and then resume the phase.
+Tests in both mirrors check the printed record, an immediate effect (every player gains a bonus counter), an effect whose discards pause and then resume the phase, and a spent versus an unplaced block counter.
 
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 

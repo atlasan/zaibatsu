@@ -37,7 +37,9 @@ test("constructor precedence: multi-violation content reports the same first err
     const gd=loadDefault("speedrunners");
     // Keep blocks the official Search whitelist accepts, so the official checks reach the player count.
     gd.blocks=gd.blocks.filter(block=>supportsSearchBlockEffect(block));
-    if(!gd.pawns.some(pawn=>pawn.provisional))gd.pawns[0]!.provisional=true;
+    // A printed pawn that is not accepted refuses the official mode; an unsourced pilot record would only be left out (ADR-0044).
+    const printed=gd.pawns.findIndex(pawn=>pawn.assetRefs?.length);
+    gd.pawns=gd.pawns.map((pawn,i)=>i===printed?{...pawn,provisional:true}:pawn);
     expect(errorOf(()=>newGame({data:gd,allowProvisional:true,playerNames:["A"],seed:42}))).toBe(`mode "speedrunners" supports 2-4 players, got 1`);
     expect(errorOf(()=>newGame({data:gd,playerNames:["A","B"],seed:42}))).toBe("official mode requires non-provisional content; use an explicit experimental profile or source-review fixture");
     expect(errorOf(()=>newGame({data:gd,playerNames:["A"],seed:42}))).toBe(`mode "speedrunners" supports 2-4 players, got 1`);

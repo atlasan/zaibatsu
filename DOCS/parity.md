@@ -317,16 +317,21 @@ both mirrors.
 The shared goldens prove parity on scripted games. The differential harness
 checks it on generated ones. `impl/go/cmd/mirror-play` and
 `impl/ts/src/mirror-play.ts` take the same flags (`--pack`, `--mode`,
-`--regression`, `--seed`, `--players`, `--steps`), set up a game with
-`allowProvisional`, and play a seeded random-legal game:
+`--regression`, `--official`, `--seed`, `--players`, `--steps`), set up a game
+with `allowProvisional` (or, with `--official`, strictly from the official
+bundle with the printed starting roll, ADR-0044), and play a seeded
+random-legal game:
 
 1. Expand `AvailableActions` into concrete candidates in template order:
-   listed `responses`; one action per legal `direction`; a one-space `path` per
+   listed `responses`, followed (for a template that also lists targets, such
+   as a move that may stop in place or step) by its other completions; one
+   action per legal `direction`; a one-space `path` per
    `target` (for a `resolve-choice`, also that target as `coord` + `spaceId`
    with option `relocate` when unset); a concentrated `assign-delete` per
    non-attacking pawn and then per live threat at the pending attack; for a
    bare `resolve-choice`, the template, then a `discard` of the responder's
-   first `max(amount, 1)` hand cards, then `sacrifice` (each only when the
+   first `min(max(amount, 1), hand size)` hand cards (a short hand discards
+   what it holds, ADR-0030), then `sacrifice` (each only when the
    template's option allows it); otherwise the template itself. Templates with
    `unresolvedTargets` are skipped.
 2. Keep the candidates a cloned state accepts, then add "advance the phase" when
@@ -347,7 +352,18 @@ byte. For each diverging run it prints the first diverging step, every differing
 JSON path with both values, and a reproducing command, then exits 1. Use
 `--seeds 1-200 --steps 800`, `--players`, `--mode`, `--pack`, `--source` or
 `--regression` for wider sweeps. The default matrix runs in the `engines` group
-of the verify recipe, in about 10 seconds.
+of the verify recipe, in about 10 seconds. `--official` selects the opt-in
+official profile, and `--expect-winner` also fails any run that ends without a
+winner. Two recipe steps play official matches to a winner in both mirrors:
+seed 1 with two and four players, and seed 7 with three players. A wider sweep
+(seeds 1–6, two to four players) agrees in both mirrors, and every run reaches
+a winner within 8,400 steps.
+
+Until ADR-0044 the drivers expanded only a move's zero-step response, so
+random play never left the Central Core. The first official sweeps then found
+a Deja Vu softlock on Arms Industry (ADR-0045), a TS snapshot that dropped
+a chosen phase effect's mark (`chosen`, ADR-0029; Go already wrote it), and a
+TS discard choice that kept `amount: 0` for an empty hand where Go omits it.
 
 The policy explores only what the option API offers, so a mechanic with no
 template completion (for example a multi-step path or a split dice assignment)
@@ -1326,3 +1342,7 @@ ChatsuBo, the Automata pawn and `automata-control` are shared data; no engine co
 ## Antro scope, stop and threat order (T-RULES-027, ADR-0043)
 
 `SpaceStopError` / `spaceStopError` (space_effects.go / space-effects.ts) no longer reject a stop on a block with a live threat; they still reject while a public attack roll is unassigned. The stop opens the space-discard choice first and the threat combat it awakened continues afterwards. `ValidateSpaceEffects` / `validateSpaceEffects` accept typed effect spaces in strict official content and reject only an untyped one. `TestAntroHexStoppingAndThreatAfterSpaceChoice` and `TestAntroMalformedIdentityRollbackAndStrictOfficialAcceptance` mirror their TS twins. Antro is no longer provisional. There is no temporary Go/TS gap.
+
+## Official Speedrunners mode (ADR-0044, ADR-0045)
+
+`OfficialBundle` (official_bundle.go) / `officialBundle` (official-bundle.ts) compose the official match: accepted records, without unsourced pilot records, refusing a printed record that is still provisional. `NewGame` / `newGame` apply it to a non-provisional mode. `TestOfficialBundleIsThePrintedInventory` / "official bundle: the official mode starts from exactly the printed inventory" and `TestOfficialBundleRefusesUnacceptedPrintedContent` / "official bundle: unaccepted printed content refuses the official mode" are twins. `BlockBonusPlaced` / `blockBonusPlaced` keep Deja Vu from re-placing Arms Industry's counter (`TestOpActivateBlockEffectDejaVuOnASpentBlockCounter` / "op activate-block-effect: Deja Vu on a spent block counter adds nothing"). The TS snapshot now writes a pending effect's `chosen` mark, as Go did (`TestPhaseOrderChosenEffectInSnapshot` / "phase effects: a chosen effect that suspends keeps its mark in the snapshot"). TS `discard-cards` leaves no amount for an empty hand, matching Go's `omitempty` ("phase cards: an underfilled mandatory discard pays with every card in hand"). There is no temporary Go/TS gap.

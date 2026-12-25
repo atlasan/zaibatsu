@@ -1,10 +1,10 @@
 # Remaining work to complete Zaibatsu
 
-Updated 2026-11-13 after the Cleaner D controlled-placement delivery. This is a completion-gap snapshot, not a new rules authority. The ordered live list remains [tasks/BACKLOG.md](../tasks/BACKLOG.md); source interpretations belong to the [rule modules](rules/README.md), and mirrored delivery evidence belongs to [parity](parity.md).
+Updated 2026-12-25 after the official Speedrunners mode (ADR-0044). This is a completion-gap snapshot, not a new rules authority. The ordered live list remains [tasks/BACKLOG.md](../tasks/BACKLOG.md); source interpretations belong to the [rule modules](rules/README.md), and mirrored delivery evidence belongs to [parity](parity.md).
 
 ## Current boundary
 
-**No complete official mode is accepted yet.** The executable local quick match and focused scenarios prove substantial engine behavior, but do not prove all printed content, official setup or every end condition. Keep the original target: Speedrunners → Shadowraiders → Total War → Strategic Alliance → Cyber-Revolution → Chaos → Outbreak → Total War–Chaos.
+**Speedrunners is the first accepted official mode** ([ADR-0044](adr/0044-official-speedrunners-mode.md)). It plays the printed inventory with the printed setup and runs seeded random-legal matches to a winner, with identical Go and TS streams, in the verify recipe. The other seven official modes are not accepted yet. Keep the original target: Speedrunners → Shadowraiders → Total War → Strategic Alliance → Cyber-Revolution → Chaos → Outbreak → Total War–Chaos.
 
 The current checks pass: 683 Bun engine tests, 328 tool tests, all Go packages, TypeScript checking and the documentation/spec/artifact checks over 55 local source originals and 22 unchanged frozen regression files. The coverage checklist has 354 rows, of which 183 are both source-verified and implemented; rows include components and rules, so this is not a count of complete components. Every printed component is implemented.
 
@@ -22,7 +22,7 @@ Physical targets from [inventory](../spec/inventory.json): 24 blocks including C
 | Control cards: 18 | 18 | 0 | 0 |
 | Action-card cells/copies: 54 | 54 | 0 | 0 |
 
-These are printed asset rows, not counts of unique executable definitions. The shared mixed corpus currently has 25 block definitions, 16 pawn definitions, 14 control-card definitions and 32 action-card definitions representing 48 declared copies. Provisional pilots and legacy aliases remain, so these totals cannot be subtracted directly from the physical inventory to establish completion. Reconcile actual copies, aliases and classes before accepting the official deck/bundle.
+These are printed asset rows, not counts of unique executable definitions. The shared mixed corpus currently has 28 block definitions, 17 pawn definitions, 18 control-card definitions and 60 action-card definitions representing 76 declared copies. Provisional pilots and legacy aliases remain in the pack for the quick match and fixtures. The official bundle (ADR-0044) leaves them out and is exactly the printed inventory: 24 blocks, 54 action cards, 16 pawns and 18 control cards.
 
 ### Blocks still partial or planned
 
@@ -36,18 +36,7 @@ Cleaner (A), Cleaner (B), Cleaner (C), Cleaner (D), Armament Research, Freeside,
 
 ### Pawn/control-card work
 
-The four starters, Drone MK-2, Drone Probe, Drone Turret, Drone Hulk, Cleaner A, Cleaner B, Cleaner C and Cleaner D have accepted native records. Idoru/Gynoid remain partial; additional pilot pawn definitions do not establish official physical coverage. The following control-card rows still need acceptance, including the pawn or block behavior they own:
-
-| Printed title | Primary English locator | Coverage |
-|---|---|---|
-| Financial Sector | sp-en-control-cards-p01-c07 | implemented (T-RULES-054) |
-| Cracker | sp-en-control-cards-p02-c01 | planned |
-| Idoru | sp-en-control-cards-p02-c02 | partial |
-| Gynoid | sp-en-control-cards-p02-c03 | partial |
-| Automata | sp-en-control-cards-p02-c06 | planned |
-| Google ex Machina | sp-en-control-cards-p02-c09 | implemented (T-RULES-055) |
-
-Financial Sector's block control card and its hand size +2 are implemented (SR-BOARD-028). Google ex Machina's hand size −1 and beginning-of-turn deck search with shuffle are implemented on the new control-card-phase surface (SR-BOARD-029). Cracker and Automata need their exact printed attributes, costs, copies, special effects and integration tests. Verify the correct pawn/control-card matching rather than reusing a generic pilot definition.
+Every printed pawn and control card is implemented: the four starters, the drones, the four Cleaners, Idoru, Gynoid, Cracker, Automata and the block control cards. The Merc Cyberninja pilot pawn cites no printed asset and stays out of official play.
 
 ### Action deck and shared mechanics
 
@@ -82,7 +71,7 @@ See the [Shadowraiders rule modules](rules/shadowraiders.md) and [source invento
 
 | Mode, in delivery order | Remaining completion gate |
 |---|---|
-| Speedrunners | Complete sourced corpus/deck/control cards, accepted interpretations, official setup and ordinary match-to-victory evidence. |
+| Speedrunners | Accepted (ADR-0044): printed inventory, official setup, and official matches to victory in both mirrors. Open lifecycle and attachment readings T-RULES-009 and T-RULES-012 stay fail-closed. |
 | Shadowraiders | Complete expansion components, Core02/threat/mission/medal systems, standard setup and victory. |
 | Total War | Validated combined component recipe, prescribed Core composition, player/setup diagrams and all sourced end conditions. |
 | Strategic Alliance | Team membership, shared team resources/ownership rules, setup composition and team victory/loss behavior. |

@@ -83,9 +83,9 @@ func TestConstructorPrecedenceMultiViolation(t *testing.T) {
 		gd := load()
 		// Keep blocks the official Search whitelist accepts, so the official checks reach the player count.
 		gd.Blocks = slices.DeleteFunc(gd.Blocks, func(b domain.Block) bool { return !SupportsSearchBlockEffect(&b) })
-		if !slices.ContainsFunc(gd.Pawns, func(p domain.Pawn) bool { return p.Provisional }) {
-			gd.Pawns[0].Provisional = true
-		}
+		// A printed pawn that is not accepted refuses the official mode; an unsourced pilot record would only be left out (ADR-0044).
+		gd.Pawns = slices.Clone(gd.Pawns)
+		gd.Pawns[slices.IndexFunc(gd.Pawns, func(p domain.Pawn) bool { return len(p.AssetRefs) > 0 })].Provisional = true
 		expectError("player count alone", Config{Data: gd, AllowProvisional: true, PlayerNames: []string{"A"}, Seed: 42},
 			`mode "speedrunners" supports 2-4 players, got 1`)
 		expectError("provisional content alone", Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42},

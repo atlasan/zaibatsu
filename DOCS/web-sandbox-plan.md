@@ -19,7 +19,9 @@ sessions.
 
 Quick matches use the explicit provisional four-marker profile adopted in
 [ADR-0005](adr/0005-local-quick-match.md), making victory possible with the
-current seven-block corpus. Official Speedrunners keeps its 10/8/6 allotment.
+current seven-block corpus. The official match (**Start official match**,
+[ADR-0044](adr/0044-official-speedrunners-mode.md)) plays the printed
+inventory with the 10/8/6 allotment and the printed starting roll.
 Network play, accounts, Shadowraiders, and public hosting remain outside this
 workstream. Browser-local replay saves resume after reload or host restart;
 explicit export/import remains available.
@@ -54,8 +56,9 @@ now and which authored/modelled slices are still pending.
 
 ## Local play flow
 
-1. Enter 2–4 names and a seed, then click **Start quick match**. It opens
-   directly in the action phase. The objective is four controlled blocks.
+1. Enter 2–4 names and a seed, then click **Start official match** (all
+   your control markers placed wins) or **Start quick match** (four
+   controlled blocks). Either opens directly in the action phase.
 2. The guided-action selector groups reducer-legal choices by family: basics /
    turn flow, movement, search / placement, combat, icebreaker / control,
    attachments, bonus economy, typed effect execution, and reboot.

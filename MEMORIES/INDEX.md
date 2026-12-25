@@ -22,7 +22,7 @@ type: decision | domain | constraint | reference
 - [determinism-seeded-rng.md](determinism-seeded-rng.md) — constraint: all randomness via a seeded LCG shared across mirrors.
 - [game-identity.md](game-identity.md) — domain: what Zaibatsu is (Speedrunners core + Shadowraiders expansion).
 - [regression-corpus.md](regression-corpus.md) — decision: preserve exact frozen corpus bytes and require explicit experimental setup.
-- [provisional-seed-data.md](provisional-seed-data.md) — constraint: canonical data mixes verified and provisional records; complete source/runtime coverage remains open.
+- [provisional-seed-data.md](provisional-seed-data.md) — constraint: canonical data holds every accepted printed record plus unsourced pilots, which the official bundle leaves out (ADR-0044).
 - [verified-inventory-baseline.md](verified-inventory-baseline.md) — reference: source-verified 2017 release inventory and mode register; component records remain separate.
 - [component-review-protocol.md](component-review-protocol.md) — constraint: consistently save every asset's transcription, details, actions and instructions.
 

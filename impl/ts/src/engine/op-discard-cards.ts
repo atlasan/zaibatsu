@@ -9,12 +9,14 @@ export const op=defineOp({
   bindings:[{surface:"attach-phase",kind:"discard-cards",triggers:["begin-turn","end-action"]}],
   resolve:(ctx,e)=>{
     openPhaseChoice(ctx,e,"discard-cards");
-    ctx.state.pendingChoice!.amount=Math.min(e.phase!.amount!,ctx.state.players.find(p=>p.id===ctx.actor)!.hand.length);
+    // A short hand discards what it holds (ADR-0030); an empty hand leaves no amount, as Go's omitempty does.
+    const amount=Math.min(e.phase!.amount!,ctx.state.players.find(p=>p.id===ctx.actor)!.hand.length);
+    if(amount)ctx.state.pendingChoice!.amount=amount;else delete ctx.state.pendingChoice!.amount;
     return undefined;
   },
   choices:{"discard-cards":{resolve:(ctx,_e,choice,a)=>{
     if (a.optionId !== "discard" || a.coord || a.spaceId) throw new Error("choose the required hand cards to discard");
-    discardChosen(ctx.state,choice.playerId,a.cardIds??[],choice.amount!,ctx.events);
+    discardChosen(ctx.state,choice.playerId,a.cardIds??[],choice.amount??0,ctx.events);
     return {};
   }}},
 });

@@ -39,6 +39,20 @@ test("op activate-block-effect: a block effect that needs decisions pauses the p
  }
  expect(f.s.pendingBlockDiscards).toBeUndefined();expect(f.s.pendingPhase).toBeUndefined();expect(f.s.phase).toBe("action");
 });
+// ADR-0045: on an Arms Industry-style block whose single counter was already placed, Deja Vu is discarded and adds
+// nothing, so the beginning phase is never stuck; a block still without its counter receives it.
+test("op activate-block-effect: Deja Vu on a spent block counter adds nothing",()=>{
+ for(const placed of [true,false]){
+  const f=dejaVu({kind:"place-block-bonus",amount:1});
+  f.gd.blocks.find(b=>b.isCentralCore)!.effects!.underControl={kind:"collect-block-bonus"};
+  const core=f.s.cybernet.at({q:0,r:0})!;
+  if(placed)core.bonusCounter={};
+  const r=advancePhase(f.s,f.gd);
+  expect(r.accepted).toBe(true);
+  expect(f.s.discard).toEqual(["deja-vu"]);expect(core.bonusCounter).toBeDefined();expect(f.s.phase).toBe("action");
+  expect(r.events.some(e=>e.type==="bonus-counter-placed")).toBe(!placed);
+ }
+});
 test("op activate-block-effect: shared golden evidence",()=>{
   const url=new URL("../../../golden/op-activate-block-effect.json",import.meta.url),value=evidence();
   if(process.env.UPDATE_GOLDEN==="1")writeFileSync(url,JSON.stringify(value));

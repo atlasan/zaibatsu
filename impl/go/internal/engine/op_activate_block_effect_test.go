@@ -65,6 +65,32 @@ func TestOpActivateBlockEffectDecisionsPauseThePhase(t *testing.T) {
 	}
 }
 
+// ADR-0045: on an Arms Industry-style block whose single counter was already placed, Deja Vu is discarded and
+// adds nothing, so the beginning phase is never stuck; a block still without its counter receives it.
+func TestOpActivateBlockEffectDejaVuOnASpentBlockCounter(t *testing.T) {
+	for _, placed := range []bool{true, false} {
+		gd, s := dejaVu(t, domain.BlockEffect{Kind: "place-block-bonus", Amount: 1})
+		var core *domain.PlacedBlock
+		for i := range gd.Blocks {
+			if gd.Blocks[i].IsCentralCore {
+				gd.Blocks[i].Effects.UnderControl = &domain.BlockEffect{Kind: "collect-block-bonus"}
+				core = s.Cybernet.At(domain.Coord{})
+			}
+		}
+		if placed {
+			core.BonusCounter = &domain.BlockBonusCounter{}
+		}
+		r := AdvancePhase(s, gd)
+		if !r.Accepted {
+			t.Fatal(placed, r.Error)
+		}
+		got := slices.ContainsFunc(r.Events, func(e EngineEvent) bool { return e.Type == EventBonusCounterPlaced })
+		if !slices.Equal(s.Discard, []string{"deja-vu"}) || core.BonusCounter == nil || got == placed || s.Phase != domain.PhaseAction {
+			t.Fatalf("placed %v: discard %v counter %+v placement event %v phase %s", placed, s.Discard, core.BonusCounter, got, s.Phase)
+		}
+	}
+}
+
 // TestOpActivateBlockEffectSharedGolden compares the evidence with golden/op-activate-block-effect.json, written by
 // UPDATE_GOLDEN=1 bun test impl/ts/test/op-activate-block-effect.test.ts.
 func TestOpActivateBlockEffectSharedGolden(t *testing.T) {

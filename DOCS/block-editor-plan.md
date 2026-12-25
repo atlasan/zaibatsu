@@ -248,3 +248,5 @@ Military Development/Turret authoring retains the existing controlled-placement 
 Arms Industry authoring adds typed place-block-bonus(amount1) and collect-block-bonus as a required placement/control pair, with no extra target/cost/optional policy. Model/source/browser persistence tests cover save/load/export and reject malformed pairing. Center storage remains non-playable; canonical model/acceptance policy is SR-BOARD-021/SR-BONUS-002 and ADR-0026; ADR-0042 settles reserve exhaustion.
 
 Clean-checkout acceptance now exercises the canonical geometry fallback as well as source-aligned geometry. Entrance labels have a fixed compact width so their hit regions do not intercept the adjacent placement-center click. Synthetic vision/layering fixtures test UI contracts without local evidence; they do not promote component source data.
+
+Official match delivery (ADR-0044): `/play/` offers **Start official match** beside the quick match. Official sessions are built from the official bundle (printed inventory, 10/8/6 markers, starting roll); the sandbox no longer refuses the official mode.

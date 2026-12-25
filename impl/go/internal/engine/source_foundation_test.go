@@ -349,13 +349,13 @@ func TestSourceOfficialReadinessAndConditions(t *testing.T) {
 		t.Fatal(err)
 	}
 	gd.Blocks = original
-	supported := []domain.Block{}
-	for _, b := range gd.Blocks {
-		if SupportsSearchBlockEffect(&b) {
-			supported = append(supported, b)
-		}
+	// Unsourced pilot records stay out of an official match; a printed record that is not accepted refuses it (ADR-0044).
+	if _, err := NewGame(config); err != nil {
+		t.Fatal(err)
 	}
-	gd.Blocks = supported
+	unaccepted := slices.Clone(original)
+	unaccepted[slices.IndexFunc(unaccepted, func(b domain.Block) bool { return len(b.AssetRefs) > 0 })].Provisional = true
+	gd.Blocks = unaccepted
 	if _, err := NewGame(config); err == nil || !strings.Contains(err.Error(), "official mode requires non-provisional content") {
 		t.Fatal(err)
 	}

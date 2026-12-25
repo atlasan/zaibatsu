@@ -51,6 +51,18 @@ func PlaceBlockBonus(s *domain.GameState, gd *domain.GameData, coord domain.Coor
 	return nil
 }
 
+// BlockBonusPlaced reports whether the block at coord places a physical block counter (Arms Industry) and that
+// counter was already placed, whether it still sits there or was collected. Deja Vu's re-activation then places
+// nothing more, because the tile has one counter for the whole match (ADR-0045, SR-BOARD-021, SR-CARD-031).
+func BlockBonusPlaced(s *domain.GameState, gd *domain.GameData, coord domain.Coord) bool {
+	placed := s.Cybernet.At(coord)
+	if placed == nil || placed.BonusCounter == nil {
+		return false
+	}
+	block, ok := gd.BlockByID(placed.BlockID)
+	return ok && block.Effects.InCybernet != nil && block.Effects.InCybernet.Kind == "place-block-bonus"
+}
+
 func CollectBlockBonus(s *domain.GameState, gd *domain.GameData, coord domain.Coord, events *[]EngineEvent) error {
 	placed := s.Cybernet.At(coord)
 	if s.RulesVersion == "" || placed == nil || s.PlayerByID(placed.OwnerID) == nil {

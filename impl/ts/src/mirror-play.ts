@@ -10,19 +10,20 @@ import { loadDefault, loadMode, loadRegression } from "./data/index.ts";
 import { newRng } from "./domain/rng.ts";
 import type { GameData, GameState } from "./domain/types.ts";
 import {
-  advancePhase, applyActionWithEvents, availableActions, canonicalJson, canonicalState, cloneGameState, newGame,
+  advancePhase, applyActionWithEvents, availableActions, canonicalJson, canonicalState, cloneGameState, newGame, officialBundle,
   type Action, type AvailableAction, type EngineEvent, type TransitionResult,
 } from "./engine/index.ts";
 
 /** Separates the harness's choice stream from the game RNG stream. */
 const POLICY_SALT = 0x5eedn;
 
-/** Expands action templates into concrete actions, in template order: responses as listed, one action per
+/** Expands action templates into concrete actions, in template order: responses as listed (then, for a template
+ *  that also lists targets, such as a move that may stop in place or step, its targets), one action per
  *  direction, a one-space path per target (for a resolve-choice also
  *  the target as coord + spaceId, with option "relocate" when unset), otherwise the template itself (when it needs no completion). An
  *  assign-delete template is followed by one concentrated assignment (every die on that target) per non-attacking
  *  pawn, then per live threat, at the attack's coordinate. A bare resolve-choice template is followed by a discard
- *  of the responder's first max(amount, 1) hand cards (when its option is unset or "discard"), then by "sacrifice"
+ *  of the responder's first min(max(amount, 1), hand size) hand cards (a short hand discards what it holds, ADR-0030) (when its option is unset or "discard"), then by "sacrifice"
  *  (when its option is unset). */
 export function candidates(s: GameState, options: AvailableAction[]): Action[] {
   const out: Action[] = [];
@@ -40,12 +41,12 @@ export function candidates(s: GameState, options: AvailableAction[]): Action[] {
       out.push(o.action);
       const hand = s.players.find((p) => p.id === c.playerId)?.hand ?? [];
       const k = Math.max(c.amount ?? 0, 1);
-      if (hand.length >= k && !o.action.cardIds?.length && (!o.action.optionId || o.action.optionId === "discard")) out.push({ ...o.action, optionId: "discard", cardIds: hand.slice(0, k) });
+      if (!o.action.cardIds?.length && (!o.action.optionId || o.action.optionId === "discard")) out.push({ ...o.action, optionId: "discard", cardIds: hand.slice(0, Math.min(k, hand.length)) });
       if (!o.action.optionId) out.push({ ...o.action, optionId: "sacrifice" });
       continue;
     }
     if (o.responses?.length) out.push(...o.responses);
-    else if (o.directions?.length) for (const dir of o.directions) out.push({ ...o.action, dir });
+    if (o.directions?.length) for (const dir of o.directions) out.push({ ...o.action, dir });
     else if (o.unresolvedTargets?.length) continue;
     else if (o.targets?.length) {
       for (const t of o.targets) {
@@ -53,7 +54,7 @@ export function candidates(s: GameState, options: AvailableAction[]): Action[] {
         if (o.action.type === "resolve-choice") out.push({ ...o.action, optionId: o.action.optionId ?? "relocate", coord: { ...t.coord }, spaceId: t.spaceId });
       }
     }
-    else out.push(o.action);
+    else if (!o.responses?.length) out.push(o.action);
   }
   return out;
 }
@@ -71,6 +72,7 @@ function main(): void {
       pack: { type: "string", default: "speedrunners" },
       mode: { type: "string", default: "" },
       regression: { type: "boolean", default: false },
+      official: { type: "boolean", default: false },
       seed: { type: "string", default: "1" },
       players: { type: "string", default: "2" },
       steps: { type: "string", default: "100" },
@@ -79,6 +81,7 @@ function main(): void {
   let gd: GameData;
   try {
     gd = load(values.pack!, values.mode!, values.regression!);
+    if (values.official) gd = officialBundle(gd);
   } catch (error) {
     console.error("load:", (error as Error).message);
     process.exit(2);
@@ -91,7 +94,7 @@ function main(): void {
   const flush = (): void => { process.stdout.write(lines.map((line) => `${line}\n`).join("")); };
   let s: GameState;
   try {
-    s = newGame({ data: gd, playerNames: Array.from({ length: players }, (_, i) => `P${i + 1}`), seed, allowProvisional: true });
+    s = newGame({ data: gd, playerNames: Array.from({ length: players }, (_, i) => `P${i + 1}`), seed, allowProvisional: !values.official, rollStartingPlayer: values.official! });
   } catch {
     emit(`"kind":"setup-error"`, `"step":0`);
     flush();

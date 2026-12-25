@@ -384,3 +384,5 @@ Delivery note (ADR-0035): SR-CARD-009 (Gentleman Loser) is implemented with p.32
 Delivery note (T-RULES-071): SR-CARD-032 (ChatsuBo) and SR-PAWN-014 (Automata) are imported and implemented on the ADR-0035 block attachment.
 
 Delivery note: SR-PAWN-015 corrects and promotes the Cracker pawn and adds its control card.
+
+Delivery note (ADR-0044, ADR-0045, T-MODE-001): the official Speedrunners mode is accepted. It plays the printed inventory through `OfficialBundle` / `officialBundle`, and the recipe plays official matches to a winner in both mirrors. Deja Vu on an Arms Industry tile whose counter was already placed adds nothing (SR-CARD-031, SR-BOARD-021).

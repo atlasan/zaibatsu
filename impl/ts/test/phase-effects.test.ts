@@ -75,6 +75,15 @@ test("phase effects: the active player orders simultaneous effects", () => {
   expect(s.discard).toEqual(["selective-disclosure"]);expect(s.pendingChoice?.kind).toBe("discard-or-sacrifice");expect(s.phase).toBe("beginning");
 });
 
+// A chosen effect that opens its own choice keeps its chosen mark in the snapshot, so a restored game does not ask
+// for the order again (ADR-0029). Mirror: TestPhaseOrderChosenEffectInSnapshot.
+test("phase effects: a chosen effect that suspends keeps its mark in the snapshot", () => {
+  const {gd,s,pawnId}=toxin();
+  s.cybernet.placePawn({pawnId:"idoru",ownerId:"p1",coord:{q:0,r:0},spaceId:"core",attachments:[{cardId:"selective-disclosure",slot:"add-on"}]});
+  expect(advancePhase(s,gd).accepted).toBe(true);
+  expect(applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:`${s.turn}:beginning:${pawnId}:0:0` as `${number}:${string}`}).accepted).toBe(true);
+  expect(s.pendingChoice?.kind).toBe("discard-or-sacrifice");expect(s.pendingEffects![0]!.chosen).toBe(true);expect(snapshot(s)).toContain(`"chosen":true`);
+});
 test("phase effects: pending Toxin choice has shared snapshot and ordered event evidence", () => {
   const {gd,s}=toxin();const started=advancePhase(s,gd);
   expect(snapshot(s)).toBe(readFileSync(join(findSpecDir(),"../../golden/phase-choice.snap"),"utf8").trim());

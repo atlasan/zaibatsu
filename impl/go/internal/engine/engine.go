@@ -276,30 +276,14 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			return nil, fmt.Errorf("mode %q supports player counts %s, got %d", mode.ID, strings.Join(counts, ", "), n)
 		}
 	}
-	// Provisional content is checked after the player count in both mirrors (T-DATA-008).
+	// Provisional content is checked after the player count in both mirrors (T-DATA-008). An official match
+	// composes its bundle from accepted records and leaves unsourced pilot records out (ADR-0044).
 	if !mode.Provisional && !cfg.AllowProvisional {
-		provisional := false
-		for _, v := range cfg.Data.Blocks {
-			provisional = provisional || v.Provisional
+		bundle, err := OfficialBundle(cfg.Data)
+		if err != nil {
+			return nil, err
 		}
-		for _, v := range cfg.Data.Pawns {
-			provisional = provisional || v.Provisional
-		}
-		for _, v := range cfg.Data.Cards {
-			provisional = provisional || v.Provisional
-		}
-		for _, v := range cfg.Data.ControlCards {
-			provisional = provisional || v.Provisional
-		}
-		for _, v := range cfg.Data.Threats {
-			provisional = provisional || v.Provisional
-		}
-		for _, v := range cfg.Data.Missions {
-			provisional = provisional || v.Provisional
-		}
-		if provisional {
-			return nil, fmt.Errorf("official mode requires non-provisional content; use an explicit experimental profile or source-review fixture")
-		}
+		cfg.Data = bundle
 	}
 	rng := domain.NewRNG(cfg.Seed)
 

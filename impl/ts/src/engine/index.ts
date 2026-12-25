@@ -3,6 +3,8 @@ import {validateBlockContent} from "./block-validation.ts";
 import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {rollStartingPlayer,startingSeatOrder,type StartingRoll} from "./starting-player.ts";
+export {officialBundle} from "./official-bundle.ts";
+import {officialBundle} from "./official-bundle.ts";
 import {rollStartingPlayer,startingSeatOrder} from "./starting-player.ts";
 import {reconcileControlledBonus} from "./controlled-bonus.ts";
 export {handSizeProfile} from "./hand-size.ts";
@@ -296,8 +298,9 @@ export function newGame(cfg: Config): GameState {
   }
 
   if (mode.allowedPlayerCounts && !mode.allowedPlayerCounts.includes(n)) throw new Error(`mode "${mode.id}" supports player counts ${mode.allowedPlayerCounts.join(", ")}, got ${n}`);
-  // Provisional content is checked after the player count in both mirrors (T-DATA-008).
-  if (!mode.provisional && !cfg.allowProvisional && [...cfg.data.blocks,...cfg.data.pawns,...cfg.data.cards,...cfg.data.controlCards??[],...cfg.data.threats??[],...cfg.data.missions??[]].some(record=>record.provisional)) throw new Error("official mode requires non-provisional content; use an explicit experimental profile or source-review fixture");
+  // Provisional content is checked after the player count in both mirrors (T-DATA-008). An official match composes
+  // its bundle from accepted records and leaves unsourced pilot records out (ADR-0044).
+  if (!mode.provisional && !cfg.allowProvisional) cfg = {...cfg, data: officialBundle(cfg.data)};
   const rng = newRng(cfg.seed);
 
   if (!cfg.allowProvisional && !mode.provisional && cfg.data.cards.some(card=>!supportsAttachmentTiming(card))) throw new Error("unsupported attachment-time effects in official content");

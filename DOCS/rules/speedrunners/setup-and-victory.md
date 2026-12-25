@@ -41,13 +41,17 @@ With `Config.RollStartingPlayer` / `rollStartingPlayer`, `NewGame` runs the star
 
 `RollStartingPlayer` / `rollStartingPlayer` run the procedure with the seeded RNG and record each round (0 for a seat that did not roll). `StartingSeatOrder` / `startingSeatOrder` rotate player names into the starting-seat order `NewGame` expects. Mirrored tests pin a single-round start for seed 42 and a three-round tie sequence for seed 1. `NewGame` runs it when `RollStartingPlayer` is set and records it in the snapshot (SR-SETUP-003).
 
+## Official match
+
+The official mode `speedrunners` plays the printed inventory ([ADR-0044](../../adr/0044-official-speedrunners-mode.md)). `OfficialBundle` / `officialBundle` leave out the pilot records that cite no printed asset, and refuse a printed record that is still provisional. The match has 24 blocks, 54 action cards, 16 pawns and 18 control cards. Mirrored tests check that inventory for two, three and four players. `bun tools/mirror-diff.ts --official --expect-winner` plays seeded random-legal official matches to a winner, with identical Go and TS streams; the verify recipe runs a fixed set for two, three and four players. The sandbox offers the official mode beside the quick match.
+
 ## Local experimental profile
 
 The `/play/` quick match uses four markers and the current seven-block corpus,
 as adopted in [ADR-0005](../../adr/0005-local-quick-match.md). This is a
 provisional local delivery profile, not a replacement for `SR-SETUP-002`.
 Both mirrors load the same profile from `spec/data/speedrunners/modes.json`.
-Full official match readiness still requires component and mechanic completion.
+The official mode above does not use these pilot records.
 
 
 ## SR-SETUP-004 — Unused starters leave the match

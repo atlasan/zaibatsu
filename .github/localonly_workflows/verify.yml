@@ -61,6 +61,10 @@ jobs:
         working-directory: impl/go
       - name: 'engines: Go/TS differential parity (mirror-diff)'
         run: bun tools/mirror-diff.ts
+      - name: 'engines: official 2- and 4-player matches to victory in both mirrors (ADR-0044)'
+        run: bun tools/mirror-diff.ts --official --seeds 1 --players 2,4 --steps 2500 --expect-winner
+      - name: 'engines: official 3-player match to victory in both mirrors (ADR-0044)'
+        run: bun tools/mirror-diff.ts --official --seeds 7 --players 3 --steps 2500 --expect-winner
       - name: 'types: engine typecheck'
         run: bun run typecheck
         working-directory: impl/ts

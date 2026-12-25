@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { firstDivergence, jsonPathDiff, parseList } from "./mirror-diff.ts";
+import { firstDivergence, jsonPathDiff, parseList, streamWinner } from "./mirror-diff.ts";
 
 describe("mirror-diff", () => {
   test("identical streams do not diverge", () => {
@@ -25,6 +25,11 @@ describe("mirror-diff", () => {
 
   test("missing keys and type changes are leaf diffs", () => {
     expect(jsonPathDiff({ a: [1], b: 1 }, { a: { 0: 1 }, c: 1 }).map((d) => d.path)).toEqual(["$.a", "$.b", "$.c"]);
+  });
+
+  test("reads the winner from a stream's last state", () => {
+    expect(streamWinner('{"step":0,"state":{"winnerId":""}}\n{"step":1,"state":{"winnerId":"p2"}}\n')).toBe("p2");
+    expect(streamWinner('{"step":0,"state":{}}\n{"kind":"stuck","step":1}\n')).toBeNull();
   });
 
   test("parses seed lists", () => {

@@ -162,18 +162,20 @@ function setupScreen() {
   document.body.classList.remove("in-match");
   app.replaceChildren();
   const form = el("form", { class: "setup" });
-  form.append(el("div", { class: "eyebrow" }, "LOCAL HOTSEAT · 2–4 PLAYERS"), el("h1", {}, "Zaibatsu Speedrunners"), el("p", { class: "subtle" }, "Build the Cybernet. Move your runners, play cards, and break ICE to take control. First to control four blocks wins."), el("p", { class: "hint" }, "Quick match is an experimental four-marker mode using the current content. Full official Speedrunners content and some printed effects are still being transcribed."));
+  form.append(el("div", { class: "eyebrow" }, "LOCAL HOTSEAT · 2–4 PLAYERS"), el("h1", {}, "Zaibatsu Speedrunners"), el("p", { class: "subtle" }, "Build the Cybernet. Move your runners, play cards, and break ICE to take control. Place all your control markers to win."), el("p", { class: "hint" }, "Official match plays the printed game: all 24 blocks, 54 action cards and 18 control cards, with 10, 8 or 6 control markers for two, three or four players. Quick match is a shorter experimental four-marker mode on the original pilot content."));
   const grid = el("div", { class: "form-grid" });
   const names = el("input", { id: "names", value: "Ada, Bea", autocomplete: "off" });
   const seed = el("input", { id: "seed", value: "5", type: "number", step: "1", min: "0" });
   grid.append(el("label", { class: "names", for: "names" }, "Player names (2–4, comma-separated)"), names, el("label", { for: "seed" }, "Explicit seed"), seed);
   const message = el("p", { class: "error", role: "alert" }, error);
   if (connectionLost) form.append(el("button", { type: "button", onClick: reconnect }, "Reconnect"));
-  form.append(grid, message, el("button", { class: "primary", type: "submit", "data-testid": "create-standard-session" }, "Start quick match"));
+  form.append(grid, message, el("button", { class: "primary", type: "submit", "data-testid": "create-official-session", "data-mode": "speedrunners" }, "Start official match"), el("button", { type: "submit", "data-testid": "create-standard-session", "data-mode": "speedrunners-quick-match" }, "Start quick match"));
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    // The official match (ADR-0044) or the experimental quick match (ADR-0005); Enter starts the official match.
+    const modeId = event.submitter?.dataset.mode ?? "speedrunners";
     try {
-      session = await api("/api/play/sessions", { method: "POST", body: JSON.stringify({ playerNames: names.value.split(","), seed: Number(seed.value), modeId: "speedrunners-quick-match" }) });
+      session = await api("/api/play/sessions", { method: "POST", body: JSON.stringify({ playerNames: names.value.split(","), seed: Number(seed.value), modeId }) });
       clearSelection(); error = ""; handoff = false;
       await command({ kind: "phase" });
     } catch (cause) { message.textContent = cause.message; }
@@ -214,7 +216,7 @@ function gameScreen() {
   document.body.classList.add("in-match");
   app.replaceChildren();
   const header = el("header", { class: "topbar" });
-  const title = el("div"); title.append(el("div", { class: "eyebrow" }, session.scenario ? "TEST LAB FIXTURE · LOCAL-ONLY" : "SPEEDRUNNERS · EXPERIMENTAL QUICK MATCH"), el("h1", {}, session.scenario ? session.scenario.title : "Take the Cybernet"));
+  const title = el("div"); title.append(el("div", { class: "eyebrow" }, session.scenario ? "TEST LAB FIXTURE · LOCAL-ONLY" : session.setup?.modeId === "speedrunners" ? "SPEEDRUNNERS · OFFICIAL MATCH" : "SPEEDRUNNERS · EXPERIMENTAL QUICK MATCH"), el("h1", {}, session.scenario ? session.scenario.title : "Take the Cybernet"));
   const newGame = el("button", { onClick: setupScreen }, "New session");
   header.append(title, newGame);
   if (connectionLost) header.append(el("button", { type: "button", disabled: busy, onClick: reconnect }, "Reconnect"));

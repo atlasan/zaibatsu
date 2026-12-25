@@ -22,6 +22,14 @@ export function placeBlockBonus(s:GameState,gd:GameData,coord:Coord,events:Engin
  placed.bonusCounter={};events.push({type:"bonus-counter-placed",element:"block",elementId:placed.blockId,coord:{...coord},amount:1});
 }
 
+/** Whether the block at coord places a physical block counter (Arms Industry) that was already placed, still there
+ *  or collected. Deja Vu's re-activation then places nothing more: the tile has one counter for the match
+ *  (ADR-0045, SR-BOARD-021, SR-CARD-031). Mirror: BlockBonusPlaced in block_bonus.go. */
+export function blockBonusPlaced(s:GameState,gd:GameData,coord:Coord):boolean {
+ const placed=s.cybernet.at(coord),effect=placed?.bonusCounter!==undefined?blockById(gd,placed.blockId)?.effects?.inCybernet:undefined;
+ return typeof effect==="object" && effect.kind==="place-block-bonus";
+}
+
 export function collectBlockBonus(s:GameState,gd:GameData,coord:Coord,events:EngineEvent[]):void {
  const placed=s.cybernet.at(coord),block=placed && blockById(gd,placed.blockId),owner=placed?.ownerId && playerById(s,placed.ownerId);
  if(!s.rulesVersion || !placed || !block || !owner)throw new Error("block counter collection requires its controlling player");

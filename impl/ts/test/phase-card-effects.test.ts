@@ -57,7 +57,9 @@ test("phase cards: Insider Trading selects exactly two physical copies and retai
 test("phase cards: an underfilled mandatory discard pays with every card in hand",()=>{
   for (const hand of [["dj"],[]]) {
     const {gd,s}=phaseCard("insider-trading");s.players[0]!.hand=[...hand];
-    expect(advancePhase(s,gd).accepted).toBe(true);expect(s.pendingChoice?.kind).toBe("discard-cards");expect(s.pendingChoice?.amount).toBe(hand.length);
+    expect(advancePhase(s,gd).accepted).toBe(true);expect(s.pendingChoice?.kind).toBe("discard-cards");expect(s.pendingChoice?.amount??0).toBe(hand.length);
+    // An empty hand leaves no amount on the choice, as Go's omitempty does (snapshot parity).
+    if(!hand.length)expect(s.pendingChoice).not.toHaveProperty("amount");
     const before=snapshot(s);
     expect(applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"discard",cardIds:["dj","dj"]}).accepted).toBe(false);expect(snapshot(s)).toBe(before);
     expect(applyActionWithEvents(s,gd,{type:"resolve-choice",choiceId:s.pendingChoice!.id,optionId:"discard",cardIds:[...hand]}).accepted).toBe(true);

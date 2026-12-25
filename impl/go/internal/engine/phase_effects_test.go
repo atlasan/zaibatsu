@@ -7,6 +7,7 @@ import (
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -129,6 +130,23 @@ func TestPhaseOrderChoice(t *testing.T) {
 	}
 	if !slices.Equal(s.Discard, []string{"selective-disclosure"}) || s.PendingChoice == nil || s.PendingChoice.Kind != "discard-or-sacrifice" || s.Phase != domain.PhaseBeginning {
 		t.Fatalf("discard %v choice %+v phase %s", s.Discard, s.PendingChoice, s.Phase)
+	}
+}
+
+// TestPhaseOrderChosenEffectInSnapshot: a chosen effect that opens its own choice keeps its chosen mark in the
+// snapshot, so a restored game does not ask for the order again (ADR-0029). Mirror: "phase effects: a chosen effect
+// that suspends keeps its mark in the snapshot".
+func TestPhaseOrderChosenEffectInSnapshot(t *testing.T) {
+	gd, s, pawnID := toxinGame(t)
+	s.Cybernet.PlacePawn(&domain.PawnOnBoard{PawnID: "idoru", OwnerID: "p1", Coord: domain.Coord{}, SpaceID: "core", Attachments: []domain.Attachment{{CardID: "selective-disclosure", Slot: "add-on"}}})
+	if r := AdvancePhase(s, gd); !r.Accepted {
+		t.Fatal(r.Error)
+	}
+	if r := ApplyWithEvents(s, gd, Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID, OptionID: fmt.Sprintf("%d:beginning:%s:0:0", s.Turn, pawnID)}); !r.Accepted {
+		t.Fatal(r.Error)
+	}
+	if s.PendingChoice == nil || s.PendingChoice.Kind != "discard-or-sacrifice" || !s.PendingEffects[0].Chosen || !strings.Contains(Snapshot(s), `"chosen":true`) {
+		t.Fatalf("choice %+v effects %+v", s.PendingChoice, s.PendingEffects)
 	}
 }
 

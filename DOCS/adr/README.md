@@ -77,3 +77,5 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0041](0041-sprawl-discard-batch.md) | accepted | Sprawl's discards are private commitments; a short hand discards what it holds |
 | [0042](0042-bonus-reserve-shortfall.md) | accepted | A short bonus reserve gives what it holds: icons first, then awards in turn order |
 | [0043](0043-antro-scope-stop-and-threat-order.md) | accepted | Antro targets any Cybernet attachment; a stop's space choice precedes its threat combat |
+| [0044](0044-official-speedrunners-mode.md) | accepted | The official Speedrunners mode plays the printed inventory; pilot records stay out |
+| [0045](0045-deja-vu-spent-block-counter.md) | accepted | Deja Vu on a block whose single counter was placed adds nothing |

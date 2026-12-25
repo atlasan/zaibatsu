@@ -16,7 +16,7 @@ import { effectivePawnClasses, targetIceNullified } from "../../impl/ts/src/engi
 import { blockAttachmentSides } from "../../impl/ts/src/engine/block-attachment-space.ts";
 import { edgeHasSpace } from "../../impl/ts/src/engine/placement.ts";
 import { pawnAttachmentSlots } from "../../impl/ts/src/engine/attachment-slots.ts";
-import { advancePhase, applyActionWithEvents, cloneGameState, controlMarkersFor, gainPawnControl,newGame, availableActions, movementStepModifier, type Action, type TransitionResult,eliminatePawn } from "../../impl/ts/src/engine/index.ts";
+import { advancePhase, applyActionWithEvents, cloneGameState, controlMarkersFor, gainPawnControl,newGame, officialBundle, availableActions, movementStepModifier, type Action, type TransitionResult,eliminatePawn } from "../../impl/ts/src/engine/index.ts";
 import { effectiveAbility } from "../../impl/ts/src/engine/combat.ts";
 import { snapshot } from "../../impl/ts/src/engine/snapshot.ts";
 import { currentPlayer, pawnById, type GameData, type GameState } from "../../impl/ts/src/domain/types.ts";
@@ -179,7 +179,8 @@ function playDataForScenario(id?: string, modeId?: string): GameData {
     gd.blocks.push({id:"fixture-source-arrows",name:"Synthetic arrow board",expansion:"speedrunners",iceValue:"none",edges:[true,true,true,true,true,true],boundarySpaces:Array.from({length:6},()=>["a"]),spaces:[{id:"a",type:"special",capacity:"unlimited",direction:0,neighbors:["b"]},{id:"b",type:"special",capacity:"unlimited",neighbors:["a","c"]},{id:"c",type:"special",capacity:"unlimited",neighbors:["b"]}],provisional:true});
     return gd;
   }
-  if (!id && modeId) return modeId === "speedrunners-quick-match" ? loadRegression("speedrunners", modeId) : loadMode("speedrunners", modeId);
+  // The official mode plays the printed inventory: unsourced pilot records stay out, unaccepted printed ones refuse (ADR-0044).
+  if (!id && modeId) return modeId === "speedrunners-quick-match" ? loadRegression("speedrunners", modeId) : officialBundle(loadMode("speedrunners", modeId));
   if (id === "threat-combat") {
     const cloned = structuredClone(data);
     cloned.threats = loadThreats("shadowraiders", true);
@@ -967,7 +968,6 @@ function scenarioCheckpoint(session: PlaySession, index: number): boolean {
 export function createPlaySession(setup: PlaySetup) {
   const normalized = cleanSetup(setup);
   const sessionData = playDataForScenario(undefined, normalized.modeId);
-  if (normalized.modeId === "speedrunners" && [...sessionData.blocks, ...sessionData.pawns, ...sessionData.cards].some(record=>record.provisional)) throw new Error("Official Speedrunners is not ready: source data and effects remain provisional. Choose Quick match.");
   if (normalized.modeId && controlMarkersFor(sessionData.mode, normalized.playerNames.length) > sessionData.blocks.filter((block) => !block.isCentralCore && block.iceValue !== "none").length) throw new Error("Official match needs more transcribed blocks to reach victory. Choose Quick match.");
   const state = newGame(matchConfig(sessionData, normalized));
   const session: PlaySession = { id: `play-${hostIdentity}-${nextSessionID++}`, setup: normalized, commands: [], data: sessionData, state, events: [] };
