@@ -95,10 +95,10 @@ Setup assigns the matching color and control card. Unselected starter pieces and
 
 - **Source:** `sp-en-rulebook` — p.23, “Eliminating a pawn”, and p.27, “Reboot”; Spanish cross-check `sp-es-rulebook`, same topics.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** An eliminated pawn with Reboot remains on its controller's control card in that player's control zone. Only that controller may Reboot it. A pawn without Reboot returns its piece to reserve and its control card to the common area.
 
-The verified starter cards retain ownership and enforce Reboot authority. Source-mode elimination now also returns non-Reboot pieces to reserve and releases their physical control cards to the common area; typed placement consumes a reserve piece. Mirrored conservation tests use explicitly synthetic nonstarter control records while the remaining printed control-card corpus is promoted. The handler exists; source-complete nonstarter content and all lifecycle exceptions remain open.
+The verified starter cards retain ownership and enforce Reboot authority. Source-mode elimination now also returns non-Reboot pieces to reserve and releases their physical control cards to the common area; typed placement consumes a reserve piece. Mirrored conservation tests cover synthetic records and the printed non-starter Drone Probe, whose eliminated piece returns to reserve while its control card is released to the common area. Elimination-prevention exceptions are tracked separately under T-RULES-009.
 
 ## SR-CARD-004 — Octagon Dex and action strips
 

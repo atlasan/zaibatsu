@@ -6,7 +6,7 @@ Updated 2026-11-13 after the Cleaner D controlled-placement delivery. This is a 
 
 **No complete official mode is accepted yet.** The executable local quick match and focused scenarios prove substantial engine behavior, but do not prove all printed content, official setup or every end condition. Keep the original target: Speedrunners → Shadowraiders → Total War → Strategic Alliance → Cyber-Revolution → Chaos → Outbreak → Total War–Chaos.
 
-The current checks pass: 559 Bun tests, all Go packages, TypeScript checking, 76 browser tests and six Python artifact tests. Documentation/spec/artifact checks verify 55 local source originals and 22 unchanged frozen regression files. The coverage checklist has 334 rows, of which 90 are both source-verified and implemented. Rows include components and rules; 90 is not a number of complete components or modes. Knowledge has 391 entries and 2702 relations. The mixed corpus has 25 block definitions, 16 pawns and 14 control cards; those counts are not physical completeness.
+The current checks pass: 683 Bun engine tests, 328 tool tests, all Go packages, TypeScript checking and the documentation/spec/artifact checks over 55 local source originals and 22 unchanged frozen regression files. The coverage checklist has 354 rows, of which 183 are both source-verified and implemented; rows include components and rules, so this is not a count of complete components. The only printed component short of implemented is Antro (T-RULES-027).
 
 The local verification recipe in `.github/localonly_workflows/verify.yml` runs without ignored primary PDFs, generated page renders or local OCR caches. GitHub Actions does not run it. Exact transcript page-render links are optional local evidence; ordinary missing documents and anchors still fail. A local source audit can require originals with `bun tools/verify-artifacts.ts --require-originals`. Frozen regression JSON is explicitly tracked and its original bytes remain protected.
 
@@ -18,9 +18,9 @@ Physical targets from [inventory](../spec/inventory.json): 24 blocks including C
 
 | Printed English sheet entries | Implemented | Partial | Planned |
 |---|---:|---:|---:|
-| Blocks: 24 | 15 | 6 | 3 |
-| Control cards: 18 | 12 | 2 | 4 |
-| Action-card cells/copies: 54 | 16 | 10 | 28 |
+| Blocks: 24 | 23 | 1 | 0 |
+| Control cards: 18 | 18 | 0 | 0 |
+| Action-card cells/copies: 54 | 54 | 0 | 0 |
 
 These are printed asset rows, not counts of unique executable definitions. The shared mixed corpus currently has 25 block definitions, 16 pawn definitions, 14 control-card definitions and 32 action-card definitions representing 48 declared copies. Provisional pilots and legacy aliases remain, so these totals cannot be subtracted directly from the physical inventory to establish completion. Reconcile actual copies, aliases and classes before accepting the official deck/bundle.
 
@@ -58,12 +58,7 @@ The main unresolved rule gates are:
 
 | Gap | Required resolution / implementation |
 |---|---|
-| T-RULES-005 /003 /035 | Source-backed simultaneous phase-effect ordering and composition, including Gynoid plus attachment effects. Single-effect execution does not settle ordering. |
-| T-RULES-007 | Underfilled mandatory discard outside Sprawl; ADR-0041 settles Sprawl's commitments and short hands. Sufficient-hand examples already run. |
-| T-RULES-008 | Jetpack move-versus-placement reading against threats and the resulting combat timing. |
 | T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
-| T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
-| T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-012 | Remaining attachment exceptions, voluntary discard, non-move budgets and source class-bearing content; Gentleman Loser and ChatsuBo execute under ADR-0035. |
 
@@ -122,10 +117,6 @@ The goal can be called complete only when every official record/rule has verifie
 
 The exact live descriptions and current status remain in [BACKLOG](../tasks/BACKLOG.md):
 
-- T-RULES-035: Gynoid native beginning theft.
 - T-RULES-027: Antro optional stop effects.
-- T-RULES-019: physical ability markers through ownership and attachment changes.
-- T-RULES-003: phase effects and pending decisions.
 - T-RULES-009: source lifecycle and elimination prevention.
 - T-RULES-012: attachment class/slot lifecycle.
-- T-RULES-005: resolve simultaneous phase-effect ordering.

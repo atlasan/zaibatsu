@@ -635,7 +635,7 @@
     },
     {
       "id": "rule/SR-PAWN-003",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-rulebook",
@@ -665,6 +665,10 @@
           {
             "path": "impl/go/internal/engine/prevention_test.go",
             "contains": "TestPreventionDeclineRebootVersusReserve"
+          },
+          {
+            "path": "impl/go/internal/engine/drone_probe_test.go",
+            "contains": "TestCombatPrototypesProbeReleasePoolRollbackAndImmediateVictoryAccounting"
           }
         ],
         "ts": [
@@ -675,13 +679,15 @@
           {
             "path": "impl/ts/test/prevention.test.ts",
             "contains": "declining resolves sourced Reboot retention"
+          },
+          {
+            "path": "impl/ts/test/drone-probe.test.ts",
+            "contains": "Combat Prototypes / Drone Probe: physical elimination/common release, pool rollback and immediate victory preserve accounting"
           }
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "Remaining printed nonstarter control-card corpus, prevention exceptions and broader attachment lifecycle remain incomplete; synthetic control records test the shared handler."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-004",
@@ -2369,7 +2375,7 @@
     },
     {
       "id": "rule/SR-CARD-016",
-      "runtime": "planned",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-action-cards",
@@ -2380,16 +2386,36 @@
           "locator": "page 2, card 6"
         }
       ],
-      "records": [],
+      "records": [
+        "action-card/spammer"
+      ],
       "mechanics": [
         "attachment-discard",
         "persistent-slot-ban"
       ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsSpammerDiscardsAllThenBans"
+          },
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsBannedPawnRefusesAddOns"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: Spammer discards every attachment, itself included, then bans Add-ons"
+          },
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: a banned pawn refuses Add-ons but accepts other attachment types"
+          }
+        ]
       },
-      "sandbox": "planned",
+      "sandbox": "supported",
       "gaps": []
     },
     {
@@ -2814,6 +2840,52 @@
           {
             "path": "impl/ts/test/defense-spaces.test.ts",
             "contains": "bilingual page21 face-by-face examples and armor precedence"
+          }
+        ]
+      },
+      "sandbox": "supported",
+      "gaps": []
+    },
+    {
+      "id": "asset/sp-en-control-cards-p02-c01",
+      "runtime": "implemented",
+      "sources": [
+        {
+          "artifactId": "sp-en-control-cards",
+          "locator": "page 2, card 1 (Cracker)"
+        },
+        {
+          "artifactId": "sp-es-control-cards",
+          "locator": "page 2 (Cracker)"
+        }
+      ],
+      "records": [
+        "pawn/cracker",
+        "control-card/cracker-control"
+      ],
+      "mechanics": [
+        "printed-defense-row",
+        "opponent-block-icebreaker-die"
+      ],
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cracker_test.go",
+            "contains": "TestCrackerPrintedRecord"
+          },
+          {
+            "path": "impl/go/internal/engine/cracker_test.go",
+            "contains": "TestCrackerAddsADieOnlyAgainstAnotherPlayersBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cracker.test.ts",
+            "contains": "Cracker: printed record"
+          },
+          {
+            "path": "impl/ts/test/cracker.test.ts",
+            "contains": "Cracker: adds a die only against another player's block"
           }
         ]
       },

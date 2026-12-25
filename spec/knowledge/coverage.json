@@ -5355,18 +5355,40 @@
       "kind": "control-card",
       "source": "sp-en-control-cards",
       "locator": "PDF page 2; asset sp-en-control-cards-p02-c01",
-      "sourceStatus": "visual-reviewed",
-      "runtime": "planned",
-      "mechanics": [],
-      "records": [],
+      "sourceStatus": "verified",
+      "runtime": "implemented",
+      "mechanics": [
+        "printed-defense-row",
+        "opponent-block-icebreaker-die"
+      ],
+      "records": [
+        "pawn/cracker",
+        "control-card/cracker-control"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/cracker_test.go",
+            "contains": "TestCrackerPrintedRecord"
+          },
+          {
+            "path": "impl/go/internal/engine/cracker_test.go",
+            "contains": "TestCrackerAddsADieOnlyAgainstAnotherPlayersBlock"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/cracker.test.ts",
+            "contains": "Cracker: printed record"
+          },
+          {
+            "path": "impl/ts/test/cracker.test.ts",
+            "contains": "Cracker: adds a die only against another player's block"
+          }
+        ]
       },
-      "sandbox": "planned",
-      "gaps": [
-        "Source-to-runtime acceptance not yet completed."
-      ]
+      "sandbox": "supported",
+      "gaps": []
     },
     {
       "id": "asset/sp-en-control-cards-p02-c02",
@@ -8148,7 +8170,7 @@
       "source": "sp-en-rulebook",
       "locator": "p.23, “Eliminating a pawn”, and p.27, “Reboot”; Spanish cross-check `sp-es-rulebook`, same topics.",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "retained-reboot-pool",
         "reserve-pool",
@@ -8168,6 +8190,10 @@
           {
             "path": "impl/go/internal/engine/prevention_test.go",
             "contains": "TestPreventionDeclineRebootVersusReserve"
+          },
+          {
+            "path": "impl/go/internal/engine/drone_probe_test.go",
+            "contains": "TestCombatPrototypesProbeReleasePoolRollbackAndImmediateVictoryAccounting"
           }
         ],
         "ts": [
@@ -8178,13 +8204,15 @@
           {
             "path": "impl/ts/test/prevention.test.ts",
             "contains": "declining resolves sourced Reboot retention"
+          },
+          {
+            "path": "impl/ts/test/drone-probe.test.ts",
+            "contains": "Combat Prototypes / Drone Probe: physical elimination/common release, pool rollback and immediate victory preserve accounting"
           }
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "Remaining printed nonstarter control-card corpus, prevention exceptions and broader attachment lifecycle remain incomplete; synthetic control records test the shared handler."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-CARD-004",
@@ -8793,17 +8821,37 @@
       "source": "sp-en-action-cards",
       "locator": "page 2, cell 7; cross-check `sp-es-action-cards`, page 2, cell 6. Attachment lifecycle: both rulebooks pp.33–34.",
       "sourceStatus": "verified",
-      "runtime": "planned",
+      "runtime": "implemented",
       "mechanics": [
         "attachment-discard",
         "persistent-slot-ban"
       ],
-      "records": [],
+      "records": [
+        "action-card/spammer"
+      ],
       "tests": {
-        "go": [],
-        "ts": []
+        "go": [
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsSpammerDiscardsAllThenBans"
+          },
+          {
+            "path": "impl/go/internal/engine/op_ban_target_add_ons_test.go",
+            "contains": "TestOpBanTargetAddOnsBannedPawnRefusesAddOns"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: Spammer discards every attachment, itself included, then bans Add-ons"
+          },
+          {
+            "path": "impl/ts/test/op-ban-target-add-ons.test.ts",
+            "contains": "op ban-target-add-ons: a banned pawn refuses Add-ons but accepts other attachment types"
+          }
+        ]
       },
-      "sandbox": "planned",
+      "sandbox": "supported",
       "gaps": []
     },
     {
