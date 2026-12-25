@@ -2430,7 +2430,7 @@
       "White flat square2 in h5 is an unshielded defense2 modifier, not ICE.",
       "Internal arrow h3→h2; all six edges connect."
     ],
-    "specificInstructions": "EN/ES A4 page2 tile2 and rulebooks pp13/16–17/23/35 checked. Controller chooses a controlled pawn; sacrifice follows elimination cleanup. Public simultaneous commitments/stable seat cleanup and retained-pawn eligibility remain provisional T-RULES-029; Dummy prevention inherits T-RULES-010. Queries expose executable targets separately from unresolved ones.",
+    "specificInstructions": "EN/ES A4 page2 tile2 and rulebooks pp13/16–17/23/35 checked. Controller chooses a controlled pawn; sacrifice follows elimination cleanup. Public simultaneous commitments with stable seat cleanup; a retained-only controller is skipped (ADR-0040); Dummy is not offered (ADR-0034). Queries expose executable targets separately from unresolved ones.",
     "actions": [
       "On placement: each player with more than one controlled pawn sacrifices one pawn."
     ]

@@ -232,18 +232,17 @@ func TestEMPThresholdRetainedControlAndNoAffectedPlayers(t *testing.T) {
 		t.Fatal("data-owned threshold")
 	}
 }
-func TestEMPRetainedOnlySearchRollbackAndProtectedCandidates(t *testing.T) {
+func TestEMPRetainedOnlyControllerIsSkippedAndProtectedCandidates(t *testing.T) {
 	f := empFixture(t, false)
 	p, _ := f.gd.PawnByID("fixture-worker")
 	p.Abilities = []domain.Ability{{Ability: "reboot", Activation: "card"}}
 	eliminatePawn(f.s, f.target, f.gd)
 	eliminatePawn(f.s, "fixture-worker", f.gd)
 	antroAccept(t, f, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"})
-	a := Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"}
-	antroReject(t, f, a)
-	r := ApplyWithEvents(f.s, f.gd, a)
-	if !strings.Contains(r.Error, "retained pawn") || !slices.Contains(f.s.Discard, "dj") {
-		t.Fatal("paid Search preservation", r)
+	antroAccept(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"})
+	// ADR-0040: p2 controls only retained pawns, which are already out of the Cybernet, so p2 has nothing to sacrifice.
+	if b := f.s.PendingBlockSacrifices; b != nil && slices.ContainsFunc(b.Decisions, func(d domain.BlockSacrificeDecision) bool { return d.PlayerID == "p2" }) {
+		t.Fatal("retained-only controller asked to sacrifice", b)
 	}
 	g := empFixture(t, true)
 	empStart(t, g)
@@ -266,7 +265,7 @@ func TestEMPRetainedOnlySearchRollbackAndProtectedCandidates(t *testing.T) {
 	}
 }
 
-func TestEMPMalformedDescriptorsAndOfficialPolicyGate(t *testing.T) {
+func TestEMPMalformedDescriptorsAndOfficialConstruction(t *testing.T) {
 	for _, effect := range []*domain.BlockEffect{{Kind: "sacrifice-per-player", Amount: 2, MinimumControlledPawns: 2}, {Kind: "sacrifice-per-player", Amount: 1, MinimumControlledPawns: 0}, {Kind: "sacrifice-per-player", Amount: 1, MinimumControlledPawns: 2, Target: "p1"}} {
 		gd, err := data.LoadDefault("speedrunners")
 		if err != nil {
@@ -289,8 +288,9 @@ func TestEMPMalformedDescriptorsAndOfficialPolicyGate(t *testing.T) {
 	gd.Pawns = slices.DeleteFunc(gd.Pawns, func(p domain.Pawn) bool { return !p.IsStarter })
 	gd.Cards = nil
 	gd.ControlCards = slices.DeleteFunc(gd.ControlCards, func(c domain.ControlCard) bool { return !c.IsStarter })
-	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err == nil || !strings.Contains(err.Error(), "global sacrifice ordering") {
-		t.Fatal("strict effect gate", err)
+	// ADR-0040 settles the batch order and retained pawns, so strict official construction accepts the effect.
+	if _, err = NewGame(Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}); err != nil {
+		t.Fatal("strict construction", err)
 	}
 }
 

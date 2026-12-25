@@ -12,7 +12,6 @@ export function validateBlockSacrifices(block:Block,strict=false):void {
   const e=block.effects?.[trigger];if(!e || typeof e==="string")continue;
   if(e.kind!=="sacrifice-per-player") {if(e.minimumControlledPawns!==undefined)throw new Error("a sacrifice threshold requires a sacrifice-per-player effect");continue;}
   if(trigger!=="inCybernet" || e.amount!==1 || !Number.isInteger(e.minimumControlledPawns) || e.minimumControlledPawns!<1 || !!e.target)throw new Error("unsupported per-player sacrifice descriptor");
-  if(strict)throw new Error("global sacrifice ordering and retained-pawn eligibility remain unresolved in official content");
  }
 }
 export function blockSacrificeChoice(s:GameState,id?:string):PendingChoice|undefined {
@@ -23,8 +22,9 @@ export function beginBlockSacrifices(s:GameState,gd:GameData,coord:Coord,effect:
  if(!s.rulesVersion || s.pendingChoice || s.pendingBlockDiscards || s.pendingBlockSacrifices || s.pendingAttack || s.pendingThreats)throw new Error("block sacrifice requires an independent source resolution window");
  const blockId=s.cybernet.at(coord)?.blockId,block=gd.blocks.find(b=>b.id===blockId);if(!block)throw new Error("block sacrifice requires a placed block");validateBlockSacrifices(block);
  if(effect.kind!=="sacrifice-per-player" || effect.amount!==1 || !Number.isInteger(effect.minimumControlledPawns) || effect.minimumControlledPawns!<1)throw new Error("unsupported per-player sacrifice descriptor");
- const serial=(s.decisionSerial??0)+1,decisions=s.players.filter(p=>controlledPawnCount(s,p.id)>=effect.minimumControlledPawns!).map(p=>({id:`sacrifice:${serial}:${p.id}`,playerId:p.id,candidatePawnIds:s.cybernet.pawns.filter(pawn=>pawn.ownerId===p.id).map(pawn=>pawn.pawnId).sort(),submitted:false}));
- if(decisions.some(d=>!d.candidatePawnIds.length))throw new Error("sacrificing an already eliminated retained pawn is unresolved; preserve the pending Search placement");
+ // A retained pawn is already eliminated and out of the Cybernet: with none in play, there is nothing to sacrifice
+ // and the player is skipped (ADR-0040).
+ const serial=(s.decisionSerial??0)+1,decisions=s.players.filter(p=>controlledPawnCount(s,p.id)>=effect.minimumControlledPawns!).map(p=>({id:`sacrifice:${serial}:${p.id}`,playerId:p.id,candidatePawnIds:s.cybernet.pawns.filter(pawn=>pawn.ownerId===p.id).map(pawn=>pawn.pawnId).sort(),submitted:false})).filter(d=>d.candidatePawnIds.length);
  if(!decisions.length)return;
  s.decisionSerial=serial;s.pendingBlockSacrifices={blockId:blockId!,coord:{...coord},decisions};s.pendingChoice=blockSacrificeChoice(s,decisions[0]!.id);
 }

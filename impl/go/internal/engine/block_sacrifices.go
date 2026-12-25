@@ -24,9 +24,6 @@ func ValidateBlockSacrifices(block *domain.Block, strict bool) error {
 		if entry.trigger != "inCybernet" || e.Amount != 1 || e.MinimumControlledPawns < 1 || e.Target != "" {
 			return fmt.Errorf("unsupported per-player sacrifice descriptor")
 		}
-		if strict {
-			return fmt.Errorf("global sacrifice ordering and retained-pawn eligibility remain unresolved in official content")
-		}
 	}
 	return nil
 }
@@ -73,8 +70,10 @@ func BeginBlockSacrifices(s *domain.GameState, gd *domain.GameData, coord domain
 			}
 		}
 		slices.Sort(ids)
+		// A retained pawn is already eliminated and out of the Cybernet: with none in play, there is nothing to
+		// sacrifice and the player is skipped (ADR-0040).
 		if len(ids) == 0 {
-			return fmt.Errorf("sacrificing an already eliminated retained pawn is unresolved; preserve the pending Search placement")
+			continue
 		}
 		decisions = append(decisions, domain.BlockSacrificeDecision{ID: fmt.Sprintf("sacrifice:%d:%s", serial, p.ID), PlayerID: p.ID, CandidatePawnIDs: ids})
 	}

@@ -657,7 +657,7 @@ Both mirrors now share `SpaceEffect`, space-discard decisions, `Action.attachmen
 
 Both mirrors share typed threshold/amount data, `PendingBlockSacrifices`, per-owner choices, pure executable/unresolved target queries, public selected-pawn events, whole-batch revalidation and normal sacrifice cleanup. Either owner can commit first; eliminated pieces/refunds wait for the full batch, then use stable seat order. Shared `golden/emp.json` covers Search reveal, pending choices, options, public committed views and final states/events. Tests cover source geometry/defense/ICE/bonus/arrow, retained control counts, Reboot retention versus reserve/common release, provider attachments/refunds, card/piece conservation, authority/interleaving, invalid/stale choices, final revalidation, cloning/RNG, unsupported prevention and strict official gates.
 
-TS `block-sacrifices.ts` maps to Go `block_sacrifices.go`; query/choice/validator names have their usual casing. Source snapshots/checksums advance to source-v11 / source-v11/global-pawn-sacrifice, rejecting prior v10 traces. Source goldens refresh; frozen22 bytes and historical semantics stay unchanged. Sandbox Test Lab, player/spectator views, replay/recovery/undo and editor threshold save/load/export cover the delivery. SR-BOARD-011 remains partial under T-RULES-029/010; the experimental public-batch policy is not a full rule interpretation acceptance.
+TS `block-sacrifices.ts` maps to Go `block_sacrifices.go`; query/choice/validator names have their usual casing. Source snapshots/checksums advance to source-v11 / source-v11/global-pawn-sacrifice, rejecting prior v10 traces. Source goldens refresh; frozen22 bytes and historical semantics stay unchanged. Sandbox Test Lab, player/spectator views, replay/recovery/undo and editor threshold save/load/export cover the delivery. SR-BOARD-011 is implemented under ADR-0040: one public batch, retained-only controllers skipped, strict official construction accepted.
 
 ### Copyleft and physical bonus reserve (source-v12)
 
@@ -1293,7 +1293,7 @@ Op `ban-target-add-ons` lives in `op_ban_target_add_ons.go` / `op-ban-target-add
 
 ## Elimination prevention readings (T-RULES-010, ADR-0034)
 
-`offerEliminationPrevention` returns false for a sacrifice in both mirrors; EMP sacrifice options, Kamikaze and sacrifice-and-draw no longer refuse a protected pawn. `phaseAreaAttack` lets one protected casualty open its decision and refuses two or more. `TestPreventionSacrificeIsNotPrevented`, `TestOpAttackCybernetProtectedCasualtyDecides` and `TestEMPRetainedOnlySearchRollbackAndProtectedCandidates` mirror "a sacrifice is not offered prevention", "the protected casualty decides, pausing the phase until answered" and "protected pawns are ordinary sacrifice candidates". This supersedes the earlier note that Dummy remains provisional under PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS.
+`offerEliminationPrevention` returns false for a sacrifice in both mirrors; EMP sacrifice options, Kamikaze and sacrifice-and-draw no longer refuse a protected pawn. `phaseAreaAttack` lets one protected casualty open its decision and refuses two or more. `TestPreventionSacrificeIsNotPrevented`, `TestOpAttackCybernetProtectedCasualtyDecides` and `TestEMPRetainedOnlyControllerIsSkippedAndProtectedCandidates` mirror "a sacrifice is not offered prevention", "the protected casualty decides, pausing the phase until answered" and "protected pawns are ordinary sacrifice candidates". This supersedes the earlier note that Dummy remains provisional under PREVENTION-SACRIFICE and PREVENTION-SIMULTANEOUS.
 
 ## Block attachment geometry (T-RULES-013, ADR-0035)
 
@@ -1310,3 +1310,7 @@ ChatsuBo, the Automata pawn and `automata-control` are shared data; no engine co
 ## Hacktivism marker sacrifice (T-RULES-006, ADR-0039)
 
 `marker_sacrifices.go` / `marker-sacrifices.ts` implement `return-control-marker` on the shared `pendingBlockSacrifices` batch with `kind: "marker"`, per-decision `candidateMarkerIds`/`markerId` and the `marker-sacrifice-selected` event; `placedMarkerIds` / `PlacedMarkerIDs` list block and control-card locations in allocation order. Both mirrors reject the `underControl` trigger, return the chosen marker after the whole batch revalidates, keep a block controlled while an extra marker remains and deploy threats afterwards. `hacktivism_test.go` / `hacktivism.test.ts` mirror each other. Strict official construction no longer meets an unsupported printed placement effect; the readiness tests keep that gate covered with a synthetic block. There is no temporary Go/TS gap.
+
+## EMP sacrifice order and retained pawns (T-RULES-029, ADR-0040)
+
+`BeginBlockSacrifices` / `beginBlockSacrifices` skip an affected player with no pawn in the Cybernet instead of rejecting the placement, and `ValidateBlockSacrifices` / `validateBlockSacrifices` no longer refuse strict official bundles. `TestEMPRetainedOnlyControllerIsSkippedAndProtectedCandidates` and `TestEMPMalformedDescriptorsAndOfficialConstruction` mirror their TS twins. Electromagnetic Pulse is no longer provisional. There is no temporary Go/TS gap.

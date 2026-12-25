@@ -37,14 +37,18 @@ test("EMP: threshold counts retained control, while no affected players need no 
  const f=fixture();eliminatePawn(f.s,f.target,f.gd);expect(controlledPawnCount(f.s,"p2")).toBe(2);start(f);expect(f.s.pendingBlockSacrifices!.decisions[1]!.candidatePawnIds).toEqual(["fixture-worker"]);reject(f,response(f,"p2",f.target));
  const g=fixture();g.gd.blocks.find(b=>b.id==="electromagnetic-pulse")!.effects!.inCybernet= {kind:"sacrifice-per-player",amount:1,minimumControlledPawns:3};start(g);expect(g.s.pendingChoice).toBeUndefined();expect(g.s.pendingBlockSacrifices).toBeUndefined();expect(g.s.cybernet.pawns).toHaveLength(4);
 });
-test("EMP: retained-only shortfall preserves paid Search and protected pawns are ordinary sacrifice candidates",()=>{
- const f=fixture();f.gd.pawns.find(p=>p.id==="fixture-worker")!.abilities=[{ability:"reboot",activation:"card"}];eliminatePawn(f.s,f.target,f.gd);eliminatePawn(f.s,"fixture-worker",f.gd);expect(f.command({type:"play-search",pawnId:f.actor,cardId:"dj"}).accepted).toBe(true);expect(reject(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"}).error).toContain("retained pawn");expect(f.s.discard).toContain("dj");
+test("EMP: a retained-only controller is skipped and protected pawns are ordinary sacrifice candidates",()=>{
+ const f=fixture();f.gd.pawns.find(p=>p.id==="fixture-worker")!.abilities=[{ability:"reboot",activation:"card"}];eliminatePawn(f.s,f.target,f.gd);eliminatePawn(f.s,"fixture-worker",f.gd);expect(f.command({type:"play-search",pawnId:f.actor,cardId:"dj"}).accepted).toBe(true);expect(f.command({type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"}).accepted).toBe(true);
+ // ADR-0040: p2 controls only retained pawns, which are already out of the Cybernet, so p2 has nothing to sacrifice.
+ expect(f.s.pendingBlockSacrifices?.decisions.some(d=>d.playerId==="p2")??false).toBe(false);
  const g=fixture(true);start(g);const options=availableActions(g.s,g.gd,"p2")[0]!;expect(options.responses!.map(a=>a.targetId!).sort()).toEqual(["fixture-worker",g.target].sort());expect(options.unresolvedTargets??[]).toEqual([]); /* a sacrifice is not prevented (ADR-0034) */expect(g.command(response(g,"p2",g.target)).accepted).toBe(true);expect(g.command(response(g,"p1","idoru")).accepted).toBe(true);expect(g.s.cybernet.pawnById("fixture-worker")!.attachments![0]!.cardId).toBe("dummy");
 });
 
-test("EMP: malformed effect data and cleared provisional flags cannot bypass official rejection",()=>{
+test("EMP: malformed effect data rejects and strict official construction accepts the settled effect",()=>{
  for(const effect of [{kind:"sacrifice-per-player",amount:2,minimumControlledPawns:2},{kind:"sacrifice-per-player",amount:1,minimumControlledPawns:0},{kind:"sacrifice-per-player",amount:1,minimumControlledPawns:2,target:"p1"}]) {const gd=loadDefault("speedrunners");gd.blocks.find(b=>b.id==="electromagnetic-pulse")!.effects!.inCybernet=effect as any;expect(()=>newGame({data:gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/sacrifice descriptor/);}
- const gd=loadDefault("speedrunners");gd.blocks=gd.blocks.filter(b=>b.id==="central-core" || b.id==="electromagnetic-pulse");for(const b of gd.blocks)b.provisional=false;gd.pawns=gd.pawns.filter(p=>p.isStarter);gd.cards=[];gd.controlCards=gd.controlCards!.filter(c=>c.isStarter);expect(()=>newGame({data:gd,playerNames:["A","B"],seed:42})).toThrow(/global sacrifice ordering/);
+ const gd=loadDefault("speedrunners");gd.blocks=gd.blocks.filter(b=>b.id==="central-core" || b.id==="electromagnetic-pulse");for(const b of gd.blocks)b.provisional=false;gd.pawns=gd.pawns.filter(p=>p.isStarter);gd.cards=[];gd.controlCards=gd.controlCards!.filter(c=>c.isStarter);
+ // ADR-0040 settles the batch order and retained pawns, so strict official construction accepts the effect.
+ expect(()=>newGame({data:gd,playerNames:["A","B"],seed:42})).not.toThrow();
 });
 
 test("EMP: four-player placement requires only qualifying owners and leaves single-pawn controllers untouched",()=>{

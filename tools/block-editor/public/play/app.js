@@ -402,7 +402,6 @@ function phaseChoicePanel(panel) {
     for(const d of session.state.pendingBlockSacrifices.decisions)panel.append(el("p",{class:"hint"},`${player(d.playerId)?.name||d.playerId} · ${d.submitted?"selected "+(pawnData(d.pawnId)?.name||d.pawnId):"awaiting selection"}`));
     for(const response of session.legalOptions.choiceResponses||[])panel.append(el("button",{disabled:busy,onClick:()=>command({kind:"action",action:response})},`Sacrifice ${pawnData(response.targetId)?.name||response.targetId}`));
     for(const target of session.legalOptions.unresolvedTargets||[])panel.append(el("p",{class:"hint"},`${pawnData(target.pawnId)?.name||target.pawnId}: ${target.reason}.`));
-    panel.append(el("p",{class:"hint"},"Provisional: simultaneous order and retained-pawn eligibility need source rulings."));
   } else if(choice.kind==="space-discard") {
     panel.append(el("h3",{},"Antro: optional attachment discard"),el("p",{class:"hint"},`${owner.name} may choose one matching attachment or decline. Target scope and stop timing remain provisional.`));
     for(const response of session.legalOptions.choiceResponses||[]) {

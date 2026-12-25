@@ -158,7 +158,7 @@ SR-BOARD-010/SR-SPACE-001 implement Antro's verified four-space geometry and opt
 
 ### Electromagnetic Pulse
 
-SR-BOARD-011 corrects the p2 tile2 observation: six single ring spaces/title exclusion, ICE4/5/6, bonusV1/V2/V3/V4/V6, h3→h2 arrow and flat unshielded defense2. Shared threshold2/amount1 data triggers owner-authorized pawn choices. Both mirrors and the sandbox cover public commitments, deferred seat-order cleanup, retained Reboot versus reserve/common release, attachment/refund conservation, rejection/RNG, recovery/replay and strict official gates. Full component acceptance remains partial under T-RULES-029/010 for simultaneous timing, retained selection and prevention. Source-v11 isolates changed traces; official modes remain incomplete.
+SR-BOARD-011 corrects the p2 tile2 observation: six single ring spaces/title exclusion, ICE4/5/6, bonusV1/V2/V3/V4/V6, h3→h2 arrow and flat unshielded defense2. Shared threshold2/amount1 data triggers owner-authorized pawn choices. Both mirrors and the sandbox cover public commitments, deferred seat-order cleanup, retained Reboot versus reserve/common release, attachment/refund conservation, rejection/RNG, recovery/replay and strict official gates. ADR-0040 settles the batch order and retained pawns (a retained-only controller is skipped) and ADR-0034 the Dummy interaction, so the component is implemented and no longer provisional. Source-v11 isolates changed traces; official modes remain incomplete.
 
 ### Copyleft and physical bonus counters
 

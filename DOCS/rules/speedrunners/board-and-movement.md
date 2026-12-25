@@ -195,12 +195,13 @@ The graph is upper–left–lower–right–upper, with no artwork shortcut. Bou
 
 - **Source:** `sp-en-blocks-a4` — p.2 tile2; cross-check `sp-es-blocks-a4`, p.2 tile2. Both rulebooks pp.12–14 (spaces/geometry), 16–17 (placement trigger), 21 (defense), 22–23 (control, elimination and sacrifice), 35 (paid counters).
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Electromagnetic Pulse is one physical tile. It has six single normal ring spaces h2–h7 around non-playable title/effect art h1, six connected edges, ICE4/5/6, bonus fragments V1/V2/V3/V4/V6, a one-way h3→h2 link, and an unshielded square defense2 modifier in h5. The flat square2 is not ICE. On placement in Cybernet, each player controlling more than one pawn must sacrifice one of their controlled pawns. Sacrifice follows elimination rules, including attachments/refunds and Reboot retention versus reserve/common release.
 
 Each affected controller owns the decision, including outside the active player's turn; there is no optional decline or hand-card cost. Count distinct controlled pawn cards/pieces, including retained controlled pawns, rather than only pawns in this block. Experimental candidates are live controlled pawns anywhere in Cybernet. Neutral, another player's, reserve and excluded pawns cannot be chosen.
 
-**Unresolved interpretation (T-RULES-029, inherited T-RULES-010/025):** the sources do not prescribe resolution order across players or explicitly state whether an already eliminated retained pawn can itself be sacrificed. The experimental batch fixes affected players on placement, accepts public selections in either response order, then revalidates and eliminates in stable seat order. It does not hide public selections. A retained-only affected controller rejects placement against the already paid/revealed Search rather than silently skipping that player. Retained pawns are excluded as selectable targets until that interpretation is sourced. Sacrifice with an elimination-prevention attachment remains an explicit unresolved combination; queries identify those targets separately and do not present them as executable responses. Invalid selections preserve the full pending state/RNG. Strict official loading rejects this effect family even if record provisional flags are cleared. These delivery choices do not accept the full component or mode.
+**Interpretation — EMP-SACRIFICE-BATCH ([ADR-0040](../../adr/0040-emp-sacrifice-batch.md)):** affected players answer one public batch in any order; nothing is removed until everyone has chosen, then every selection is checked again and eliminated in seat order. The threshold counts retained pawns, but only a pawn in the Cybernet can be sacrificed, so a player whose controlled pawns are all retained is skipped. Dummy is not offered for a sacrifice (ADR-0034). Invalid selections preserve the full pending state and RNG. Strict official construction accepts the effect and the tile is no longer provisional.
+
 
 ## SR-BOARD-012 — Copyleft and the global bonus award
 

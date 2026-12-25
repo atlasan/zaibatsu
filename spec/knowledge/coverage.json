@@ -4299,7 +4299,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "PDF page 2; asset sp-en-blocks-a4-p02-c02",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "controlled-pawn-threshold",
         "owner-authorized-sacrifice",
@@ -4326,9 +4326,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-029: simultaneous order and retained-pawn sacrifice eligibility; T-RULES-010: sacrifice versus prevention."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p02-c03",
@@ -7292,7 +7290,7 @@
       "source": "sp-en-blocks-a4",
       "locator": "p.2 tile2; cross-check `sp-es-blocks-a4`, p.2 tile2. Both rulebooks pp.12–14 (spaces/geometry), 16–17 (placement trigger), 21 (defense), 22–23 (control, elimination and sacrifice), 35 (paid counters).",
       "sourceStatus": "verified",
-      "runtime": "partial",
+      "runtime": "implemented",
       "mechanics": [
         "controlled-pawn-threshold",
         "owner-authorized-sacrifice",
@@ -7319,9 +7317,7 @@
         ]
       },
       "sandbox": "supported",
-      "gaps": [
-        "T-RULES-029: simultaneous order and retained-pawn sacrifice eligibility; T-RULES-010: sacrifice versus prevention."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-012",

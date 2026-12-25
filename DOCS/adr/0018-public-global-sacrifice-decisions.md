@@ -1,6 +1,6 @@
 # ADR-0018: Public global pawn-sacrifice decisions
 
-- Status: accepted
+- Status: accepted; its experimental order and retained-pawn readings are settled by [ADR-0040](0040-emp-sacrifice-batch.md)
 - Date: 2026-10-17
 - Related: [board rules](../rules/speedrunners/board-and-movement.md), [domain model](../domain-model.md), [parity](../parity.md)
 

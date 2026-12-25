@@ -3927,8 +3927,8 @@ Remaining interpretation/precision checks:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Six capacity1 normal ring spaces h2–h7 around non-playable title/effect art h1.
 - Category: information-block; class: none printed.
-- Actions: On placement: each player with more than one controlled pawn sacrifices one pawn.; EN/ES A4 page2 tile2 and rulebooks pp13/16–17/23/35 checked. Controller chooses a controlled pawn; sacrifice follows elimination cleanup. Public simultaneous commitments/stable seat cleanup and retained-pawn eligibility remain provisional T-RULES-029; Dummy prevention inherits T-RULES-010. Queries expose executable targets separately from unresolved ones.
-- Specific instructions: EN/ES A4 page2 tile2 and rulebooks pp13/16–17/23/35 checked. Controller chooses a controlled pawn; sacrifice follows elimination cleanup. Public simultaneous commitments/stable seat cleanup and retained-pawn eligibility remain provisional T-RULES-029; Dummy prevention inherits T-RULES-010. Queries expose executable targets separately from unresolved ones.
+- Actions: On placement: each player with more than one controlled pawn sacrifices one pawn.; EN/ES A4 page2 tile2 and rulebooks pp13/16–17/23/35 checked. Controller chooses a controlled pawn; sacrifice follows elimination cleanup. Public simultaneous commitments with stable seat cleanup; a retained-only controller is skipped (ADR-0040); Dummy is not offered (ADR-0034). Queries expose executable targets separately from unresolved ones.
+- Specific instructions: EN/ES A4 page2 tile2 and rulebooks pp13/16–17/23/35 checked. Controller chooses a controlled pawn; sacrifice follows elimination cleanup. Public simultaneous commitments with stable seat cleanup; a retained-only controller is skipped (ADR-0040); Dummy is not offered (ADR-0034). Queries expose executable targets separately from unresolved ones.
 
 Printed gameplay/assembly text (normalized):
 

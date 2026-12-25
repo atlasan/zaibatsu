@@ -3433,7 +3433,7 @@
           },
           {
             "path": "impl/go/internal/engine/emp_test.go",
-            "contains": "TestEMPMalformedDescriptorsAndOfficialPolicyGate"
+            "contains": "TestEMPMalformedDescriptorsAndOfficialConstruction"
           }
         ],
         "ts": [
@@ -3443,16 +3443,14 @@
           },
           {
             "path": "impl/ts/test/emp.test.ts",
-            "contains": "EMP: malformed effect data and cleared provisional flags cannot bypass official rejection"
+            "contains": "EMP: malformed effect data rejects and strict official construction accepts the settled effect"
           }
         ]
       },
       "goldens": [
         "golden/emp.json"
       ],
-      "gaps": [
-        "T-RULES-029: global sacrifice ordering and retained-pawn eligibility remain unresolved"
-      ],
+      "gaps": [],
       "vectors": [
         {
           "name": "printed-emp",
@@ -3466,7 +3464,7 @@
           "expect": {
             "search": true,
             "validate": "ok",
-            "validateStrict": "global sacrifice ordering and retained-pawn eligibility remain unresolved in official content",
+            "validateStrict": "ok",
             "demand": 0
           }
         },
@@ -3521,8 +3519,7 @@
             "validate": "unsupported per-player sacrifice descriptor"
           }
         }
-      ],
-      "provisional": true
+      ]
     },
     {
       "id": "search-action-deck",
