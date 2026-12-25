@@ -28,7 +28,6 @@ These are printed asset rows, not counts of unique executable definitions. The s
 
 | Printed title | Primary English locator | Coverage |
 |---|---|---|
-| Hacktivism | sp-en-blocks-a4-p01-c02 | partial |
 | Sprawl | sp-en-blocks-a4-p01-c03 | partial |
 | Antro | sp-en-blocks-a4-p02-c01 | partial |
 | Electromagnetic Pulse | sp-en-blocks-a4-p02-c02 | partial |
@@ -69,7 +68,7 @@ The main unresolved rule gates are:
 | T-RULES-009 | Full lifecycle exceptions beyond the Dummy readings settled by ADR-0034. |
 | T-RULES-014 | EN/ES conflict on stacking multiple free ability activators. Single free sources work; multiple-free Delete is deliberately rejected. |
 | T-RULES-015 | Spammer self-discard and the lifetime of its continuing Add-on prohibition through takeover/elimination/re-entry. |
-| T-RULES-006 | Hacktivism's per-player Cybernet-marker sacrifice batch; ADR-0037 settles Idoru's card marker for it. |
+| T-RULES-006 / 026 | Sprawl's commitment timing and underfilled-hand policy; Hacktivism is done (ADR-0039). |
 | T-RULES-027 | Antro target scope, stopping/zero-step/placement/relocation boundaries and threat priority. Supported optional discard paths already execute. |
 | T-RULES-029 | Electromagnetic Pulse global sacrifice order, retained-pawn selection and Dummy composition. |
 | T-RULES-030 /031 /047 | Finite reserve exhaustion or partial fulfillment for Bonus allocation/awards. Copyleft and Arms Industry run funded cases; strict official construction remains gated. |

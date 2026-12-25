@@ -178,6 +178,7 @@ export type EngineEventType =
   | "bonus-withdrawn"
   | "bonus-counter-placed"
   | "pawn-sacrifice-selected"
+  | "marker-sacrifice-selected"
   | "control-marker-placed"
   | "control-marker-returned"
   | "ability-use-marked"

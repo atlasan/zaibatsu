@@ -153,7 +153,10 @@ test("source foundation: cataloged expansion modes cannot silently run base setu
 
 test("source foundation: official construction requires verified content and supported end conditions", () => {
   const gd=loadDefault("speedrunners"),config={data:gd,playerNames:["A","B"],seed:42};
-  expect(()=>newGame(config)).toThrow(/unsupported block placement effects/);
+  // Every printed placement effect now runs (Hacktivism was the last), so a synthetic one keeps the gate covered.
+  const unsupported={...gd.blocks.at(-1)!,id:"fixture-unsupported-effect",effects:{...gd.blocks.at(-1)!.effects,inCybernet:{kind:"modify-ice",amount:1}}} as unknown as typeof gd.blocks[number];
+  expect(()=>newGame({...config,data:{...gd,blocks:[...gd.blocks,unsupported]}})).toThrow(/unsupported block placement effects/);
+  expect(()=>newGame(config)).toThrow(/official mode requires non-provisional content/);
   expect(()=>newGame({...config,data:{...gd,blocks:gd.blocks.filter(supportsSearchBlockEffect)}})).toThrow(/official mode requires non-provisional content/);
   expect(newGame({...config,allowProvisional:true}).phase).toBe("beginning");
   const badWin={...gd,mode:{...gd.mode,win:["unimplemented-win"]}};

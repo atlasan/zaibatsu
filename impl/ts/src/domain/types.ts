@@ -453,8 +453,10 @@ export function markersRemaining(p: Player): number {
 
 export interface UseMarker {ability:string;uses:number;}
 export interface NativeUseMarker extends UseMarker {pawnId:string;}
-export interface BlockSacrificeDecision {id:string;playerId:string;candidatePawnIds:string[];submitted:boolean;pawnId?:string;}
-export interface PendingBlockSacrifices {blockId:string;coord:import("./hex.ts").Coord;decisions:BlockSacrificeDecision[];}
+/** Marker batches (Hacktivism, ADR-0039) list each player's placed Cybernet markers instead of pawns. */
+export interface BlockSacrificeDecision {id:string;playerId:string;candidatePawnIds:string[];submitted:boolean;pawnId?:string;candidateMarkerIds?:string[];markerId?:string;}
+/** kind "marker" is a control-marker sacrifice batch; absent means pawns. */
+export interface PendingBlockSacrifices {blockId:string;coord:import("./hex.ts").Coord;decisions:BlockSacrificeDecision[];kind?:"marker";}
 export interface BlockDiscardDecision {id:string;playerId:string;amount:number;submitted:boolean;cardIds?:string[];}
 export interface PendingBlockDiscards {blockId:string;coord:import("./hex.ts").Coord;decisions:BlockDiscardDecision[];}
 export interface GameState {

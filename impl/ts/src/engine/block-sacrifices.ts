@@ -5,6 +5,7 @@ import {controlledPawnCount} from "./block-discards.ts";
 import {eliminatePawn} from "./combat.ts";
 import {preventionCards} from "./prevention.ts";
 import {deployThreats} from "./threats.ts";
+import {MARKER_SACRIFICE_BATCH,markerSacrificeOptions,resolveMarkerSacrifice} from "./marker-sacrifices.ts";
 
 export function validateBlockSacrifices(block:Block,strict=false):void {
  for(const trigger of ["inCybernet","underControl"] as const) {
@@ -32,6 +33,7 @@ export interface UnresolvedSacrificeTarget {pawnId:string;reason:string;}
 export function blockSacrificeOptions(s:GameState,gd:GameData,choiceId:string):{responses:Action[];unresolvedTargets:UnresolvedSacrificeTarget[]} {
  const choice=blockSacrificeChoice(s,choiceId),d=s.pendingBlockSacrifices?.decisions.find(d=>d.id===choiceId),responses:Action[]=[],unresolvedTargets:UnresolvedSacrificeTarget[]=[];
  if(!choice || !d)return {responses,unresolvedTargets};
+ if(s.pendingBlockSacrifices?.kind===MARKER_SACRIFICE_BATCH)return {responses:markerSacrificeOptions(s,choiceId),unresolvedTargets};
  for(const pawnId of d.candidatePawnIds) {
   const pawn=s.cybernet.pawnById(pawnId);if(!pawn || pawn.ownerId!==choice.playerId)continue;
   responses.push({type:"resolve-choice",playerId:choice.playerId,choiceId:choice.id,optionId:"sacrifice",targetId:pawnId});
@@ -39,6 +41,7 @@ export function blockSacrificeOptions(s:GameState,gd:GameData,choiceId:string):{
  return {responses,unresolvedTargets};
 }
 export function resolveBlockSacrifice(s:GameState,gd:GameData,a:Action,events:EngineEvent[]):void {
+ if(s.pendingBlockSacrifices?.kind===MARKER_SACRIFICE_BATCH){resolveMarkerSacrifice(s,gd,a,events);return;}
  const batch=s.pendingBlockSacrifices,choice=blockSacrificeChoice(s,a.choiceId),playerId=a.playerId??s.players[s.currentPlayer]!.id;
  if(!batch || !choice || playerId!==choice.playerId || a.optionId!=="sacrifice" || !a.targetId || a.cardId || a.cardIds?.length || a.pawnId || a.targetIds?.length || a.coord || a.spaceId || a.path?.length || a.slotRef || a.attachmentId || a.joint || a.extraSkulls || a.extraRollDice || a.movementIndex || a.dir || a.rotation)throw new Error("choose one currently controlled pawn for your required sacrifice");
  const options=blockSacrificeOptions(s,gd,choice.id);

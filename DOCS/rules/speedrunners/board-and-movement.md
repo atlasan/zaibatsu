@@ -151,14 +151,16 @@ The verified live block retains legacy id `idoru`; historical fixtures keep thei
 
 Use `spaceArrows: [{from, to}]` over the physical symmetric neighbor graph. This separates a one-way internal link from the legacy `Space.direction` cross-edge restriction. Do not encode an internal printed arrow as that edge number or forbid every other exit from the source space. Validate adjacent known distinct endpoints, no duplicate/reversed pair and exact retained source links. All fixed, paid and rolled path previews/execution share the graph filter. Whole-block movement does not traverse an internal space link; explicit placement remains distinct.
 
-## SR-BOARD-008 — Hacktivism printed topology and marker-effect gap
+## SR-BOARD-008 — Hacktivism printed topology and marker sacrifice
 
 - **Source:** `sp-en-blocks-a4` — p.1 tile2; cross-check `sp-es-blocks-a4`, p.1 tile2. Both rulebooks pp.12–14/18/21.
 - **Applies to:** Speedrunners.
-- **Maturity:** partial.
+- **Maturity:** implemented.
 - **Rule:** Hacktivism has ICE2/5/6, six connected sides, bonus fragments V2–V6, and a five-space ring around non-playable h1 title art. The left double space h2/h7 shields defense2/3; h3, h4, h5 and h6 are single normal spaces. An arrow permits h3 to h4, forbidding that link in reverse. Placement tells every player to return one Cybernet control marker.
 
-The geometry/attributes replace the revoked seven-circle pilot. Typed `return-control-marker` records the actual placement instruction. ADR-0037 now settles Idoru's card marker for it (the card marker may be chosen and is not refilled), but the op still rejects as unsupported until the per-player decision batch is built. Keeping a typed unsupported effect prevents experimental Search from silently ignoring the printed rule. This tile remains provisional and is not accepted as complete.
+The geometry/attributes replace the revoked seven-circle pilot. Typed `return-control-marker` records the printed placement instruction.
+
+**Interpretation — HACKTIVISM-MARKER-SACRIFICE ([ADR-0039](../../adr/0039-hacktivism-marker-sacrifice.md)):** on placement, every player with a placed control marker sacrifices exactly one, in one public batch; a player with none is skipped. Each player picks among the blocks they control and their marked control cards (Idoru's, ADR-0037 point 5). Answers come in any order and apply together after revalidation. A sacrificed marker returns to its owner's supply. A block keeps its controller while an additional marker remains; its last marker leaves it uncontrolled. A card marker leaves pawn control unchanged. Threats deploy afterwards. Both mirrors test the batch, rejection without state or RNG change, Freeside-style extra markers, Idoru's card marker, the uncontrolled block, skipped players and the empty batch. The tile is no longer provisional.
 
 ## SR-BOARD-009 — Sprawl printed topology and global discard
 

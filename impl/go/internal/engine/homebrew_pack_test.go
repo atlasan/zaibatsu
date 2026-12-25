@@ -72,11 +72,10 @@ func TestHomebrewPackLoadsWithoutEngineChanges(t *testing.T) {
 		t.Fatalf("LoadDefault(neon-heist) mode = %v, %v; want neon-heist-run", def, err)
 	}
 
-	// NewGame accepts it under AllowProvisional (the experimental profile). The mode being provisional is not
-	// enough: strict construction rejects any mode that plays the canonical Speedrunners blocks, as it rejects
-	// speedrunners-quick-match, through the block placement effect check.
-	if _, err := NewGame(Config{Data: gd, PlayerNames: []string{"Ana", "Bo"}, Seed: 1}); err == nil || !strings.Contains(err.Error(), "unsupported block placement effects in official content") {
-		t.Fatalf("strict NewGame(neon-heist-run) = %v, want the block placement effect rejection", err)
+	// The mode is itself provisional, so it is self-declared experimental and skips the provisional-content check.
+	// Every printed block placement effect is supported (Hacktivism was the last), so strict construction succeeds.
+	if _, err := NewGame(Config{Data: gd, PlayerNames: []string{"Ana", "Bo"}, Seed: 1}); err != nil {
+		t.Fatalf("strict NewGame(neon-heist-run) = %v", err)
 	}
 	s, err := NewGame(Config{Data: gd, PlayerNames: []string{"Ana", "Bo"}, Seed: 1, AllowProvisional: true})
 	if err != nil {

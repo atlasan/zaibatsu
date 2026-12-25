@@ -14465,10 +14465,10 @@
       },
       "actions": [
         "On placement: Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet.",
-        "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Marker removal remains unsupported T-RULES-025; do not silently skip the printed effect."
+        "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039)."
       ],
       "inheritedRules": [],
-      "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Marker removal remains unsupported T-RULES-025; do not silently skip the printed effect.",
+      "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).",
       "parts": [],
       "unresolved": [
         "Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass."
@@ -17017,10 +17017,10 @@
       },
       "actions": [
         "Card-activated movement; amount comes from the card.",
-        "Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. Untagged repeat/lifecycle remains provisional SR-PAWN-004/T-RULES-025; do not infer a refresh trigger."
+        "Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037)."
       ],
       "inheritedRules": [],
-      "specificInstructions": "Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. Untagged repeat/lifecycle remains provisional SR-PAWN-004/T-RULES-025; do not infer a refresh trigger.",
+      "specificInstructions": "Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).",
       "parts": [],
       "unresolved": [],
       "symbolKeys": [

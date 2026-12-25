@@ -1677,7 +1677,7 @@
           },
           {
             "path": "impl/go/internal/engine/sprawl_test.go",
-            "contains": "TestSprawlShortfallAndHacktivismDoNotSilentlySkipRules"
+            "contains": "TestSprawlShortfallDoesNotSilentlySkipRules"
           }
         ],
         "ts": [
@@ -3149,8 +3149,8 @@
     {
       "id": "return-control-marker",
       "class": "primitive",
-      "status": "blocked",
-      "summary": "Every player returns one control marker from the Cybernet. Blocked: Resolve always rejects until Idoru's counted-card removal and lost-control lifecycle are accepted.",
+      "status": "implemented",
+      "summary": "Every player with a placed control marker sacrifices one of them, chosen in a simultaneous batch: a block marker (the last one leaves the block uncontrolled) or a marked control card such as Idoru's (ADR-0039).",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -3168,14 +3168,17 @@
       },
       "validator": null,
       "eligibility": {
-        "search": null
+        "search": "amount is exactly 1"
       },
       "demand": false,
       "actorScoped": false,
-      "suspends": "never",
-      "resolution": null,
-      "choice": null,
-      "events": [],
+      "suspends": "batch",
+      "resolution": "pending-sacrifice",
+      "choice": "block-sacrifice",
+      "events": [
+        "marker-sacrifice-selected",
+        "control-marker-returned"
+      ],
       "callerEvents": [],
       "rng": false,
       "rules": [
@@ -3191,21 +3194,19 @@
       "tests": {
         "go": [
           {
-            "path": "impl/go/internal/engine/sprawl_test.go",
-            "contains": "TestSprawlShortfallAndHacktivismDoNotSilentlySkipRules"
+            "path": "impl/go/internal/engine/hacktivism_test.go",
+            "contains": "TestHacktivismEveryPlayerSacrificesOnePlacedMarker"
           }
         ],
         "ts": [
           {
-            "path": "impl/ts/test/sprawl.test.ts",
-            "contains": "Hacktivism's unresolved marker effect never silently executes"
+            "path": "impl/ts/test/hacktivism.test.ts",
+            "contains": "Hacktivism: every player sacrifices one placed marker"
           }
         ]
       },
       "goldens": [],
-      "gaps": [
-        "T-RULES-025: Cybernet marker removal and Idoru counted-card refill are unresolved"
-      ],
+      "gaps": [],
       "vectors": [
         {
           "name": "printed-hacktivism",
@@ -3215,11 +3216,10 @@
             "amount": 1
           },
           "expect": {
-            "search": false
+            "search": true
           }
         }
-      ],
-      "provisional": true
+      ]
     },
     {
       "id": "sacrifice-and-draw",
@@ -4462,8 +4462,7 @@
       "surface": "block",
       "kind": "return-control-marker",
       "triggers": [
-        "inCybernet",
-        "underControl"
+        "inCybernet"
       ],
       "disposition": "op",
       "op": "return-control-marker"

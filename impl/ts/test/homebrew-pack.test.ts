@@ -28,10 +28,9 @@ test("homebrew pack loads without engine changes",()=>{
   expect(payday?.effects).toEqual([{kind:"gain-bonus",amount:2}]);
   expect(loadDefault("neon-heist").mode.id).toBe("neon-heist-run");
 
-  // newGame accepts it under allowProvisional (the experimental profile). The mode being provisional is not enough:
-  // strict construction rejects any mode that plays the canonical Speedrunners blocks, as it rejects
-  // speedrunners-quick-match, through the block placement effect check.
-  expect(()=>newGame({data,playerNames:["Ana","Bo"],seed:1})).toThrow("unsupported block placement effects in official content");
+  // The mode is itself provisional, so it is self-declared experimental and skips the provisional-content check.
+  // Every printed block placement effect is supported (Hacktivism was the last), so strict construction succeeds.
+  expect(()=>newGame({data,playerNames:["Ana","Bo"],seed:1})).not.toThrow();
   const s=newGame({data,playerNames:["Ana","Bo"],seed:1,allowProvisional:true});
   // The card's expanded effect (default trigger on-play) resolves through the existing gain-bonus op: two counters
   // from the reserve.

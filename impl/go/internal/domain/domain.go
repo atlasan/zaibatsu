@@ -554,11 +554,16 @@ type BlockSacrificeDecision struct {
 	CandidatePawnIDs []string `json:"candidatePawnIds"`
 	Submitted        bool     `json:"submitted"`
 	PawnID           string   `json:"pawnId,omitempty"`
+	// Marker batches (Hacktivism, ADR-0039) list each player's placed Cybernet markers instead of pawns.
+	CandidateMarkerIDs []string `json:"candidateMarkerIds,omitempty"`
+	MarkerID           string   `json:"markerId,omitempty"`
 }
 type PendingBlockSacrifices struct {
 	BlockID   string                   `json:"blockId"`
 	Coord     Coord                    `json:"coord"`
 	Decisions []BlockSacrificeDecision `json:"decisions"`
+	// Kind is "marker" for a control-marker sacrifice batch; empty means pawns.
+	Kind string `json:"kind,omitempty"`
 }
 type BlockDiscardDecision struct {
 	ID        string   `json:"id"`

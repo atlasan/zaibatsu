@@ -72,3 +72,4 @@ immutable once accepted except for status and links to a superseding ADR.
 | [0036](0036-simstim-counter-lifetime.md) | accepted | Simstim holds one supply counter while controlled; a spent counter is not recovered |
 | [0037](0037-idoru-marker-lifecycle.md) | accepted | Idoru's card marker is placed on gaining control, kept on release and never refilled |
 | [0038](0038-discarded-card-use-markers.md) | accepted | A use marker leaves play with its discarded card; a redrawn copy attaches fresh |
+| [0039](0039-hacktivism-marker-sacrifice.md) | accepted | Hacktivism: every player with a placed marker sacrifices one in a public batch |

@@ -98,6 +98,9 @@ func BlockSacrificeOptions(s *domain.GameState, gd *domain.GameData, id string) 
 	if choice == nil {
 		return responses, unresolved
 	}
+	if s.PendingBlockSacrifices.Kind == MarkerSacrificeBatch {
+		return markerSacrificeOptions(s, id), unresolved
+	}
 	for _, d := range s.PendingBlockSacrifices.Decisions {
 		if d.ID != id {
 			continue
@@ -113,6 +116,9 @@ func BlockSacrificeOptions(s *domain.GameState, gd *domain.GameData, id string) 
 	return responses, unresolved
 }
 func ResolveBlockSacrifice(s *domain.GameState, gd *domain.GameData, a Action, events *[]EngineEvent) error {
+	if s.PendingBlockSacrifices != nil && s.PendingBlockSacrifices.Kind == MarkerSacrificeBatch {
+		return resolveMarkerSacrifice(s, gd, a, events)
+	}
 	batch, choice := s.PendingBlockSacrifices, BlockSacrificeChoice(s, a.ChoiceID)
 	playerID := a.PlayerID
 	if playerID == "" {

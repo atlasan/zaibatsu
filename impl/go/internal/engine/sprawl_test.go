@@ -119,7 +119,7 @@ func TestSprawlGeometryAndSharedCommitmentEvidence(t *testing.T) {
 	tiles := []any{}
 	for _, b := range f.gd.Blocks {
 		if b.ID == "hacktivism" || b.ID == "chiba-city" {
-			if len(b.Spaces) != 5 || !b.Provisional || !reflect.DeepEqual(b.Edges, []bool{true, true, true, true, true, true}) || !reflect.DeepEqual(b.NonPlayableZoneIDs, []string{"h1"}) {
+			if len(b.Spaces) != 5 || b.Provisional != (b.ID == "chiba-city") || !reflect.DeepEqual(b.Edges, []bool{true, true, true, true, true, true}) || !reflect.DeepEqual(b.NonPlayableZoneIDs, []string{"h1"}) {
 				t.Fatal(b)
 			}
 			tiles = append(tiles, map[string]any{"id": b.ID, "iceFaces": b.IceFaces, "bonusCorners": b.BonusCorners, "bonusFragments": b.BonusFragments, "spaceArrows": b.SpaceArrows, "nonPlayableZoneIds": b.NonPlayableZoneIDs, "spaces": b.Spaces})
@@ -224,16 +224,11 @@ func TestSprawlRejectionsPreserveCommittedPlacementAndRNG(t *testing.T) {
 	}
 }
 
-func TestSprawlShortfallAndHacktivismDoNotSilentlySkipRules(t *testing.T) {
-	for _, id := range []string{"chiba-city", "hacktivism"} {
+func TestSprawlShortfallDoesNotSilentlySkipRules(t *testing.T) {
+	for _, id := range []string{"chiba-city"} {
 		f := sprawlFixture(t)
-		if id == "chiba-city" {
-			f.s.Deck = append(f.s.Deck, f.s.Players[1].Hand...)
-			f.s.Players[1].Hand = nil
-		} else {
-			f.s.BlockPile = slices.DeleteFunc(f.s.BlockPile, func(b string) bool { return b == id })
-			f.s.BlockPile = append(f.s.BlockPile, id)
-		}
+		f.s.Deck = append(f.s.Deck, f.s.Players[1].Hand...)
+		f.s.Players[1].Hand = nil
 		if r := ApplyWithEvents(f.s, f.gd, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"}); !r.Accepted {
 			t.Fatal(r)
 		}

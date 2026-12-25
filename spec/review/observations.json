@@ -1944,7 +1944,7 @@
       "Pawn ICE rhombi:1 and6; the right six-dot rhombus was formerly misread as5.",
       "Defense: black1; white2–6."
     ],
-    "specificInstructions": "Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. Untagged repeat/lifecycle remains provisional SR-PAWN-004/T-RULES-025; do not infer a refresh trigger.",
+    "specificInstructions": "Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).",
     "actions": []
   },
   "sp-en-control-cards-p02-c03": {
@@ -2374,7 +2374,7 @@
       "Internal one-way arrow: h3 to h4.",
       "Six connected edges; one physical tile in each alternative language sheet."
     ],
-    "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Marker removal remains unsupported T-RULES-025; do not silently skip the printed effect.",
+    "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).",
     "actions": [
       "On placement: Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet."
     ]

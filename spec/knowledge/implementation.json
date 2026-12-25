@@ -1020,7 +1020,7 @@
     },
     {
       "id": "asset/sp-en-blocks-a4-p01-c02",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -1044,19 +1044,33 @@
           {
             "path": "impl/go/internal/engine/sprawl_test.go",
             "contains": "TestSprawlGeometryAndSharedCommitmentEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/hacktivism_test.go",
+            "contains": "TestHacktivismEveryPlayerSacrificesOnePlacedMarker"
+          },
+          {
+            "path": "impl/go/internal/engine/hacktivism_test.go",
+            "contains": "TestHacktivismLastBlockMarkerLeavesItUncontrolledAndSkipsPlayersWithoutMarkers"
           }
         ],
         "ts": [
           {
             "path": "impl/ts/test/sprawl.test.ts",
             "contains": "Sprawl: bilingual page-one geometry"
+          },
+          {
+            "path": "impl/ts/test/hacktivism.test.ts",
+            "contains": "Hacktivism: every player sacrifices one placed marker"
+          },
+          {
+            "path": "impl/ts/test/hacktivism.test.ts",
+            "contains": "Hacktivism: the last block marker leaves it uncontrolled"
           }
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-025: marker removal/refill and lost-control acceptance."
-      ]
+      "gaps": []
     },
     {
       "id": "asset/sp-en-blocks-a4-p01-c03",
@@ -2942,7 +2956,7 @@
     },
     {
       "id": "rule/SR-BOARD-008",
-      "runtime": "partial",
+      "runtime": "implemented",
       "sources": [
         {
           "artifactId": "sp-en-blocks-a4",
@@ -2966,19 +2980,33 @@
           {
             "path": "impl/go/internal/engine/sprawl_test.go",
             "contains": "TestSprawlGeometryAndSharedCommitmentEvidence"
+          },
+          {
+            "path": "impl/go/internal/engine/hacktivism_test.go",
+            "contains": "TestHacktivismEveryPlayerSacrificesOnePlacedMarker"
+          },
+          {
+            "path": "impl/go/internal/engine/hacktivism_test.go",
+            "contains": "TestHacktivismLastBlockMarkerLeavesItUncontrolledAndSkipsPlayersWithoutMarkers"
           }
         ],
         "ts": [
           {
             "path": "impl/ts/test/sprawl.test.ts",
             "contains": "Sprawl: bilingual page-one geometry"
+          },
+          {
+            "path": "impl/ts/test/hacktivism.test.ts",
+            "contains": "Hacktivism: every player sacrifices one placed marker"
+          },
+          {
+            "path": "impl/ts/test/hacktivism.test.ts",
+            "contains": "Hacktivism: the last block marker leaves it uncontrolled"
           }
         ]
       },
       "sandbox": "partial",
-      "gaps": [
-        "T-RULES-025: marker removal/refill and lost-control acceptance."
-      ]
+      "gaps": []
     },
     {
       "id": "rule/SR-BOARD-009",

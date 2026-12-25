@@ -455,7 +455,6 @@
       "assetRefs": [
         "sp-en-blocks-a4-p01-c02"
       ],
-      "provisional": true,
       "nonPlayableZoneIds": [
         "h1"
       ],
@@ -2566,25 +2565,146 @@
       "expansion": "speedrunners",
       "layoutId": "standard-seven-zone-2-3-2-pointy",
       "iceValue": "high",
-      "iceFaces": [6],
-      "edges": [true, true, true, true, true, true],
-      "boundarySpaces": [["hand"], ["right"], ["cleaner-c"], ["cleaner-c"], ["two"], ["upper-left"]],
+      "iceFaces": [
+        6
+      ],
+      "edges": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "boundarySpaces": [
+        [
+          "hand"
+        ],
+        [
+          "right"
+        ],
+        [
+          "cleaner-c"
+        ],
+        [
+          "cleaner-c"
+        ],
+        [
+          "two"
+        ],
+        [
+          "upper-left"
+        ]
+      ],
       "bonusFragments": 1,
-      "bonusCorners": [true, false, false, false, false, false],
-      "nonPlayableZoneIds": ["h1"],
+      "bonusCorners": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "nonPlayableZoneIds": [
+        "h1"
+      ],
       "spaceArrows": [
-        {"from": "two", "to": "upper-left"},
-        {"from": "hand", "to": "right"}
+        {
+          "from": "two",
+          "to": "upper-left"
+        },
+        {
+          "from": "hand",
+          "to": "right"
+        }
       ],
       "spaces": [
-        {"id": "upper-left", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["hand", "two"]},
-        {"id": "hand", "type": "normal", "zoneIds": ["h3"], "capacity": 1, "neighbors": ["upper-left", "right"], "modifier": {"kind": "hand-size", "amount": -1}},
-        {"id": "right", "type": "normal", "zoneIds": ["h4"], "capacity": 1, "neighbors": ["hand", "cleaner-c"]},
-        {"id": "two", "type": "normal", "zoneIds": ["h7"], "capacity": 1, "neighbors": ["upper-left", "cleaner-c"], "modifier": {"kind": "defense", "dice": [{"value": 2, "shielded": false}]}},
-        {"id": "cleaner-c", "type": "pawn", "pawnId": "cleaner-c", "zoneIds": ["h5", "h6"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["right", "two"]}
+        {
+          "id": "upper-left",
+          "type": "normal",
+          "zoneIds": [
+            "h2"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "hand",
+            "two"
+          ]
+        },
+        {
+          "id": "hand",
+          "type": "normal",
+          "zoneIds": [
+            "h3"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-left",
+            "right"
+          ],
+          "modifier": {
+            "kind": "hand-size",
+            "amount": -1
+          }
+        },
+        {
+          "id": "right",
+          "type": "normal",
+          "zoneIds": [
+            "h4"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "hand",
+            "cleaner-c"
+          ]
+        },
+        {
+          "id": "two",
+          "type": "normal",
+          "zoneIds": [
+            "h7"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-left",
+            "cleaner-c"
+          ],
+          "modifier": {
+            "kind": "defense",
+            "dice": [
+              {
+                "value": 2,
+                "shielded": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "cleaner-c",
+          "type": "pawn",
+          "pawnId": "cleaner-c",
+          "zoneIds": [
+            "h5",
+            "h6"
+          ],
+          "capacity": "unlimited",
+          "displayShape": "circle",
+          "neighbors": [
+            "right",
+            "two"
+          ]
+        }
       ],
-      "effects": {"underControl": {"kind": "place-controlled-pawn", "target": "cleaner-c"}},
-      "assetRefs": ["sp-en-blocks-a4-p07-c02"]
+      "effects": {
+        "underControl": {
+          "kind": "place-controlled-pawn",
+          "target": "cleaner-c"
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p07-c02"
+      ]
     },
     {
       "id": "cleaner-d",
@@ -2592,25 +2712,146 @@
       "expansion": "speedrunners",
       "layoutId": "standard-seven-zone-2-3-2-pointy",
       "iceValue": "high",
-      "iceFaces": [6],
-      "edges": [true, true, true, true, true, true],
-      "boundarySpaces": [["skull"], ["right"], ["cleaner-d"], ["cleaner-d"], ["one"], ["upper-left"]],
+      "iceFaces": [
+        6
+      ],
+      "edges": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "boundarySpaces": [
+        [
+          "skull"
+        ],
+        [
+          "right"
+        ],
+        [
+          "cleaner-d"
+        ],
+        [
+          "cleaner-d"
+        ],
+        [
+          "one"
+        ],
+        [
+          "upper-left"
+        ]
+      ],
       "bonusFragments": 4,
-      "bonusCorners": [true, false, true, false, true, true],
-      "nonPlayableZoneIds": ["h1"],
+      "bonusCorners": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "nonPlayableZoneIds": [
+        "h1"
+      ],
       "spaceArrows": [
-        {"from": "skull", "to": "upper-left"},
-        {"from": "cleaner-d", "to": "right"}
+        {
+          "from": "skull",
+          "to": "upper-left"
+        },
+        {
+          "from": "cleaner-d",
+          "to": "right"
+        }
       ],
       "spaces": [
-        {"id": "upper-left", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["skull", "one"]},
-        {"id": "skull", "type": "normal", "zoneIds": ["h3"], "capacity": 1, "neighbors": ["upper-left", "right"], "modifier": {"kind": "attack", "amount": 1}},
-        {"id": "right", "type": "normal", "zoneIds": ["h4"], "capacity": 1, "neighbors": ["skull", "cleaner-d"]},
-        {"id": "one", "type": "normal", "zoneIds": ["h7"], "capacity": 1, "neighbors": ["upper-left", "cleaner-d"], "modifier": {"kind": "defense", "dice": [{"value": 1, "shielded": false}]}},
-        {"id": "cleaner-d", "type": "pawn", "pawnId": "cleaner-d", "zoneIds": ["h5", "h6"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["right", "one"]}
+        {
+          "id": "upper-left",
+          "type": "normal",
+          "zoneIds": [
+            "h2"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "skull",
+            "one"
+          ]
+        },
+        {
+          "id": "skull",
+          "type": "normal",
+          "zoneIds": [
+            "h3"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-left",
+            "right"
+          ],
+          "modifier": {
+            "kind": "attack",
+            "amount": 1
+          }
+        },
+        {
+          "id": "right",
+          "type": "normal",
+          "zoneIds": [
+            "h4"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "skull",
+            "cleaner-d"
+          ]
+        },
+        {
+          "id": "one",
+          "type": "normal",
+          "zoneIds": [
+            "h7"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "upper-left",
+            "cleaner-d"
+          ],
+          "modifier": {
+            "kind": "defense",
+            "dice": [
+              {
+                "value": 1,
+                "shielded": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "cleaner-d",
+          "type": "pawn",
+          "pawnId": "cleaner-d",
+          "zoneIds": [
+            "h5",
+            "h6"
+          ],
+          "capacity": "unlimited",
+          "displayShape": "circle",
+          "neighbors": [
+            "right",
+            "one"
+          ]
+        }
       ],
-      "effects": {"underControl": {"kind": "place-controlled-pawn", "target": "cleaner-d"}},
-      "assetRefs": ["sp-en-blocks-a4-p07-c03"]
+      "effects": {
+        "underControl": {
+          "kind": "place-controlled-pawn",
+          "target": "cleaner-d"
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p07-c03"
+      ]
     },
     {
       "id": "freeside",
@@ -2619,19 +2860,102 @@
       "layoutId": "standard-seven-zone-2-3-2-pointy",
       "iceValue": "black",
       "blackIce": true,
-      "iceFaces": [6],
-      "edges": [true, true, false, true, false, true],
-      "boundarySpaces": [["tower"], ["hand"], [], ["moon"], [], ["tower"]],
-      "bonusFragments": 2,
-      "bonusCorners": [false, false, true, false, false, true],
-      "nonPlayableZoneIds": ["h5", "h7"],
-      "spaces": [
-        {"id": "tower", "type": "normal", "zoneIds": ["h2", "h3"], "capacity": 2, "displayShape": "capsule", "neighbors": ["hand", "moon"]},
-        {"id": "hand", "type": "normal", "zoneIds": ["h4"], "capacity": 1, "neighbors": ["tower", "moon"], "modifier": {"kind": "hand-size", "amount": -1}},
-        {"id": "moon", "type": "special", "zoneIds": ["h1", "h6"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["tower", "hand"]}
+      "iceFaces": [
+        6
       ],
-      "effects": {"underControl": {"kind": "place-additional-control-marker", "amount": 1, "text": "Place an additional control marker on this block."}},
-      "assetRefs": ["sp-en-blocks-a4-p08-c01"]
+      "edges": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "boundarySpaces": [
+        [
+          "tower"
+        ],
+        [
+          "hand"
+        ],
+        [],
+        [
+          "moon"
+        ],
+        [],
+        [
+          "tower"
+        ]
+      ],
+      "bonusFragments": 2,
+      "bonusCorners": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "nonPlayableZoneIds": [
+        "h5",
+        "h7"
+      ],
+      "spaces": [
+        {
+          "id": "tower",
+          "type": "normal",
+          "zoneIds": [
+            "h2",
+            "h3"
+          ],
+          "capacity": 2,
+          "displayShape": "capsule",
+          "neighbors": [
+            "hand",
+            "moon"
+          ]
+        },
+        {
+          "id": "hand",
+          "type": "normal",
+          "zoneIds": [
+            "h4"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "tower",
+            "moon"
+          ],
+          "modifier": {
+            "kind": "hand-size",
+            "amount": -1
+          }
+        },
+        {
+          "id": "moon",
+          "type": "special",
+          "zoneIds": [
+            "h1",
+            "h6"
+          ],
+          "capacity": "unlimited",
+          "displayShape": "circle",
+          "neighbors": [
+            "tower",
+            "hand"
+          ]
+        }
+      ],
+      "effects": {
+        "underControl": {
+          "kind": "place-additional-control-marker",
+          "amount": 1,
+          "text": "Place an additional control marker on this block."
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p08-c01"
+      ]
     },
     {
       "id": "financial-sector",
@@ -2640,19 +2964,94 @@
       "layoutId": "standard-seven-zone-2-3-2-pointy",
       "iceValue": "black",
       "blackIce": true,
-      "iceFaces": [6],
-      "edges": [true, false, true, false, false, true],
-      "boundarySpaces": [["dial"], [], ["towers"], [], [], ["logo"]],
-      "bonusFragments": 3,
-      "bonusCorners": [true, true, false, false, true, false],
-      "nonPlayableZoneIds": ["h4", "h6", "h7"],
-      "spaces": [
-        {"id": "logo", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["dial", "towers"]},
-        {"id": "dial", "type": "normal", "zoneIds": ["h3"], "capacity": 1, "neighbors": ["logo", "towers"]},
-        {"id": "towers", "type": "special", "zoneIds": ["h1", "h5"], "capacity": "unlimited", "displayShape": "circle", "neighbors": ["logo", "dial"]}
+      "iceFaces": [
+        6
       ],
-      "effects": {"underControl": {"kind": "gain-control-card", "text": "Place the Financial Sector card under your control."}},
-      "assetRefs": ["sp-en-blocks-a4-p08-c03"]
+      "edges": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "boundarySpaces": [
+        [
+          "dial"
+        ],
+        [],
+        [
+          "towers"
+        ],
+        [],
+        [],
+        [
+          "logo"
+        ]
+      ],
+      "bonusFragments": 3,
+      "bonusCorners": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "nonPlayableZoneIds": [
+        "h4",
+        "h6",
+        "h7"
+      ],
+      "spaces": [
+        {
+          "id": "logo",
+          "type": "normal",
+          "zoneIds": [
+            "h2"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "dial",
+            "towers"
+          ]
+        },
+        {
+          "id": "dial",
+          "type": "normal",
+          "zoneIds": [
+            "h3"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "logo",
+            "towers"
+          ]
+        },
+        {
+          "id": "towers",
+          "type": "special",
+          "zoneIds": [
+            "h1",
+            "h5"
+          ],
+          "capacity": "unlimited",
+          "displayShape": "circle",
+          "neighbors": [
+            "logo",
+            "dial"
+          ]
+        }
+      ],
+      "effects": {
+        "underControl": {
+          "kind": "gain-control-card",
+          "text": "Place the Financial Sector card under your control."
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p08-c03"
+      ]
     },
     {
       "id": "google-ex-machina",
@@ -2661,19 +3060,107 @@
       "layoutId": "standard-seven-zone-2-3-2-pointy",
       "iceValue": "black",
       "blackIce": true,
-      "iceFaces": [6],
-      "edges": [false, true, false, false, true, true],
-      "boundarySpaces": [[], ["capsule"], [], [], ["dice"], ["disc"]],
-      "bonusFragments": 4,
-      "bonusCorners": [true, true, false, false, true, true],
-      "nonPlayableZoneIds": ["h3", "h5", "h6"],
-      "spaces": [
-        {"id": "disc", "type": "normal", "zoneIds": ["h2"], "capacity": 1, "neighbors": ["capsule", "dice"]},
-        {"id": "capsule", "type": "normal", "zoneIds": ["h1", "h4"], "capacity": 2, "displayShape": "capsule", "neighbors": ["disc", "dice"]},
-        {"id": "dice", "type": "normal", "zoneIds": ["h7"], "capacity": 1, "neighbors": ["disc", "capsule"], "modifier": {"kind": "defense", "dice": [{"value": 1, "shielded": false}, {"value": 2, "shielded": false}]}}
+      "iceFaces": [
+        6
       ],
-      "effects": {"underControl": {"kind": "gain-control-card", "text": "Place the Google Ex Machina card under your control."}},
-      "assetRefs": ["sp-en-blocks-a4-p08-c02"]
+      "edges": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "boundarySpaces": [
+        [],
+        [
+          "capsule"
+        ],
+        [],
+        [],
+        [
+          "dice"
+        ],
+        [
+          "disc"
+        ]
+      ],
+      "bonusFragments": 4,
+      "bonusCorners": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "nonPlayableZoneIds": [
+        "h3",
+        "h5",
+        "h6"
+      ],
+      "spaces": [
+        {
+          "id": "disc",
+          "type": "normal",
+          "zoneIds": [
+            "h2"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "capsule",
+            "dice"
+          ]
+        },
+        {
+          "id": "capsule",
+          "type": "normal",
+          "zoneIds": [
+            "h1",
+            "h4"
+          ],
+          "capacity": 2,
+          "displayShape": "capsule",
+          "neighbors": [
+            "disc",
+            "dice"
+          ]
+        },
+        {
+          "id": "dice",
+          "type": "normal",
+          "zoneIds": [
+            "h7"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "disc",
+            "capsule"
+          ],
+          "modifier": {
+            "kind": "defense",
+            "dice": [
+              {
+                "value": 1,
+                "shielded": false
+              },
+              {
+                "value": 2,
+                "shielded": false
+              }
+            ]
+          }
+        }
+      ],
+      "effects": {
+        "underControl": {
+          "kind": "gain-control-card",
+          "text": "Place the Google Ex Machina card under your control."
+        }
+      },
+      "assetRefs": [
+        "sp-en-blocks-a4-p08-c02"
+      ]
     }
   ]
 }

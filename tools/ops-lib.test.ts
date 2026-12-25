@@ -291,7 +291,7 @@ test("ops catalog: an unfinished scaffold cannot land (T-DATA-010)", () => {
   const handler = "impl/ts/src/engine/op-area-attack.ts";
   expect(errorsAfter(() => undefined, { [handler]: `${base(handler)}// TODO(scaffold): implement resolve\n` })).toEqual([`${OPS_CATALOG_PATH}: op area-attack is implemented, but ${handler} still contains TODO(scaffold)`]);
   const evidence = "impl/go/internal/engine/sprawl_test.go";
-  expect(errorsAfter(() => undefined, { [evidence]: `${base(evidence)}// TODO(scaffold): evidence\n` })).toEqual(expect.arrayContaining([`${OPS_CATALOG_PATH}: op return-control-marker is blocked, but ${evidence} still contains TODO(scaffold)`]));
+  expect(errorsAfter(() => undefined, { [evidence]: `${base(evidence)}// TODO(scaffold): evidence\n` })).toEqual(expect.arrayContaining([`${OPS_CATALOG_PATH}: op discard-per-controlled-pawn is implemented, but ${evidence} still contains TODO(scaffold)`]));
   expect(errorsAfter((catalog) => { (op(catalog, "area-attack").tests as { ts: unknown[] }).ts = []; })).toEqual([`${OPS_CATALOG_PATH}: op area-attack is implemented without a golden or test evidence in both mirrors`]);
   // A planned op is never registered, so a placeholder in its (future) files is not checked.
   expect(errorsAfter(() => undefined, { "impl/go/internal/engine/phase_effects.go": `${base("impl/go/internal/engine/phase_effects.go")}// TODO(scaffold)\n` })).toEqual([]);

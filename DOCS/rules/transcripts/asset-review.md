@@ -3844,8 +3844,8 @@ Remaining interpretation/precision checks:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Five-space ring around h1 title: double shield h2/h7 and four single normal spaces h3/h4/h5/h6.
 - Category: information-block; class: none printed.
-- Actions: On placement: Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet.; Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Marker removal remains unsupported T-RULES-025; do not silently skip the printed effect.
-- Specific instructions: Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Marker removal remains unsupported T-RULES-025; do not silently skip the printed effect.
+- Actions: On placement: Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet.; Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).
+- Specific instructions: Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).
 
 Printed gameplay/assembly text (normalized):
 
@@ -4620,8 +4620,8 @@ Details and symbols:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Female virtual idol silhouette.
 - Category: pawn-control; class: none printed.
-- Actions: Card-activated movement; amount comes from the card.; Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. Untagged repeat/lifecycle remains provisional SR-PAWN-004/T-RULES-025; do not infer a refresh trigger.
-- Specific instructions: Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. Untagged repeat/lifecycle remains provisional SR-PAWN-004/T-RULES-025; do not infer a refresh trigger.
+- Actions: Card-activated movement; amount comes from the card.; Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).
+- Specific instructions: Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).
 
 Printed gameplay/assembly text (normalized):
 

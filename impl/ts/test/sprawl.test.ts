@@ -26,7 +26,7 @@ function evidence() {
 
 test("Sprawl: bilingual page-one geometry and independent player commitments share full evidence",()=>{
  const f=fixture(),hack=f.gd.blocks.find(b=>b.id==="hacktivism")!,sprawl=f.gd.blocks.find(b=>b.id==="chiba-city")!;expect(hack.iceFaces).toEqual([2,5,6]);expect(hack.bonusCorners).toEqual([false,true,true,true,true,true]);expect(hack.boundarySpaces).toEqual([["upper"],["right"],["lower"],["mask"],["shield"],["shield"]]);expect(hack.spaces![0]!.modifier!.dice).toEqual([{value:2,shielded:true},{value:3,shielded:true}]);expect(sprawl.iceFaces).toEqual([2,4,6]);expect(sprawl.bonusCorners).toEqual([true,true,true,false,false,true]);expect(sprawl.boundarySpaces).toEqual([["shield"],["right"],["city"],["city"],["left"],["rabbit"]]);expect(sprawl.effects?.underControl).toBeUndefined();expect(controlledPawnCount(f.s,"p1")).toBe(2);expect(controlledPawnCount(f.s,"p2")).toBe(1);expect(evidence()).toEqual(JSON.parse(readFileSync(new URL("../../../golden/sprawl.json",import.meta.url),"utf8")));
- for(const b of f.gd.blocks.filter(b=>["hacktivism","chiba-city"].includes(b.id))) {expect(b.edges).toEqual([true,true,true,true,true,true]);expect(b.spaces).toHaveLength(5);expect(b.nonPlayableZoneIds).toEqual(["h1"]);expect(b.provisional).toBe(true);}
+ for(const b of f.gd.blocks.filter(b=>["hacktivism","chiba-city"].includes(b.id))) {expect(b.edges).toEqual([true,true,true,true,true,true]);expect(b.spaces).toHaveLength(5);expect(b.nonPlayableZoneIds).toEqual(["h1"]);expect(!!b.provisional).toBe(b.id==="chiba-city");}
 });
 
 test("Sprawl: off-turn owners may commit their own cards; public discards wait for everyone and order is stable",()=>{
@@ -41,8 +41,8 @@ test("Sprawl: authorization, stale commitments, duplicate counts and interleavin
  expect(advancePhase(f.s,f.gd).accepted).toBe(false);expect(f.command(other).accepted).toBe(true);reject(f,other);expect(f.s.discard).toEqual(["dj"]);
 });
 
-test("Sprawl: shortfalls preserve the revealed paid Search; Hacktivism's unresolved marker effect never silently executes",()=>{
- for(const id of ["chiba-city","hacktivism"]) {const f=fixture();if(id==="chiba-city") {f.s.deck.push(...f.s.players[1]!.hand);f.s.players[1]!.hand=[];}else {f.s.blockPile=f.s.blockPile.filter(b=>b!==id);f.s.blockPile.push(id);}expect(f.command({type:"play-search",pawnId:f.actor,cardId:"dj"}).accepted).toBe(true);reject(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"});expect(f.s.pendingChoice!.blockId).toBe(id);expect(f.s.discard).toEqual(["dj"]);}
+test("Sprawl: shortfalls preserve the revealed paid Search",()=>{
+ for(const id of ["chiba-city"]) {const f=fixture();f.s.deck.push(...f.s.players[1]!.hand);f.s.players[1]!.hand=[];expect(f.command({type:"play-search",pawnId:f.actor,cardId:"dj"}).accepted).toBe(true);reject(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"});expect(f.s.pendingChoice!.blockId).toBe(id);expect(f.s.discard).toEqual(["dj"]);}
 });
 
 test("Internal arrows: forward/reverse links, alternate exits, rotations, Octagon exception and cleanup use one graph",()=>{

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-25
-- Related: [SR-PAWN-004](../rules/speedrunners/pawns-abilities-and-cards.md#sr-pawn-004-idoru-attributes-and-counted-control-card-marker), [SR-BOARD-008](../rules/speedrunners/board-and-movement.md#sr-board-008-hacktivism-printed-topology-and-marker-effect-gap), [backlog](../../tasks/BACKLOG.md) (T-RULES-025, T-RULES-023)
+- Related: [SR-PAWN-004](../rules/speedrunners/pawns-abilities-and-cards.md#sr-pawn-004-idoru-attributes-and-counted-control-card-marker), [SR-BOARD-008](../rules/speedrunners/board-and-movement.md#sr-board-008-hacktivism-printed-topology-and-marker-sacrifice), [backlog](../../tasks/BACKLOG.md) (T-RULES-025, T-RULES-023)
 
 ## Context
 

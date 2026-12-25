@@ -339,10 +339,16 @@ func TestSourceOfficialReadinessAndConditions(t *testing.T) {
 		t.Fatal(err)
 	}
 	config := Config{Data: gd, PlayerNames: []string{"A", "B"}, Seed: 42}
+	original := gd.Blocks
+	// Every printed placement effect now runs (Hacktivism was the last), so a synthetic one keeps the gate covered.
+	unsupported := gd.Blocks[len(gd.Blocks)-1]
+	unsupported.ID = "fixture-unsupported-effect"
+	unsupported.Effects.InCybernet = &domain.BlockEffect{Kind: "modify-ice", Amount: 1}
+	gd.Blocks = append(slices.Clone(original), unsupported)
 	if _, err := NewGame(config); err == nil || !strings.Contains(err.Error(), "unsupported block placement effects") {
 		t.Fatal(err)
 	}
-	original := gd.Blocks
+	gd.Blocks = original
 	supported := []domain.Block{}
 	for _, b := range gd.Blocks {
 		if SupportsSearchBlockEffect(&b) {
