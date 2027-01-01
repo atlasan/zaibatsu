@@ -168,7 +168,7 @@ function setupScreen() {
   document.body.classList.remove("in-match");
   app.replaceChildren();
   const form = el("form", { class: "setup" });
-  form.append(el("div", { class: "eyebrow" }, "LOCAL HOTSEAT · 2–4 PLAYERS"), el("h1", {}, "Zaibatsu Speedrunners"), el("p", { class: "subtle" }, "Build the Cybernet. Move your runners, play cards, and break ICE to take control. Place all your control markers to win."), el("p", { class: "hint" }, "Official match plays the printed game: all 24 blocks, 54 action cards and 18 control cards, with 10, 8 or 6 control markers for two, three or four players. Quick match is a shorter experimental four-marker mode on the original pilot content."));
+  form.append(el("div", { class: "eyebrow" }, "LOCAL HOTSEAT · ONE SCREEN"), el("h1", {}, "Zaibatsu"), el("p", { class: "subtle" }, "Build the Cybernet. Move your runners, play cards, and break ICE to take control. Place all your control markers to win."), el("p", { class: "hint" }, "Official match plays the printed game in the mode you choose, with its full inventory and setup. Quick match is a shorter experimental four-marker mode on the original pilot content."));
   const grid = el("div", { class: "form-grid" });
   const names = el("input", { id: "names", value: "Ada, Bea", autocomplete: "off" });
   const seed = el("input", { id: "seed", value: "5", type: "number", step: "1", min: "0" });

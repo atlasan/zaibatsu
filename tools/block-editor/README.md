@@ -5,8 +5,8 @@ current shipped surfaces are the **block editor** and the **action-card
 editor**; their shell and session contract remain intentionally reusable for
 cards, pawns, markers, threats, missions, and modes later.
 
-It also serves a local Speedrunners hotseat quick match and Test Lab at `/play/`. Match
-state is held in memory, uses the TypeScript engine on the local server, and
+It also serves a local play page at `/play/`: all eight official modes, a quick
+match and the Test Lab, for players sharing one screen. Match state is held in memory, uses the TypeScript engine on the local server, and
 never writes canonical `spec/` data.
 All three local surfaces now share an explicit coverage map from the host, so
 the block editor, action-card editor, and `/play/` describe the same authored
@@ -232,16 +232,14 @@ OCR/vision suggestion without reviewer confirmation.
 
 The block authoring screen exposes an explicit **1–N space → zone mapping**: h1–h7 each map to one gameplay space, while a gameplay space may own one or more physical zones. The seven calibrated zone anchors follow the source circles; outer tile points, entrances, corners, and artwork remain independent geometry.
 
-## Speedrunners tester
+## Play page
 
-`/play/` is a local reducer-backed tester for the current implemented
-Speedrunners subset. It groups guided actions by basics/turn flow, movement,
+`/play/` runs the local engine for both official games. It groups guided actions by basics/turn flow, movement,
 search/placement, combat, icebreaker/control, attachments, bonus economy,
-typed effect execution, and reboot. It is intended for rules debugging and
-acceptance coverage, not as a source-complete production game client. The
+typed effect execution, and reboot. It is for playing and checking
+the rules on one machine, not a hosted multiplayer client. The
 setup screen and live session now surface an explicit shared coverage panel
-that distinguishes implemented runtime slices from modeled-but-still-pending
-work.
+that shows which rules and components the engine runs.
 
 ### Play a match
 
@@ -325,9 +323,9 @@ Quick matches and older Test Lab scenarios use the frozen provisional corpus. Ca
 The **Beginning-turn choices** Test Lab scenario exercises Toxin. Start the action phase, then explicitly discard one physical card or sacrifice the pawn. Phase controls stay disabled until the choice resolves; save/replay and undo preserve the pending decision. The action-card editor exposes typed **Turn effects** controls. Rootkit and Selective Disclosure also execute their single phase obligation. Multiple simultaneous obligations remain a visible provisional gap.
 
 
-Test Lab also includes **Electric Sheep sacrifice and draw**, **Jetpack relocation**, and **Insider Trading hand choice**. Start the action phase to execute/open their beginning effects. Jetpack's destination list comes from the engine; Insider's checkboxes select physical hand indices so duplicate names remain separate copies. Pending choices survive trace replay/undo and keep ordinary phase controls disabled. These are explicit source-review fixtures with synthetic hands/decks; official play readiness remains incomplete.
+Test Lab also includes **Electric Sheep sacrifice and draw**, **Jetpack relocation**, and **Insider Trading hand choice**. Start the action phase to execute/open their beginning effects. Jetpack's destination list comes from the engine; Insider's checkboxes select physical hand indices so duplicate names remain separate copies. Pending choices survive trace replay/undo and keep ordinary phase controls disabled. These are explicit source-review fixtures with synthetic hands/decks.
 
-Typed Turn effects now also author sacrifice-and-draw and selected-discard amounts, plus discard-and-relocate with an optional reviewed threat policy. Leave that policy **Unresolved** for canonical Jetpack until SR-TURN-007/T-RULES-008 is settled. Amount fields and policies survive form refresh/export. Run the full `bun run test:play` suite for editor and play controls; the local verification recipe uses that same suite.
+Typed Turn effects now also author sacrifice-and-draw and selected-discard amounts, plus discard-and-relocate with an optional reviewed threat policy. Canonical Jetpack uses normal movement (SR-TURN-007, ADR-0030). Amount fields and policies survive form refresh/export. Run the full `bun run test:play` suite for editor and play controls; the local verification recipe uses that same suite.
 
 Turn effects also offer the two Hazard kinds of SR-CARD-022: **Discard this attachment, then every player discards their hand** (`discard-all-hands`, Financial Crisis) and **Every pawn discards all attached cards** (`discard-all-attachments`, Zero-Day Attack). Both are beginning-of-turn only and need no amount.
 
@@ -493,10 +491,10 @@ The attach-phase kind **Sacrifice this pawn** (`sacrifice-self`, Berserker, SR-C
 
 The attach-phase kind **Discard this attachment, then activate this block's in-Cybernet effect** (`activate-block-effect`, Deja Vu, SR-CARD-031) takes no amount and runs at the beginning of the turn only. A block effect that needs decisions pauses the phase until they are answered.
 
-The **Skips its controller's beginning phase** toggle sets `attach.skipsBeginningPhase` (Black Cube, SR-CARD-028, provisional); the model accepts only `true`.
+The **Skips its controller's beginning phase** toggle sets `attach.skipsBeginningPhase` (Black Cube, SR-CARD-028); the model accepts only `true`.
 
 The **Icebreaks adjacent blocks** toggle sets `attach.icebreakAdjacent` (Navi, SR-CARD-029); the model accepts only `true`.
 
-The sandbox lists **Activate <card>: sacrifice and attack the block** for each controlled pawn carrying an `attach.sacrificeAttack` card (Kamikaze, SR-CARD-030, provisional). It sends the engine's `activate-attachment` action. The action-card form sets it with **Sacrifice-attack skulls** (0 leaves it off).
+The sandbox lists **Activate <card>: sacrifice and attack the block** for each controlled pawn carrying an `attach.sacrificeAttack` card (Kamikaze, SR-CARD-030). It sends the engine's `activate-attachment` action. The action-card form sets it with **Sacrifice-attack skulls** (0 leaves it off).
 
 The card effect kind **ban-target-add-ons** (Spammer, SR-CARD-016, ADR-0032) follows the Virus contract: one `on-attach` effect on a costless enemy attachment. Attaching it discards every attachment of the target pawn and bans Add-ons on that pawn while it stays on the board.
