@@ -261,8 +261,8 @@ def detect_edges(bgr: np.ndarray, alpha, center, verts, inr: int) -> list[bool]:
     band just inside the hex boundary at the middle of each edge; a high fraction of
     near-black pixels is a wall (closed), otherwise the interior reaches the edge
     (open). This is robust to wall-less blocks (e.g. Central Core, all-teal) that the
-    old white-grid-line heuristic wrongly read as closed. Validated against the
-    editor ground truth (12/12 on the drafted tiles) and blocks-truth.json."""
+    old white-grid-line heuristic wrongly read as closed. On the 24 verified
+    Speedrunners blocks it reads all six sides correctly on 14; prefer vector.py."""
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
     cx, cy = center

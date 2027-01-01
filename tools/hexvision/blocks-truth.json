@@ -184,7 +184,7 @@
           "note": "Normal single h6/left artwork."
         }
       ],
-      "bonusCorners": 0,
+      "bonusCorners": 4,
       "iceDifficultyCorner": true,
       "iceFaces": [
         2,
@@ -505,12 +505,10 @@
     },
     "sp-en-blocks-a4-p05-c03": {
       "name": "Military Development",
-      "sourcePass": "EN/ES p5 tile3; three-space line with hand+1 at h7, central matching unlimited Turret home, only E2/E5 entrances, excluded title/effect zones; six-corner crop confirms ICE at V5 and other five bonus corners. See SR-BOARD-020.",
-      "edgesOpen": 2,
+      "sourcePass": "EN/ES p5 tile3; five spaces: hand+1 at h7, central matching unlimited Turret home, normal singles h3/h4/h5 (corrected by T-RULES-072), entrances E1/E2/E3/E5, h2/h6 excluded; six-corner crop confirms ICE at V5 and other five bonus corners. See SR-BOARD-020.",
+      "edgesOpen": 4,
       "nonPlayableZoneIds": [
         "h2",
-        "h3",
-        "h5",
         "h6"
       ],
       "spaces": [
@@ -534,6 +532,20 @@
           "id": "right",
           "zoneIds": [
             "h4"
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "upper-right",
+          "zoneIds": [
+            "h3"
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "lower-right",
+          "zoneIds": [
+            "h5"
           ],
           "capacity": 1
         }

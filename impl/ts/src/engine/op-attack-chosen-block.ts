@@ -7,6 +7,7 @@ import {defineOp,type OpChoiceOutcome,type OpContext,type OpEffect} from "./ops-
 import type {GameState,PendingChoice} from "../domain/types.ts";
 import type {Action} from "./index.ts";
 import {discardSource,openPhaseChoice} from "./phase-effects.ts";
+import {withAttackCredit} from "./missions.ts";
 import {phaseAreaAttack} from "./op-attack-cybernet.ts";
 
 /** One attack per placed block, in board order. */
@@ -19,7 +20,8 @@ function resolveAttackBlock(ctx:OpContext,e:OpEffect,_choice:PendingChoice,a:Act
   if(a.optionId!=="attack" || !a.coord || a.spaceId || a.cardIds?.length)throw new Error("choose one placed block to attack");
   if(!ctx.state.cybernet.at(a.coord))throw new Error(`no block is placed at ${a.coord.q},${a.coord.r}`);
   discardSource(ctx.state,ctx.data,e.phase!,ctx.events);
-  phaseAreaAttack(ctx,e.phase!.cardId,e.phase!.amount!,a.coord);
+  const cardId=e.phase!.cardId,coord=a.coord;
+  withAttackCredit(ctx.state,ctx.data,{playerId:ctx.actor,pawnIds:[]},()=>phaseAreaAttack(ctx,cardId,e.phase!.amount!,coord,false,ctx.data.cards.find(c=>c.id===cardId)?.class));
   return {};
 }
 

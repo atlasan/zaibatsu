@@ -18,6 +18,12 @@ export interface Attachment {
   /** Stable physical location: pawn:add-on, then /weapon for granted slots. */
   slotRef?: string;
   bonusPaid?: number;
+  /** The mission tag at the slot, 1-based; absent while the mission is inactive (Shadowraiders pp.15-16). */
+  missionTag?: number;
+  /** Eliminations or turns counted toward the mission. */
+  missionCount?: number;
+  /** Blocks or spaces a traverse mission entered this turn. */
+  missionVisited?: string[];
   /** Grid direction of the block edge a block attachment sits against (ADR-0035); the card covers that neighbour. */
   side?: number;
 }

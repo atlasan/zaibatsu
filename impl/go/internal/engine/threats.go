@@ -67,13 +67,12 @@ func AwakenThreats(s *domain.GameState, gd *domain.GameData, pawnID string, stea
 	if p == nil || stealth {
 		return false
 	}
-	def, _ := gd.PawnByID(pawnID)
-	if def != nil && def.Special == "does-not-activate-threats" {
+	if wakesNoThreats(gd, pawnID, p) {
 		return false
 	}
 	found := false
 	for _, t := range threatsAt(s, p.Coord) {
-		if t.Status != "eliminated" {
+		if threatAnswers(gd, *t) {
 			t.Status = "active"
 			found = true
 		}
@@ -89,6 +88,14 @@ type PublicAttackResult struct {
 }
 
 func RollDelete(s *domain.GameState, gd *domain.GameData, pawnID, cardID string, joint bool, playerIDs ...string) (PublicAttackResult, error) {
+	playerID := ""
+	if len(playerIDs) > 0 {
+		playerID = playerIDs[0]
+	}
+	return rollDelete(s, gd, pawnID, cardID, joint, playerID, 0)
+}
+
+func rollDelete(s *domain.GameState, gd *domain.GameData, pawnID, cardID string, joint bool, playerID string, extraSkulls int) (PublicAttackResult, error) {
 	fail := func(msg string) (PublicAttackResult, error) { return PublicAttackResult{}, fmt.Errorf("%s", msg) }
 	if s.PendingAttack != nil {
 		return fail("assign the previous roll first")
@@ -97,8 +104,8 @@ func RollDelete(s *domain.GameState, gd *domain.GameData, pawnID, cardID string,
 		return fail("resolve the threat attack first")
 	}
 	player := s.CurrentPlayerPtr()
-	if len(playerIDs) > 0 && playerIDs[0] != "" {
-		player = s.PlayerByID(playerIDs[0])
+	if playerID != "" {
+		player = s.PlayerByID(playerID)
 	}
 	if player == nil {
 		return fail("unknown attacking controller")
@@ -142,7 +149,7 @@ func RollDelete(s *domain.GameState, gd *domain.GameData, pawnID, cardID string,
 				continue
 			}
 			if source {
-				if PawnDeleteProfile(gd, def, p.Attachments).Skulls > 0 {
+				if hasSkulls(s, gd, p.PawnID) {
 					attackers = append(attackers, p)
 				}
 			} else if effectiveAbility(gd, def, p.Attachments, "delete") != nil {
@@ -150,7 +157,30 @@ func RollDelete(s *domain.GameState, gd *domain.GameData, pawnID, cardID string,
 			}
 		}
 	}
-	skulls := 0
+	skulls := extraSkulls
+	limited := []string{}
+	if source {
+		present := func(name string) bool {
+			for _, t := range threatsAt(s, actor.Coord) {
+				if t.Status != "eliminated" && threatHasClass(gd, *t, name) {
+					return true
+				}
+			}
+			for _, p := range s.Cybernet.PawnsAt(actor.Coord) {
+				attacking := false
+				for _, attacker := range attackers {
+					attacking = attacking || attacker == p
+				}
+				if !attacking && containsString(EffectivePawnClasses(gd, p), name) {
+					return true
+				}
+			}
+			return false
+		}
+		for _, p := range attackers {
+			limited = append(limited, limitedDice(gd, p, present)...)
+		}
+	}
 	for _, p := range attackers {
 		def, _ := gd.PawnByID(p.PawnID)
 		if def == nil {
@@ -197,15 +227,35 @@ func RollDelete(s *domain.GameState, gd *domain.GameData, pawnID, cardID string,
 			}
 		}
 	}
-	roll := AttackRoll(s.RNG, skulls)
+	if err := requireSkulls(skulls + len(limited)); err != nil {
+		return PublicAttackResult{}, err
+	}
+	roll := AttackRoll(s.RNG, skulls+len(limited))
 	AwakenThreats(s, gd, pawnID, false)
 	s.PendingAttack = &domain.PendingAttack{PlayerID: player.ID, AttackerIDs: ids, Coord: actor.Coord, Roll: roll}
+	if len(limited) > 0 {
+		s.PendingAttack.DieClasses = append(make([]string, max(0, skulls)), limited...)
+	}
 	if s.PendingThreats != nil {
 		s.PendingThreats.AttackerIDs = ids
 	}
 	return PublicAttackResult{roll}, nil
 }
-func AssignDelete(s *domain.GameState, gd *domain.GameData, targets []string) error {
+
+// hasSkulls reports whether the pawn joins a joint attack: it prints a Delete and has a skull to roll.
+func hasSkulls(s *domain.GameState, gd *domain.GameData, pawnID string) bool {
+	pawn := s.Cybernet.PawnByID(pawnID)
+	def, ok := gd.PawnByID(pawnID)
+	if pawn == nil || !ok {
+		return false
+	}
+	skulls := PawnDeleteProfile(gd, def, pawn.Attachments).Skulls
+	return (skulls > 0 || findAbility(def, "delete") != nil) && EffectiveAttackSkulls(gd, s, pawnID, skulls) > 0
+}
+
+// AssignDelete assigns the waiting roll's dice; the optional sink takes what the eliminations earn.
+func AssignDelete(s *domain.GameState, gd *domain.GameData, targets []string, sinks ...*[]EngineEvent) error {
+	events := phaseEventSink(sinks)
 	p := s.PendingAttack
 	if p == nil || s.PlayerByID(p.PlayerID) == nil {
 		return fmt.Errorf("no attack roll to assign")
@@ -217,6 +267,9 @@ func AssignDelete(s *domain.GameState, gd *domain.GameData, targets []string) er
 	for i, id := range targets {
 		if id == "" {
 			continue
+		}
+		if i < len(p.DieClasses) && p.DieClasses[i] != "" && !targetHasClass(s, gd, id, p.DieClasses[i]) {
+			return fmt.Errorf("this die may only be assigned to the class %q", p.DieClasses[i])
 		}
 		pawn := s.Cybernet.PawnByID(id)
 		var threat *domain.ThreatOnBoard
@@ -233,7 +286,7 @@ func AssignDelete(s *domain.GameState, gd *domain.GameData, targets []string) er
 			}
 			hit = Defeats([]int{p.Roll[i]}, defense)
 		} else if threat != nil {
-			def := threatDef(gd, threat.ThreatID)
+			def, _ := threatDefinition(gd, *threat)
 			if def == nil || len(def.Defense) == 0 {
 				return fmt.Errorf("threat has no defense data")
 			}
@@ -245,21 +298,43 @@ func AssignDelete(s *domain.GameState, gd *domain.GameData, targets []string) er
 			hits = append(hits, id)
 		}
 	}
-	for _, id := range hits {
-		found := false
-		for i := range s.Threats {
-			if s.Threats[i].ID == id {
-				s.Threats[i].Status = "eliminated"
-				found = true
-			}
-		}
-		if !found {
-			if _, err := attemptEliminatePawn(s, gd, id, "attack"); err != nil {
-				return err
-			}
+	killed := []domain.ThreatOnBoard{}
+	for i := range s.Threats {
+		if abilityListHas(hits, s.Threats[i].ID) {
+			killed = append(killed, s.Threats[i])
 		}
 	}
+	if err := withAttackCredit(s, gd, p.PlayerID, p.AttackerIDs, func() error {
+		for _, id := range hits {
+			threat := false
+			for _, t := range killed {
+				threat = threat || t.ID == id
+			}
+			if !threat {
+				if _, err := attemptEliminatePawn(s, gd, id, "attack", nil, events); err != nil {
+					return err
+				}
+				continue
+			}
+			for i := range s.Threats {
+				if s.Threats[i].ID == id {
+					s.Threats[i].Status = "eliminated"
+				}
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
 	s.PendingAttack = nil
+	defeated := []string{}
+	for _, t := range killed {
+		defeated = append(defeated, t.ID)
+	}
+	woundChaos(s, defeated, events)
+	if err := creditThreats(s, gd, p.AttackerIDs, killed, events); err != nil {
+		return err
+	}
 	if s.PendingThreats != nil {
 		active := false
 		for _, t := range threatsAt(s, p.Coord) {
@@ -344,7 +419,7 @@ func AssignThreatAttack(s *domain.GameState, gd *domain.GameData, targets []stri
 	roll := []int{}
 	hits := []string{}
 	for i, t := range active {
-		def := threatDef(gd, t.ThreatID)
+		def, _ := threatDefinition(gd, *t)
 		if def == nil || def.AttackDie == 0 {
 			return fail("threat has no attack die")
 		}
@@ -394,8 +469,15 @@ func CollectThreat(s *domain.GameState, gd *domain.GameData, pawnID, targetID st
 			return fmt.Errorf("clear the other threats before collecting")
 		}
 	}
-	if _, err := GrantBonusCounters(s, s.CurrentPlayerPtr().ID, 1); err != nil {
+	if s.MixedCounters {
+		*s.BonusCounterSupply++
+	}
+	given, err := GrantBonusCounters(s, s.CurrentPlayerPtr().ID, 1)
+	if err != nil {
 		return err
+	}
+	if given > 0 {
+		s.CollectedTokens = append(s.CollectedTokens, target.ThreatID)
 	}
 	key := fmt.Sprintf("%d,%d:%s", target.Coord.Q, target.Coord.R, target.SpaceID)
 	if !abilityListHas(s.ClearedEvents, key) {
@@ -407,6 +489,8 @@ func CollectThreat(s *domain.GameState, gd *domain.GameData, pawnID, targetID st
 }
 func ResetThreats(s *domain.GameState) {
 	for i := range s.Threats {
-		s.Threats[i].Status = "inactive"
+		if s.Threats[i].Status != "eliminated" || chaosSection(s.Threats[i].ID) == "" {
+			s.Threats[i].Status = "inactive"
+		}
 	}
 }

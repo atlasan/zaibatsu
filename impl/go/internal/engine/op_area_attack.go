@@ -13,7 +13,7 @@ func init() {
 		// T-DATA-006: search clause moved verbatim from the SupportsSearchBlockEffect whitelist.
 		Eligible: func(q OpEligibility) bool { return q.Effect.Target == "" && q.Effect.Amount >= 0 },
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
-			result, err := resolveDeleteAreaAtCoord(ctx.State, ctx.Data, *ctx.Coord, skullsFromBlockEffect(e.Block))
+			result, err := resolveDeleteAreaAtCoord(ctx.State, ctx.Data, *ctx.Coord, skullsFromBlockEffect(e.Block), nil, nil)
 			return &EffectResolution{Kind: "area-attack", Result: &result}, err
 		},
 	})

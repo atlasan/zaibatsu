@@ -44,6 +44,14 @@ func DefenseProfile(s *domain.GameState, gd *domain.GameData, pawn *domain.PawnO
 	if gd.RegressionFixture == "provisional-v1" {
 		return dice, nil
 	}
+	// A controlled pawn may change every pawn of its controller (Deviser A), after armor and before the space.
+	if pawn.OwnerID != "" {
+		for _, p := range s.Cybernet.Pawns {
+			if def, ok := gd.PawnByID(p.PawnID); ok && p.OwnerID == pawn.OwnerID {
+				dice = overlayDice(dice, def.ControllerDefense)
+			}
+		}
+	}
 	var modifier *domain.SpaceModifier
 	if placed := s.Cybernet.At(pawn.Coord); placed != nil {
 		if block, ok := gd.BlockByID(placed.BlockID); ok {

@@ -201,6 +201,6 @@ export function validateEffectNode(surface:OpSurface,trigger:string,node:EffectN
   const kind=op.bindings.find(b=>b.surface===surface)?.kind??"";
   if(surface==="block" && !opBindingAllows(op,surface,kind,trigger))throw new Error(`unsupported block effect op "${op.id}" on ${trigger}`);
   const owner=blockValidatorOwning(op.id);
-  if(owner)throw new Error(`op "${op.id}" is policed by the whole-block validator ${owner} and cannot be authored as an effect node yet`);
+  if(owner && !op.validatesNodes)throw new Error(`op "${op.id}" is policed by the whole-block validator ${owner} and cannot be authored as an effect node yet`);
   if(op.bindings.some(b=>b.surface==="card-attach"))throw new Error(`op "${op.id}" resolves only when its card is attached and cannot be authored as an effect node`);
 }

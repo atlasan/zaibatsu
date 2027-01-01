@@ -83,3 +83,52 @@ func TestOfficialBundleRefusesUnacceptedPrintedContent(t *testing.T) {
 	})
 	refuse("control card", func(d *domain.GameData) { d.ControlCards[0].Provisional = true })
 }
+
+// TestShadowraidersBundleIsThePrintedInventory checks that the Shadowraiders mode starts from exactly its printed
+// components: 24 blocks, 54 action cards, 16 pawns, 18 control cards and 13 kinds of threat.
+func TestShadowraidersBundleIsThePrintedInventory(t *testing.T) {
+	gd, err := data.LoadDefault("shadowraiders")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bundle, err := OfficialBundle(gd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copies := 0
+	for _, c := range bundle.Cards {
+		copies += max(c.Copies, 1)
+		if c.Provisional || len(c.AssetRefs) == 0 {
+			t.Fatalf("card %s", c.ID)
+		}
+	}
+	for _, b := range bundle.Blocks {
+		if b.Provisional || len(b.AssetRefs) == 0 {
+			t.Fatalf("block %s", b.ID)
+		}
+	}
+	for _, p := range bundle.Pawns {
+		if p.Provisional || len(p.AssetRefs) == 0 {
+			t.Fatalf("pawn %s", p.ID)
+		}
+	}
+	if got := []int{len(bundle.Blocks), copies, len(bundle.Pawns), len(bundle.ControlCards), len(bundle.Threats)}; !slices.Equal(got, []int{24, 54, 16, 18, 13}) {
+		t.Fatalf("inventory %v", got)
+	}
+	for n := 2; n <= 4; n++ {
+		s, err := NewGame(Config{Data: gd, PlayerNames: []string{"A", "B", "C", "D"}[:n], Seed: 42, RollStartingPlayer: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cards := len(s.Deck)
+		for _, p := range s.Players {
+			cards += len(p.Hand)
+			if p.ControlMarkersTotal != 8 {
+				t.Fatalf("%d players: %d markers", n, p.ControlMarkersTotal)
+			}
+		}
+		if cards != 54 {
+			t.Fatalf("%d players: %d cards", n, cards)
+		}
+	}
+}

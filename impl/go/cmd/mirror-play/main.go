@@ -32,7 +32,8 @@ const policySalt = 0x5EED
 // otherwise the template itself (when it needs no completion).
 // An assign-delete template is followed by one concentrated assignment (every
 // die on that target) per non-attacking pawn, then per live threat, at the
-// attack's coordinate. A bare resolve-choice template is followed by a discard
+// attack's coordinate; dice limited to a class are discarded. An
+// assign-threat-attack template becomes the threatAllocations. A bare resolve-choice template is followed by a discard
 // of the responder's first min(max(amount, 1), hand size) hand cards (a short hand discards what it holds, ADR-0030) (when its option is unset
 // or "discard"), then by "sacrifice" (when its option is unset).
 func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.Action {
@@ -44,7 +45,9 @@ func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.
 				a := o.Action
 				a.TargetIDs = make([]string, len(at.Roll))
 				for i := range a.TargetIDs {
-					a.TargetIDs[i] = id
+					if i >= len(at.DieClasses) || at.DieClasses[i] == "" {
+						a.TargetIDs[i] = id
+					}
 				}
 				out = append(out, a)
 			}
@@ -59,6 +62,10 @@ func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.
 					concentrate(threat.ID)
 				}
 			}
+			continue
+		}
+		if o.Action.Type == engine.ActAssignThreatAttack && s.PendingThreats != nil {
+			out = append(out, threatAllocations(s, o.Action)...)
 			continue
 		}
 		if c := s.PendingChoice; o.Action.Type == engine.ActResolveChoice && c != nil && len(o.Responses) == 0 && len(o.Targets) == 0 && len(o.Directions) == 0 && len(o.UnresolvedTargets) == 0 {
@@ -106,6 +113,76 @@ func candidates(s *domain.GameState, options []engine.AvailableAction) []engine.
 	return out
 }
 
+// threatAllocations is one allocation over the active player's pawns, attackers first, then one that sends the dice
+// left over to the other pawns there.
+func threatAllocations(s *domain.GameState, template engine.Action) []engine.Action {
+	at, active, count := s.PendingThreats, s.CurrentPlayerPtr().ID, 0
+	for _, t := range s.Threats {
+		if t.Status == "active" && t.Coord == at.Coord {
+			count++
+		}
+	}
+	attackers, own, others := []string{}, []string{}, []string{}
+	for _, p := range s.Cybernet.PawnsAt(at.Coord) {
+		switch {
+		case p.OwnerID != active:
+			others = append(others, p.PawnID)
+		case slices.Contains(at.AttackerIDs, p.PawnID):
+			attackers = append(attackers, p.PawnID)
+		default:
+			own = append(own, p.PawnID)
+		}
+	}
+	own = append(attackers, own...)
+	out := []engine.Action{}
+	allocate := func(rest []string) {
+		if len(own)+len(rest) == 0 {
+			return
+		}
+		a := template
+		a.TargetIDs = make([]string, count)
+		for i := range a.TargetIDs {
+			switch {
+			case i < len(own):
+				a.TargetIDs[i] = own[i]
+			case len(rest) > 0:
+				a.TargetIDs[i] = rest[(i-len(own))%len(rest)]
+			default:
+				a.TargetIDs[i] = own[i%len(own)]
+			}
+		}
+		out = append(out, a)
+	}
+	allocate(nil)
+	if len(others) > 0 {
+		allocate(others)
+	}
+	return out
+}
+
+// goalMoves keeps the moves that take control or finish a mission; without one, every move that is not ending the turn or
+// discarding.
+// It is the opt-in --goal policy, which brings official matches to a winner in fewer steps.
+func goalMoves(legal []engine.Action) []engine.Action {
+	best, rest := []engine.Action{}, []engine.Action{}
+	for _, a := range legal {
+		switch a.Type {
+		case engine.ActIcebreakBlk, engine.ActPlayIcebreakBlk, engine.ActCompleteMission:
+			best = append(best, a)
+		case engine.ActPass, engine.ActDiscardAttachment:
+		default:
+			rest = append(rest, a)
+		}
+	}
+	if len(best) > 0 {
+		return best
+	}
+	if len(rest) > 0 {
+		return rest
+	}
+	return legal
+}
+
 func eventTypes(events []engine.EngineEvent) []string {
 	out := []string{}
 	for _, e := range events {
@@ -119,6 +196,7 @@ func main() {
 	mode := flag.String("mode", "", "mode id within the pack (default: the pack's default mode)")
 	regression := flag.Bool("regression", false, "load the frozen provisional-v1 regression corpus")
 	official := flag.Bool("official", false, "strict official construction with the printed starting-player roll (ADR-0044)")
+	goal := flag.Bool("goal", false, "prefer moves that take control or finish a mission, and end the turn last")
 	seed := flag.Uint64("seed", 1, "game seed (the policy stream uses seed+0x5EED)")
 	players := flag.Int("players", 2, "player count")
 	steps := flag.Int("steps", 100, "maximum number of steps after setup")
@@ -172,6 +250,10 @@ func main() {
 			}
 		}
 		canAdvance := engine.AdvancePhase(engine.CloneState(s), gd).Accepted
+		if *goal {
+			legal = goalMoves(legal)
+			canAdvance = canAdvance && (len(legal) == 0 || legal[0].Type == engine.ActPass || legal[0].Type == engine.ActDiscardAttachment)
+		}
 		total := len(legal)
 		if canAdvance {
 			total++

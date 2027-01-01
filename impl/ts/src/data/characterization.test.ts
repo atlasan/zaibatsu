@@ -57,7 +57,7 @@ test("loader characterization",()=>{
 
 test("loader characterization: today's boundaries",()=>{
   // Mirrors TestLoaderCharacterizationBoundaries. Facts the content-pack plan relies on (addendum S0 (b)).
-  expect(loadThreats("shadowraiders").map((threat)=>threat.id)).toEqual(["guard"]);
+  expect(loadThreats("shadowraiders").map((threat)=>threat.id)).toEqual(["guard","rhino","gui-shen","pushka","tk-352","token-4-2","token-4-3","token-5-3","token-5-4","chaos-a","chaos-b","chaos-c","chaos-d"]);
   expect(loadDefault("speedrunners").threats??[]).toEqual([]);
   expect(loadDefault("speedrunners").regressionFixture).toBeUndefined();
   expect(loadRegression("speedrunners").regressionFixture).toBe("provisional-v1");

@@ -84,7 +84,7 @@ func freeAbilityProviders(s *domain.GameState, gd *domain.GameData, pawnID, abil
 	if placed := s.Cybernet.PawnByID(pawnID); placed != nil && (ability == "delete" || ability == "icebreaker") {
 		for i := range placed.Attachments {
 			att := &placed.Attachments[i]
-			card := cardByID(gd, att.CardID)
+			card := attachedCard(gd, *att)
 			if card == nil || card.Attach == nil {
 				continue
 			}

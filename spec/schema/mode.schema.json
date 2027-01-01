@@ -69,14 +69,21 @@
     "win": {
       "type": "array",
       "items": {
-        "type": "string"
+        "enum": [
+          "all-control-markers-placed",
+          "all-control-markers-assigned",
+          "team-all-control-markers-assigned"
+        ]
       },
       "description": "Win-condition ids."
     },
     "lose": {
       "type": "array",
       "items": {
-        "type": "string"
+        "enum": [
+          "chaos-wins",
+          "outbreak-reaches-core"
+        ]
       },
       "description": "Lose-condition ids."
     },
@@ -92,9 +99,30 @@
     },
     "setup": {
       "type": "array",
+      "uniqueItems": true,
+      "description": "Printed setup steps beyond the ordinary one, in order: the opening blocks (Shadowraiders p.7), the row of face-down blocks between two Central Cores (p.41), six face-down arms (p.36), and face-down blocks filling the area around the Core (pp.28, 42).",
       "items": {
-        "type": "string"
+        "enum": [
+          "opening-blocks",
+          "central-core-row",
+          "face-down-arms",
+          "face-down-ring"
+        ]
       }
+    },
+    "centralCores": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The Central Core blocks in play, for a mode whose packs hold more than one. The other Cores stay in the box."
+    },
+    "noBonusIcons": {
+      "const": true,
+      "description": "Printed bonus corners form no bonus icons in this mode (Shadowraiders rulebook p.8)."
     },
     "allowedPlayerCounts": {
       "type": "array",
@@ -109,6 +137,135 @@
       "type": "integer",
       "minimum": 0,
       "description": "Total physical bonus counters shared by the configured mode."
+    },
+    "components": {
+      "type": "object",
+      "description": "Records a pack lends to the mode, by pack and collection; a pack without an entry lends all of them (Outbreak uses only Central Core 02 of Shadowraiders, p.35).",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "pawns": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "cards": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "controlCards": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "threats": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "missions": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "starters": {
+      "const": "one-per-pack",
+      "description": "Every player starts with one starter pawn of each pack in play (Strategic Alliance, p.42)."
+    },
+    "teams": {
+      "const": true,
+      "description": "Two equal teams, one per pack in play; controlMarkers is the supply of a team (Cyber-Revolution, p.42)."
+    },
+    "mixedCounters": {
+      "const": true,
+      "description": "Collected threat tokens and bonus counters are interchangeable: a collected token adds to the bonus-counter supply (Total War, p.39)."
+    },
+    "rival": {
+      "type": "object",
+      "description": "The automated rival of a solitaire mode, with its printed numbers and components (pp.26-38, 42).",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "markers",
+        "hand",
+        "iceTokens"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "chaos",
+            "outbreak"
+          ]
+        },
+        "markers": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Outbreak markers; for Chaos, the blocks it needs to win."
+        },
+        "hand": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "iceTokens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "description": "The value on each Black ICE token."
+        },
+        "skulls": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Skull icons of Chaos' Delete."
+        },
+        "reward": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Medals for controlling Chaos."
+        },
+        "arm": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Blocks between an Outbreak marker's start and the Central Core."
+        }
+      }
     }
   }
 }

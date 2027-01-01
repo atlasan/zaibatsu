@@ -174,6 +174,8 @@ export interface OpDef{
    * selector (for-each) may rebind the actor per iteration (T-DATA-013)
    */
   readonly actorScoped?:boolean;
+  /** catalog validatesNodes: the owning whole-block validator also checks the op as an effect node or composer step */
+  readonly validatesNodes?:true;
   /**
    * the node target selectors the op accepts, sorted (catalog selectors). An op with selectors requires a node
    * target from them; any other op takes no target (T-DATA-013). Composers only.

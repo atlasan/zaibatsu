@@ -15,13 +15,16 @@ import (
 // internal state is intentionally excluded. See DOCS/parity.md.
 
 type snapAtt struct {
-	CardID     string             `json:"cardId"`
-	Slot       string             `json:"slot"`
-	SlotRef    string             `json:"slotRef,omitempty"`
-	BonusPaid  int                `json:"bonusPaid"`
-	InstanceID string             `json:"instanceId,omitempty"`
-	UseMarkers []domain.UseMarker `json:"useMarkers,omitempty"`
-	Side       *int               `json:"side,omitempty"`
+	CardID         string             `json:"cardId"`
+	Slot           string             `json:"slot"`
+	SlotRef        string             `json:"slotRef,omitempty"`
+	BonusPaid      int                `json:"bonusPaid"`
+	InstanceID     string             `json:"instanceId,omitempty"`
+	UseMarkers     []domain.UseMarker `json:"useMarkers,omitempty"`
+	Side           *int               `json:"side,omitempty"`
+	MissionTag     int                `json:"missionTag,omitempty"`
+	MissionCount   int                `json:"missionCount,omitempty"`
+	MissionVisited []string           `json:"missionVisited,omitempty"`
 }
 
 type snapPlayer struct {
@@ -33,6 +36,7 @@ type snapPlayer struct {
 	Bonus         int      `json:"bonus"`
 	Hand          []string `json:"hand"`
 	OncePerTurn   []string `json:"oncePerTurn"`
+	Team          string   `json:"team,omitempty"`
 }
 
 type snapBlock struct {
@@ -93,8 +97,21 @@ type snapshotDTO struct {
 	Threats                []domain.ThreatOnBoard         `json:"threats,omitempty"`
 	ThreatPile             []string                       `json:"threatPile,omitempty"`
 	ClearedEvents          []string                       `json:"clearedEvents,omitempty"`
+	CollectedTokens        []string                       `json:"collectedTokens,omitempty"`
+	CompletedMissions      []domain.CompletedMission      `json:"completedMissions,omitempty"`
+	AttackCredit           *domain.AttackCredit           `json:"attackCredit,omitempty"`
+	PendingSetup           *domain.PendingSetup           `json:"pendingSetup,omitempty"`
 	PendingAttack          *domain.PendingAttack          `json:"pendingAttack,omitempty"`
 	PendingThreats         *domain.PendingThreatCombat    `json:"pendingThreats,omitempty"`
+	FaceDown               []snapFaceDown                 `json:"faceDown,omitempty"`
+	Rival                  *domain.RivalState             `json:"rival,omitempty"`
+	MixedCounters          bool                           `json:"mixedCounters,omitempty"`
+}
+
+type snapFaceDown struct {
+	BlockID string `json:"blockId"`
+	Q       int    `json:"q"`
+	R       int    `json:"r"`
 }
 
 type snapBonus struct {
@@ -114,7 +131,7 @@ func strSlice(xs []string) []string {
 func snapAtts(atts []domain.Attachment) []snapAtt {
 	out := make([]snapAtt, 0, len(atts))
 	for _, a := range atts {
-		out = append(out, snapAtt{CardID: a.CardID, Slot: a.Slot, SlotRef: a.SlotRef, BonusPaid: a.BonusPaid, InstanceID: a.InstanceID, UseMarkers: a.UseMarkers, Side: a.Side})
+		out = append(out, snapAtt{CardID: a.CardID, Slot: a.Slot, SlotRef: a.SlotRef, BonusPaid: a.BonusPaid, InstanceID: a.InstanceID, UseMarkers: a.UseMarkers, Side: a.Side, MissionTag: a.MissionTag, MissionCount: a.MissionCount, MissionVisited: a.MissionVisited})
 	}
 	return out
 }
@@ -133,11 +150,12 @@ func sortedKeys(m map[string]bool) []string {
 // Snapshot returns the canonical JSON snapshot of s.
 func Snapshot(s *domain.GameState) string {
 	dto := snapshotDTO{
+		Rival: s.Rival, MixedCounters: s.MixedCounters,
 		PendingEliminations: s.PendingEliminations, DecisionSerial: s.DecisionSerial,
 		RulesVersion: s.RulesVersion, BonusCounterSupply: s.BonusCounterSupply, ControlledBonusGrants: s.ControlledBonusGrants,
 		PendingBlockSacrifices: s.PendingBlockSacrifices, PendingBlockDiscards: s.PendingBlockDiscards, PendingPhase: s.PendingPhase, PendingEffects: s.PendingEffects, PendingChoice: s.PendingChoice, EffectContinuations: s.EffectContinuations,
 		ControlCards: s.ControlCards, ControlCardMarkers: s.ControlCardMarkers,
-		Threats: s.Threats, ThreatPile: s.ThreatPile, ClearedEvents: s.ClearedEvents, PendingAttack: s.PendingAttack, PendingThreats: s.PendingThreats,
+		Threats: s.Threats, ThreatPile: s.ThreatPile, ClearedEvents: s.ClearedEvents, CollectedTokens: s.CollectedTokens, CompletedMissions: s.CompletedMissions, AttackCredit: s.AttackCredit, PendingSetup: s.PendingSetup, PendingAttack: s.PendingAttack, PendingThreats: s.PendingThreats,
 		Turn:             s.Turn,
 		Phase:            string(s.Phase),
 		CurrentPlayer:    s.CurrentPlayer,
@@ -175,9 +193,13 @@ func Snapshot(s *domain.GameState) string {
 			Bonus:         p.BonusCounters,
 			Hand:          strSlice(p.Hand),
 			OncePerTurn:   sortedKeys(p.OncePerTurnUsed),
+			Team:          p.Team,
 		})
 	}
 	if s.Cybernet != nil {
+		for _, b := range s.Cybernet.FaceDown {
+			dto.FaceDown = append(dto.FaceDown, snapFaceDown{b.BlockID, b.Coord.Q, b.Coord.R})
+		}
 		for _, icon := range s.Cybernet.BonusIcons {
 			dto.BonusIcons = append(dto.BonusIcons, snapBonus{
 				Key: icon.Key, CounterPlaced: icon.CounterPlaced,

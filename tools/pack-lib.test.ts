@@ -91,7 +91,7 @@ describe("pack-lib: the repository", () => {
     expect(packFiles(registry, "modes").map((file) => file.path)).toEqual(["spec/data/neon-heist/modes.json", "spec/data/shadowraiders/modes.json", "spec/data/speedrunners/modes.json"]);
     expect(packFiles(registry).map((file) => `${file.pack}/${file.collection}`)).toEqual([
       "neon-heist/behaviours", "neon-heist/cards", "neon-heist/modes",
-      "shadowraiders/controlCards", "shadowraiders/threats", "shadowraiders/missions", "shadowraiders/modes",
+      "shadowraiders/blocks", "shadowraiders/pawns", "shadowraiders/cards", "shadowraiders/controlCards", "shadowraiders/threats", "shadowraiders/modes",
       "shared/behaviours",
       "speedrunners/blocks", "speedrunners/pawns", "speedrunners/cards", "speedrunners/mode", "speedrunners/controlCards", "speedrunners/modes",
     ]);
@@ -474,7 +474,7 @@ describe("pack-lib: materialization (T-DATA-034)", () => {
       "shadowraiders/total-war", "shadowraiders/strategic-alliance", "shadowraiders/cyber-revolution", "shadowraiders/total-war-chaos",
     ]);
     expect(modes.get("shadowraiders/outbreak")!.composition.playPacks).toEqual(["speedrunners", "shadowraiders"]);
-    expect(modes.get("shadowraiders/shadowraiders")!.composition.collections.blocks).toEqual([]);
+    expect(modes.get("shadowraiders/shadowraiders")!.composition.collections.blocks).toHaveLength(24);
     expect(modes.get("neon-heist/neon-heist-run")!.composition.playPacks).toEqual(["speedrunners", "neon-heist"]);
   });
 
@@ -529,7 +529,7 @@ describe("pack-lib: materialization (T-DATA-034)", () => {
   test("source rules run once per message on the expanded play set", () => {
     const errors = materializationOf((files) => { files["spec/data/base/blocks.json"] = { blocks: [{ id: "core", isCentralCore: true }] }; });
     // Two modes play the block; each message appears once.
-    expect(errors).toEqual(["core: verified blocks require exact printed ICE faces", "core: bonus count must match exact corners", "core: boundaries must match open edges and authored spaces"]);
+    expect(errors).toEqual(["core: edges must be open exactly where a space owns the ring zone", "core: verified blocks require exact printed ICE faces", "core: bonus count must match exact corners", "core: boundaries must match open edges and authored spaces"]);
   });
 
   test("a mode or patch that does not compose is reported once", () => {
@@ -687,7 +687,7 @@ describe("pack-lib: manifest entries (T-DATA-034, T-DATA-036)", () => {
 
   test("v2 entries are whole closures keyed by pack", () => {
     const entries = manifestEntries(repoRoot, readPackRegistry(repoRoot), 2);
-    expect(entries.map((entry) => [entry.pack, entry.files.length])).toEqual([["neon-heist", 22], ["shadowraiders", 25], ["shared", 4], ["speedrunners", 18]]);
+    expect(entries.map((entry) => [entry.pack, entry.files.length])).toEqual([["neon-heist", 22], ["shadowraiders", 26], ["shared", 4], ["speedrunners", 18]]);
     expect(entries.find((entry) => entry.pack === "shared")!.files.map((file) => file.path)).toEqual([
       "spec/data/shared/behaviours.json", "spec/data/shared/pack.json", "spec/schema/behaviour.schema.json", "spec/schema/pack.schema.json",
     ]);
@@ -702,9 +702,10 @@ describe("pack-lib: manifest entries (T-DATA-034, T-DATA-036)", () => {
     expect(entries.find((entry) => entry.pack === "speedrunners")!.files.map((file) => file.path)).toEqual(speedrunners);
     expect(entries.find((entry) => entry.pack === "shadowraiders")!.files.map((file) => file.path).sort()).toEqual([
       ...speedrunners,
-      "spec/data/shadowraiders/control-cards.json", "spec/data/shadowraiders/missions.json", "spec/data/shadowraiders/modes.json",
+      "spec/data/shadowraiders/action-cards.json", "spec/data/shadowraiders/blocks.json", "spec/data/shadowraiders/pawns.json",
+      "spec/data/shadowraiders/control-cards.json", "spec/data/shadowraiders/modes.json",
       "spec/data/shadowraiders/pack.json", "spec/data/shadowraiders/threats.json",
-      "spec/schema/mission-card.schema.json", "spec/schema/threat.schema.json",
+      "spec/schema/threat.schema.json",
     ].sort());
     // Addendum P6-1 (c): the homebrew demo pack's entry is the speedrunners closure plus its own four files.
     expect(entries.find((entry) => entry.pack === "neon-heist")!.files.map((file) => file.path).sort()).toEqual([

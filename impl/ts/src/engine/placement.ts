@@ -21,7 +21,7 @@ import {
   type PlacedBlock,
 } from "../domain/hex.ts";
 import { blockById, type Block, type GameData, type GameState } from "../domain/types.ts";
-import { detectBonusIconsAfterPlacement } from "./bonus.ts";
+import { setBlock } from "./cybernet-layouts.ts";
 
 /** One legal way to place a block: a direction from the reference plus a rotation. */
 export interface Placement {
@@ -84,14 +84,7 @@ export function placeBlock(
 ): PlacedBlock {
   const err = canPlace(s.cybernet, data, refCoord, dir, blockId, rot);
   if (err) throw new Error(err);
-  const pb: PlacedBlock = {
-    blockId,
-    rotation: rot,
-    coord: neighbor(refCoord, dir),
-  };
-  s.cybernet.blocks.push(pb);
-  try {detectBonusIconsAfterPlacement(s, data, pb);}catch(error){s.cybernet.blocks.pop();throw error;}
-  return pb;
+  return setBlock(s, data, neighbor(refCoord, dir), blockId, rot);
 }
 
 /** Returns every legal (dir, rotation) for placing blockId adjacent to refCoord. */

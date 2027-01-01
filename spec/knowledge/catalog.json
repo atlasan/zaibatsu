@@ -230,6 +230,50 @@
       }
     },
     {
+      "entryId": "action-card/adquisition",
+      "kind": "action-card",
+      "localId": "adquisition",
+      "title": "Adquisition",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gain control of the named block with the bot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c01"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/ak-12km",
       "kind": "action-card",
       "localId": "ak-12km",
@@ -276,6 +320,50 @@
       }
     },
     {
+      "entryId": "action-card/alpha-wolf",
+      "kind": "action-card",
+      "localId": "alpha-wolf",
+      "title": "Alpha Wolf",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Search by discarding one card, and an extra Mission slot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c06"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/armor-brainchip",
       "kind": "action-card",
       "localId": "armor-brainchip",
@@ -314,6 +402,50 @@
         "sourceIds": [
           "sp-en-action-cards",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/babysitter",
+      "kind": "action-card",
+      "localId": "babysitter",
+      "title": "Babysitter",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c03"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -361,6 +493,50 @@
           "sp-en-rulebook",
           "sp-es-action-cards",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/beat-the-dealer",
+      "kind": "action-card",
+      "localId": "beat-the-dealer",
+      "title": "Beat the Dealer",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gain control of the named block with the bot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c08"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -552,6 +728,270 @@
       }
     },
     {
+      "entryId": "action-card/blackmail",
+      "kind": "action-card",
+      "localId": "blackmail",
+      "title": "Blackmail",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gain control of the named block with the bot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c07"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/bodyguard",
+      "kind": "action-card",
+      "localId": "bodyguard",
+      "title": "Bodyguard",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Survive two full turns; another player who eliminates the pawn takes the reward.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c08"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/brain-drain",
+      "kind": "action-card",
+      "localId": "brain-drain",
+      "title": "Brain Drain",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c05"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/bribery",
+      "kind": "action-card",
+      "localId": "bribery",
+      "title": "Bribery",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Go to Maas Biolabs and discard one bonus counter.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c09"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/can-opener",
+      "kind": "action-card",
+      "localId": "can-opener",
+      "title": "Can Opener",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate two Drones.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c05"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/car-chase",
+      "kind": "action-card",
+      "localId": "car-chase",
+      "title": "Car Chase",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Move through six different blocks in one turn.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c01"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/cardboard-box",
       "kind": "action-card",
       "localId": "cardboard-box",
@@ -595,6 +1035,50 @@
           "sp-en-rulebook",
           "sp-es-action-cards",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/cerberus",
+      "kind": "action-card",
+      "localId": "cerberus",
+      "title": "Cerberus",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "One more skull and another Weapon slot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c05"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -740,6 +1224,50 @@
       }
     },
     {
+      "entryId": "action-card/commission",
+      "kind": "action-card",
+      "localId": "commission",
+      "title": "Commission",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c02"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/cracker",
       "kind": "action-card",
       "localId": "cracker",
@@ -781,6 +1309,50 @@
         "sourceIds": [
           "sp-en-action-cards",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/crud",
+      "kind": "action-card",
+      "localId": "crud",
+      "title": "Crud",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gain control of the named block with the bot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c04"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -828,6 +1400,50 @@
           "sp-en-rulebook",
           "sp-es-action-cards",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/cyber-wings",
+      "kind": "action-card",
+      "localId": "cyber-wings",
+      "title": "Cyber Wings",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Once per turn, one die of free stealth steps.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c03"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -892,7 +1508,7 @@
         "status:verified",
         "workflow:canonical-data"
       ],
-      "summary": "Add-on: at the beginning of your turn discard this card, then activate the in-Cybernet effect of the block its pawn occupies; no bonus-counter cost.",
+      "summary": "Add-on: at the beginning of your turn discard this card, then activate the in-Cybernet effect of the block its pawn occupies.",
       "refs": {
         "filePaths": [
           "spec/data/speedrunners/action-cards.json",
@@ -1155,6 +1771,50 @@
       }
     },
     {
+      "entryId": "action-card/emulator",
+      "kind": "action-card",
+      "localId": "emulator",
+      "title": "Emulator",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c05"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/enemy-malware",
       "kind": "action-card",
       "localId": "enemy-malware",
@@ -1244,6 +1904,94 @@
       }
     },
     {
+      "entryId": "action-card/escort",
+      "kind": "action-card",
+      "localId": "escort",
+      "title": "Escort",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c09"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/extraction",
+      "kind": "action-card",
+      "localId": "extraction",
+      "title": "Extraction",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c01"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/financial-crisis",
       "kind": "action-card",
       "localId": "financial-crisis",
@@ -1291,6 +2039,94 @@
       }
     },
     {
+      "entryId": "action-card/flatline",
+      "kind": "action-card",
+      "localId": "flatline",
+      "title": "Flatline",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Card-activated Icebreaker and a Gadget slot; the pawn cannot Delete.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c05"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/fragged",
+      "kind": "action-card",
+      "localId": "fragged",
+      "title": "Fragged",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c03"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/full-body-prosthesis",
       "kind": "action-card",
       "localId": "full-body-prosthesis",
@@ -1334,6 +2170,50 @@
           "sp-en-rulebook",
           "sp-es-action-cards",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/gangsta",
+      "kind": "action-card",
+      "localId": "gangsta",
+      "title": "Gangsta",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c04"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -1432,6 +2312,226 @@
       }
     },
     {
+      "entryId": "action-card/ghost-n812",
+      "kind": "action-card",
+      "localId": "ghost-n812",
+      "title": "Ghost N812",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "The pawn may use stealth movement cards for stealth.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c04"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/glitch",
+      "kind": "action-card",
+      "localId": "glitch",
+      "title": "Glitch",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c04"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/hardsuit-basilisk",
+      "kind": "action-card",
+      "localId": "hardsuit-basilisk",
+      "title": "Hardsuit Basilisk",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Shields faces 1 to 4 and ignores Explosive attacks.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c09"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/hardsuit-chimaera",
+      "kind": "action-card",
+      "localId": "hardsuit-chimaera",
+      "title": "Hardsuit Chimaera",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Shields faces 1 to 4 and ignores Explosive attacks.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c08"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/hardsuit-volcano",
+      "kind": "action-card",
+      "localId": "hardsuit-volcano",
+      "title": "Hardsuit Volcano",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Shields faces 1 to 4 and ignores Explosive attacks.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c07"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/hijacker",
       "kind": "action-card",
       "localId": "hijacker",
@@ -1473,6 +2573,50 @@
           "sp-en-action-cards",
           "sp-en-rulebook",
           "sp-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/hot-potato",
+      "kind": "action-card",
+      "localId": "hot-potato",
+      "title": "Hot Potato",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c02"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -1615,6 +2759,94 @@
       }
     },
     {
+      "entryId": "action-card/invisible-serum",
+      "kind": "action-card",
+      "localId": "invisible-serum",
+      "title": "Invisible Serum",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Every stealth movement the pawn activates gains one step.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c01"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/jack-the-ripper",
+      "kind": "action-card",
+      "localId": "jack-the-ripper",
+      "title": "Jack the Ripper",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "One more skull.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c07"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/jetpack",
       "kind": "action-card",
       "localId": "jetpack",
@@ -1656,6 +2888,50 @@
         "sourceIds": [
           "sp-en-action-cards",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/juggernaut",
+      "kind": "action-card",
+      "localId": "juggernaut",
+      "title": "Juggernaut",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Two more skulls.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c02"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -1707,6 +2983,94 @@
       }
     },
     {
+      "entryId": "action-card/know-how",
+      "kind": "action-card",
+      "localId": "know-how",
+      "title": "Know How",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c01"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/lacuna-inc",
+      "kind": "action-card",
+      "localId": "lacuna-inc",
+      "title": "Lacuna Inc",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Steal a random card from the controller of each pawn eliminated; discarded at the start of the next turn.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c06"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/lima-flag",
       "kind": "action-card",
       "localId": "lima-flag",
@@ -1748,6 +3112,94 @@
           "sp-en-action-cards",
           "sp-en-rulebook",
           "sp-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/luddism",
+      "kind": "action-card",
+      "localId": "luddism",
+      "title": "Luddism",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c09"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/masamune",
+      "kind": "action-card",
+      "localId": "masamune",
+      "title": "Masamune",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "The pawn does not activate threats.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c08"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -2105,6 +3557,138 @@
       }
     },
     {
+      "entryId": "action-card/pkd-iii",
+      "kind": "action-card",
+      "localId": "pkd-iii",
+      "title": "P.K.D. III",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "One more skull, and two more against a Cyborg.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c06"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/prison-break",
+      "kind": "action-card",
+      "localId": "prison-break",
+      "title": "Prison Break",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c08"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/red-riding-hood",
+      "kind": "action-card",
+      "localId": "red-riding-hood",
+      "title": "Red Riding Hood",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate every threat in NORAD.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c03"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/rods-from-god",
       "kind": "action-card",
       "localId": "rods-from-god",
@@ -2193,6 +3777,226 @@
         "sourceIds": [
           "sp-en-action-cards",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/runner-a",
+      "kind": "action-card",
+      "localId": "runner-a",
+      "title": "Runner A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c03"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/runner-b",
+      "kind": "action-card",
+      "localId": "runner-b",
+      "title": "Runner B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c06"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/runner-c",
+      "kind": "action-card",
+      "localId": "runner-c",
+      "title": "Runner C",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c02"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/runner-d",
+      "kind": "action-card",
+      "localId": "runner-d",
+      "title": "Runner D",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c05"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/sara-jane",
+      "kind": "action-card",
+      "localId": "sara-jane",
+      "title": "Sara Jane",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "On a Delete, one more skull per action card discarded from hand.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c03"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -2287,6 +4091,94 @@
       }
     },
     {
+      "entryId": "action-card/shipper",
+      "kind": "action-card",
+      "localId": "shipper",
+      "title": "Shipper",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c07"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/show-busineess",
+      "kind": "action-card",
+      "localId": "show-busineess",
+      "title": "Show Busineess",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Carry the cargo to a Central Core.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p03-c06"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/simstim-record",
       "kind": "action-card",
       "localId": "simstim-record",
@@ -2328,6 +4220,94 @@
         "sourceIds": [
           "sp-en-action-cards",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/simstim-tech",
+      "kind": "action-card",
+      "localId": "simstim-tech",
+      "title": "Simstim Tech",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Gain control of the named block with the bot.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p05-c09"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/snooper",
+      "kind": "action-card",
+      "localId": "snooper",
+      "title": "Snooper",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c08"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -2374,6 +4354,270 @@
           "sp-en-rulebook",
           "sp-es-action-cards",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/stealth-camo",
+      "kind": "action-card",
+      "localId": "stealth-camo",
+      "title": "Stealth Camo",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:icebreaker",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Once per turn, three free stealth steps.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p01-c02"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/strafing",
+      "kind": "action-card",
+      "localId": "strafing",
+      "title": "Strafing",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c06"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/street-racing",
+      "kind": "action-card",
+      "localId": "street-racing",
+      "title": "Street Racing",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Move through ten different spaces in one turn.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c02"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/stryker",
+      "kind": "action-card",
+      "localId": "stryker",
+      "title": "Stryker",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "One more skull.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c04"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/terminator",
+      "kind": "action-card",
+      "localId": "terminator",
+      "title": "Terminator",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate up to three Shadowraiders; stop early for the current reward.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c04"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/the-running-man",
+      "kind": "action-card",
+      "localId": "the-running-man",
+      "title": "The Running Man",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:reboot",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Survive two full turns; another player who eliminates the pawn takes the reward.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p06-c07"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -2560,6 +4804,94 @@
       }
     },
     {
+      "entryId": "action-card/valkyrie",
+      "kind": "action-card",
+      "localId": "valkyrie",
+      "title": "Valkyrie",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Delete may target any pawn in the Cybernet with one skull.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c09"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/viper",
+      "kind": "action-card",
+      "localId": "viper",
+      "title": "Viper",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "One more skull.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p02-c01"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
+        ]
+      }
+    },
+    {
       "entryId": "action-card/virus",
       "kind": "action-card",
       "localId": "virus",
@@ -2694,6 +5026,50 @@
           "sp-en-action-cards",
           "sp-en-rulebook",
           "sp-es-action-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "action-card/wetwork",
+      "kind": "action-card",
+      "localId": "wetwork",
+      "title": "Wetwork",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:delete",
+        "resource:action-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "summary": "Eliminate the mark in the named block.",
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/action-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-action-cards-p04-c07"
+        ],
+        "sourceIds": [
+          "sh-en-action-cards",
+          "sh-es-action-cards"
         ]
       }
     },
@@ -9021,6 +11397,51 @@
       }
     },
     {
+      "entryId": "block/akasen",
+      "kind": "block",
+      "localId": "akasen",
+      "title": "Akasen",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p01-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
       "entryId": "block/antro",
       "kind": "block",
       "localId": "antro",
@@ -9064,6 +11485,51 @@
           "sp-en-rulebook",
           "sp-es-blocks-a4",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "block/arkadia",
+      "kind": "block",
+      "localId": "arkadia",
+      "title": "Arkadia",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p08-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
         ]
       }
     },
@@ -9158,6 +11624,51 @@
           "sp-en-rulebook",
           "sp-es-blocks-a4",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "block/beauty-claire",
+      "kind": "block",
+      "localId": "beauty-claire",
+      "title": "Beauty Claire",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p07-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
         ]
       }
     },
@@ -9293,6 +11804,50 @@
           "sp-en-blocks-letter",
           "sp-en-rulebook",
           "sp-es-blocks-a4"
+        ]
+      }
+    },
+    {
+      "entryId": "block/central-core-02",
+      "kind": "block",
+      "localId": "central-core-02",
+      "title": "Central Core 02",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p07-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
         ]
       }
     },
@@ -9767,6 +12322,51 @@
       }
     },
     {
+      "entryId": "block/edgezone",
+      "kind": "block",
+      "localId": "edgezone",
+      "title": "Edgezone",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p02-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
       "entryId": "block/electromagnetic-pulse",
       "kind": "block",
       "localId": "electromagnetic-pulse",
@@ -9951,6 +12551,51 @@
       }
     },
     {
+      "entryId": "block/formatting",
+      "kind": "block",
+      "localId": "formatting",
+      "title": "Formatting",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p01-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
       "entryId": "block/freeside",
       "kind": "block",
       "localId": "freeside",
@@ -10092,6 +12737,51 @@
       }
     },
     {
+      "entryId": "block/hot-zone",
+      "kind": "block",
+      "localId": "hot-zone",
+      "title": "Hot-Zone",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p06-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
       "entryId": "block/idoru",
       "kind": "block",
       "localId": "idoru",
@@ -10135,6 +12825,366 @@
           "sp-en-rulebook",
           "sp-es-blocks-a4",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "block/kanematsu-ltd",
+      "kind": "block",
+      "localId": "kanematsu-ltd",
+      "title": "Kanematsu Ltd",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p07-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/landfill",
+      "kind": "block",
+      "localId": "landfill",
+      "title": "Landfill",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p02-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/maas-biolabs",
+      "kind": "block",
+      "localId": "maas-biolabs",
+      "title": "Maas Biolabs",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p08-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/memory-maker",
+      "kind": "block",
+      "localId": "memory-maker",
+      "title": "Memory Maker",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p05-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/mercenary-a",
+      "kind": "block",
+      "localId": "mercenary-a",
+      "title": "Mercenary (A)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p03-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/mercenary-b",
+      "kind": "block",
+      "localId": "mercenary-b",
+      "title": "Mercenary (B)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p03-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/mercenary-c",
+      "kind": "block",
+      "localId": "mercenary-c",
+      "title": "Mercenary (C)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p04-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/mercenary-d",
+      "kind": "block",
+      "localId": "mercenary-d",
+      "title": "Mercenary (D)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p04-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
         ]
       }
     },
@@ -10216,6 +13266,51 @@
       }
     },
     {
+      "entryId": "block/norad",
+      "kind": "block",
+      "localId": "norad",
+      "title": "NORAD",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p08-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
       "entryId": "block/pink-district",
       "kind": "block",
       "localId": "pink-district",
@@ -10263,6 +13358,141 @@
       }
     },
     {
+      "entryId": "block/pirate-radio",
+      "kind": "block",
+      "localId": "pirate-radio",
+      "title": "Pirate Radio",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p05-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/reset",
+      "kind": "block",
+      "localId": "reset",
+      "title": "Reset",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p01-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/senso-red",
+      "kind": "block",
+      "localId": "senso-red",
+      "title": "Senso-Red",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p06-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
       "entryId": "block/server-farm",
       "kind": "block",
       "localId": "server-farm",
@@ -10302,6 +13532,186 @@
           "sp-en-blocks-a4",
           "sp-en-blocks-letter",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "block/shooter",
+      "kind": "block",
+      "localId": "shooter",
+      "title": "Shooter",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p04-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/srona-corp",
+      "kind": "block",
+      "localId": "srona-corp",
+      "title": "SRONA Corp",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p03-c01"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/synthetic-sunrise",
+      "kind": "block",
+      "localId": "synthetic-sunrise",
+      "title": "Synthetic Sunrise",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p05-c03"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "block/triad",
+      "kind": "block",
+      "localId": "triad",
+      "title": "Triad",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p06-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
         ]
       }
     },
@@ -10353,6 +13763,90 @@
       }
     },
     {
+      "entryId": "block/zion-cluster",
+      "kind": "block",
+      "localId": "zion-cluster",
+      "title": "Zion Cluster",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "mechanic:block-control",
+        "resource:block",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/blocks.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/block-editor-plan.md",
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-blocks-a4-p02-c02"
+        ],
+        "sourceIds": [
+          "sh-en-blocks-a4",
+          "sh-en-blocks-letter",
+          "sh-es-blocks-a4",
+          "sh-es-blocks-letter"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/arkadia-control",
+      "kind": "control-card",
+      "localId": "arkadia-control",
+      "title": "Arkadia",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
       "entryId": "control-card/automata-control",
       "kind": "control-card",
       "localId": "automata-control",
@@ -10389,6 +13883,123 @@
         "sourceIds": [
           "sp-en-control-cards",
           "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/ballerina-control",
+      "kind": "control-card",
+      "localId": "ballerina-control",
+      "title": "Ballerina",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/bot-bomb-a-control",
+      "kind": "control-card",
+      "localId": "bot-bomb-a-control",
+      "title": "Bot-Bomb A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/bot-bomb-b-control",
+      "kind": "control-card",
+      "localId": "bot-bomb-b-control",
+      "title": "Bot-Bomb B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
         ]
       }
     },
@@ -10593,6 +14204,201 @@
         "sourceIds": [
           "sp-en-control-cards",
           "sp-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/cyberninja-control",
+      "kind": "control-card",
+      "localId": "cyberninja-control",
+      "title": "Cyberninja",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/deviser-a-control",
+      "kind": "control-card",
+      "localId": "deviser-a-control",
+      "title": "Deviser A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/deviser-b-control",
+      "kind": "control-card",
+      "localId": "deviser-b-control",
+      "title": "Deviser B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/deviser-c-control",
+      "kind": "control-card",
+      "localId": "deviser-c-control",
+      "title": "Deviser C",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/deviser-d-control",
+      "kind": "control-card",
+      "localId": "deviser-d-control",
+      "title": "Deviser D",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
         ]
       }
     },
@@ -10928,6 +14734,357 @@
           "sp-en-rulebook",
           "sp-es-control-cards",
           "sp-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/maas-biolabs-control",
+      "kind": "control-card",
+      "localId": "maas-biolabs-control",
+      "title": "Maas Biolabs",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/merc-a-control",
+      "kind": "control-card",
+      "localId": "merc-a-control",
+      "title": "Merc A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/merc-b-control",
+      "kind": "control-card",
+      "localId": "merc-b-control",
+      "title": "Merc B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/merc-c-control",
+      "kind": "control-card",
+      "localId": "merc-c-control",
+      "title": "Merc C",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/merc-d-control",
+      "kind": "control-card",
+      "localId": "merc-d-control",
+      "title": "Merc D",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/shadowraider-blue-control",
+      "kind": "control-card",
+      "localId": "shadowraider-blue-control",
+      "title": "Shadowraider (Blue)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/shadowraider-green-control",
+      "kind": "control-card",
+      "localId": "shadowraider-green-control",
+      "title": "Shadowraider (Green)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/shadowraider-orange-control",
+      "kind": "control-card",
+      "localId": "shadowraider-orange-control",
+      "title": "Shadowraider (Orange)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
+        ]
+      }
+    },
+    {
+      "entryId": "control-card/shadowraider-pink-control",
+      "kind": "control-card",
+      "localId": "shadowraider-pink-control",
+      "title": "Shadowraider (Pink)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:control-card",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/control-cards.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-control-cards",
+          "sh-es-control-cards"
         ]
       }
     },
@@ -11302,6 +15459,30 @@
         ],
         "docPaths": [
           "DOCS/block-editor-plan.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
+      "entryId": "doc/docs/completion-plan.md",
+      "kind": "doc",
+      "localId": "docs/completion-plan.md",
+      "title": "Master completion plan",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/completion-plan.md"
+        ],
+        "docPaths": [
+          "DOCS/completion-plan.md"
         ],
         "assetIds": [],
         "sourceIds": []
@@ -12124,6 +16305,30 @@
       }
     },
     {
+      "entryId": "doc/docs/shadowraiders-plan.md",
+      "kind": "doc",
+      "localId": "docs/shadowraiders-plan.md",
+      "title": "Shadowraiders and modes plan",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/shadowraiders-plan.md"
+        ],
+        "docPaths": [
+          "DOCS/shadowraiders-plan.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
       "entryId": "doc/docs/turn-flow.md",
       "kind": "doc",
       "localId": "docs/turn-flow.md",
@@ -12142,6 +16347,30 @@
         ],
         "docPaths": [
           "DOCS/turn-flow.md"
+        ],
+        "assetIds": [],
+        "sourceIds": []
+      }
+    },
+    {
+      "entryId": "doc/docs/vision-plan.md",
+      "kind": "doc",
+      "localId": "docs/vision-plan.md",
+      "title": "Source reading plan",
+      "status": "cataloged",
+      "expansion": "shared",
+      "tags": [
+        "game:shared",
+        "resource:doc",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "DOCS/vision-plan.md"
+        ],
+        "docPaths": [
+          "DOCS/vision-plan.md"
         ],
         "assetIds": [],
         "sourceIds": []
@@ -12737,6 +16966,129 @@
       }
     },
     {
+      "entryId": "pawn/ballerina",
+      "kind": "pawn",
+      "localId": "ballerina",
+      "title": "Ballerina",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c03"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/bot-bomb-a",
+      "kind": "pawn",
+      "localId": "bot-bomb-a",
+      "title": "Bot-Bomb A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c01"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/bot-bomb-b",
+      "kind": "pawn",
+      "localId": "bot-bomb-b",
+      "title": "Bot-Bomb B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c02"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
       "entryId": "pawn/cleaner-a",
       "kind": "pawn",
       "localId": "cleaner-a",
@@ -12956,6 +17308,211 @@
           "sp-en-control-cards",
           "sp-en-pawns",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/cyberninja",
+      "kind": "pawn",
+      "localId": "cyberninja",
+      "title": "Cyberninja",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c06"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/deviser-a",
+      "kind": "pawn",
+      "localId": "deviser-a",
+      "title": "Deviser A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c04"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/deviser-b",
+      "kind": "pawn",
+      "localId": "deviser-b",
+      "title": "Deviser B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c05"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/deviser-c",
+      "kind": "pawn",
+      "localId": "deviser-c",
+      "title": "Deviser C",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c08"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/deviser-d",
+      "kind": "pawn",
+      "localId": "deviser-d",
+      "title": "Deviser D",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p02-c09"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
         ]
       }
     },
@@ -13228,6 +17785,129 @@
       }
     },
     {
+      "entryId": "pawn/merc-a",
+      "kind": "pawn",
+      "localId": "merc-a",
+      "title": "Merc A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c01"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/merc-b",
+      "kind": "pawn",
+      "localId": "merc-b",
+      "title": "Merc B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c04"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/merc-c",
+      "kind": "pawn",
+      "localId": "merc-c",
+      "title": "Merc C",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c09"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
       "entryId": "pawn/merc-cyberninja",
       "kind": "pawn",
       "localId": "merc-cyberninja",
@@ -13265,6 +17945,211 @@
           "sp-en-control-cards",
           "sp-en-pawns",
           "sp-en-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/merc-d",
+      "kind": "pawn",
+      "localId": "merc-d",
+      "title": "Merc D",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c08"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/shadowraider-blue",
+      "kind": "pawn",
+      "localId": "shadowraider-blue",
+      "title": "Shadowraider (Blue)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c02"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/shadowraider-green",
+      "kind": "pawn",
+      "localId": "shadowraider-green",
+      "title": "Shadowraider (Green)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c03"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/shadowraider-orange",
+      "kind": "pawn",
+      "localId": "shadowraider-orange",
+      "title": "Shadowraider (Orange)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c06"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
+        ]
+      }
+    },
+    {
+      "entryId": "pawn/shadowraider-pink",
+      "kind": "pawn",
+      "localId": "shadowraider-pink",
+      "title": "Shadowraider (Pink)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:pawn",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/pawns.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [
+          "sh-en-control-cards-p01-c05"
+        ],
+        "sourceIds": [
+          "sh-en-pawns",
+          "sh-es-pawns"
         ]
       }
     },
@@ -15206,6 +20091,178 @@
       }
     },
     {
+      "entryId": "threat/chaos-a",
+      "kind": "threat",
+      "localId": "chaos-a",
+      "title": "Chaos, section A",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/chaos-b",
+      "kind": "threat",
+      "localId": "chaos-b",
+      "title": "Chaos, section B",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/chaos-c",
+      "kind": "threat",
+      "localId": "chaos-c",
+      "title": "Chaos, section C",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/chaos-d",
+      "kind": "threat",
+      "localId": "chaos-d",
+      "title": "Chaos, section D",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
       "entryId": "threat/guard",
       "kind": "threat",
       "localId": "guard",
@@ -15216,6 +20273,350 @@
         "game:shadowraiders",
         "resource:threat",
         "status:verified",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/gui-shen",
+      "kind": "threat",
+      "localId": "gui-shen",
+      "title": "Gui Shen",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/pushka",
+      "kind": "threat",
+      "localId": "pushka",
+      "title": "Pushka",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/rhino",
+      "kind": "threat",
+      "localId": "rhino",
+      "title": "Rhino",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/tk-352",
+      "kind": "threat",
+      "localId": "tk-352",
+      "title": "TK-352",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/token-4-2",
+      "kind": "threat",
+      "localId": "token-4-2",
+      "title": "Threat token (attack 4, shield 1-2)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/token-4-3",
+      "kind": "threat",
+      "localId": "token-4-3",
+      "title": "Threat token (attack 4, shield 1-3)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/token-5-3",
+      "kind": "threat",
+      "localId": "token-5-3",
+      "title": "Threat token (attack 5, shield 1-3)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
+        "workflow:canonical-data"
+      ],
+      "refs": {
+        "filePaths": [
+          "spec/data/shadowraiders/threats.json",
+          "spec/provenance/shadowraiders.json"
+        ],
+        "docPaths": [
+          "DOCS/domain-model.md",
+          "DOCS/knowledge/catalog.md",
+          "DOCS/knowledge/INDEX.md",
+          "DOCS/rules/shadowraiders.md",
+          "DOCS/rules/shadowraiders/missions-modes-and-symbology.md",
+          "DOCS/rules/shadowraiders/pawns-threats-and-combat.md",
+          "DOCS/rules/shadowraiders/setup-and-components.md",
+          "DOCS/rules/transcripts/shadowraiders-components.en.md",
+          "DOCS/rules/transcripts/shadowraiders-components.es.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.en.md",
+          "DOCS/rules/transcripts/shadowraiders-rulebook.es.md",
+          "README.md"
+        ],
+        "assetIds": [],
+        "sourceIds": [
+          "sh-en-chaos-card",
+          "sh-en-markers",
+          "sh-en-rulebook",
+          "sh-es-chaos-card",
+          "sh-es-markers",
+          "sh-es-rulebook"
+        ]
+      }
+    },
+    {
+      "entryId": "threat/token-5-4",
+      "kind": "threat",
+      "localId": "token-5-4",
+      "title": "Threat token (attack 5, shield 1-4)",
+      "status": "cataloged",
+      "expansion": "shadowraiders",
+      "tags": [
+        "game:shadowraiders",
+        "resource:threat",
+        "status:cataloged",
         "workflow:canonical-data"
       ],
       "refs": {

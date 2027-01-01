@@ -4,16 +4,18 @@ import type {Action,EngineEvent} from "./index.ts";
 import {blockSacrificeChoice} from "./block-sacrifices.ts";
 import {controlMarkerAllocations} from "./control-markers.ts";
 import {deployThreats} from "./threats.ts";
+import {returnMarkers} from "./teams.ts";
 
 /** The pendingBlockSacrifices kind for Hacktivism's marker sacrifice (ADR-0039). */
 export const MARKER_SACRIFICE_BATCH="marker" as const;
 
 /**
  * A player's control-marker locations in the Cybernet, in allocation order: "block:q,r" for a controlled block and
- * "control-card:<id>" for a marked control card (ADR-0037 point 5).
+ * "control-card:<id>" for a marked control card (ADR-0037 point 5). A completed mission stands in front of its player,
+ * outside the Cybernet.
  */
 export function placedMarkerIds(s:GameState,playerId:string):string[] {
- return controlMarkerAllocations(s).filter(a=>a.playerId===playerId && a.amount>0).map(a=>`${a.kind}:${a.elementId}`);
+ return controlMarkerAllocations(s).filter(a=>a.playerId===playerId && a.kind!=="mission" && a.amount>0).map(a=>`${a.kind}:${a.elementId}`);
 }
 
 /** Opens Hacktivism's batch: every player with a placed marker sacrifices one of them. */
@@ -55,11 +57,11 @@ function returnPlacedMarker(s:GameState,playerId:string,markerId:string,events:E
  if(!player || player.controlMarkersPlaced<1)throw new Error("a committed control marker is no longer placed");
  for(const b of s.cybernet.blocks) {
   const elementId=`${b.coord.q},${b.coord.r}`;if(b.ownerId!==playerId || `block:${elementId}`!==markerId)continue;
-  player.controlMarkersPlaced--;events.push({type:"control-marker-returned",playerId,element:"block",elementId,amount:1});
+  returnMarkers(s,player,1);events.push({type:"control-marker-returned",playerId,element:"block",elementId,amount:1});
   if((b.extraMarkers??0)>0){b.extraMarkers=b.extraMarkers!-1;if(!b.extraMarkers)delete b.extraMarkers;return;}
   delete b.ownerId;return;
  }
  const markers=s.controlCardMarkers??[],at=markers.findIndex(m=>m.playerId===playerId && `control-card:${m.cardId}`===markerId && m.amount>=1);
  if(at<0)throw new Error("a committed control marker is no longer placed");
- player.controlMarkersPlaced--;markers[at]!.amount--;if(!markers[at]!.amount)markers.splice(at,1);
+ returnMarkers(s,player,1);markers[at]!.amount--;if(!markers[at]!.amount)markers.splice(at,1);
 }

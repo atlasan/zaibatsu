@@ -8,6 +8,8 @@ let error = "";
 let selectedActionIndex = 0;
 let movementPath = [];
 let scenarios = [];
+let modes = [{ id: "speedrunners", name: "Speedrunners", min: 2, max: 4 }];
+let chosenMode = "speedrunners";
 let coverage = null;
 let selectedCard = null;
 let movementPreview = null;
@@ -18,7 +20,7 @@ let recycleSelection = new Set();
 let connectionLost = false;
 const recoveringSessions = new Map();
 const SAVE_KEY = "zaibatsu-match-v1";
-const FAMILY_ORDER = ["basics", "movement", "search", "combat", "icebreaker", "attachments", "reboot"];
+const FAMILY_ORDER = ["basics", "movement", "search", "combat", "icebreaker", "attachments", "reboot", "special"];
 const FAMILY_LABELS = {
   basics: "Basics / turn flow",
   movement: "Movement",
@@ -27,6 +29,7 @@ const FAMILY_LABELS = {
   icebreaker: "Icebreaker / control",
   attachments: "Attachments",
   reboot: "Reboot",
+  special: "Missions, hiring and tokens",
 };
 
 const requestJSON = async (path, options = {}) => {
@@ -106,6 +109,9 @@ const markerLabel = (id) => { const [kind, element] = [id.slice(0, id.indexOf(":
 const player = (id) => session.players.find((item) => item.id === id);
 const cardLabel = (id) => session.data.cards.find((card) => card.id === id)?.name || id;
 const pawnLabel = (id) => pawnData(id)?.name || id;
+const RIVALS = { chaos: "Chaos", outbreak: "The Outbreak" };
+const modeName = () => session.data.mode?.name || "Speedrunners";
+const decisionOpen = () => Boolean(session.state.winnerId || session.state.pendingChoice || session.state.pendingAttack || session.state.pendingThreats);
 const coverageSurface = (id) => coverage?.surfaces?.find((surface) => surface.id === id);
 const coverageTone = (status) => status === "implemented" ? "ok" : status === "partial" ? "warn" : "todo";
 const coverageLabel = (status) => status === "implemented" ? "implemented" : status === "partial" ? "partial" : "planned";
@@ -166,18 +172,30 @@ function setupScreen() {
   const grid = el("div", { class: "form-grid" });
   const names = el("input", { id: "names", value: "Ada, Bea", autocomplete: "off" });
   const seed = el("input", { id: "seed", value: "5", type: "number", step: "1", min: "0" });
-  grid.append(el("label", { class: "names", for: "names" }, "Player names (2–4, comma-separated)"), names, el("label", { for: "seed" }, "Explicit seed"), seed);
+  const game = el("select", { id: "game", "data-testid": "official-mode" });
+  const gameHint = el("p", { class: "hint" });
+  const drawModes = () => {
+    game.replaceChildren(...modes.map((mode) => el("option", { value: mode.id }, mode.name)));
+    game.value = chosenMode;
+    const mode = modes.find((item) => item.id === chosenMode);
+    gameHint.textContent = `${mode.name}: ${mode.min === mode.max ? mode.min : `${mode.min}–${mode.max}`} player${mode.max > 1 ? "s" : ""}${mode.id === "cyber-revolution" ? " in two equal teams, seated alternately" : ""}.`;
+  };
+  game.addEventListener("change", () => { chosenMode = game.value; drawModes(); });
+  drawModes();
+  grid.append(el("label", { for: "game" }, "Official game"), game);
+  grid.append(el("label", { class: "names", for: "names" }, "Player names (comma-separated)"), names, el("label", { for: "seed" }, "Explicit seed"), seed);
   const message = el("p", { class: "error", role: "alert" }, error);
   if (connectionLost) form.append(el("button", { type: "button", onClick: reconnect }, "Reconnect"));
-  form.append(grid, message, el("button", { class: "primary", type: "submit", "data-testid": "create-official-session", "data-mode": "speedrunners" }, "Start official match"), el("button", { type: "submit", "data-testid": "create-standard-session", "data-mode": "speedrunners-quick-match" }, "Start quick match"));
+  form.append(grid, gameHint, message, el("button", { class: "primary", type: "submit", "data-testid": "create-official-session", "data-mode": "official" }, "Start official match"), el("button", { type: "submit", "data-testid": "create-standard-session", "data-mode": "speedrunners-quick-match" }, "Start quick match"));
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     // The official match (ADR-0044) or the experimental quick match (ADR-0005); Enter starts the official match.
-    const modeId = event.submitter?.dataset.mode ?? "speedrunners";
+    const picked = event.submitter?.dataset.mode ?? "official", modeId = picked === "official" ? chosenMode : picked;
     try {
       session = await api("/api/play/sessions", { method: "POST", body: JSON.stringify({ playerNames: names.value.split(","), seed: Number(seed.value), modeId }) });
       clearSelection(); error = ""; handoff = false;
-      await command({ kind: "phase" });
+      // Opening blocks are placed before the first turn begins.
+      if (session.state.pendingChoice) { await saveMatch(); gameScreen(); } else await command({ kind: "phase" });
     } catch (cause) { message.textContent = cause.message; }
   });
   try {
@@ -207,16 +225,17 @@ function setupScreen() {
     lab.append(list);
   };
   if (scenarios.length) renderScenarios();
-  else api("/api/play/scenarios").then((response) => { scenarios = response.scenarios || []; renderScenarios(); }).catch((cause) => { lab.append(el("p", { class: "error" }, cause.message)); });
+  else api("/api/play/scenarios").then((response) => { scenarios = response.scenarios || []; modes = response.modes || modes; drawModes(); renderScenarios(); }).catch((cause) => { lab.append(el("p", { class: "error" }, cause.message)); });
   const extras = el("details", { class: "setup-extras" }, el("summary", {}, "Test Lab and content coverage"), lab, coverageOverview());
   app.append(form, extras);
 }
 
 function gameScreen() {
+  if (session.players.length === 1) handoff = false; // nobody to hide the hand from
   document.body.classList.add("in-match");
   app.replaceChildren();
   const header = el("header", { class: "topbar" });
-  const title = el("div"); title.append(el("div", { class: "eyebrow" }, session.scenario ? "TEST LAB FIXTURE · LOCAL-ONLY" : session.setup?.modeId === "speedrunners" ? "SPEEDRUNNERS · OFFICIAL MATCH" : "SPEEDRUNNERS · EXPERIMENTAL QUICK MATCH"), el("h1", {}, session.scenario ? session.scenario.title : "Take the Cybernet"));
+  const title = el("div"); title.append(el("div", { class: "eyebrow" }, session.scenario ? "TEST LAB FIXTURE · LOCAL-ONLY" : session.setup?.modeId && session.setup.modeId !== "speedrunners-quick-match" ? `${modeName().toUpperCase()} · OFFICIAL MATCH` : "SPEEDRUNNERS · EXPERIMENTAL QUICK MATCH"), el("h1", {}, session.scenario ? session.scenario.title : "Take the Cybernet"));
   const newGame = el("button", { onClick: setupScreen }, "New session");
   header.append(title, newGame);
   if (connectionLost) header.append(el("button", { type: "button", disabled: busy, onClick: reconnect }, "Reconnect"));
@@ -226,12 +245,12 @@ function gameScreen() {
   const debug = el("details", { class: "panel" }, el("summary", {}, "Rules coverage & diagnostics"), coveragePanel("play-workbench"), snapshotPanel());
   const history = el("details", { class: "panel match-history" }, el("summary", {}, "Match history"), eventPanel(), bonusPanel(), piecePoolsPanel());
   const tools = el("details", { class: "panel", open: Boolean(session.scenario) }, el("summary", {}, "Save, replay & Test Lab"), tracePanel(), scenarioPanel(), playerVisibilityPanel(), debug);
-  right.append(...(reactionProjection?[reactionPanel()]:[phasePanel(),abilityHandoffPanel(),actionPanel()]), inspectorPanel(), history, tools);
+  right.append(...(reactionProjection?[reactionPanel()]:[phasePanel(),rivalPanel(),abilityHandoffPanel(),actionPanel()]), inspectorPanel(), missionsPanel(), history, tools);
   center.append(boardPanel());
   shell.append(center, right);
   app.append(header, playerPanel(), shell, handPanel());
   paintPlacementPreview();
-  if (session.state.winnerId) app.prepend(el("section", { class: "winner-banner", role: "status" }, el("h1", {}, `${player(session.state.winnerId)?.name} wins!`), el("p", {}, "All control markers now count in Cybernet.")));
+  if (session.state.winnerId) app.prepend(el("section", { class: "winner-banner", role: "status" }, el("h1", {}, winnerText()), el("p", {}, player(session.state.winnerId) ? "All control markers are assigned." : "The match is lost.")));
   if (handoff && !session.state.winnerId) {
     const curtain = el("section", { class: "handoff", "aria-label": "Player handoff" }, el("div", { class: "panel" }, el("div", { class: "eyebrow" }, `TURN ${session.state.turn}`), el("h1", {}, `Pass to ${player(session.playerView.viewerId)?.name||session.activePlayer.name}`), el("p", { class: "hint" }, "Hands stay private unless an attached card reveals them.")));
     curtain.firstChild.append(el("button", { class: "primary", onClick: () => { handoff = false; gameScreen(); } }, "I'm ready"));
@@ -239,6 +258,35 @@ function gameScreen() {
     shell.inert = true;
     curtain.querySelector("button").focus();
   }
+}
+
+function winnerText() {
+  const winner = player(session.state.winnerId);
+  if (!winner) return `${RIVALS[session.state.winnerId] || session.state.winnerId} wins`;
+  const team = session.playerView.players.find((entry) => entry.id === winner.id)?.team;
+  return team ? `${session.playerView.players.filter((entry) => entry.team === team).map((entry) => player(entry.id)?.name).join(" and ")} win!` : `${winner.name} wins!`;
+}
+
+/** The automated rival of Chaos and Outbreak: only what the players may see. */
+function rivalPanel() {
+  const rival = session.playerView?.rival;
+  if (!rival) return document.createDocumentFragment();
+  const panel = el("section", { class: "panel", "data-testid": "rival-panel" }, el("h2", {}, RIVALS[rival.kind] || rival.kind));
+  const line = (text) => panel.append(el("p", { class: "hint" }, text));
+  line(`${rival.hand} cards in hand${rival.acting ? " · taking its turn" : ""}`);
+  if (rival.kind === "outbreak") (rival.steps || []).forEach((steps, index) => line(`Marker ${index + 1}: ${steps} step${steps === 1 ? "" : "s"} toward the Core`));
+  else {
+    line(`${rival.markers?.length || 0} blocks controlled · ${rival.icePile || 0} Black ICE tokens face down`);
+    for (const token of rival.ice || []) line(`Section ${token.section.toUpperCase()}: Black ICE ${token.value}`);
+    if (rival.capturedBy) line(`Captured by ${player(rival.capturedBy)?.name || rival.capturedBy} for ${rival.medals || 0} medals`);
+  }
+  return panel;
+}
+
+function missionsPanel() {
+  const missions = session.state.completedMissions || [];
+  if (!missions.length) return document.createDocumentFragment();
+  return el("section", { class: "panel", "data-testid": "completed-missions" }, el("h2", {}, "Completed missions"), ...missions.map((mission) => el("p", { class: "hint" }, `${player(mission.ownerId)?.name || mission.ownerId}: ${cardLabel(mission.cardId)} · ${mission.markers} marker${mission.markers === 1 ? "" : "s"}`)));
 }
 
 function phasePanel() {
@@ -257,7 +305,7 @@ function phasePanel() {
     pass.addEventListener("click", passAndEndTurn);
     panel.append(pass);
   }
-  if (session.state.winnerId) panel.append(el("p", { class: "hint" }, `${player(session.state.winnerId)?.name || session.state.winnerId} has won.`));
+  if (session.state.winnerId) panel.append(el("p", { class: "hint" }, winnerText()));
   return panel;
 }
 
@@ -265,7 +313,8 @@ function playerPanel() {
   const panel = el("section", { class: "panel players" }, el("h2", {}, "Players"));
   session.players.forEach((entry) => {
     const row = el("div", { class: `player-row ${entry.id === session.activePlayer?.id ? "active" : ""}` });
-    row.append(el("span", { class: "player-dot", style: { background: entry.color } }), el("strong", {}, entry.name), el("span", { class: "hint" }, `${entry.markersPlaced}/${entry.markersTotal} markers · ${entry.bonus} bonus`));
+    const team = session.playerView.players.find((item) => item.id === entry.id)?.team;
+    row.append(el("span", { class: "player-dot", style: { background: entry.color } }), el("strong", {}, entry.name), el("span", { class: "hint" }, `${entry.markersPlaced}/${entry.markersTotal} markers · ${entry.bonus} bonus${team ? ` · team ${team}` : ""}`));
     panel.append(row);
     row.append(el("progress", { max: entry.markersTotal, value: entry.markersPlaced, "aria-label": `${entry.name} block control` }));
   });
@@ -353,19 +402,21 @@ function combatPanel(panel) {
   const coord = attack?.coord || threats.coord;
   const residents = session.state.pawns.filter(p => p.q === coord.q && p.r === coord.r);
   const hostile = (session.state.threats || []).filter(t => t.coord.q === coord.q && t.coord.r === coord.r && t.status !== "eliminated");
+  const strikers = hostile.filter(t => t.status === "active");
   const threatName = id => { const placed = hostile.find(t => t.id === id); return session.data.threats?.find(t => t.id === placed?.threatId)?.name || id; };
   if (attack) {
     if(attack.playerId!==session.activePlayer.id)panel.append(el("p",{class:"hint","data-testid":"attack-controller"},`${player(attack.playerId)?.name} assigns this roll; ${session.activePlayer.name} keeps the turn.`));
     panel.append(el("h3", {}, "Assign your rolled dice"), el("p", { class: "hint" }, "Choose each target after seeing the roll. Repeat a target to concentrate dice."));
     const targets = ["", ...residents.filter(p => !attack.attackerIds.includes(p.pawnId)).map(p => p.pawnId), ...hostile.map(t => t.id)];
-    const fields = attack.roll.map((face, i) => field(`Die ${i + 1} · rolled ${face}`, `rolled-${i}`, targets[1] || "", targets, id => !id ? "Leave unused" : residents.some(p => p.pawnId === id) ? pawnLabel(id) : threatName(id)));
+    const fields = attack.roll.map((face, i) => field(`Die ${i + 1} · rolled ${face}${attack.dieClasses?.[i] ? ` · only against ${attack.dieClasses[i]}` : ""}`, `rolled-${i}`, attack.dieClasses?.[i] ? "" : targets[1] || "", targets, id => !id ? "Leave unused" : residents.some(p => p.pawnId === id) ? pawnLabel(id) : threatName(id)));
     panel.append(el("div", { class: "public-dice", "aria-label": "Attack roll" }, ...attack.roll.map(face => el("span", { class: "public-die" }, face))), ...fields);
     panel.append(el("button", { class: "primary", disabled: busy, onClick: () => command({ kind: "action", action: { type: "assign-delete", playerId:attack.playerId, targetIds: fields.map(f => f.querySelector("select").value) } }) }, "Resolve attack"));
+    if (session.legalOptions.reroll) panel.append(el("button", { disabled: busy, onClick: () => command({ kind: "action", action: { type: "reroll", playerId: attack.playerId } }) }, "Roll again"));
   } else if (threats.stage === "response") {
     panel.append(el("h3", {}, "Threats awakened"), el("p", { class: "hint" }, "Respond with Delete, or accept their fixed attack dice."));
     for (const option of session.legalOptions.actions.filter(a => a.type === "roll-delete")) panel.append(el("button", { disabled: busy, onClick: () => command({ kind: "action", action: { type: option.type, pawnId: option.pawnId, cardId: option.cardId, joint: option.joint } }) }, option.label));
-    panel.append(retaliationControls(hostile, residents, threatName));
-  } else panel.append(el("h3", {}, "Threats strike back"), retaliationControls(hostile, residents, threatName));
+    panel.append(retaliationControls(strikers, residents, threatName));
+  } else panel.append(el("h3", {}, "Threats strike back"), retaliationControls(strikers, residents, threatName));
   if (error) panel.append(el("p", { class: "error", role: "alert" }, error));
   return panel;
 }
@@ -418,12 +469,18 @@ function phaseChoicePanel(panel) {
   } else if(choice.kind==="move-path") {
     const m=choice.movement;panel.append(el("h3",{},"Choose movement after the roll"),el("p",{class:"hint"},`Roll: ${m.roll.join(", ")} · ${m.budget} steps available. The activation is committed; unused steps are lost.`));
     const fields=el("div"),submit=el("button",{class:"primary",disabled:busy,onClick:()=>respond({optionId:"move",path:movementPath})},"Finish movement");panel.append(fields,submit);
+    for(const response of (session.legalOptions.choiceResponses||[]).filter(item=>item.optionId==="reroll")) panel.append(el("button",{disabled:busy,onClick:()=>command({kind:"action",action:response})},"Roll again"));
     void renderMovementFields(fields,{type:"resolve-choice",pawnId:choice.pawnId,movementIndex:m.movementIndex}).catch(cause=>{if(fields.isConnected) fields.append(el("p",{class:"error"},cause.message));});
-  } else if(choice.kind==="place-block") {
-    panel.append(el("h3",{},"Search: place the revealed block"),el("p",{class:"hint"},`${owner.name} revealed ${blockData(choice.blockId)?.name||choice.blockId}. Activation is already paid; choose where to place this block.`));
+  } else if(["phase-order","effect-choice","search-deck","attack-block","take-mission","icebreak-reroll","discard-to-reboot"].includes(choice.kind)) {
+    const titles={"phase-order":"Choose what resolves first","effect-choice":"Choose an effect","search-deck":"Search the action deck","attack-block":"Choose a block to attack","take-mission":"Take a completed mission","icebreak-reroll":"Icebreaker failed: roll again?","discard-to-reboot":"Discard a card to Reboot"};
+    panel.append(el("h3",{},titles[choice.kind]),el("p",{class:"hint"},`${owner.name} decides.`));
+    responseSelect(panel,session.legalOptions.choiceResponses||[]);
+  } else if(["place-block","opening-block","flip-block"].includes(choice.kind)) {
+    const heading={"place-block":"Search: place the revealed block","opening-block":"Opening: place your block","flip-block":"Search: turn the block"}[choice.kind];
+    panel.append(el("h3",{},heading),el("p",{class:"hint"},`${owner.name} revealed ${blockData(choice.blockId)?.name||choice.blockId}. ${choice.kind==="place-block"?"Activation is already paid; choose where to place this block.":choice.kind==="opening-block"?"The die chose its side; choose the rotation.":"It stays where it lies; choose its rotation."}`));
     const responses=session.legalOptions.choiceResponses||[],select=el("select",{"aria-label":"Revealed block placement"});
-    for(const [index,response] of responses.entries()) {const [,dir,rotation]=response.optionId.split(":");select.append(el("option",{value:index},`Edge ${dir} · rotation ${rotation}`));}
-    select.addEventListener("change",paintPlacementPreview);panel.append(select,el("button",{disabled:busy||!responses.length,onClick:()=>command({kind:"action",action:responses[Number(select.value)]})},"Place revealed block"));
+    for(const [index,response] of responses.entries()) {select.append(el("option",{value:index},session.legalOptions.choiceLabels[index]));}
+    select.addEventListener("change",paintPlacementPreview);panel.append(select,el("button",{disabled:busy||!responses.length,onClick:()=>command({kind:"action",action:responses[Number(select.value)]})},choice.kind==="flip-block"?"Turn block":"Place revealed block"));
     if(!responses.length) panel.append(el("p",{class:"hint"},"No supported placement is available. The revealed tile remains pending for source review."));
   } else if(choice.kind==="prevent-elimination") {
     panel.append(el("h3",{},"Prevent pawn elimination"),el("p",{class:"hint"},`${owner.name} decides whether to discard an attached card to protect ${pawnLabel(choice.pawnId)}. This response is allowed during ${session.activePlayer.name}'s turn.`));
@@ -458,6 +515,16 @@ function phaseChoicePanel(panel) {
   }
   if(error) panel.append(el("p",{class:"error",role:"alert"},error));
   return panel;
+}
+
+/** Lists the engine's answers: buttons for a few, a menu for many. */
+function responseSelect(panel, responses) {
+  const label = (index) => session.legalOptions.choiceLabels?.[index] || responses[index].optionId || "Choose";
+  const answer = (index) => command({ kind: "action", action: responses[index] });
+  if (responses.length <= 4) { responses.forEach((_, index) => panel.append(el("button", { disabled: busy, onClick: () => answer(index) }, label(index)))); return; }
+  const select = el("select", { "aria-label": "Decision" });
+  responses.forEach((_, index) => select.append(el("option", { value: index }, label(index))));
+  panel.append(select, el("button", { class: "primary", disabled: busy, onClick: () => answer(Number(select.value)) }, "Confirm"));
 }
 
 function actionPanel() {
@@ -503,7 +570,8 @@ function actionPanel() {
       return;
     }
     if (option.type === "move-hex" && option.movementIndex !== undefined) fields.append(el("p", { class: "hint" }, `Movement option ${option.movementIndex}${option.stealth ? " · stealth-capable" : ""}`));
-    if (option.targetIds?.length && !option.type.endsWith("delete-multi")) fields.append(field("Target", "targetId", option.targetIds.includes(selected?.id) ? selected.id : option.targetIds[0], option.targetIds, pawnLabel));
+    if (option.targetIds?.length && !option.type.endsWith("delete-multi")) fields.append(field("Target", "targetId", option.targetIds.includes(selected?.id) ? selected.id : option.targetIds[0], option.targetIds, (id) => option.targetLabel || pawnLabel(id)));
+    if (option.skullsPerDiscard) fields.append(el("p", { class: "hint" }, `Each card you also discard adds ${option.skullsPerDiscard} skull${option.skullsPerDiscard === 1 ? "" : "s"}.`), multiField("Cards to discard for skulls", "cardIds", session.legalOptions.cardsInHand || []));
     if (option.type.endsWith("delete-multi")) {
       for (let die = 0; die < option.maxTargets; die++) fields.append(field(`Attack die ${die + 1}`, `die-${die}`, die === 0 ? option.targetIds[0] : "", ["", ...option.targetIds], (id) => id ? pawnLabel(id) : "Leave unused"));
       fields.append(el("p", { class: "hint" }, "Assign each die to a target. Repeat a target to concentrate dice."));
@@ -544,8 +612,8 @@ function actionPanel() {
     }
   });
   const families = el("div", { class: "action-families" });
-  const shortLabels = { movement: "Move", search: "Search", combat: "Attack", icebreaker: "Icebreaker", attachments: "Attach", reboot: "Reboot" };
-  for (const family of FAMILY_ORDER.filter((family) => family !== "basics")) {
+  const shortLabels = { movement: "Move", search: "Search", combat: "Attack", icebreaker: "Icebreaker", attachments: "Attach", reboot: "Reboot", special: "Missions & more" };
+  for (const family of FAMILY_ORDER.filter((family) => family !== "basics" && (family !== "special" || options.some((option) => option.family === family)))) {
     const index = options.findIndex((option) => option.family === family && matchesSelection(option));
     const button = el("button", { type: "button", disabled: index < 0, "aria-pressed": options[selectedActionIndex]?.family === family, class: options[selectedActionIndex]?.family === family ? "active" : "", onClick: () => chooseAction(index) }, shortLabels[family]);
     families.append(button);
@@ -619,17 +687,19 @@ function boardPanel() {
   const fit = el("button", { type: "button" }, "Fit board");
   fit.addEventListener("click", () => {
     const viewport = document.querySelector(".board-viewport");
-    const points = session.state.blocks.map((block) => projectCoord(block.q, block.r));
+    const points = [...session.state.blocks, ...(session.playerView?.faceDown || [])].map((block) => projectCoord(block.q, block.r));
     const minX = Math.min(...points.map((point) => point[0])) - 110, maxX = Math.max(...points.map((point) => point[0])) + 110;
     const minY = Math.min(...points.map((point) => point[1])) - 120, maxY = Math.max(...points.map((point) => point[1])) + 120;
-    const zoom = Math.min(1.4, (viewport.clientWidth - 30) / (maxX - minX), (viewport.clientHeight - 30) / (maxY - minY));
+    const zoom = Math.min(1.4, (viewport.clientWidth - 30) / (maxX - minX), (viewport.clientHeight - 30) / (maxY - minY)) * (camera === "perspective" ? 0.85 : 1); // Perspective enlarges the near side.
     view = { x: -(minX + maxX) / 2 * zoom, y: -(minY + maxY) / 2 * zoom, zoom };
     gameScreen();
   });
   const undo = el("button", { disabled: session.commandCount === 0 }, "Undo"); undo.addEventListener("click", () => sessionOperation("undo"));
   toolbar.append(el("strong", {}, "Cybernet"), el("span", { class: "hint" }, "Drag to pan · wheel to zoom"), cameraSwitch, undo, fit, resetView);
   const viewport = el("div", { class: `board-viewport ${camera}` }); const board = el("div", { class: "board", style: { transform: boardTransform() } });
-  for (const block of session.state.blocks) board.append(tile(block)); viewport.append(board);
+  for (const block of session.state.blocks) board.append(tile(block));
+  for (const at of session.playerView?.faceDown || []) board.append(faceDownTile(at));
+  viewport.append(board);
   if (session.state.playedCards?.length) {
     viewport.append(el("aside", { class: "played-zone", "aria-label": "Played cards" }, el("strong", {}, "FACE-UP PLAYED CARDS"), ...session.state.playedCards.map((id,index) => el("span", { class: "played-card" }, `${session.state.playedCardOwners?.[index]?player(session.state.playedCardOwners[index])?.name+": ":""}${cardLabel(id)}`))));
   }
@@ -657,6 +727,18 @@ function pawnPiece(definition) {
   window.append(image); group.append(window); frame.append(group);
   return frame;
 }
+const rivalHolds = (at) => (session.playerView?.rival?.markers || []).some((marker) => marker.q === at.q && marker.r === at.r);
+const chaosToken = (at) => {
+  const rival = session.playerView?.rival;
+  if (rival?.kind !== "chaos" || rival.coord?.q !== at.q || rival.coord?.r !== at.r) return "";
+  return el("span", { class: "threat-token active chaos-token", style: { left: "50%", top: "72%" }, "aria-label": "Chaos", title: "Chaos" }, "C");
+};
+/** A block nobody has seen: only its place is known. */
+function faceDownTile(at) {
+  const [x, y] = projectCoord(at.q, at.r);
+  return el("div", { class: "tile face-down", style: { left: `${x}px`, top: `${y}px` }, "data-coord": `${at.q},${at.r}`, role: "img", "aria-label": `Face-down block at ${at.q}, ${at.r}` },
+    el("span", { class: "tile-shade" }), el("span", { class: "tile-name" }, "Face down"), rivalHolds(at) ? el("span", { class: "control" }, "Chaos control") : "", chaosToken(at));
+}
 function tile(placed) {
   const definition = blockData(placed.blockId); const [x, y] = projectCoord(placed.q, placed.r);
   const button = el("div", { class: `tile ${selected?.kind === "block" && selected.id === `${placed.q},${placed.r}` ? "selected" : ""}`, style: { left: `${x}px`, top: `${y}px` }, "data-coord": `${placed.q},${placed.r}` });
@@ -677,6 +759,8 @@ function tile(placed) {
   }
   (definition?.edges || []).forEach((open, index) => { const pos = [[75,14],[96,50],[75,86],[25,86],[4,50],[25,14]][(index + placed.rotation) % 6]; button.append(el("span", { class: `edge ${open ? "" : "closed"}`, style: { left: `${pos[0]}%`, top: `${pos[1]}%` } }, open ? "" : "×")); });
   if (placed.ownerId) button.append(el("span", { class: "control" }, `${player(placed.ownerId)?.name || placed.ownerId} control`));
+  if (!placed.ownerId && rivalHolds(placed)) button.append(el("span", { class: "control" }, "Chaos control"));
+  button.append(chaosToken(placed) || "");
   const residents = session.state.pawns.filter((pawn) => pawn.q === placed.q && pawn.r === placed.r);
   residents.forEach((pawn) => {
     const peers = residents.filter((other) => other.spaceId === pawn.spaceId);
@@ -688,7 +772,7 @@ function tile(placed) {
     token.addEventListener("click", () => { selected = { kind: "pawn", id: pawn.pawnId }; selectedActionIndex = 0; movementPath = []; movementPreview = null; gameScreen(); });
     button.append(token);
   });
-  for (const threat of (session.state.threats || []).filter(t => t.coord.q === placed.q && t.coord.r === placed.r)) {
+  for (const threat of (session.state.threats || []).filter(t => t.coord.q === placed.q && t.coord.r === placed.r && !t.id.startsWith("chaos:"))) {
     const [left, top] = spacePosition(definition, threat.spaceId, placed.rotation);
     const def = session.data.threats?.find(t => t.id === threat.threatId);
     button.append(el("span", { class: `threat-token ${threat.status}`, style: { left: `${left}%`, top: `${top}%` }, title: `${def?.name || threat.threatId}: ${threat.status}`, "aria-label": `${def?.name || "Threat"} ${threat.status}` }, threat.status === "eliminated" ? "×" : String(def?.attackDie || "!")));
@@ -729,7 +813,10 @@ function paintPlacementPreview() {
   document.querySelectorAll(".placement-preview").forEach((node) => node.remove());
   const pending=session.state.pendingChoice;
   const selector=document.querySelector('select[aria-label="Revealed block placement"]');
-  if(pending?.kind==="place-block" && selector) {
+  if(pending?.kind==="flip-block" && selector) {
+    const ghost=tile({blockId:pending.blockId,...pending.reference,rotation:Number(selector.value)});ghost.classList.add("placement-preview");ghost.querySelectorAll("button").forEach(node=>{node.disabled=true;});document.querySelector(".board")?.append(ghost);return;
+  }
+  if(["place-block","opening-block"].includes(pending?.kind) && selector) {
     const response=session.legalOptions.choiceResponses?.[Number(selector.value)];if(!response) return;
     const [,direction,orientation]=response.optionId.split(":").map(Number),deltas=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
     const ghost=tile({blockId:pending.blockId,q:pending.reference.q+deltas[direction][0],r:pending.reference.r+deltas[direction][1],rotation:orientation});ghost.classList.add("placement-preview");ghost.querySelectorAll("button").forEach(node=>{node.disabled=true;});ghost.setAttribute("aria-label","Revealed Search placement preview");document.querySelector(".board")?.append(ghost);return;
@@ -813,7 +900,7 @@ async function sessionOperation(operation) {
   try {
     session = await api(`/api/play/sessions/${session.id}/${operation}`, { method: "POST", body: JSON.stringify(session.setup) });
     error = ""; clearSelection();
-    if (operation === "reset" && !session.scenario) {
+    if (operation === "reset" && !session.scenario && !decisionOpen()) {
       session = await api(`/api/play/sessions/${session.id}/command`, { method: "POST", body: JSON.stringify({ kind: "phase" }) });
     }
     handoff = !session.scenario && (operation === "reset" || previousViewer!==session.playerView.viewerId);
@@ -865,6 +952,7 @@ async function recycleAndFinishTurn() {
     for (let phase = 0; phase < 2; phase++) {
       session = await api(`/api/play/sessions/${session.id}/command`, { method: "POST", body: JSON.stringify({ kind: "phase" }) });
       if (!session.result?.accepted) throw new Error(session.result?.error || "Turn transition was rejected");
+      if (session.state.pendingChoice) break; // an end-of-turn or rival decision comes first
     }
     clearSelection(); error = ""; handoff = !session.scenario; await saveMatch();
   } catch (cause) { error = cause.message; }
@@ -874,6 +962,7 @@ async function start() {
   try {
     const [scenarioResponse, coverageResponse] = await Promise.all([api("/api/play/scenarios"), api("/api/coverage")]);
     scenarios = scenarioResponse.scenarios || [];
+    modes = scenarioResponse.modes || modes;
     coverage = coverageResponse;
   } catch (cause) {
     error = cause.message;

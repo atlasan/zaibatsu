@@ -189,7 +189,7 @@ func TestPhysicalNativeMarkerRetainedAndCommonCards(t *testing.T) {
 			p, _ := f.gd.PawnByID(f.target)
 			p.Abilities = nil
 		}
-		if !finalizePawnElimination(f.s, f.target, f.gd, nil) || len(UseMarkerAllocations(f.s)) != 1 {
+		if done, _ := finalizePawnElimination(f.s, f.target, f.gd, nil); !done || len(UseMarkerAllocations(f.s)) != 1 {
 			t.Fatal("elimination lost marker")
 		}
 		if retained {
@@ -246,7 +246,7 @@ func TestPhysicalNativeAbilityReferences(t *testing.T) {
 			a.Type = ActIcebreakPawn
 			a.TargetID = f.target
 		case "reboot":
-			finalizePawnElimination(f.s, f.actor, f.gd, nil)
+			_, _ = finalizePawnElimination(f.s, f.actor, f.gd, nil)
 			a.Type = ActReboot
 		}
 		useMarkerCommand(t, f, a)

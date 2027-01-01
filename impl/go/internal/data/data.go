@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
@@ -78,8 +79,19 @@ func Load(specDataDir, pack string, modeID ...string) (*domain.GameData, error) 
 	}
 	// Behaviours are expanded on the raw trees and not kept: GameData never holds a {use} reference.
 	library := behaviourLibrary(libraries)
-	origins := func(collection string) []recordOrigin { return src.origins(packs, records, comp, collection) }
 	gd := &domain.GameData{}
+	if err := remarshal(comp.Mode, &gd.Mode); err != nil {
+		id, _ := packRecordID(comp.Mode)
+		return nil, fmt.Errorf("parse mode \"%s\": %w", id, err)
+	}
+	lent := map[string][]recordOrigin{}
+	for _, collection := range []string{"blocks", "pawns", "cards", "controlCards", "threats", "missions"} {
+		list, from := comp.Collections[collection], src.origins(packs, records, comp, collection)
+		if comp.Collections[collection], lent[collection], err = lentRecords(gd.Mode, collection, list, from); err != nil {
+			return nil, err
+		}
+	}
+	origins := func(collection string) []recordOrigin { return lent[collection] }
 	if gd.Blocks, err = decodeRecords[domain.Block](comp.Collections["blocks"], origins("blocks"), "blocks", library); err != nil {
 		return nil, err
 	}
@@ -98,10 +110,6 @@ func Load(specDataDir, pack string, modeID ...string) (*domain.GameData, error) 
 	if gd.Missions, err = decodeRecords[domain.MissionCard](comp.Collections["missions"], origins("missions"), "missions", library); err != nil {
 		return nil, err
 	}
-	if err := remarshal(comp.Mode, &gd.Mode); err != nil {
-		id, _ := packRecordID(comp.Mode)
-		return nil, fmt.Errorf("parse mode \"%s\": %w", id, err)
-	}
 	gd.Modes = make([]domain.Mode, 0, len(comp.Modes))
 	for _, tree := range comp.Modes {
 		var m domain.Mode
@@ -114,6 +122,7 @@ func Load(specDataDir, pack string, modeID ...string) (*domain.GameData, error) 
 	if len(gd.Modes) == 0 {
 		gd.Modes = []domain.Mode{gd.Mode}
 	}
+	gd.Blocks = playedCores(gd.Blocks, gd.Mode)
 	layouts, err := src.layouts()
 	if err != nil {
 		return nil, err
@@ -128,6 +137,44 @@ func Load(specDataDir, pack string, modeID ...string) (*domain.GameData, error) 
 		return nil, err
 	}
 	return gd, nil
+}
+
+// lentRecords keeps the records each pack lends to the mode; a pack without a component list lends all of them.
+func lentRecords(mode domain.Mode, collection string, list []any, from []recordOrigin) ([]any, []recordOrigin, error) {
+	for pack, parts := range mode.Components {
+		for _, id := range parts[collection] {
+			found := false
+			for i, record := range list {
+				own, _ := packRecordID(record)
+				found = found || own == id && from[i].pack == pack
+			}
+			if !found {
+				return nil, nil, fmt.Errorf("mode %q lists unknown %s component %s/%s", mode.ID, collection, pack, id)
+			}
+		}
+	}
+	records, origins := []any{}, []recordOrigin{}
+	for i, record := range list {
+		id, _ := packRecordID(record)
+		if parts, limited := mode.Components[from[i].pack]; !limited || slices.Contains(parts[collection], id) {
+			records, origins = append(records, record), append(origins, from[i])
+		}
+	}
+	return records, origins, nil
+}
+
+// playedCores keeps the Central Cores a mode names; a mode that names none plays every Core of its packs.
+func playedCores(blocks []domain.Block, mode domain.Mode) []domain.Block {
+	if mode.CentralCores == nil {
+		return blocks
+	}
+	out := make([]domain.Block, 0, len(blocks))
+	for _, block := range blocks {
+		if !block.IsCentralCore || slices.Contains(mode.CentralCores, block.ID) {
+			out = append(out, block)
+		}
+	}
+	return out
 }
 
 // remarshal decodes a raw tree into a typed value through its JSON encoding.
@@ -255,8 +302,15 @@ func validate(gd *domain.GameData) error {
 			cores++
 		}
 	}
-	if cores != 1 {
-		return fmt.Errorf("expected exactly one Central Core block, found %d", cores)
+	wanted := 1
+	if gd.Mode.CentralCores != nil {
+		wanted = len(gd.Mode.CentralCores)
+	}
+	if cores != wanted {
+		if wanted == 1 {
+			return fmt.Errorf("expected exactly one Central Core block, found %d", cores)
+		}
+		return fmt.Errorf("expected %d Central Core blocks, found %d", wanted, cores)
 	}
 	starters := 0
 	for _, p := range gd.Pawns {

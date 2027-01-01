@@ -1,24 +1,29 @@
 ﻿assetId,game,kind,name,category,class,printedRules,description,symbols,actions,specificInstructions,unresolved,artifactId,page,archiveMember,sourceSha256
 sh-en-action-cards-p01-c01,shadowraiders,action-card,Invisible Serum,add-on,Accelerator,,Syringe-like serum cylinder.,"Cost: 1 bonus counter.
+Grants add-on slot.
 Stealth movement +1.","icebreaker
 move: 1 step
 Attach to pawn in the printed add-on slot; apply its printed requirements and costs.",Attach to a pawn; add a stealth movement step.,,sh-en-action-cards,1,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p01-c02,shadowraiders,action-card,Stealth Camo,add-on,E-Synapse,,Round camouflage chip.,"Cost: 1 bonus counter.
+Grants add-on slot.
 Once-per-turn free stealth movement: 3 steps.","icebreaker
 move: 1 step
 Once-per-turn free stealth movement: 3 steps.
 Attach to pawn in the printed add-on slot; apply its printed requirements and costs.",Attach to a pawn; grant once-per-turn free three-step stealth movement.,,sh-en-action-cards,1,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p01-c03,shadowraiders,action-card,Cyber Wings,add-on,Cyborg,,Black mechanical wing.,"Cost: 2 bonus counters.
+Grants add-on slot.
 Once-per-turn free stealth movement: 1d6 steps.","icebreaker
 move: 1 step
 Once-per-turn free stealth movement: 1d6 steps.
 Attach to pawn in the printed add-on slot; apply its printed requirements and costs.",Attach to a pawn; grant once-per-turn free 1d6 stealth movement.,,sh-en-action-cards,1,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p01-c04,shadowraiders,action-card,Ghost N812,add-on,Brainchip,,Needle-ended cybernetic chip.,"Cost: 1 bonus counter.
+Grants add-on slot.
 Grants card-activated stealth movement badge; no step count printed.","icebreaker
 move: 1 step
 Grants card-activated stealth movement badge; no step count printed.
 Attach to pawn in the printed add-on slot; apply its printed requirements and costs.",Attach to a pawn; grants the printed stealth movement attribute; interpret its interaction with existing movement separately.,Ghost N812 has a card-activation stealth badge without a step count; do not invent a numeric movement budget.,sh-en-action-cards,1,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p01-c05,shadowraiders,action-card,Flatline,add-on,Brainchip,,Wired needle-ended chip.,"Cost: 1 bonus counter.
+Grants add-on slot.
 Grants gadget slot.
 Card-activated Icebreaker.
 Crossed-out Delete.","icebreaker
@@ -26,6 +31,7 @@ move: 1 step
 Card-activated Icebreaker.
 Attach to pawn in the printed add-on slot; apply its printed requirements and costs.",Attach to a pawn; grant gadget slot and Icebreaker; cancel Delete.,,sh-en-action-cards,1,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p01-c06,shadowraiders,action-card,Alpha Wolf,add-on,Brainchip,,Multi-pin chip.,"Cost: 1 bonus counter.
+Grants add-on slot.
 Grants mission slot.
 Once-per-turn free Search.","icebreaker
 move: 1 step
@@ -59,6 +65,7 @@ Attack +1 skull.","delete
 stealth move: 1 step
 Attach to pawn in the printed weapon slot; apply its printed requirements and costs.",Attach as pawn weapon; add one skull.,,sh-en-action-cards,2,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p02-c05,shadowraiders,action-card,Cerberus,weapon,,,Compact pistol.,"Cost: 2 bonus counters.
+Grants weapon slot.
 Attack +1 skull.","delete
 stealth move: 1 step
 Attach to pawn in the printed weapon slot; apply its printed requirements and costs.",Attach as pawn weapon; add one skull.,,sh-en-action-cards,2,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
@@ -146,13 +153,13 @@ Defense: black faces 1-5; white face 6.
 Reward: 3 medals.","delete
 stealth move: 2 steps
 Attach to pawn in the printed mission slot; apply its printed requirements and costs.",Eliminate Sardine and all other Threats in Hot-Zone.,,sh-en-action-cards,4,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
-sh-en-action-cards-p04-c04,shadowraiders,action-card,Gangsta,mission,Mark: Gangboss,Eliminate the Mark “Gangboss” in Edgezone. *Do not discard an attached Accelerator ([Accelerator icon]).,Standing Gangboss silhouette.,"Mark tag: fixed attack value 4.
+sh-en-action-cards-p04-c04,shadowraiders,action-card,Gangsta,mission,Mark: Gangboss,"Eliminate the Mark ""Gangboss"" in Edgezone. *Or go to Edgezone and discard an attached Accelerator ([Accelerator icon]).",Standing Gangboss silhouette.,"Mark tag: fixed attack value 4.
 Defense: black faces 1-4; white faces 5-6.
 Reward: 1 medal.","delete
 stealth move: 2 steps
-Attach to pawn in the printed mission slot; apply its printed requirements and costs.",Eliminate Gangboss in Edgezone; preserve an attached Accelerator as instructed.,,sh-en-action-cards,4,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
+Attach to pawn in the printed mission slot; apply its printed requirements and costs.","Two ways to complete: eliminate the Mark in Edgezone, or move to Edgezone and discard an attached Accelerator.",,sh-en-action-cards,4,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p04-c05,shadowraiders,action-card,Emulator,mission,Mark / Cargo: Copycat,Eliminate the Mark “Copycat” in Maas Biolabs. *Then return to the Central Core with this card.,Thin humanoid Copycat silhouette.,"Mark tag: fixed attack value 6.
-Cargo tag: black die face 3.
+Cargo tag: shielded defense face 6.
 Defense: black faces 1-2 and 6; white faces 3-5.
 Reward: 2 medals.","delete
 stealth move: 2 steps
@@ -183,36 +190,40 @@ Reward: 1 medal.","icebreaker
 move: 3 steps
 Card-activated Icebreaker.
 Attach to pawn in the printed mission slot; apply its printed requirements and costs.",Gain control of NORAD; activate Heavy Plume Bot only in NORAD.,,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
-sh-en-action-cards-p05-c02,shadowraiders,action-card,Runner C,gadget,,You may discard this card at any time.,Standing runner with a sword.,"Hand size -1.
+sh-en-action-cards-p05-c02,shadowraiders,action-card,Runner C,mission,,You may discard this card at any time.,Standing runner with a sword.,"Grants gadget slot.
+Hand size -1.
 Icebreaker: one card-activated badge and one once-per-turn free badge.","icebreaker
 move: 3 steps
 Icebreaker: one card-activated badge and one once-per-turn free badge.
-Attach to pawn in the printed gadget slot; apply its printed requirements and costs.",Attach as pawn gadget; grant both card-activated and once-per-turn free Icebreaker; hand size -1; discard freely.,,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
-sh-en-action-cards-p05-c03,shadowraiders,action-card,Runner A,gadget,,You may discard this card at any time.,Standing runner with headphones.,"Hand size -1.
-White dice faces 1 and 5.
+Attach to pawn in the printed mission slot; apply its printed requirements and costs.","Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
+sh-en-action-cards-p05-c03,shadowraiders,action-card,Runner A,mission,,You may discard this card at any time.,Standing runner with headphones.,"Grants gadget slot.
+Hand size -1.
+ICE dice: white faces 1 and 6 added to the Icebreaker value.
 Card-activated Icebreaker.","icebreaker
 move: 3 steps
 Card-activated Icebreaker.
-Attach to pawn in the printed gadget slot; apply its printed requirements and costs.",Attach as pawn gadget; apply ICE face modifiers 1 and 5 and hand penalty; discard freely.,,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
+Attach to pawn in the printed mission slot; apply its printed requirements and costs.","Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p05-c04,shadowraiders,action-card,Crud,mission,Cargo: Gecko-Bot,Gain control of Beauty Claire. *“Gecko Bot” can only be activated in this block.,Mechanical gecko.,"Cargo tag: black die face 2.
 Card-activated Icebreaker.
 Reward: 1 medal.","icebreaker
 move: 3 steps
 Card-activated Icebreaker.
 Attach to pawn in the printed mission slot; apply its printed requirements and costs.",Gain control of Beauty Claire; activate Gecko Bot only in that block.,,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
-sh-en-action-cards-p05-c05,shadowraiders,action-card,Runner D,gadget,,You may discard this card at any time.,Hooded runner silhouette.,"Cost: 1 bonus counter.
+sh-en-action-cards-p05-c05,shadowraiders,action-card,Runner D,mission,,You may discard this card at any time.,Hooded runner silhouette.,"Grants gadget slot.
+Cost: 1 bonus counter.
 Hand size -1.
 Plus white ICE die.
 Card-activated Icebreaker.","icebreaker
 move: 3 steps
 Card-activated Icebreaker.
-Attach to pawn in the printed gadget slot; apply its printed requirements and costs.",Attach as pawn gadget; apply ICE and hand modifiers; discard freely.,,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
-sh-en-action-cards-p05-c06,shadowraiders,action-card,Runner B,gadget,,You may attach Brainchip ([Brainchip icon]) cards to pawns you control without paying their cost.,Running figure with cables.,"Hand size -2.
+Attach to pawn in the printed mission slot; apply its printed requirements and costs.","Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
+sh-en-action-cards-p05-c06,shadowraiders,action-card,Runner B,mission,,You may attach Brainchip ([Brainchip icon]) cards to pawns you control without paying their cost.,Running figure with cables.,"Grants gadget slot.
+Hand size -2.
 Plus two black ICE dice.
 Card-activated Icebreaker.","icebreaker
 move: 3 steps
 Card-activated Icebreaker.
-Attach to pawn in the printed gadget slot; apply its printed requirements and costs.",Attach as pawn gadget; waive Brainchip costs on controlled pawns; apply printed modifiers.,,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
+Attach to pawn in the printed mission slot; apply its printed requirements and costs.","Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",,sh-en-action-cards,5,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p05-c07,shadowraiders,action-card,Blackmail,mission,Cargo: Eyebug-Bot,Gain control of Memory Maker. *“Eyebug Bot” can only be activated in this block.,Floating eyebot devices.,"Cargo tag.
 Plus black ICE die.
 Card-activated Icebreaker.
@@ -259,7 +270,7 @@ move: 3 steps
 Attach to pawn in the printed mission slot; apply its printed requirements and costs.",For each pawn elimination steal one random card from its controller; discard this mission at your next turn beginning.,,sh-en-action-cards,6,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
 sh-en-action-cards-p06-c07,shadowraiders,action-card,The Running Man,mission,Cargo: Price-Tag,"Survive two full turns. *If another player eliminates you, he or she collects the Reward instead.",Running humanoid.,"Cargo tag.
 Turn counters 01 and 02.
-Defense modifier: removes shields from die faces 1 and 2.
+Defense modifier: tag 01 removes the shield from face 1; tag 02 removes the shields from faces 1 and 2.
 Reward: 3 medals.","reboot
 move: 3 steps
 Attach to pawn in the printed mission slot; apply its printed requirements and costs.",Track two full turns survived; another player who eliminates the pawn takes the reward.,,sh-en-action-cards,6,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
@@ -271,99 +282,122 @@ Attach to pawn in the printed mission slot; apply its printed requirements and c
 sh-en-action-cards-p06-c09,shadowraiders,action-card,Bribery,mission,,Move to Maas Biolabs and discard one Bonus counter ([bonus icon]).,Open cash-filled briefcase.,Reward: Deviser-D control card and 1 medal.,"reboot
 move: 3 steps
 Attach to pawn in the printed mission slot; apply its printed requirements and costs.",Reach Maas Biolabs and spend one bonus counter to complete mission.,,sh-en-action-cards,6,,c9b46bf7704f1ae283e7c83cdacbcf7117bc288d87bac25c3d2d8bac8fa821ee
-sh-en-blocks-a4-p01-c01,shadowraiders,block,Geo.Framating,information-block,,Discard all cards attached to each pawn in the Cybernet.,"Robotic face, skull space and several circular spaces.","In-Cybernet effect badge.
-Corner ICE faces: 3, 4, 6.
-Space Shield modifier: black face 5.
-Space attack modifier: +1 skull.
-One directional arrow.","On placement, discard every pawn’s attachments.","On placement, discard every pawn’s attachments.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
-The highly stylized title is read as Geo.Framating; preserve the source image when resolving naming aliases.",sh-en-blocks-a4,1,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p01-c02,shadowraiders,block,Reset,information-block,,All players lose one Bonus token ([bonus icon]).,"Event silhouette, skull mask and alternating circular spaces.","In-Cybernet effect badge.
-Corner ICE faces: 2, 5, 6.
-Event space.
-Space ICE modifier: white face 2.
-One directional arrow.","On placement, every player loses one bonus token.","On placement, every player loses one bonus token.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,1,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p01-c03,shadowraiders,block,Akasen,information-block,,All players draw two action cards.,Female portrait below event silhouette and black die.,"In-Cybernet effect badge.
-Corner ICE faces: 2, 3, 6.
-Event space.
-Space Shield modifier: black face 4.
-One directional arrow.","On placement, every player draws two action cards.","On placement, every player draws two action cards.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,1,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p02-c01,shadowraiders,block,Landfill,information-block,,Place Bot-bomb A and Bot-bomb B in this block under your control.,Two large Bot-Bomb pawn spaces and a smaller cable space.,"Under-control effect badge.
-Corner ICE faces: 3, 5, 6.","On gaining control, place both Bot-Bomb pawns under your control.","On gaining control, place both Bot-Bomb pawns under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,2,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p02-c02,shadowraiders,block,Zion Cluster,information-block,,You may discard an attached Armor. You may discard an attached Weapon.,"Yellow Zion icon, two black-die spaces and dark portrait.","Corner ICE faces: 2, 4, 6.
-Space Shield modifiers: black face 4 in both discard spaces.
-Space hand-size modifier: -1.
-One directional arrow.",In the corresponding spaces optionally discard an attached Armor or Weapon.,In the corresponding spaces optionally discard an attached Armor or Weapon.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,2,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p02-c03,shadowraiders,block,Edgezone,information-block,,Place a Threat token on each empty Event space ([event icon]) in the Cybernet.,"Yellow hat icon, graffiti and white die space.","In-Cybernet effect badge.
-Corner ICE faces: 2, 3, 6.
-Space ICE modifier: white face 1.
-One directional arrow.","On placement, deploy a Threat token on every empty Cybernet Event space.","On placement, deploy a Threat token on every empty Cybernet Event space.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,2,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p03-c01,shadowraiders,block,SRONA Corp,information-block,,Place all Operative ([Operative icon]) pawns to this block.,"Yellow corporate icon, skull space, event space and Guard drone.","In-Cybernet effect badge.
-Corner ICE faces: 1, 6.
-Event space.
-Space attack modifier: +1 skull.
-Guard Drone: Fury 161; fixed Threat attack value 5; defense black 1-4, white 5-6.","On placement, relocate all Operative pawns to this block; resolve Guard Threat by expansion rules.","On placement, relocate all Operative pawns to this block; resolve Guard Threat by expansion rules.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,3,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p03-c02,shadowraiders,block,Mercenary (B),information-block,,Place Merc B on this block.,"Merc B pawn space with cable, fan and small hand-icon spaces.","In-Cybernet effect badge.
-Corner ICE faces: 3, 6.
-Space hand-size modifier: -1.
-One directional arrow.","On placement, place Merc B on this block; ownership is not granted by this text.","On placement, place Merc B on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,3,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p03-c03,shadowraiders,block,Mercenary (A),information-block,,Place Merc A on this block.,Merc A pawn space and circular event space.,"In-Cybernet effect badge.
-Corner ICE faces: 4, 6.
-Event space.
-One directional arrow.","On placement, place Merc A on this block; ownership is not granted by this text.","On placement, place Merc A on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,3,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p04-c01,shadowraiders,block,Mercenary (C),information-block,,Place Merc C on this block.,"Merc C pawn space, broad white capsule and event circle.","In-Cybernet effect badge.
-Corner ICE faces: 2, 6.
-Event space.","On placement, place Merc C on this block; ownership is not granted by this text.","On placement, place Merc C on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,4,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p04-c02,shadowraiders,block,Shooter,information-block,,All players with two or more Mission cards in front of them must discard their hands.,"Yellow revolver-cylinder symbol, event space and Rhino drone.","In-Cybernet effect badge.
-Corner ICE faces: 5, 6.
-Event space.
-Rhino Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.","On placement, players with at least two mission cards discard their hands; resolve Rhino by Threat rules.","On placement, players with at least two mission cards discard their hands; resolve Rhino by Threat rules.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,4,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p04-c03,shadowraiders,block,Mercenary (D),information-block,,Place Merc D on this block.,"Merc D pawn space, cable, white die and barrel logo.","In-Cybernet effect badge.
-Corner ICE faces: 5, 6.
-Space ICE modifier: white face 1.
-One directional arrow.","On placement, place Merc D on this block; ownership is not granted by this text.","On placement, place Merc D on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,4,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p05-c01,shadowraiders,block,Pirate Radio,information-block,,This space counts as a Central Core.,Huge broadcast circle and smaller cable circle.,"Corner ICE face: 6.
-The Central Core instruction labels the large space.",Treat the labeled space as a Central Core; this is a space-specific instruction.,Treat the labeled space as a Central Core; this is a space-specific instruction.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,5,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p05-c02,shadowraiders,block,Memory Maker,information-block,,You may discard an attached Mission.,"REK ALL circular space, yellow memory logo and Deviser A small badge.","Corner ICE faces: 3, 6.
-Space ICE modifier: white face 1.
+sh-en-blocks-a4-p01-c01,shadowraiders,block,Formatting,information-block,,Discard all cards attached to each pawn in the Cybernet.,"Large eye-bot space, eight ball space, cable space and two lower circles.","In-Cybernet effect badge.
+Corner ICE faces: 3, 4, 6, at V6.
+Space defense modifier: shielded face 5.
 One directional arrow.
-Deviser A placement/control cue shown by small pawn badge.",In the labeled space optionally discard an attached Mission; preserve the small Deviser badge for source interpretation.,In the labeled space optionally discard an attached Mission; preserve the small Deviser badge for source interpretation.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V4/V5.","On placement, discard every pawn’s attachments.","On placement, discard every pawn’s attachments.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
+The stylized title reads Formatting; the first review misread it as Geo.Framating.",sh-en-blocks-a4,1,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p01-c02,shadowraiders,block,Reset,information-block,,All players lose one Bonus token ([bonus icon]).,"Event silhouette, skull mask and alternating circular spaces.","In-Cybernet effect badge.
+Corner ICE faces: 2, 5, 6, at V2.
+Event space.
+Space defense modifier: unshielded face 2 (a flat white die, not ICE).
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V4/V5/V6.","On placement, every player loses one bonus token.","On placement, every player loses one bonus token.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,1,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p01-c03,shadowraiders,block,Akasen,information-block,,All players draw two action cards.,Female portrait below event silhouette and black die.,"In-Cybernet effect badge.
+Corner ICE faces: 2, 3, 6, at V3.
+Event space.
+Space defense modifier: shielded face 4.
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6.","On placement, every player draws two action cards.","On placement, every player draws two action cards.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,1,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p02-c01,shadowraiders,block,Landfill,information-block,,Place Bot-bomb A and Bot-bomb B in this block under your control.,Two large Bot-Bomb pawn spaces and a smaller cable space.,"Under-control effect badge.
+Corner ICE faces: 3, 5, 6, at V5.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V6.","On gaining control, place both Bot-Bomb pawns under your control.","On gaining control, place both Bot-Bomb pawns under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,2,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p02-c02,shadowraiders,block,Zion Cluster,information-block,,You may discard an attached Armor. You may discard an attached Weapon.,"Yellow Zion icon, two black-die spaces and dark portrait.","Corner ICE faces: 2, 4, 6, at V1.
+Space defense modifier: shielded face 4 in both discard spaces.
+Space hand-size modifier: -1.
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V4/V5/V6.",In the corresponding spaces optionally discard an attached Armor or Weapon.,In the corresponding spaces optionally discard an attached Armor or Weapon.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,2,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p02-c03,shadowraiders,block,Edgezone,information-block,,Place a Threat token on each empty Event space ([event icon]) in the Cybernet.,"Yellow hat icon, graffiti and white die space.","In-Cybernet effect badge.
+Corner ICE faces: 4, 5, 6, at V6.
+Space defense modifier: unshielded face 1 (a flat white die, not ICE).
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V5.","On placement, deploy a Threat token on every empty Cybernet Event space.","On placement, deploy a Threat token on every empty Cybernet Event space.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,2,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p03-c01,shadowraiders,block,SRONA Corp,information-block,,Place all Operative ([Operative icon]) pawns to this block.,"Yellow corporate icon, skull space, event space and Guard drone.","In-Cybernet effect badge.
+Corner ICE faces: 2, 6, at V3.
+Event space.
+Space attack modifier: +1 skull.
+Guard Drone (""Fury"" 161); fixed Threat attack value 5; defense black 1-4, white 5-6.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6.","On placement, relocate all Operative pawns to this block; resolve Guard Threat by expansion rules.","On placement, relocate all Operative pawns to this block; resolve Guard Threat by expansion rules.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,3,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p03-c02,shadowraiders,block,Mercenary (B),information-block,,Place Merc B on this block.,"Merc B pawn space with cable, fan and small hand-icon spaces.","In-Cybernet effect badge.
+Corner ICE faces: 3, 6, at V6.
+Space hand-size modifier: -1.
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5.","On placement, place Merc B on this block; ownership is not granted by this text.","On placement, place Merc B on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,3,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p03-c03,shadowraiders,block,Mercenary (A),information-block,,Place Merc A on this block.,Merc A pawn space and circular event space.,"In-Cybernet effect badge.
+Corner ICE faces: 4, 6, at V2.
+Event space.
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6.","On placement, place Merc A on this block; ownership is not granted by this text.","On placement, place Merc A on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,3,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p04-c01,shadowraiders,block,Mercenary (C),information-block,,Place Merc C on this block.,"Merc C pawn space, broad white capsule and two event circles.","In-Cybernet effect badge.
+Corner ICE faces: 2, 6, at V3.
+Two Event spaces.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6.","On placement, place Merc C on this block; ownership is not granted by this text.","On placement, place Merc C on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,4,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p04-c02,shadowraiders,block,Shooter,information-block,,All players with two or more Mission cards in front of them must discard their hands.,"Yellow revolver-cylinder symbol, event space and Rhino drone.","In-Cybernet effect badge.
+Corner ICE faces: 5, 6, at V5.
+Event space.
+Rhino Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V3/V6.","On placement, players with at least two mission cards discard their hands; resolve Rhino by Threat rules.","On placement, players with at least two mission cards discard their hands; resolve Rhino by Threat rules.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,4,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p04-c03,shadowraiders,block,Mercenary (D),information-block,,Place Merc D on this block.,"Merc D pawn space, cable, white die and barrel logo.","In-Cybernet effect badge.
+Corner ICE faces: 5, 6, at V3.
+Space defense modifier: unshielded face 1 (a flat white die, not ICE).
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5/V6.","On placement, place Merc D on this block; ownership is not granted by this text.","On placement, place Merc D on this block; ownership is not granted by this text.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,4,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p05-c01,shadowraiders,block,Pirate Radio,information-block,,This space counts as a Central Core.,Huge broadcast circle and smaller cable circle.,"Corner ICE face: 6, at V2.
+The Central Core instruction labels the large space.
+Bonus fragments (unused in Shadowraiders mode, p.8): V3/V4/V5.",Treat the labeled space as a Central Core; this is a space-specific instruction.,Treat the labeled space as a Central Core; this is a space-specific instruction.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,5,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p05-c02,shadowraiders,block,Memory Maker,information-block,,You may discard an attached Mission.,"REK ALL circular space, yellow memory logo and Deviser A small badge.","Corner ICE faces: 3, 6, at V5.
+Space defense modifier: unshielded face 1 (a flat white die, not ICE).
+One directional arrow.
+Deviser A placement/control cue shown by small pawn badge.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V3/V6.",In the labeled space optionally discard an attached Mission; preserve the small Deviser badge for source interpretation.,In the labeled space optionally discard an attached Mission; preserve the small Deviser badge for source interpretation.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 The small Deviser badge is recorded as printed evidence; its complete placement/reward interpretation requires the expansion rules.",sh-en-blocks-a4,5,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p05-c03,shadowraiders,block,Synthetic Sunrise,information-block,,All pawns with an ICE value are freed from player control.,Female cyborg portrait and broad cable space.,"In-Cybernet effect badge.
-Corner ICE face: 6.","On placement, release every pawn with an ICE value from player control.","On placement, release every pawn with an ICE value from player control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,5,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+Corner ICE face: 6, at V1.
+Bonus fragments (unused in Shadowraiders mode, p.8): V3/V5/V6.","On placement, release every pawn with an ICE value from player control.","On placement, release every pawn with an ICE value from player control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,5,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p06-c01,shadowraiders,block,Senso-Red,information-block,,Draw one action card for each pawn under your control.,"Broad floating machine space, yellow camera logo and portrait.","Under-control effect badge.
-Corner ICE face: 6.
-One directional arrow.","On gaining control, draw one action card per controlled pawn.","On gaining control, draw one action card per controlled pawn.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,6,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+Corner ICE face: 6, at V5.
+One directional arrow.
+Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V6.","On gaining control, draw one action card per controlled pawn.","On gaining control, draw one action card per controlled pawn.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,6,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p06-c02,shadowraiders,block,Triad,information-block,,Attack all player controlled pawns with ([1 skull]).,"Yellow Triad icon, event circle, flower graphic and Guinshen drone.","In-Cybernet effect badge.
-Corner ICE face: 6.
+Corner ICE face: 6, at V3.
 Event space.
 Deviser B badge.
-Guishen Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.","On placement, attack all player-controlled pawns with one skull; preserve Deviser B badge and drone attributes.","On placement, attack all player-controlled pawns with one skull; preserve Deviser B badge and drone attributes.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
+Guishen Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5.","On placement, attack all player-controlled pawns with one skull; preserve Deviser B badge and drone attributes.","On placement, attack all player-controlled pawns with one skull; preserve Deviser B badge and drone attributes.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 The small Deviser badge is recorded as printed evidence; its complete placement/reward interpretation requires the expansion rules.",sh-en-blocks-a4,6,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p06-c03,shadowraiders,block,Hot-Zone,information-block,,All pawns with attached cards are eliminated.,"Yellow flame logo, event circle, skull space and Pushka drone.","In-Cybernet effect badge.
-Corner ICE faces: 4, 6.
+Corner ICE faces: 4, 6, at V3.
 Event space.
 Space attack modifier: +1 skull.
-Pushka Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.","On placement, eliminate all pawns with attachments; resolve Pushka by Threat rules.","On placement, eliminate all pawns with attachments; resolve Pushka by Threat rules.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,6,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+Pushka Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5/V6.","On placement, eliminate all pawns with attachments; resolve Pushka by Threat rules.","On placement, eliminate all pawns with attachments; resolve Pushka by Threat rules.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,6,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p07-c01,shadowraiders,block,Central Core 02,information-block,,,One huge concentric circle with die-shaped positions around its rim.,"No corner ICE.
-Six rim die graphics: faces 1-6.",Use as expansion Central Core; distinguish direction die graphics from corner ICE.,Use as expansion Central Core; distinguish direction die graphics from corner ICE.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,7,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+Six rim die graphics: faces 1-6.
+Bonus fragments (unused in Shadowraiders mode, p.8): none.",Use as expansion Central Core; distinguish direction die graphics from corner ICE.,Use as expansion Central Core; distinguish direction die graphics from corner ICE.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,7,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p07-c02,shadowraiders,block,Kanematsu Ltd,information-block,,Place Cyberninja on this block.,"Cyberninja pawn space, event circle and striped normal space.","In-Cybernet effect badge.
-Black ICE corner: face 6.
-Event space.","On placement, put Cyberninja on this block; the text does not grant ownership.","On placement, put Cyberninja on this block; the text does not grant ownership.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,7,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+Black ICE corner: face 6, at V2.
+Event space.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6.","On placement, put Cyberninja on this block; the text does not grant ownership.","On placement, put Cyberninja on this block; the text does not grant ownership.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,7,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p07-c03,shadowraiders,block,Beauty Claire,information-block,,Place the Ballerina in this block under your control.,"Yellow flower logo, mechanical female face and Ballerina pawn circle.","Under-control effect badge.
-Black ICE corner: face 6.","On gaining control, place Ballerina under your control.","On gaining control, place Ballerina under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,7,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
-sh-en-blocks-a4-p08-c01,shadowraiders,block,NORAD,information-block,,Take a completed Mission card from another player and assign your own control markers to it.,"Yellow corporate logo, two event spaces and TK-253 drone.","Under-control effect badge.
-Black ICE corner: face 6.
+Black ICE corner: face 6, at V5.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V6.","On gaining control, place Ballerina under your control.","On gaining control, place Ballerina under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,7,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+sh-en-blocks-a4-p08-c01,shadowraiders,block,NORAD,information-block,,Take a completed Mission card from another player and assign your own control markers to it.,"Yellow corporate logo, two event spaces and TK-352 drone.","Under-control effect badge.
+Black ICE corner: face 6, at V2.
 Two Event spaces.
-TK-253 Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.","On gaining control, take another player’s completed mission and replace its control markers with yours.","On gaining control, take another player’s completed mission and replace its control markers with yours.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,8,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
+TK-352 Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+Bonus fragments (unused in Shadowraiders mode, p.8): V3/V4/V5/V6.","On gaining control, take another player’s completed mission and replace its control markers with yours.","On gaining control, take another player’s completed mission and replace its control markers with yours.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sh-en-blocks-a4,8,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p08-c02,shadowraiders,block,Arkadia,information-block,,Put the Arkadia card under your control.,"Yellow heart logo, tall building in broad space, black die and Deviser C badge.","Under-control effect badge.
-Black ICE corner: face 6.
-Space Shield modifier: black face 5.
-Deviser C badge.","On gaining control, take Arkadia control card; preserve Deviser C badge as separate source evidence.","On gaining control, take Arkadia control card; preserve Deviser C badge as separate source evidence.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
+Black ICE corner: face 6, at V6.
+Space defense modifier: shielded face 5.
+Deviser C badge.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V4/V5.","On gaining control, take Arkadia control card; preserve Deviser C badge as separate source evidence.","On gaining control, take Arkadia control card; preserve Deviser C badge as separate source evidence.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 The small Deviser badge is recorded as printed evidence; its complete placement/reward interpretation requires the expansion rules.",sh-en-blocks-a4,8,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-blocks-a4-p08-c03,shadowraiders,block,Maas Biolabs,information-block,,Put the Maas Biolabs card under your control.,Yellow barred logo and laboratory tower with Deviser D badge.,"Under-control effect badge.
-Black ICE corner: face 6.
-Space ICE modifier: white face 1.
-Deviser D badge.","On gaining control, take Maas Biolabs control card; preserve Deviser D badge as separate source evidence.","On gaining control, take Maas Biolabs control card; preserve Deviser D badge as separate source evidence.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
+Black ICE corner: face 6, at V2.
+Space defense modifier: unshielded face 1 (a flat white die, not ICE).
+Deviser D badge.
+Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6.","On gaining control, take Maas Biolabs control card; preserve Deviser D badge as separate source evidence.","On gaining control, take Maas Biolabs control card; preserve Deviser D badge as separate source evidence.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 The small Deviser badge is recorded as printed evidence; its complete placement/reward interpretation requires the expansion rules.",sh-en-blocks-a4,8,,cd7c6985bdc0d6ea7a2efa8a79e0674506a26e9a921cbb050a2a74f8c7d669c6
 sh-en-chaos-card-p01-c01,shadowraiders,mode-reference,C.H.A.O.S. card and optional back,mode-reference,,"Carta de Chaos - Chaos card
 Dorso opcional - Optional card back
@@ -467,13 +501,13 @@ All controlled pawns gain the printed Shield modifier while this pawn is control
 sh-en-control-cards-p02-c05,shadowraiders,control-card,Deviser B,pawn-control,,As long as you control this pawn gain two Bonus counters.,Suited man holding gun-shaped devices.,"Slots: add-on, armor.
 Search: discard 1 card.
 Once-per-turn free movement: 3 steps.
-ICE faces: 1, 5.
+ICE faces: 1, 6.
 Defense: black face 1; white faces 2-6.","Once-per-turn free movement: 3 steps.
 Gain two bonus counters while controlled; use printed abilities.",Gain two bonus counters while controlled; use printed abilities.,,sh-en-control-cards,2,,7c35672f5fdcd19251ff1037a7f4574f78548d55ef66214f01786dc9a02a60b3
 sh-en-control-cards-p02-c06,shadowraiders,control-card,Cyberninja,pawn-control,"Cyborg, Razorblade",Does not cause Threats to activate.,Armed cybernetic ninja.,"Slots: add-on, weapon, armor.
 Once-per-turn free Delete: 3 skulls.
 Once-per-turn free stealth movement: 2d6 steps.
-ICE face: 6.
+Black ICE face: 6.
 Defense: black faces 1-5; white face 6.","Once-per-turn free Delete: 3 skulls.
 Once-per-turn free stealth movement: 2d6 steps.
 Does not activate Threats; movement uses two seeded dice.",Does not activate Threats; movement uses two seeded dice.,,sh-en-control-cards,2,,7c35672f5fdcd19251ff1037a7f4574f78548d55ef66214f01786dc9a02a60b3
@@ -486,12 +520,11 @@ Defense: black face 1; white faces 2-6.","Once-per-turn free movement: 1d6 steps
 Place two control markers on this card; use printed movement and ICE.",Place two control markers on this card; use printed movement and ICE.,,sh-en-control-cards,2,,7c35672f5fdcd19251ff1037a7f4574f78548d55ef66214f01786dc9a02a60b3
 sh-en-control-cards-p02-c09,shadowraiders,control-card,Deviser D,pawn-control,TradeSecret,,Suited man with tie and briefcase.,"Slots: add-on, armor, weapon.
 Hand size +1.
-Once-per-turn free Delete badge; no skull printed.
+Card-activated Delete badge; no skull printed.
 Card-activated movement.
-ICE faces: 2, 3, 4.
-Defense: black face 1; white faces 2-6.","Once-per-turn free Delete badge; no skull printed.
+Defense: black face 1; white faces 2-6.","Card-activated Delete badge; no skull printed.
 Card-activated movement.
-Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.",Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.,Deviser D prints a Delete activation badge without a skull; do not invent attack dice.,sh-en-control-cards,2,,7c35672f5fdcd19251ff1037a7f4574f78548d55ef66214f01786dc9a02a60b3
+Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.",Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.,Deviser D prints a card-activated Delete badge without a skull; an attached weapon supplies the attack dice.,sh-en-control-cards,2,,7c35672f5fdcd19251ff1037a7f4574f78548d55ef66214f01786dc9a02a60b3
 sh-en-markers-p01-sheet,shadowraiders,marker-sheet,Shadowraiders control marker sheet,assembly-sheet,,,Four color rows with 8 folded marker pairs per color.,"32 assembled markers.
 Page 1/2.",Assembly/use: Fold each insignia and reverse pair; preserve color and serial number.,Fold each insignia and reverse pair; preserve color and serial number.,,sh-en-markers,1,,b13a1a3390c2f9d7e85cfd78696df9bc2bee34e13f96a0ab0442c126910156fa
 sh-en-markers-p02-sheet,shadowraiders,marker-sheet,Shadowraiders start-of-turn marker sheet,assembly-sheet,,"The control markers and start-of-turn markers can be replaced by color counters from some other game, or even colored buttons or seeds.
@@ -748,10 +781,10 @@ Space defense modifier: white flat die face 1 (unshielded); not ICE.
 Six open edges; bonus fragments at V2, V3 and V6 only; no arrows.","On placement, place neutral Idoru on its matching pawn space and keep its control card in the common area (EN/ES rulebook pp.13/16). White flat die1 changes defense shielding per p.21; the three-dimensional corner dice are block ICE. Dedicated bilingual topology pass is recorded in the movement rule module; Idoru pawn abilities remain provisional.","On placement, place neutral Idoru on its matching pawn space and keep its control card in the common area (EN/ES rulebook pp.13/16). White flat die1 changes defense shielding per p.21; the three-dimensional corner dice are block ICE. Dedicated bilingual topology pass is recorded in the movement rule module; Idoru pawn abilities remain provisional.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,1,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p01-c02,speedrunners,block,Hacktivism,information-block,,Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet.,Five-space ring around h1 title: double shield h2/h7 and four single normal spaces h3/h4/h5/h6.,"In-Cybernet placement effect badge.
 Exact corner ICE: 2,5,6.
-Bonus fragments: V2/V3/V4/V5/V6. ICE corners are not bonus fragments.
 Square defense modifier: shielded2/3 in h2/h7.
 Internal one-way arrow: h3 to h4.
-Six connected edges; one physical tile in each alternative language sheet.","On placement: Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet.
+Six connected edges; one physical tile in each alternative language sheet.
+Bonus fragments: V2/V3/V4/V5. ICE and plain wall corners are not fragments.","On placement: Each player sacrifices one Control marker ([control-marker icon]) from the Cybernet.
 Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).","Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,1,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p01-c03,speedrunners,block,Sprawl,information-block,,Each player discard one action card for each pawn under his or her control.,Five-space ring around h1 title: bottom double h5/h6 and four single normal circles h2/h3/h4/h7.,"In-Cybernet placement effect badge.
 Exact corner ICE: 2,4,6.
@@ -766,7 +799,7 @@ Bonus fragments V3/V5/V6; V2 ICE is not a bonus fragment.
 All six entrances; capacities2/1/1/2; no internal arrows.
 One physical tile; alternative language/format copies are aliases.","Optional Add-on discard on left effect space.
 Optional Gadget discard on right effect space.
-EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).","EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,2,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).",EN/ES A4 page2 tile1 and rulebooks p13/p33 checked. Stopping controller may decline. Scope selects any matching physical attachment in Cybernet; a threat on the block waits for the space choice (ADR-0043).,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,2,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p02-c02,speedrunners,block,Electromagnetic Pulse,information-block,,"Each player with more than one pawn under his or her control, sacrifices one pawn.",Six capacity1 normal ring spaces h2–h7 around non-playable title/effect art h1.,"In-Cybernet placement effect badge; every player controlling more than one pawn sacrifices one.
 Exact corner ICE: 4/5/6; one physical tile.
 Bonus fragments V1/V2/V3/V4/V6; V5 ICE is not a bonus fragment.
@@ -779,13 +812,14 @@ Bonus fragments V1/V2/V5; all six edges connect.
 Black flat square4 shields defense4 throughout the left double space.
 Internal arrow h3→h4.
 EKO is a lower normal-double artwork label, not a pawn/control-card component.","On placement: each player collects one bonus counter from reserve.
-EN/ES A4 p2 tile3 and rulebooks pp4/12–19 checked. Award all players from the finite24-counter supply after allocating counters to new bonus icons (p15 steps4/5). No EKO/Eiko pawn exists in the complete component set and no pawn-placement effect is printed. A short reserve gives what it holds (ADR-0042): the icon funds first, then players from the active one in turn order while counters last.",EN/ES A4 p2 tile3 and rulebooks pp4/12–19 checked. Award all players from the finite24-counter supply after allocating counters to new bonus icons (p15 steps4/5). No EKO/Eiko pawn exists in the complete component set and no pawn-placement effect is printed. A short reserve gives what it holds (ADR-0042): the icon funds first, then players from the active one in turn order while counters last.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,2,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+EN/ES A4 p2 tile3 and rulebooks pp4/12–19 checked. Award all players from the finite24-counter supply after allocating counters to new bonus icons (p15 steps4/5). No EKO/Eiko pawn exists in the complete component set and no pawn-placement effect is printed. A short reserve gives what it holds (ADR-0042): the icon funds first, then players from the active one in turn order while counters last.","EN/ES A4 p2 tile3 and rulebooks pp4/12–19 checked. Award all players from the finite24-counter supply after allocating counters to new bonus icons (p15 steps4/5). No EKO/Eiko pawn exists in the complete component set and no pawn-placement effect is printed. A short reserve gives what it holds (ADR-0042): the icon funds first, then players from the active one in turn order while counters last.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,2,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p03-c01,speedrunners,block,Clandestine Broadcast,information-block,,The controller of this block may use it as a Central Core.,"One large upper broadcast circle (h1/h2/h3/h4/h7) and two lower normal single circles (h5/right, h6/left).","Under-control permission badge, not a placement trigger.
 Own white corner ICE2/6 at V6.
 Large special space adds shielded defense faces4/3; unlimited occupancy.
 All six entrances open; three mutually linked spaces.
-No internal arrows or bonus fragments.
-Lower block/enemy-style logos are normal artwork, without movement restriction text.","EN/ES A4 p3 tile1 and bilingual rulebooks pp12–14/18/23/27 checked. Controller may choose the large broadcast space as an optional Reboot Core while control lasts. Do not mark isCentralCore, grant Reboot, relocate on acquisition, change normal lower capacity or allow another player/out-of-turn use. One physical tile; paper/language sheets are aliases. Both engines, pure destination queries, byte snapshots/events and sandbox/editor/replay now cover this component.","EN/ES A4 p3 tile1 and bilingual rulebooks pp12–14/18/23/27 checked. Controller may choose the large broadcast space as an optional Reboot Core while control lasts. Do not mark isCentralCore, grant Reboot, relocate on acquisition, change normal lower capacity or allow another player/out-of-turn use. One physical tile; paper/language sheets are aliases. Both engines, pure destination queries, byte snapshots/events and sandbox/editor/replay now cover this component.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,3,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+No internal arrows.
+Lower block/enemy-style logos are normal artwork, without movement restriction text.
+Bonus fragments: V2/V3/V4/V5. ICE and plain wall corners are not fragments.","EN/ES A4 p3 tile1 and bilingual rulebooks pp12–14/18/23/27 checked. Controller may choose the large broadcast space as an optional Reboot Core while control lasts. Do not mark isCentralCore, grant Reboot, relocate on acquisition, change normal lower capacity or allow another player/out-of-turn use. One physical tile; paper/language sheets are aliases. Both engines, pure destination queries, byte snapshots/events and sandbox/editor/replay now cover this component.","EN/ES A4 p3 tile1 and bilingual rulebooks pp12–14/18/23/27 checked. Controller may choose the large broadcast space as an optional Reboot Core while control lasts. Do not mark isCentralCore, grant Reboot, relocate on acquisition, change normal lower capacity or allow another player/out-of-turn use. One physical tile; paper/language sheets are aliases. Both engines, pure destination queries, byte snapshots/events and sandbox/editor/replay now cover this component.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,3,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p03-c02,speedrunners,block,Central Core,information-block,,,One large concentric circular space spans the seven placement zones.,"No corner ICE.
 No bonus corners.
 Six open edges.",Use as the base-game starting Central Core; all printed space area is one special space.,Use as the base-game starting Central Core; all printed space area is one special space.,"Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,3,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
@@ -803,7 +837,8 @@ On gaining control, optionally choose a pawn on an adjacent block, then attack i
 sp-en-blocks-a4-p04-c02,speedrunners,block,Corporate Scandal,information-block,,Each player with more than five Control markers ([control-marker icon]) in the Cybernet discards his or her hand.,"Six normal single ring spaces around excluded h1 title/effect art; camera, swirls, circuit/helmet and black die artwork.","Under-control effect badge.
 Own white corner ICE5/6 at V1.
 Flat black defense face3 on h5 shield.
-All six entrances; bonusV2/V3/V5/V6; no arrows.","Mandatory whole-hand discard on control, no target/decline choice.
+All six entrances; no arrows.
+Bonus fragments: V2/V3/V4/V5/V6. ICE and plain wall corners are not fragments.","Mandatory whole-hand discard on control, no target/decline choice.
 After capture and old-owner marker return, every player with more than five physical Cybernet markers discards all remaining hand cards. Idoru counted card marker contributes; played payment, attachments and reserve markers do not discard. Empty hands are valid. EN/ES p4 tile2 and rulebooks pp8–10/12–14/18/28/38 verified.","After capture and old-owner marker return, every player with more than five physical Cybernet markers discards all remaining hand cards. Idoru counted card marker contributes; played payment, attachments and reserve markers do not discard. Empty hands are valid. EN/ES p4 tile2 and rulebooks pp8–10/12–14/18/28/38 verified.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,4,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p04-c03,speedrunners,block,Black Clinic,information-block,,Choose a pawn in the Cybernet and discard all cards attached to that pawn.,Four normal singles around excluded h1 art and a large lower h5/h6 special/unlimited Clinic circle; medical artwork is not a pawn.,"Under-control effect badge.
 Own white corner ICE3/6 at V6.
@@ -822,11 +857,11 @@ Own white ICE4/6 at V2.
 Entrances E2/E3/E5/E6.
 BonusV1/V3/V4/V5/V6; no modifiers/arrows.","On control, place/relocate and control the one physical Drone Probe on its matching home. Tile placement alone grants nothing.
 One physical Combat Prototypes tile, with alternate formats/languages treated as aliases. Five spaces: four normal singles h2/h4/h5/h7 surround unlimited matching Drone Probe h1. Center connects all four; h2–h7 and h4–h5 also connect. Exclude h3 title and h6 effect art. Entrances E2/E3/E5/E6, exact white ICE4/6 at V2, bonusV1/V3/V4/V5/V6. Circuit/globe/triangle graphics add no pawns, arrows or modifiers. Capture places/relocates and controls the one physical Drone Probe and card; placement alone does not. Ownership-sensitive module cleanup/refunds, retained native markers, physical pool guards and immediate-victory stop use shared handlers. Thirteen mirrored tests, shared byte evidence and sandbox/editor replay/save/load verify this component; full mode acceptance remains separate.","One physical Combat Prototypes tile, with alternate formats/languages treated as aliases. Five spaces: four normal singles h2/h4/h5/h7 surround unlimited matching Drone Probe h1. Center connects all four; h2–h7 and h4–h5 also connect. Exclude h3 title and h6 effect art. Entrances E2/E3/E5/E6, exact white ICE4/6 at V2, bonusV1/V3/V4/V5/V6. Circuit/globe/triangle graphics add no pawns, arrows or modifiers. Capture places/relocates and controls the one physical Drone Probe and card; placement alone does not. Ownership-sensitive module cleanup/refunds, retained native markers, physical pool guards and immediate-victory stop use shared handlers. Thirteen mirrored tests, shared byte evidence and sandbox/editor replay/save/load verify this component; full mode acceptance remains separate.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,5,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
-sp-en-blocks-a4-p05-c03,speedrunners,block,Military Development,information-block,,Place the Drone Turret in this block under your control.,Three-space hand–Turret home–right line; h2/h3/h5/h6 title/effect art excluded.,"Hand+1 on h7 normal single.
+sp-en-blocks-a4-p05-c03,speedrunners,block,Military Development,information-block,,Place the Drone Turret in this block under your control.,"Five spaces: central Turret home with hand space left and normal discs upper right, right and lower right; h2/h6 excluded.","Hand+1 on h7 normal single.
 White ICE4/6 at V5.
-Only E2/E5 entrances.
+Entrances E1/E2/E3/E5.
 BonusV1/V2/V3/V4/V6; no arrows.","On obtaining control, place and control the one Drone Turret on its matching unlimited home.
-One physical Military Development tile; alternate language/layout sheets are aliases. Three-space line: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, h4 normal right single. Exclude h2/h3 effect art and h5/h6 title art. Only E2/right and E5/left are entrances; exact white ICE4/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.","One physical Military Development tile; alternate language/layout sheets are aliases. Three-space line: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, h4 normal right single. Exclude h2/h3 effect art and h5/h6 title art. Only E2/right and E5/left are entrances; exact white ICE4/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,5,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+One physical Military Development tile; alternate language/layout sheets are aliases. Five spaces: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, and normal singles h3 (partly under the instruction banner), h4 and h5 (partly under the title). Exclude h2 and h6. Entrances are E1/h3, E2/h4, E3/h5 and E5/h7; E4 and E6 are walls; exact white ICE5/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.","One physical Military Development tile; alternate language/layout sheets are aliases. Five spaces: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, and normal singles h3 (partly under the instruction banner), h4 and h5 (partly under the title). Exclude h2 and h6. Entrances are E1/h3, E2/h4, E3/h5 and E5/h7; E4 and E6 are walls; exact white ICE5/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,5,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p06-c01,speedrunners,block,Arms Industry,information-block,,Place a Bonus counter ([bonus icon]) on this block. Collect the Bonus counter ([bonus icon]).,"Four single normal spaces form an outer chain h3–h2–h7–h6; center h1 stores a physical bonus counter and h4/h5 are effect artwork, not pawn spaces.","Black ICE6 at V5.
 Four fragments V2/V3/V4/V6; no V1 fragment.
 Hand−1 at h6.
@@ -834,36 +869,47 @@ E1/E4/E5/E6 entrances; no connector arrows.","On placement, put one reserve Bonu
 On control, collect the existing block counter once.
 One physical Arms Industry tile; language/layout variants are aliases. Four normal single spaces h2/h3/h7/h6 form upper-right–upper-left–left–hand; hand−1 on h6. H1 counter storage and h4/h5 effect artwork are not movement spaces. Entrances E1/E4/E5/E6; own Black ICE6 at V5; fragmentsV2/V3/V4/V6, no V1 fragment or white connector arrows. Teal lettering is artwork. Typed placement allocates one physical reserve counter on the block; control collects that same counter once, retaining collectedBy receipt. Counter ownership is distinct from three-block icons and player free/invested pools. New icons fund before the block counter; collection works at empty reserve. Real source Search/capture, shared snapshots/events/views,11 tests in each mirror, sandbox replay/Undo/reset and editor pairing execute funded behavior. With the reserve empty the tile is placed holding no counter (ADR-0042); the record is accepted for strict official bundles.","One physical Arms Industry tile; language/layout variants are aliases. Four normal single spaces h2/h3/h7/h6 form upper-right–upper-left–left–hand; hand−1 on h6. H1 counter storage and h4/h5 effect artwork are not movement spaces. Entrances E1/E4/E5/E6; own Black ICE6 at V5; fragmentsV2/V3/V4/V6, no V1 fragment or white connector arrows. Teal lettering is artwork. Typed placement allocates one physical reserve counter on the block; control collects that same counter once, retaining collectedBy receipt. Counter ownership is distinct from three-block icons and player free/invested pools. New icons fund before the block counter; collection works at empty reserve. Real source Search/capture, shared snapshots/events/views,11 tests in each mirror, sandbox replay/Undo/reset and editor pairing execute funded behavior. With the reserve empty the tile is placed holding no counter (ADR-0042); the record is accepted for strict official bundles.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,6,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p06-c02,speedrunners,block,Cleaner (B),information-block,,Place the Cleaner B in this block under your control.,"Cleaner B pawn space, capsule containing two white dice, hand icon and arrow.","Under-control effect badge.
-Corner ICE face: 6.
-Space ICE modifiers: white faces 1, 2.
+Corner ICE face: 6 (high, not black).
+Space defense: unshielded faces 1 and 2. These white dice are defense, not space ICE.
 Space hand-size modifier: -1.
-One directional arrow.","On gaining control, place Cleaner B under your control.","On gaining control, place Cleaner B under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,6,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
-sp-en-blocks-a4-p06-c03,speedrunners,block,Cleaner (A),information-block,,Place the Cleaner A in this block under your control.,Cleaner A pawn space and two separate white die spaces.,"Under-control effect badge.
-Corner ICE face: 6.
-Space ICE modifiers: white faces 1, 2.
-Two directional arrows.","On gaining control, place Cleaner A under your control.","On gaining control, place Cleaner A under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,6,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
-sp-en-blocks-a4-p07-c01,speedrunners,block,Armament Research,information-block,,Place the Drone Hulk in this block under your control.,Large Drone Hulk pawn space plus smaller circular space.,"Under-control effect badge.
-Black ICE corner: face 6.","On gaining control, place Drone Hulk under your control.","On gaining control, place Drone Hulk under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,7,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
-sp-en-blocks-a4-p07-c02,speedrunners,block,Cleaner (C),information-block,,Place the Cleaner C in this block under your control.,"Cleaner C pawn space, hand icon and white die space.","Under-control effect badge.
-Corner ICE face: 6.
-Space ICE modifier: white face 2.
-Space hand-size modifier: -1.
-Two directional arrows.","On gaining control, place Cleaner C under your control.","On gaining control, place Cleaner C under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,7,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+One directional arrow from the hand space into the circuit space.
+All six edges are entrances. H1 is not a space.
+Bonus fragments: V2/V3/V5/V6. ICE and plain wall corners are not fragments.","On gaining control, place the one Cleaner B pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-022.","On gaining control, place the one Cleaner B pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-022.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,6,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+sp-en-blocks-a4-p06-c03,speedrunners,block,Cleaner (A),information-block,,Place the Cleaner A in this block under your control.,"Cleaner A pawn space, two separate white defense dice, two CLEANER medallion spaces and two arrows.","Under-control effect badge.
+Corner ICE face: 6 at V3 (high, not black).
+Space defense: unshielded face 1 on h7 and unshielded face 2 on h4. These white dice are defense, not space ICE.
+H2 and h3 are normal spaces; the CLEANER medallions are artwork.
+One arrow from the face-1 space into the pawn home, and one from the face-2 space into the upper-right space.
+All six edges are entrances. H1 is not a space.
+Bonus fragments: V1/V2/V5/V6. ICE and plain wall corners are not fragments.","On gaining control, place the one Cleaner A pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-023.","On gaining control, place the one Cleaner A pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-023.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,6,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+sp-en-blocks-a4-p07-c01,speedrunners,block,Armament Research,information-block,,Place the Drone Hulk in this block under your control.,Large Drone Hulk pawn space plus a smaller hand-size −1 circle.,"Under-control effect badge.
+Black ICE corner: face 6 at V2.
+H1 and h2 are the unlimited circular Drone Hulk home. H5 is hand-size −1. H3, h4, h6 and h7 are artwork and are not spaces.
+Entrances are E3 (hand) and E6 (home).
+Bonus fragments: V3/V4/V5. ICE and plain wall corners are not fragments.
+The cyan plus inside the ring, the title, 07, warning and CYBERDYNE logo are artwork.","On gaining control, place the one Drone Hulk on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-024.","On gaining control, place the one Drone Hulk on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-024.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,7,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+sp-en-blocks-a4-p07-c02,speedrunners,block,Cleaner (C),information-block,,Place the Cleaner C in this block under your control.,"Cleaner C pawn space, hand-size −1 circle, white defense face 2 and two arrows.","Under-control effect badge.
+Corner ICE face: 6 at V6 (high, not black).
+Space defense: unshielded face 2 on h7. This white die is defense, not space ICE.
+H3 is hand-size −1. H2 and h4 are normal spaces. H5 and h6 are the unlimited pawn home. H1 is not a space.
+One arrow from the face-2 space into the upper-left space, and one from the hand space into the right space.
+Bonus fragments: V1/V2/V3/V5. ICE and plain wall corners are not fragments.","On gaining control, place the one Cleaner C pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-025.","On gaining control, place the one Cleaner C pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-025.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,7,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p07-c03,speedrunners,block,Cleaner (D),information-block,,Place the Cleaner D in this block under your control.,"Cleaner D pawn space, white die and skull spaces.","Under-control effect badge.
-Corner ICE face: 6.
-Space ICE modifier: white face 1.
-Space attack modifier: +1 skull.
-Two directional arrows.
-Four bonus corners.","On gaining control, place Cleaner D under your control.","On gaining control, place Cleaner D under your control.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,7,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+Corner ICE face: 6 at V2 (high, not black).
+Space defense: unshielded face 1 on h7. This white die is defense, not space ICE.
+H3 is attack +1 skull. H2 and h4 are normal spaces. H5 and h6 are the unlimited pawn home. H1 is not a space.
+One arrow from the skull space into the upper-left space, and one from the home into the right space.
+Bonus fragments at V1, V3, V5 and V6. The ICE die at V2 is not a fragment.","On gaining control, place the one Cleaner D pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-026.","On gaining control, place the one Cleaner D pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-026.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,7,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-blocks-a4-p08-c01,speedrunners,block,Freeside,information-block,,Place an additional Control marker ([control-marker icon]) on this block.,"Huge black tower in broad circular space, hand icon and smaller hex space.","Under-control effect badge.
 Black ICE corner: face 6.
 Space hand-size modifier: -1.
 Four open edges.
 Two bonus corners.","On gaining control, place an additional control marker on this block.","On gaining control, place an additional control marker on this block.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,8,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
-sp-en-blocks-a4-p08-c02,speedrunners,block,Google ex Machina,information-block,,Place the Google Ex Machina card under your control.,"Many-eyed mechanical cloud in elongated space, capsule with white dice.","Under-control effect badge.
+sp-en-blocks-a4-p08-c02,speedrunners,block,Google ex Machina,information-block,,Place the Google Ex Machina card under your control.,"Many-eyed mechanical cloud in elongated space, left circle with white dice, title disc and a lower-left disc partly under the banner.","Under-control effect badge.
 Black ICE corner: face 6.
-Space ICE modifiers: white faces 1, 2.","On gaining control, take the Google ex Machina control card.","On gaining control, take the Google ex Machina control card.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,8,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
-sp-en-blocks-a4-p08-c03,speedrunners,block,Financial Sector,information-block,,Place the Financial Sector card under your control.,Black towers in broad circle with two upper circular spaces.,"Under-control effect badge.
+Space defense: unshielded faces 1 and 2. These white dice are defense, not space ICE.
+Bonus fragments: V1/V2/V4/V5/V6. ICE and plain wall corners are not fragments.","On gaining control, take the Google ex Machina control card.","On gaining control, take the Google ex Machina control card.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,8,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
+sp-en-blocks-a4-p08-c03,speedrunners,block,Financial Sector,information-block,,Place the Financial Sector card under your control.,Black towers in broad circle with two upper circular spaces and a left disc partly under the banner.,"Under-control effect badge.
 Black ICE corner: face 6.","On gaining control, take the Financial Sector control card.","On gaining control, take the Financial Sector control card.","Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.",sp-en-blocks-a4,8,,34e7da872ad99f8ada79f0a8e89113ca78001d05b01e2895eb8628803ba9739a
 sp-en-control-cards-p01-c01,speedrunners,control-card,Speedrunner (Blue),pawn-control,Operative,,Male runner holding a round disc.,"ICE face: 2.
 Slots: add-on, gadget, armor.
@@ -939,7 +985,7 @@ Slots: Add-on and Armor.
 Card-activated movement; amount comes from the card.
 Pawn ICE rhombi:1 and6; the right six-dot rhombus was formerly misread as5.
 Defense: black1; white2–6.","Card-activated movement; amount comes from the card.
-Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).",Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).,,sp-en-control-cards,2,,4f88c52633daf2e217940e04bb5ebb170ea9caccb12ff3abf65f39822bef3346
+Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).","Place one control marker on the control card and count it in Cybernet. EN p2c2 / ES p2 top row third card agree on attributes. The marker is placed only on gaining control and is never refilled without a new gain (SR-PAWN-004, ADR-0037).",,sp-en-control-cards,2,,4f88c52633daf2e217940e04bb5ebb170ea9caccb12ff3abf65f39822bef3346
 sp-en-control-cards-p02-c03,speedrunners,control-card,Gynoid,pawn-control,Lovedoll,At the beginning of your turn you may target another pawn and steal one card at random from its controller’s hand.,Female gynoid holding a phone.,"Lovedoll class; Add-on/Armor slots.
 Card-activated movement without a fixed step count; no printed Search/Delete/Reboot/Icebreaker ability.
 Exact rhombus ICE2/3/4/5.

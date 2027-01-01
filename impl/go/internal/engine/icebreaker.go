@@ -98,7 +98,7 @@ func attachmentIceModifier(gd *domain.GameData, atts []domain.Attachment) ([]int
 	deltaDice := 0
 	seen := map[int]bool{}
 	for _, att := range atts {
-		card := cardByID(gd, att.CardID)
+		card := attachedCard(gd, att)
 		if card == nil || card.Attach == nil || card.Attach.IceModifier == nil {
 			continue
 		}
@@ -203,7 +203,7 @@ func AttachedFreeIcebreaker(gd *domain.GameData, pawn *domain.Pawn, atts []domai
 	}
 	free := false
 	for _, a := range atts {
-		card := cardByID(gd, a.CardID)
+		card := attachedCard(gd, a)
 		if card == nil || card.Attach == nil {
 			continue
 		}
@@ -259,6 +259,9 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 		}
 		spaceID = ""
 	}
+	if icebreaksPawnsOnly(gd, atkPob) {
+		return res, fmt.Errorf("pawn %q may only Icebreak pawns", attackerID)
+	}
 	pb := s.Cybernet.At(coord)
 	if pb == nil {
 		return res, fmt.Errorf("no block at %v", coord)
@@ -303,52 +306,24 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
 	}
 	opponentDice := 0
-	if pb.OwnerID != "" && pb.OwnerID != owner.ID {
+	if pb.OwnerID != "" && pb.OwnerID != owner.ID || rivalControls(s, coord) {
 		opponentDice = actorModifier.OpponentBlockRollDice
 	}
 	res.Roll = icebreakRoll(s.RNG, extraRollDice+actorModifier.RollDice+opponentDice)
 	res.Success = anyMatch(res.Roll, faces)
 
+	isBlack := blockDef.IceValue == domain.IceBlack || blockDef.BlackIce || modifierBlack || actorModifier.Black
+	black := isBlack && !actorModifier.IgnoresBlackIce
+	if !res.Success && offerIcebreakReroll(s, gd, owner.ID, attackerID, coord, domain.PendingIcebreak{Faces: faces, Dice: len(res.Roll), Black: black}) {
+		return res, nil
+	}
 	if res.Success {
-		if owner.MarkersRemaining() <= 0 {
-			return res, fmt.Errorf("player %s has no control markers to place", owner.ID)
-		}
-		// Steal: return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
-		if pb.OwnerID != "" {
-			if prev := s.PlayerByID(pb.OwnerID); prev != nil {
-				prev.ControlMarkersPlaced -= min(prev.ControlMarkersPlaced, 1+pb.ExtraMarkers)
-			}
-		}
-		pb.ExtraMarkers = 0
-		previousOwner := pb.OwnerID
-		pb.OwnerID = owner.ID
-		owner.ControlMarkersPlaced++
-		if s.RulesVersion != "" {
-			sink := phaseEventSink(sinks)
-			*sink = append(*sink, EngineEvent{Type: EventControlChanged, Element: "block", ElementID: fmt.Sprintf("%d,%d", coord.Q, coord.R), FromOwnerID: previousOwner, ToOwnerID: owner.ID})
-		}
-		collected, err := CollectControlledBonusIcons(s, owner.ID)
-		if err != nil {
-			return res, err
-		}
-		if s.RulesVersion != "" {
-			sink := phaseEventSink(sinks)
-			for _, icon := range collected {
-				*sink = append(*sink, EngineEvent{Type: EventBonusCollected, PlayerID: owner.ID, Element: "bonus-icon", ElementID: icon.Key})
-			}
-		}
-		checkWin(s)
-		if s.RulesVersion == "" || s.WinnerID == "" {
-			if _, err := ApplyBlockEffectForTrigger(s, gd, coord, BlockEffectUnderControl, sinks...); err != nil {
-				return res, err
-			}
-		}
+		err = gainBlock(s, gd, owner, attackerID, coord, sinks...)
 	} else {
-		isBlack := blockDef.IceValue == domain.IceBlack || blockDef.BlackIce || modifierBlack || actorModifier.Black
-		res.AttackerEliminated, err = resolveBlackIceFailure(s, gd, isBlack && !actorModifier.IgnoresBlackIce, attackerID, res.Success)
-		if err != nil {
-			return res, err
-		}
+		res.AttackerEliminated, err = resolveBlackIceFailure(s, gd, black, attackerID, res.Success)
+	}
+	if err != nil {
+		return res, err
 	}
 
 	if s.RulesVersion == "" {
@@ -357,18 +332,118 @@ func icebreakBlockWithPayment(s *domain.GameState, gd *domain.GameData, attacker
 	return res, nil
 }
 
-// IcebreakPawn attempts to gain control of a co-located pawn that has an ICE value.
-func IcebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraRollDice int) (IcebreakResult, error) {
-	return icebreakPawn(s, gd, attackerID, targetID, extraRollDice, true)
+// icebreaksPawnsOnly: an attachment limits the pawn's Icebreaker to pawns (Glitch).
+func icebreaksPawnsOnly(gd *domain.GameData, pawn *domain.PawnOnBoard) bool {
+	for _, rule := range attachRules(gd, pawn.Attachments) {
+		if rule.IcebreakerTargets == "pawns" {
+			return true
+		}
+	}
+	return false
 }
 
-func icebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraRollDice int, free bool) (IcebreakResult, error) {
+// gainBlock places the controller's marker on the block and resolves what control of it brings.
+func gainBlock(s *domain.GameState, gd *domain.GameData, owner *domain.Player, attackerID string, coord domain.Coord, sinks ...*[]EngineEvent) error {
+	pb := s.Cybernet.At(coord)
+	if owner.MarkersRemaining() <= 0 {
+		return fmt.Errorf("player %s has no control markers to place", owner.ID)
+	}
+	// Steal: return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
+	if pb.OwnerID != "" {
+		if prev := s.PlayerByID(pb.OwnerID); prev != nil {
+			returnMarkers(s, prev, 1+pb.ExtraMarkers)
+		}
+	}
+	pb.ExtraMarkers = 0
+	previousOwner := pb.OwnerID
+	pb.OwnerID = owner.ID
+	owner.ControlMarkersPlaced++
+	if s.RulesVersion != "" {
+		sink := phaseEventSink(sinks)
+		*sink = append(*sink, EngineEvent{Type: EventControlChanged, Element: "block", ElementID: fmt.Sprintf("%d,%d", coord.Q, coord.R), FromOwnerID: previousOwner, ToOwnerID: owner.ID})
+	}
+	if err := rivalLosesBlock(s, gd, coord, phaseEventSink(sinks)); err != nil {
+		return err
+	}
+	collected, err := CollectControlledBonusIcons(s, owner.ID)
+	if err != nil {
+		return err
+	}
+	if s.RulesVersion != "" {
+		sink := phaseEventSink(sinks)
+		for _, icon := range collected {
+			*sink = append(*sink, EngineEvent{Type: EventBonusCollected, PlayerID: owner.ID, Element: "bonus-icon", ElementID: icon.Key})
+		}
+	}
+	checkWin(s)
+	if s.RulesVersion != "" && s.WinnerID == "" {
+		if err := missionBlockControlled(s, gd, attackerID, coord, phaseEventSink(sinks)); err != nil {
+			return err
+		}
+	}
+	if s.RulesVersion == "" || s.WinnerID == "" {
+		if _, err := ApplyBlockEffectForTrigger(s, gd, coord, BlockEffectUnderControl, sinks...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// settleIcebreakReroll settles a failed Icebreak once its reroll decision is made: a new roll, or the first failure when
+// roll is nil.
+func settleIcebreakReroll(s *domain.GameState, gd *domain.GameData, choice *domain.PendingChoice, roll []int, events *[]EngineEvent) error {
+	ice, owner := choice.Icebreak, s.PlayerByID(choice.PlayerID)
+	if !anyMatch(roll, ice.Faces) {
+		if !ice.Black {
+			return nil
+		}
+		_, err := attemptEliminatePawn(s, gd, choice.PawnID, "black-ice", events)
+		return err
+	}
+	if ice.TargetID == "" {
+		return gainBlock(s, gd, owner, choice.PawnID, *choice.Reference, events)
+	}
+	if ice.TargetID == chaosID {
+		captureChaos(s, gd, owner.ID, events)
+		return nil
+	}
+	discardAttachments(s, s.Cybernet.PawnByID(ice.TargetID))
+	return GainPawnControl(s, gd, ice.TargetID, owner.ID)
+}
+
+// IcebreakPawn attempts to gain control of a co-located pawn that has an ICE value.
+func IcebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraRollDice int) (IcebreakResult, error) {
+	return icebreakPawn(s, gd, attackerID, targetID, extraRollDice, true, &[]EngineEvent{})
+}
+
+func icebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraRollDice int, free bool, events *[]EngineEvent) (IcebreakResult, error) {
 	var res IcebreakResult
 	if attackerID == targetID {
 		return res, fmt.Errorf("a pawn cannot Icebreak itself")
 	}
 	owner, atkPob, attached, err := checkIcebreaker(s, gd, attackerID, free)
 	if err != nil {
+		return res, err
+	}
+	if targetID == chaosID {
+		// Chaos' megacard is a control card whose ICE is Black and whose values are its tokens (pp.33-34).
+		faces, modifier := chaosFaces(s, atkPob.Coord), EffectiveIcebreakerModifier(gd, atkPob)
+		if len(faces) == 0 {
+			return res, fmt.Errorf("Chaos is not here with a Black ICE token on its megacard")
+		}
+		faces = append(faces, modifier.Faces...)
+		markIcebreakerUsed(s, gd, owner, attackerID, atkPob.Attachments, attached)
+		res.Roll = icebreakRoll(s.RNG, extraRollDice+modifier.RollDice)
+		res.Success = anyMatch(res.Roll, faces)
+		black := !modifier.IgnoresBlackIce
+		if !res.Success && offerIcebreakReroll(s, gd, owner.ID, attackerID, atkPob.Coord, domain.PendingIcebreak{Faces: faces, Dice: len(res.Roll), Black: black, TargetID: targetID}) {
+			return res, nil
+		}
+		if res.Success {
+			captureChaos(s, gd, owner.ID, events)
+			return res, nil
+		}
+		res.AttackerEliminated, err = resolveBlackIceFailure(s, gd, black, attackerID, false)
 		return res, err
 	}
 	tgtPob := s.Cybernet.PawnByID(targetID)
@@ -415,6 +490,10 @@ func icebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID
 	res.Roll = icebreakRoll(s.RNG, extraRollDice+actorModifier.RollDice)
 	res.Success = anyMatch(res.Roll, faces)
 
+	black := (tgt.IceValue == domain.IceBlack || modifierBlack || actorModifier.Black) && !actorModifier.IgnoresBlackIce
+	if !res.Success && offerIcebreakReroll(s, gd, owner.ID, attackerID, tgtPob.Coord, domain.PendingIcebreak{Faces: faces, Dice: len(res.Roll), Black: black, TargetID: targetID}) {
+		return res, nil
+	}
 	if res.Success {
 		// Gaining control of a pawn discards its attached cards (returning any
 		// bonus counters to the previous owner) before ownership transfers.
@@ -423,7 +502,7 @@ func icebreakPawn(s *domain.GameState, gd *domain.GameData, attackerID, targetID
 			return res, err
 		}
 	} else {
-		res.AttackerEliminated, err = resolveBlackIceFailure(s, gd, (tgt.IceValue == domain.IceBlack || modifierBlack || actorModifier.Black) && !actorModifier.IgnoresBlackIce, attackerID, res.Success)
+		res.AttackerEliminated, err = resolveBlackIceFailure(s, gd, black, attackerID, res.Success)
 		if err != nil {
 			return res, err
 		}

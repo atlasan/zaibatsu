@@ -24,6 +24,7 @@ import { continuationDepth, deferIcebreakCardEffects } from "./effect-continuati
 import { icebreakBlock, icebreakPawn, type IcebreakResult } from "./icebreaker.ts";
 import { search } from "./abilities.ts";
 import { reboot } from "./abilities.ts";
+import {cardMoveIsStealth} from "./pawn-traits.ts";
 import { movePathWithBudget, type SpaceRef } from "./movement.ts";
 
 function cardById(gd: GameData, id: string) {
@@ -90,7 +91,7 @@ export function playMove(
   const movement = cardById(gd, cardId)?.movement;
   if (!Number.isInteger(movement) || movement! <= 0) throw new Error(`card "${cardId}" has no movement value`);
   requireOwnedActor(s, playerId, pawnId);
-  const moved = movePathWithBudget(s, gd, pawnId, path, movement!);
+  const moved = movePathWithBudget(s, gd, pawnId, path, movement!, true, cardMoveIsStealth(gd, s.cybernet.pawnById(pawnId)!, cardId));
   consumeCard(s, p, cardId);
   return moved;
 }
@@ -104,23 +105,24 @@ export function playDelete(
   attackerId: string,
   targetId: string,
   extraSkulls = 0,
+  missionEvents: EngineEvent[] = [],
 ): DeleteResult {
   const p = player(s, playerId);
   if (!cardInHand(p, cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   if (!cardActivates(gd, cardId, "delete")) throw new Error(`card "${cardId}" cannot activate Delete`);
   requireOwnedActor(s, playerId, attackerId);
-  const res = deleteAbility(s, gd, attackerId, targetId, extraSkulls, "card");
+  const res = deleteAbility(s, gd, attackerId, targetId, extraSkulls, "card", missionEvents);
   consumeCard(s, p, cardId);
   return res;
 }
 
 /** Plays one Delete card and assigns individual dice, including concentration. */
-export function playDeleteMulti(s: GameState, gd: GameData, playerId: string, cardId: string, attackerId: string, targetIds: string[], extraSkulls = 0): DeleteMultiResult {
+export function playDeleteMulti(s: GameState, gd: GameData, playerId: string, cardId: string, attackerId: string, targetIds: string[], extraSkulls = 0, missionEvents: EngineEvent[] = []): DeleteMultiResult {
   const p = player(s, playerId);
   if (!cardInHand(p, cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   if (!cardActivates(gd, cardId, "delete")) throw new Error(`card "${cardId}" cannot activate Delete`);
   requireOwnedActor(s, playerId, attackerId);
-  const result = deleteMulti(s, gd, attackerId, targetIds, extraSkulls, "card");
+  const result = deleteMulti(s, gd, attackerId, targetIds, extraSkulls, "card", missionEvents);
   consumeCard(s, p, cardId);
   return result;
 }
@@ -133,12 +135,13 @@ export function playDeleteArea(
   cardId: string,
   attackerId: string,
   extraSkulls = 0,
+  missionEvents: EngineEvent[] = [],
 ): DeleteAreaResult {
   const p = player(s, playerId);
   if (!cardInHand(p, cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   if (!cardActivates(gd, cardId, "delete")) throw new Error(`card "${cardId}" cannot activate Delete`);
   requireOwnedActor(s, playerId, attackerId);
-  const res = deleteArea(s, gd, attackerId, extraSkulls, "card");
+  const res = deleteArea(s, gd, attackerId, extraSkulls, "card", missionEvents);
   consumeCard(s, p, cardId);
   return res;
 }
@@ -176,12 +179,13 @@ export function playIcebreakPawn(
   attackerId: string,
   targetId: string,
   extraRollDice = 0,
+  events: EngineEvent[] = [],
 ): IcebreakResult {
   const p = player(s, playerId);
   if (!cardInHand(p, cardId)) throw new Error(`card "${cardId}" is not in ${playerId}'s hand`);
   if (!cardActivates(gd, cardId, "icebreaker")) throw new Error(`card "${cardId}" cannot activate Icebreaker`);
   requireOwnedActor(s, playerId, attackerId);
-  const res = icebreakPawn(s, gd, attackerId, targetId, extraRollDice, false);
+  const res = icebreakPawn(s, gd, attackerId, targetId, extraRollDice, false, events);
   consumeCard(s, p, cardId);
   return res;
 }

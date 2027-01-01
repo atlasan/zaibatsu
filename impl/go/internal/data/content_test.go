@@ -133,7 +133,7 @@ func TestLoadGuardThreatSidecar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(threats) != 1 || threats[0].ID != "guard" || threats[0].AttackDie != 5 || len(threats[0].Defense) != 6 {
+	if len(threats) != 13 || threats[0].ID != "guard" || threats[0].AttackDie != 5 || len(threats[0].Defense) != 6 {
 		t.Fatal(threats)
 	}
 	for i, d := range threats[0].Defense {

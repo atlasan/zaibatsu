@@ -50,6 +50,9 @@ var blockContentValidators = []blockContentValidator{
 	{Name: "ValidateBlockSacrifices", Ops: []string{"sacrifice-per-player"}, Run: func(b *domain.Block, _ *domain.GameData, strict bool) error {
 		return ValidateBlockSacrifices(b, strict)
 	}},
+	{Name: "ValidateBoardEffects", Ops: []string{"attack-cybernet", "discard-all-attachments", "discard-hands-by-missions", "draw-cards", "eliminate-pawns", "lose-bonus", "release-pawns", "relocate-pawns", "seed-event-spaces", "take-completed-mission"}, Run: func(b *domain.Block, _ *domain.GameData, _ bool) error {
+		return ValidateBoardEffects(b)
+	}},
 	{Name: "ValidateSpaceEffects", Ops: nil, Run: func(b *domain.Block, _ *domain.GameData, strict bool) error {
 		return ValidateSpaceEffects(b, strict)
 	}},

@@ -63,7 +63,7 @@ export type ExplicitSpaceCapacity = number | "unlimited";
 /** Source-facing render metadata only; never interpreted by the engine. */
 export type SpaceDisplayShape = "auto" | "circle" | "capsule" | "compound";
 
-export interface SpaceEffect {kind:"discard-attachment";cardType:"add-on"|"gadget";scope:"cybernet";optional:true;}
+export interface SpaceEffect {kind:"discard-attachment";cardType:"add-on"|"gadget"|"weapon"|"armor"|"mission";scope:"cybernet";optional:true;}
 export interface Space {
   effect?:SpaceEffect;
   id: string;
@@ -85,6 +85,8 @@ export interface Space {
   modifier?: SpaceModifier;
   /** Directional restriction: a pawn may only exit toward this edge (0=top, clockwise). */
   direction?: number;
+  /** The space counts as a Central Core for anyone (Pirate Radio): Reboot may land here. */
+  countsAsCore?: true;
 }
 
 /**
@@ -119,6 +121,16 @@ export type BlockEffectDescriptor =
   {
     kind:
       | "place-additional-control-marker"
+      | "attack-cybernet"
+      | "discard-all-attachments"
+      | "discard-hands-by-missions"
+      | "draw-cards"
+      | "eliminate-pawns"
+      | "lose-bonus"
+      | "release-pawns"
+      | "relocate-pawns"
+      | "seed-event-spaces"
+      | "take-completed-mission"
       | "discard-hands-above-markers"
       | "discard-pawn-attachments"
       | "attack-pawn"
@@ -138,7 +150,7 @@ export type BlockEffectDescriptor =
       | "modify-ice"
       | "custom";
     markerThreshold?:number;
-    scope?:"adjacent-blocks"|"cybernet";
+    scope?:"adjacent-blocks"|"cybernet"|"all-players"|"controlled-pawns"|"with-attachments"|"with-ice";
     optional?:true;
     minimumControlledPawns?:number;
     amount?: number;
@@ -196,6 +208,8 @@ export interface Block {
   iceValue?: IceValue;
   /** Specific 1-6 die faces a successful Icebreak must match; overrides iceValue derivation. */
   iceFaces?: number[];
+  /** The die face printed at each edge, E1 to E6 (Central Core 02): it picks a random direction (Shadowraiders p.9). */
+  directionDice?: number[];
   /** A failed Icebreak against a Black-ICE block eliminates the attacker. */
   blackIce?: boolean;
   edges?: boolean[];
@@ -213,7 +227,14 @@ export interface Movement {
   type: MovementType;
   steps?: number;
   activation: Activation;
+  /** The badge gives stealth movement (Shadowraiders p.12). */
+  stealth?: boolean;
 }
+
+/** Extra Delete dice that may only be assigned to a target of the class. */
+export interface ClassSkulls {class:string;skulls:number;}
+/** Delete may target any pawn in the Cybernet; maxSkulls limits the dice of such an attack. */
+export interface DeleteRange {scope:"cybernet";maxSkulls?:number;}
 
 export interface Ability {
   ability: AbilityName;
@@ -250,7 +271,7 @@ export interface IcebreakerModifier {
   opponentBlockRollDice?: number;
 }
 
-export interface ControlMarkerEffect {kind:"place-on-control-card";amount:1;}
+export interface ControlMarkerEffect {kind:"place-on-control-card";amount:1|2;}
 export interface ControlCardMarker {playerId:string;cardId:string;amount:number;}
 export interface PawnPhaseEffect {trigger:"begin-turn";kind:"steal-random-card";amount:1;scope:"cybernet";target:"another-pawn";optional:true;}
 export interface Pawn {
@@ -271,7 +292,20 @@ export interface Pawn {
   special?: string;
   isStarter?: boolean;
   color?: string;
+  /** Bonus counters a player pays to hire this mercenary; stealing it costs one more than its card holds (p.11). */
   mercCost?: number;
+  /** The pawn's movement and Delete activate no threats. */
+  wakesNoThreats?: true;
+  skullsAgainst?: ClassSkulls[];
+  deleteRange?: DeleteRange;
+  /** Activated: sacrifice this pawn, then attack each pawn left in its block. */
+  sacrificeAttack?: {skulls:number};
+  /** Bonus counters its controller holds while controlling this pawn. */
+  controlledBonus?: number;
+  /** Defense faces changed on every pawn its controller controls. */
+  controllerDefense?: DefenseDie[];
+  /** Hand-size change for the controller. */
+  handModifier?: number;
   provisional?: boolean;
   assetRefs?: string[];
   artwork?: { assetId: string; width: number; height: number; rect: { x: number; y: number; width: number; height: number }; rotation?: number };
@@ -331,6 +365,48 @@ export interface Attach {
   effectTrigger?: "on-attach" | "begin-turn" | "end-turn" | "on-control" | "on-icebreak" | "continuous";
   cost?: number;
   attackModifier?: number;
+  /** Steps added to each stealth movement (Invisible Serum). */
+  stealthModifier?: number;
+  /** The pawn cannot use stealth movement (p.12). */
+  blocksStealth?: true;
+  /** Defense faces this attachment changes, after any armor. */
+  defenseModifier?: DefenseDie[];
+  skullsAgainst?: ClassSkulls[];
+  /** Extra Delete dice per action card discarded from hand when the roll is declared (Sara Jane). */
+  skullsPerDiscard?: number;
+  deleteRange?: DeleteRange;
+  wakesNoThreats?: true;
+  /** Area attacks whose source has one of these classes do not affect the pawn (Hardsuits). */
+  ignoresClassAttacks?: string[];
+  /** The controller attaches cards of these classes to their pawns without paying (Runner B). */
+  freeCostClasses?: string[];
+  /** The controller may discard the card as a free action (Runners A, C and D). */
+  discardable?: true;
+  /** The pawn may only Icebreak pawns (Glitch). */
+  icebreakerTargets?: "pawns";
+}
+
+/** The attributes a mission tag gives the attached pawn while it is active. */
+export type MissionGrants = Pick<Attach,"movementModifier"|"handModifier"|"grants"|"grantsMovement"|"abilityUses"|"icebreakerModifier"|"delete"|"defenseModifier"|"blocksStealth"|"icebreakerTargets">;
+/** Exactly one field is set. */
+export interface MissionLocation {block?:string;withClass?:string;rivalPawn?:true;}
+export interface MissionTag {kind:"cargo"|"mark"|"counter";name:string;class?:string[];attackDie?:4|5|6;defense?:DefenseDie[];grants?:MissionGrants;}
+export interface MissionObjective {
+  kind:"deliver"|"eliminate-mark"|"control-block"|"traverse"|"eliminate-count"|"survive"|"clear-threats"|"pay-at-location"|"ongoing";
+  to?:"central-core";allThreats?:true;unit?:"blocks"|"spaces";count?:number;class?:string;starterOf?:string;stopEarly?:true;turns?:number;counters?:number;
+}
+/** The typed rule of a Mission card (Shadowraiders pp.14-19, ADR-0047). */
+export interface MissionRule {
+  location?:MissionLocation;
+  tags:MissionTag[];
+  objective:MissionObjective;
+  reward?:{medals?:number;medalsByCount?:number[];pawnId?:string};
+  alternative?:{kind:"discard-attached";class:string};
+  sacrifice?:{kind:"attack-block"|"activate-under-control";skulls?:number};
+  afterAttack?:{skulls:number};
+  thenDeliver?:"central-core";
+  rewardToEliminator?:true;
+  stealOnElimination?:number;
 }
 
 export interface ActionCard {
@@ -341,6 +417,9 @@ export interface ActionCard {
   class?: string[];
   copies?: number;
   movement?: number;
+  /** The printed steps are stealth steps for a pawn with a card-activated stealth badge (p.12). */
+  movementStealth?: boolean;
+  mission?: MissionRule;
   activates?: AbilityName[];
   effects?: CardEffectEntry[];
   attach?: Attach;
@@ -350,7 +429,7 @@ export interface ActionCard {
 }
 
 /** A physical control card is distinct from the pawn or block it controls. */
-export interface ControlCardPhaseEffect {trigger:"begin-turn";kind:"search-action-deck";optional:true;}
+export interface ControlCardPhaseEffect {trigger:"begin-turn";kind:"search-action-deck"|"discard-to-reboot";optional:true;}
 export interface ControlCard {
   id: string;
   name: string;
@@ -360,6 +439,8 @@ export interface ControlCard {
   handSize?: number;
   /** Printed beginning-of-turn effects of a held block control card (Google ex Machina, SR-BOARD-029). */
   phaseEffects?: ControlCardPhaseEffect[];
+  /** The holder may repeat one of their own dice rolls once per turn (Arkadia). */
+  rerollPerTurn?: 1;
   isStarter?: boolean;
   provisional?: boolean;
 }
@@ -397,7 +478,21 @@ export interface Mode {
   players: PlayerRange;
   allowedPlayerCounts?: number[];
   sourceId?: string;
+  /** Setup steps with a registered handler, in order (T-PLAY-004). */
   setup?: string[];
+  /** The Central Core blocks in play when the packs hold more than one. */
+  centralCores?: string[];
+  /** Printed bonus corners form no icons (Shadowraiders p.8). */
+  noBonusIcons?: true;
+  /** Records a pack lends to the mode, by collection; a pack without an entry lends all of them (Outbreak, p.35). */
+  components?: Record<string, Record<string, string[]>>;
+  /** "one-per-pack": every player starts with one starter of each pack in play (Strategic Alliance, p.42). */
+  starters?: "one-per-pack";
+  /** Two equal teams, one per pack, each sharing one marker supply (Cyber-Revolution, p.42). */
+  teams?: true;
+  /** Collected threat tokens add to the bonus counters instead of being all of them (Total War, p.39). */
+  mixedCounters?: true;
+  rival?: RivalRule;
   controlMarkers: Record<string, number>;
   maxHandSize?: number;
   startingHand?: number[];
@@ -405,6 +500,26 @@ export interface Mode {
   lose?: string[];
   notes?: string;
   provisional?: boolean;
+}
+
+/** An automated rival's printed numbers and components (Shadowraiders pp.26-38). */
+export interface RivalRule {
+  kind: "chaos" | "outbreak";
+  /** Outbreak markers in play; for Chaos, the blocks that win the match. */
+  markers: number;
+  hand: number;
+  /** ICE value of each Black ICE token. */
+  iceTokens: number[];
+  /** Chaos: skulls of its Delete and medals for its capture. */
+  skulls?: number;
+  reward?: number;
+  /** Outbreak: blocks between a marker's start and the Core. */
+  arm?: number;
+}
+
+/** Control-marker allotment for a player count under the given mode. */
+export function controlMarkersFor(mode: Mode, n: number): number {
+  return mode.controlMarkers[String(n)] ?? mode.controlMarkers.default ?? 8;
 }
 
 export interface GameData {
@@ -439,12 +554,30 @@ export interface Player {
   name: string;
   color: string;
   pawnId: string;
+  /** The pack whose starters this player's team controls, in a team mode. */
+  team?: string;
   controlMarkersTotal: number;
   controlMarkersPlaced: number;
   bonusCounters: number;
   hand: string[];
   maxHandSize: number;
   oncePerTurnUsed: Record<string, boolean>;
+}
+
+export interface RivalState {
+  kind: "chaos" | "outbreak";
+  hand: string[];
+  /** Set while the rival's turn runs, across the decisions it causes. */
+  acting?: true;
+  /** Chaos: its block, the blocks it controls, the Black ICE tokens on its megacard and those still face down. */
+  coord?: import("./hex.ts").Coord;
+  markers?: import("./hex.ts").Coord[];
+  ice?: Array<{ section: string; value: number }>;
+  icePile?: number[];
+  /** Outbreak: steps taken by the marker of each die value. */
+  steps?: number[];
+  capturedBy?: string;
+  medals?: number;
 }
 
 export function markersRemaining(p: Player): number {
@@ -483,7 +616,7 @@ export interface GameState {
   discard: string[];
   playedCards?: string[];
   playedCardOwners?: string[];
-  controlCards?: Array<{ cardId: string; ownerId: string; subject: ControlCard["subject"]; zone?: "control"|"common"|"out-of-game" }>;
+  controlCards?: Array<{ cardId: string; ownerId: string; subject: ControlCard["subject"]; zone?: "control"|"common"|"out-of-game"; bonusPaid?: number }>;
   pendingPhase?: "beginning" | "action";
   pendingEffects?: PendingEffect[];
   pendingChoice?: PendingChoice;
@@ -497,7 +630,19 @@ export interface GameState {
   decisionSerial?: number;
   threats?: ThreatOnBoard[];
   threatPile?: string[];
+  /** Collected threat tokens in collection order: they are players' bonus counters until a loss returns them to the pile (Shadowraiders p.5). */
+  collectedTokens?: string[];
+  /** Completed Mission cards in front of their owners, in completion order, with the control markers on them (Shadowraiders p.19). */
+  completedMissions?: CompletedMission[];
   clearedEvents?: string[];
+  /** Opening blocks still to place and the seat that places next (Shadowraiders p.7). */
+  pendingSetup?: {blocksLeft:number;seat:number};
+  /** The automated rival of a solitaire mode (pp.26-38). */
+  rival?: RivalState;
+  /** Collected threat tokens add to the counter supply (Total War, p.39). */
+  mixedCounters?: true;
+  /** Who made the attack being resolved, kept while a prevention decision holds one of its eliminations. */
+  attackCredit?: AttackCredit;
   pendingAttack?: PendingAttack;
   pendingThreats?: PendingThreatCombat;
   blockPile: string[];
@@ -510,7 +655,7 @@ export interface GameState {
 
 export interface PhaseEffect {
   trigger: "begin-turn" | "end-action";
-  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "discard-all-hands" | "discard-all-attachments" | "sacrifice-self" | "attack-cybernet" | "attack-chosen-block" | "activate-block-effect" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck";
+  kind: "steal-random-card" | "discard-self" | "discard-hand" | "discard-or-sacrifice" | "discard-all-hands" | "discard-all-attachments" | "sacrifice-self" | "attack-cybernet" | "attack-chosen-block" | "activate-block-effect" | "sacrifice-and-draw" | "discard-and-relocate" | "discard-cards" | "search-action-deck" | "discard-to-reboot";
   amount?: number;
   threatMode?: "normal-movement" | "placement";
 }
@@ -545,12 +690,16 @@ export interface EffectContinuation {kind:"sequence"|"for-each"|"card-effects";a
 /** One planned for-each iteration: the actor it binds and the step index it resolves. */
 export interface EffectIteration {actor:string;step:number;}
 
+export interface CompletedMission {cardId:string;ownerId:string;markers:number;}
+
 export interface PendingChoice {
   spaceId?:string;
   id: string;
   playerId: string;
-  kind: "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck" | "attack-block" | "phase-order";
+  kind: "opening-block" | "flip-block" | "icebreak-reroll" | "discard-to-reboot" | "take-mission" | "block-detach" | "block-attack" | "steal-card" | "block-sacrifice" | "space-discard" | "block-discard" | "discard-or-sacrifice" | "relocate-pawn" | "discard-cards" | "prevent-elimination" | "place-block" | "move-path" | "effect-choice" | "search-deck" | "attack-block" | "phase-order";
   movement?: {roll:number[];budget:number;origin:{coord:import("./hex.ts").Coord;spaceId:string};movementIndex:number;movementKey:string;stealth:boolean};
+  /** The failed Icebreak an open reroll decision holds (Arkadia). */
+  icebreak?: {faces:number[];dice:number;black:boolean;targetId?:string};
   blockId?: string;
   reference?: import("./hex.ts").Coord;
   effectId: string;
@@ -574,7 +723,11 @@ export interface PendingAttack {
   attackerIds: string[];
   coord: import("./hex.ts").Coord;
   roll: number[];
+  /** Per die, the target class it is limited to, or ""; absent when no die is limited. */
+  dieClasses?: string[];
 }
+
+export interface AttackCredit {playerId:string;pawnIds:string[];}
 
 export interface PendingThreatCombat {
   coord: import("./hex.ts").Coord;

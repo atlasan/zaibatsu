@@ -23,7 +23,7 @@ function evidence(){
 }
 test("op activate-block-effect: Deja Vu discards itself, then activates its block's in-Cybernet effect",()=>{
  const f=dejaVu({kind:"gain-bonus-all-players",amount:1});
- expect(f.gd.cards.find(c=>c.id==="deja-vu")).toMatchObject({type:"add-on",copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",phaseEffects:[{trigger:"begin-turn",kind:"activate-block-effect"}]},assetRefs:["sp-en-action-cards-p05-c03"]});
+ expect(f.gd.cards.find(c=>c.id==="deja-vu")).toMatchObject({type:"add-on",copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",cost:1,phaseEffects:[{trigger:"begin-turn",kind:"activate-block-effect"}]},assetRefs:["sp-en-action-cards-p05-c03"]});
  const r=advancePhase(f.s,f.gd);expect(r.accepted).toBe(true);
  expect(f.s.discard).toEqual(["deja-vu"]);expect(f.s.cybernet.pawnById(f.s.players[0]!.pawnId)!.attachments).toEqual([]);
  expect(f.s.players.map(p=>p.bonusCounters)).toEqual([1,1]);expect(f.s.phase).toBe("action");
@@ -52,6 +52,12 @@ test("op activate-block-effect: Deja Vu on a spent block counter adds nothing",(
   expect(f.s.discard).toEqual(["deja-vu"]);expect(core.bonusCounter).toBeDefined();expect(f.s.phase).toBe("action");
   expect(r.events.some(e=>e.type==="bonus-counter-placed")).toBe(!placed);
  }
+});
+test("op activate-block-effect: Deja Vu on a block whose pawn is already in play adds nothing",()=>{
+ const f=dejaVu({kind:"place-neutral-pawn",target:"idoru"});
+ f.s.reserve=f.s.reserve!.filter(id=>id!=="idoru");
+ expect(advancePhase(f.s,f.gd)).toMatchObject({accepted:true});
+ expect(f.s.discard).toEqual(["deja-vu"]);expect(f.s.cybernet.pawnById("idoru")).toBeUndefined();expect(f.s.phase).toBe("action");
 });
 test("op activate-block-effect: shared golden evidence",()=>{
   const url=new URL("../../../golden/op-activate-block-effect.json",import.meta.url),value=evidence();

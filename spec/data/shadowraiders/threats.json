@@ -1,5 +1,5 @@
 {
-  "$comment": "Guard drone combat profile directly reviewed in sh-en-rulebook p.21. Full threat-token and drone corpus remains open.",
+  "$comment": "Drones printed on Shadowraiders blocks and the 24 threat tokens printed beside the blocks on sh-en-blocks-a4 pages 1-6 (rulebook pp.5, 9, 20-22): four strengths, six tokens each. The silhouettes differ but have no rule. The four Chaos sections are the defence dice rows of the Chaos megacard (pp.33-34), each a separate target.",
   "threats": [
     {
       "id": "guard",
@@ -26,6 +26,392 @@
         {
           "value": 5,
           "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "rhino",
+      "name": "Rhino",
+      "type": "drone",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "gui-shen",
+      "name": "Gui Shen",
+      "type": "drone",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "pushka",
+      "name": "Pushka",
+      "type": "drone",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "tk-352",
+      "name": "TK-352",
+      "type": "drone",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "token-4-2",
+      "name": "Threat token (attack 4, shield 1-2)",
+      "type": "token",
+      "attackDie": 4,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "copies": 6
+    },
+    {
+      "id": "token-4-3",
+      "name": "Threat token (attack 4, shield 1-3)",
+      "type": "token",
+      "attackDie": 4,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "copies": 6
+    },
+    {
+      "id": "token-5-3",
+      "name": "Threat token (attack 5, shield 1-3)",
+      "type": "token",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "copies": 6
+    },
+    {
+      "id": "token-5-4",
+      "name": "Threat token (attack 5, shield 1-4)",
+      "type": "token",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "copies": 6
+    },
+    {
+      "id": "chaos-a",
+      "name": "Chaos, section A",
+      "type": "chaos",
+      "attackDie": 6,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "chaos-b",
+      "name": "Chaos, section B",
+      "type": "chaos",
+      "attackDie": 5,
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "chaos-c",
+      "name": "Chaos, section C",
+      "type": "chaos",
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ]
+    },
+    {
+      "id": "chaos-d",
+      "name": "Chaos, section D",
+      "type": "chaos",
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": true
         },
         {
           "value": 6,

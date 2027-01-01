@@ -49,6 +49,8 @@ Full definitions and review obligations are in [governance.md](governance.md).
 
 ## Completion gaps
 
+Start with the [master completion plan](completion-plan.md): order of work, parallel lanes and gates. Its details are in the [Shadowraiders and modes plan](shadowraiders-plan.md) and the [source reading plan](vision-plan.md).
+
 [Remaining work](remaining-work.md) records the current full-game completion gates, component coverage and unresolved interpretations. Use the backlog for the ordered live work list.
 
 ## Workstream context

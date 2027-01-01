@@ -1160,7 +1160,7 @@
           "locator": "pages 12–18, 20, 24, 31, 33, 35, 38 (spaces, hand limit, control, cleanup and symbols)"
         }
       ],
-      "note": "One physical Military Development tile; alternate language/layout sheets are aliases. Three-space line: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, h4 normal right single. Exclude h2/h3 effect art and h5/h6 title art. Only E2/right and E5/left are entrances; exact white ICE4/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate."
+      "note": "One physical Military Development tile; alternate language/layout sheets are aliases. Five spaces: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, and normal singles h3 (partly under the instruction banner), h4 and h5 (partly under the title). Exclude h2 and h6. Entrances are E1/h3, E2/h4, E3/h5 and E5/h7; E4 and E6 are walls; exact white ICE5/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate."
     },
     "pawn/drone-turret": {
       "sources": [
@@ -1402,7 +1402,7 @@
         {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, control cards, space types, connections and hand size)"},
         {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 22–23, 31 (block effects, control cards, space types, connections and hand size)"}
       ],
-      "note": "One physical Financial Sector tile. The upper-left logo disc (h2) and upper-right dial (h3) are normal single spaces; the tower disc over h1/h5 is a large special unlimited space. H4 (slogan), h6 and h7 (instruction banner and badge) are not spaces, so entrances are E1, E3 and E6. Black ICE 6 at V6; bonus fragments at V1, V2 and V5. Each new controller takes the Financial Sector control card (SR-BOARD-028)."
+      "note": "One physical Financial Sector tile. The upper-left logo disc (h2) and upper-right dial (h3) are normal single spaces; the tower disc over h1/h5 is a large special unlimited space. The left disc (h7), partly under the instruction banner, is also a normal single space. H4 (slogan) and h6 are not spaces, so entrances are E1, E3, E5 and E6. Black ICE 6 at V6; bonus fragments at V1, V2 and V5. Each new controller takes the Financial Sector control card (SR-BOARD-028)."
     },
     "block/google-ex-machina": {
       "sources": [
@@ -1411,7 +1411,7 @@
         {"artifactId": "sp-en-rulebook", "locator": "pages 12–14, 21–23, 31 (block effects, control cards, space types, connections, defense and hand size)"},
         {"artifactId": "sp-es-rulebook", "locator": "pages 12–14, 21–23, 31 (block effects, control cards, space types, connections, defense and hand size)"}
       ],
-      "note": "One physical Google ex Machina tile. The upper-left title disc (h2) is a normal single space, the capsule over h1/h4 a normal double space, and the left circle (h7) a normal space with unshielded defense dice 1 and 2. H3 (warning sign), h5 (instruction banner) and h6 (effect badge) are not spaces, so entrances are E2, E5 and E6. Black ICE 6 at V3; bonus fragments at V1, V2, V5 and V6. Each new controller takes the Google ex Machina control card (SR-BOARD-029)."
+      "note": "One physical Google ex Machina tile. The upper-left title disc (h2) is a normal single space, the capsule over h1/h4 a normal double space, and the left circle (h7) a normal space with unshielded defense dice 1 and 2. The lower-left disc (h6), partly under the instruction banner, is also a normal single space. H3 (warning sign) and h5 are not spaces, so entrances are E2, E4, E5 and E6. Black ICE 6 at V3; bonus fragments at V1, V2, V5 and V6. Each new controller takes the Google ex Machina control card (SR-BOARD-029)."
     },
     "pawn/cleaner-d": {
       "sources": [

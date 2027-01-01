@@ -11,7 +11,7 @@ import (
 func ValidateSpaceEffects(block *domain.Block, strict ...bool) error {
 	for _, space := range block.Spaces {
 		e := space.Effect
-		if e != nil && (space.Type != "effect" || boundOp(OpSurfaceSpaceEffect, e.Kind) == nil || (e.CardType != "add-on" && e.CardType != "gadget") || e.Scope != "cybernet" || !e.Optional) {
+		if e != nil && (space.Type != "effect" || boundOp(OpSurfaceSpaceEffect, e.Kind) == nil || !containsString([]string{"add-on", "gadget", "weapon", "armor", "mission"}, e.CardType) || e.Scope != "cybernet" || !e.Optional) {
 			return fmt.Errorf("unsupported or malformed optional space effect")
 		}
 		// ADR-0043 settles Antro's target scope and stop timing, so official content accepts typed effect
@@ -103,7 +103,7 @@ func SpaceEffectResponses(s *domain.GameState, gd *domain.GameData) ([]Action, e
 	seen := map[string]bool{}
 	for _, pawn := range s.Cybernet.Pawns {
 		for _, a := range pawn.Attachments {
-			card := cardByID(gd, a.CardID)
+			card := attachedCard(gd, a)
 			family := ""
 			if card != nil {
 				family = card.Type

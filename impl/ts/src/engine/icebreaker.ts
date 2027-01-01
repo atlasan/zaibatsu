@@ -1,3 +1,8 @@
+import {attachedCard,type AttachedRef} from "./attached-card.ts";
+import {attachRules} from "./pawn-traits.ts";
+import {missionBlockControlled} from "./missions.ts";
+import {offerIcebreakReroll} from "./rerolls.ts";
+import {CHAOS,captureChaos,chaosFaces,rivalControls,rivalLosesBlock} from "./rival.ts";
 import type {EngineEvent} from "./index.ts";
 import {effectiveIcebreakerModifier} from "./icebreaker-modifiers.ts";
 import {abilityUseSpent,spendAbilityUse} from "./use-markers.ts";
@@ -25,6 +30,7 @@ import {
   type GameState,
   type IceValue,
   type Pawn,
+  type PendingChoice,
   type Player,
 } from "../domain/types.ts";
 import type { PawnOnBoard } from "../domain/pawn_board.ts";
@@ -33,6 +39,7 @@ import { discardAttachments, targetIceNullified } from "./attach.ts";
 import { collectControlledBonusIcons } from "./bonus.ts";
 import { applyBlockEffectForTrigger } from "./effects.ts";
 import { checkWin } from "./win.ts";
+import {returnMarkers} from "./teams.ts";
 
 /** The d6 faces that count as a successful Icebreak. Empty for "none". */
 export function iceFaces(ice: IceValue | undefined): number[] {
@@ -75,13 +82,13 @@ function adjustIceFaces(baseFaces: number[], deltaDice: number): number[] {
 
 function attachmentIceModifier(
   gd: GameData,
-  atts: { cardId: string }[] | undefined,
+  atts: readonly AttachedRef[] | undefined,
 ): { faces: number[]; black: boolean; deltaDice: number } {
   const faces: number[] = [];
   let black = false;
   let deltaDice = 0;
   for (const att of atts ?? []) {
-    const modifier = gd.cards.find((card) => card.id === att.cardId)?.attach?.iceModifier;
+    const modifier = attachedCard(gd,att)?.attach?.iceModifier;
     for (const face of modifier?.faces ?? []) {
       if (!faces.includes(face)) faces.push(face);
     }
@@ -154,11 +161,11 @@ function checkIcebreaker(
  * Machine, SR-CARD-027). A pawn with a printed once-per-turn Icebreaker, or an attachment that removes
  * Icebreaker, has none.
  */
-export function attachedFreeIcebreaker(gd: GameData, pawn: Pawn | undefined, atts: { cardId: string }[] | undefined): boolean {
+export function attachedFreeIcebreaker(gd: GameData, pawn: Pawn | undefined, atts: readonly AttachedRef[] | undefined): boolean {
   if (pawn?.abilities?.some((a) => a.ability === "icebreaker" && a.activation === "once-per-turn")) return false;
   let free = false;
   for (const att of atts ?? []) {
-    const rule = gd.cards.find((card) => card.id === att.cardId)?.attach;
+    const rule = attachedCard(gd,att)?.attach;
     if (!rule) continue;
     if (rule.removes?.includes("icebreaker")) return false;
     if (rule.abilityUses?.some((use) => use.ability === "icebreaker" && use.activation === "once-per-turn")) free = true;
@@ -171,7 +178,7 @@ function markIcebreakerUsed(
   gd: GameData,
   owner: Player,
   attackerId: string,
-  atts: { cardId: string }[] | undefined,
+  atts: readonly AttachedRef[] | undefined,
   attached: boolean,
 ): void {
   if (attached) {
@@ -217,6 +224,7 @@ export function icebreakBlock(
     }
     spaceId = "";
   }
+  if (attachRules(gd, atkPob.attachments).some((rule) => rule.icebreakerTargets === "pawns")) throw new Error(`pawn "${attackerId}" may only Icebreak pawns`);
   const pb = s.cybernet.at(coord);
   if (!pb) throw new Error(`no block at (${coord.q},${coord.r})`);
   const blockDef = blockById(gd, pb.blockId);
@@ -240,38 +248,55 @@ export function icebreakBlock(
   faces.push(...(actorModifier?.faces ?? []));
   beforeRoll?.();
   if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments,attached);
-  const opponentDice = pb.ownerId && pb.ownerId !== owner.id ? (actorModifier.opponentBlockRollDice ?? 0) : 0;
+  const opponentDice = pb.ownerId && pb.ownerId !== owner.id || rivalControls(s, coord) ? (actorModifier.opponentBlockRollDice ?? 0) : 0;
   const roll = icebreakRoll(s, extraRollDice + (actorModifier?.rollDice ?? 0) + opponentDice);
   const success = anyMatch(roll, faces);
+  const isBlack = blockDef.iceValue === "black" || blockDef.blackIce === true || attachmentModifier.black || actorModifier?.black === true;
+  const black = isBlack && !actorModifier?.ignoresBlackIce;
+  if (!success && offerIcebreakReroll(s, gd, owner.id, attackerId, coord, { faces, dice: roll.length, black })) return { roll, success, attackerEliminated: false };
   let attackerEliminated = false;
+  if (success) gainBlock(s, gd, owner, attackerId, coord, events);
+  else attackerEliminated = resolveBlackIceFailure(s, gd, black, attackerId, success);
 
-  if (success) {
+  if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments, attached);
+  return { roll, success, attackerEliminated };
+}
+
+/** Places the controller's marker on the block and resolves what control of it brings. */
+function gainBlock(s: GameState, gd: GameData, owner: Player, attackerId: string, coord: Coord, events: EngineEvent[]): void {
+    const pb = s.cybernet.at(coord)!;
     if (markersRemaining(owner) <= 0) {
       throw new Error(`player ${owner.id} has no control markers to place`);
     }
     if (pb.ownerId) {
       const prev = playerById(s, pb.ownerId);
       // Return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
-      if (prev) prev.controlMarkersPlaced -= Math.min(prev.controlMarkersPlaced, 1 + (pb.extraMarkers ?? 0));
+      if (prev) returnMarkers(s, prev, 1 + (pb.extraMarkers ?? 0));
     }
     delete pb.extraMarkers;
     const previousOwner=pb.ownerId;
     pb.ownerId = owner.id;
     owner.controlMarkersPlaced++;
     if(s.rulesVersion)events.push({type:"control-changed",element:"block",elementId:`${coord.q},${coord.r}`,...(previousOwner?{fromOwnerId:previousOwner}:{}),toOwnerId:owner.id});
+    rivalLosesBlock(s, gd, coord, events);
     const collected=collectControlledBonusIcons(s, owner.id);
     if(s.rulesVersion)for(const icon of collected)events.push({type:"bonus-collected",playerId:owner.id,element:"bonus-icon",elementId:icon.key});
     checkWin(s);
+    if(s.rulesVersion && !s.winnerId) missionBlockControlled(s,gd,attackerId,coord,events);
     if(!s.rulesVersion || !s.winnerId) {
       applyBlockEffectForTrigger(s, gd, coord, "underControl",events);
     }
-  } else {
-    const isBlack = blockDef.iceValue === "black" || blockDef.blackIce === true || attachmentModifier.black || actorModifier?.black === true;
-    attackerEliminated = resolveBlackIceFailure(s, gd, isBlack && !actorModifier?.ignoresBlackIce, attackerId, success);
-  }
+}
 
-  if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments, attached);
-  return { roll, success, attackerEliminated };
+/** Settles a failed Icebreak once its reroll decision is made: a new roll, or the first failure when roll is absent. */
+export function settleIcebreakReroll(s: GameState, gd: GameData, choice: PendingChoice, roll: number[] | undefined, events: EngineEvent[]): void {
+  const { faces, black, targetId } = choice.icebreak!, owner = playerById(s, choice.playerId)!;
+  const success = !!roll && anyMatch(roll, faces);
+  if (!success) { if (black) eliminatePawn(s, choice.pawnId, gd, "black-ice", events); return; }
+  if (!targetId) { gainBlock(s, gd, owner, choice.pawnId, choice.reference!, events); return; }
+  if (targetId === CHAOS) { captureChaos(s, gd, owner.id, events); return; }
+  discardAttachments(s, s.cybernet.pawnById(targetId)!);
+  gainPawnControl(s, gd, targetId, owner.id);
 }
 
 /** Attempts to gain control of a co-located pawn that has an ICE value. */
@@ -282,9 +307,21 @@ export function icebreakPawn(
   targetId: string,
   extraRollDice = 0,
   free = true,
+  events: EngineEvent[] = [],
 ): IcebreakResult {
   if (attackerId === targetId) throw new Error("a pawn cannot Icebreak itself");
   const { owner, atkPob, attached } = checkIcebreaker(s, gd, attackerId, free);
+  if (targetId === CHAOS) {
+    // Chaos' megacard is a control card whose ICE is Black and whose values are its tokens (pp.33-34).
+    const faces = chaosFaces(s, atkPob.coord), modifier = effectiveIcebreakerModifier(gd, atkPob);
+    if (faces.length === 0) throw new Error("Chaos is not here with a Black ICE token on its megacard");
+    faces.push(...(modifier?.faces ?? []));
+    markIcebreakerUsed(s, gd, owner, attackerId, atkPob.attachments, attached);
+    const roll = icebreakRoll(s, extraRollDice + (modifier?.rollDice ?? 0)), success = anyMatch(roll, faces), black = !modifier?.ignoresBlackIce;
+    if (!success && offerIcebreakReroll(s, gd, owner.id, attackerId, atkPob.coord, { faces, dice: roll.length, black, targetId })) return { roll, success, attackerEliminated: false };
+    if (success) captureChaos(s, gd, owner.id, events);
+    return { roll, success, attackerEliminated: !success && resolveBlackIceFailure(s, gd, black, attackerId, success) };
+  }
   const tgtPob = s.cybernet.pawnById(targetId);
   if (!tgtPob) throw new Error(`target "${targetId}" is not on the board`);
   if (atkPob.coord.q !== tgtPob.coord.q || atkPob.coord.r !== tgtPob.coord.r) {
@@ -312,6 +349,8 @@ export function icebreakPawn(
   if(s.rulesVersion) markIcebreakerUsed(s,gd,owner,attackerId,atkPob.attachments,attached);
   const roll = icebreakRoll(s, extraRollDice + (actorModifier?.rollDice ?? 0));
   const success = anyMatch(roll, faces);
+  const black = (tgt.iceValue === "black" || attachmentModifier.black || actorModifier?.black === true) && !actorModifier?.ignoresBlackIce;
+  if (!success && offerIcebreakReroll(s, gd, owner.id, attackerId, tgtPob.coord, { faces, dice: roll.length, black, targetId })) return { roll, success, attackerEliminated: false };
   let attackerEliminated = false;
 
   if (success) {
@@ -320,7 +359,7 @@ export function icebreakPawn(
     discardAttachments(s, tgtPob);
     gainPawnControl(s, gd, targetId, owner.id);
   } else {
-    attackerEliminated = resolveBlackIceFailure(s, gd, (tgt.iceValue === "black" || attachmentModifier.black || actorModifier?.black === true) && !actorModifier?.ignoresBlackIce, attackerId, success);
+    attackerEliminated = resolveBlackIceFailure(s, gd, black, attackerId, success);
   }
 
   if(!s.rulesVersion) markIcebreakerUsed(s,gd, owner, attackerId, atkPob.attachments, attached);
@@ -332,7 +371,7 @@ export function icebreakPawn(
  * SR-CARD-029). The attacker then stands on no space of the target block, so no space ICE modifier applies.
  */
 export function icebreaksAdjacent(gd: GameData, pob: PawnOnBoard): boolean {
-  return (pob.attachments ?? []).some((att) => gd.cards.find((card) => card.id === att.cardId)?.attach?.icebreakAdjacent === true);
+  return (pob.attachments ?? []).some((att) => attachedCard(gd,att)?.attach?.icebreakAdjacent === true);
 }
 
 function adjacentCoord(a: Coord, b: Coord): boolean {

@@ -77,6 +77,28 @@ dark unclaimed anchor becomes an exclusion candidate. The draft never invents
 an effect or a pawn id. Those lines, the overlay, and the crops are review
 hints. They do not write `spec/data`.
 
+### Vector reader
+
+`propose` and `scorecard` read the original PDF paths and text, not pixels
+(`vector.py` for spaces, `symbols.py` for symbols and cards; T-VISION-001 to
+004). Run them from `tools/`:
+
+```bash
+python -m hexvision --asset sh-en-blocks-a4 propose --tile sh-en-blocks-a4-p01-c02
+python -m hexvision --asset sp-en-action-cards propose --tile sp-en-action-cards-p05-c03
+python -m hexvision scorecard
+```
+
+For a block, `propose` prints up to three ranked layouts, the derived sides,
+bonus corners, ICE faces, defense dice, drones, and `closedWithoutWall`: sides it
+reads as closed although no black wall is printed. Any entry there means a space
+was missed. For an action card it prints ability, movement, stealth, cost, slot,
+target, defense row and text; for a control card, defense row, slots and hire cost.
+`scorecard` compares every verified block, action card and pawn of both games with
+the proposals and fails if a score drops below `scorecard.json`. It
+reports a skip when an original is absent. Both are review aids and never write
+`spec/data`.
+
 ## Workflow
 
 1. Run the artifacts pipeline so the cut tiles exist.

@@ -13,7 +13,7 @@ func ControllerHandRevealed(s *domain.GameState, gd *domain.GameData, playerID s
 			continue
 		}
 		for _, att := range pawn.Attachments {
-			card := cardByID(gd, att.CardID)
+			card := attachedCard(gd, att)
 			if card != nil && card.Attach != nil && card.Attach.ControllerHand == "face-up" {
 				return true
 			}
@@ -32,6 +32,7 @@ type ViewPlayer struct {
 	Name          string           `json:"name"`
 	Color         string           `json:"color"`
 	PawnID        string           `json:"pawnId"`
+	Team          string           `json:"team,omitempty"`
 	MarkersTotal  int              `json:"markersTotal"`
 	MarkersPlaced int              `json:"markersPlaced"`
 	Bonus         int              `json:"bonus"`
@@ -88,11 +89,22 @@ type PlayerViewState struct {
 	ControlCards       []domain.ControlCardState      `json:"controlCards"`
 	Threats            []domain.ThreatOnBoard         `json:"threats"`
 	ClearedEvents      []string                       `json:"clearedEvents"`
+	CompletedMissions  []domain.CompletedMission      `json:"completedMissions,omitempty"`
 	PendingAttack      *domain.PendingAttack          `json:"pendingAttack,omitempty"`
 	PendingThreats     *domain.PendingThreatCombat    `json:"pendingThreats,omitempty"`
 	Decision           *ViewDecision                  `json:"decision,omitempty"`
 	PendingChoice      *domain.PendingChoice          `json:"pendingChoice,omitempty"`
 	Options            []AvailableAction              `json:"options"`
+	// FaceDown shows only where the face-down blocks lie.
+	FaceDown []domain.Coord `json:"faceDown,omitempty"`
+	Rival    *ViewRival     `json:"rival,omitempty"`
+}
+
+// ViewRival counts the rival's hand and its face-down Black ICE tokens; the rest of its state is public.
+type ViewRival struct {
+	domain.RivalState
+	Hand    int `json:"hand"`
+	IcePile int `json:"icePile,omitempty"`
 }
 
 func validateViewer(s *domain.GameState, viewerID string) error {
@@ -118,8 +130,14 @@ func PlayerView(s *domain.GameState, gd *domain.GameData, viewerID string) (Play
 	}
 	v := PlayerViewState{UseMarkers: UseMarkerAllocations(s), Format: "zaibatsu-player-view/v1", ViewerID: viewerID, Turn: s.Turn, Phase: s.Phase, CurrentPlayer: s.CurrentPlayer, WinnerID: s.WinnerID,
 		Players: []ViewPlayer{}, Piles: ViewPiles{len(s.Deck), len(s.BlockPile), len(s.ThreatPile)}, Discard: raw.Discard, PlayedCards: raw.PlayedCards, PlayedCardOwners: s.PlayedCardOwners, Eliminated: raw.Eliminated,
-		ControlCardMarkers: raw.ControlCardMarkers, Reserve: []string{}, OutOfGame: []string{}, BonusIcons: raw.BonusIcons, Blocks: raw.Blocks, Pawns: raw.Pawns, ControlCards: raw.ControlCards, Threats: raw.Threats, ClearedEvents: strSlice(raw.ClearedEvents),
+		ControlCardMarkers: raw.ControlCardMarkers, Reserve: []string{}, OutOfGame: []string{}, BonusIcons: raw.BonusIcons, Blocks: raw.Blocks, Pawns: raw.Pawns, ControlCards: raw.ControlCards, Threats: raw.Threats, ClearedEvents: strSlice(raw.ClearedEvents), CompletedMissions: raw.CompletedMissions,
 		PendingAttack: raw.PendingAttack, PendingThreats: raw.PendingThreats, Options: []AvailableAction{}}
+	for _, b := range raw.FaceDown {
+		v.FaceDown = append(v.FaceDown, domain.Coord{Q: b.Q, R: b.R})
+	}
+	if raw.Rival != nil {
+		v.Rival = &ViewRival{RivalState: *raw.Rival, Hand: len(raw.Rival.Hand), IcePile: len(raw.Rival.IcePile)}
+	}
 	pool, err := BonusCounterPool(s)
 	if err != nil {
 		return PlayerViewState{}, err
@@ -148,7 +166,7 @@ func PlayerView(s *domain.GameState, gd *domain.GameData, viewerID string) (Play
 		if visibility != "hidden" {
 			cards = append(cards, p.Hand...)
 		}
-		vp := ViewPlayer{p.ID, p.Name, p.Color, p.PawnID, p.ControlMarkersTotal, p.ControlMarkersPlaced, p.BonusCounters, sortedKeys(p.OncePerTurnUsed), ViewHand{len(p.Hand), visibility, cards}, nil}
+		vp := ViewPlayer{p.ID, p.Name, p.Color, p.PawnID, p.Team, p.ControlMarkersTotal, p.ControlMarkersPlaced, p.BonusCounters, sortedKeys(p.OncePerTurnUsed), ViewHand{len(p.Hand), visibility, cards}, nil}
 		if s.RulesVersion != "" {
 			profile, err := HandSizeProfileFor(s, gd, p.ID)
 			if err != nil {
@@ -162,7 +180,7 @@ func PlayerView(s *domain.GameState, gd *domain.GameData, viewerID string) (Play
 	if s.CurrentPlayer >= 0 && s.CurrentPlayer < len(s.Players) {
 		responderID = s.Players[s.CurrentPlayer].ID
 	}
-	if s.PendingChoice != nil && s.PendingChoice.Kind == "place-block" && s.PendingChoice.BlockID != "" && s.PendingChoice.Reference != nil {
+	if s.PendingChoice != nil && (s.PendingChoice.Kind == "place-block" || s.PendingChoice.Kind == "opening-block" || s.PendingChoice.Kind == "flip-block") && s.PendingChoice.BlockID != "" && s.PendingChoice.Reference != nil {
 		v.RevealedBlock = &ViewRevealedBlock{s.PendingChoice.BlockID, *s.PendingChoice.Reference}
 	}
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "move-path" {

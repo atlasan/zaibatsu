@@ -501,6 +501,50 @@
         "spec/knowledge/coverage.json",
         "spec/inventory.json"
       ]
+    },
+    {
+      "id": "completion-plan",
+      "path": "DOCS/completion-plan.md",
+      "title": "Master completion plan",
+      "class": "plan",
+      "canonical": false,
+      "owner": "delivery",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "tasks/BACKLOG.md",
+        "tasks/queue.json",
+        "DOCS/remaining-work.md",
+        "DOCS/roadmap.md"
+      ]
+    },
+    {
+      "id": "shadowraiders-plan",
+      "path": "DOCS/shadowraiders-plan.md",
+      "title": "Shadowraiders and modes plan",
+      "class": "workstream",
+      "canonical": false,
+      "owner": "engine",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "DOCS/rules/shadowraiders.md",
+        "spec/data/shadowraiders/modes.json",
+        "spec/engine/ops.json",
+        "tasks/BACKLOG.md"
+      ]
+    },
+    {
+      "id": "vision-plan",
+      "path": "DOCS/vision-plan.md",
+      "title": "Source reading plan",
+      "class": "workstream",
+      "canonical": false,
+      "owner": "content-tool",
+      "authority": "derived",
+      "relatedArtifacts": [
+        "tools/hexvision/detect.py",
+        "DOCS/artifacts/ingestion.md",
+        "tasks/BACKLOG.md"
+      ]
     }
   ]
 }

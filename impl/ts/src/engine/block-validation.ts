@@ -17,6 +17,7 @@ import {validateSpaceEffects} from "./space-effects.ts";
 import {validateBlockSacrifices} from "./block-sacrifices.ts";
 import {validateGlobalBonusEffect} from "./bonus-pool.ts";
 import {validateBlockBonus} from "./block-bonus.ts";
+import {validateBoardEffects} from "./board-effects.ts";
 
 export interface BlockContentValidator{
   /** The TS validator name; equals catalog op.validator.ts for each op in `ops`. */
@@ -42,6 +43,7 @@ export const BLOCK_CONTENT_VALIDATORS:readonly BlockContentValidator[]=Object.fr
   validator("validateBlockBonus",["collect-block-bonus","place-block-bonus"],(block,_gd,strict)=>validateBlockBonus(block,strict)),
   validator("validateGlobalBonusEffect",["gain-bonus-all-players"],(block,_gd,strict)=>validateGlobalBonusEffect(block,strict)),
   validator("validateBlockSacrifices",["sacrifice-per-player"],(block,_gd,strict)=>validateBlockSacrifices(block,strict)),
+  validator("validateBoardEffects",["attack-cybernet","discard-all-attachments","discard-hands-by-missions","draw-cards","eliminate-pawns","lose-bonus","release-pawns","relocate-pawns","seed-event-spaces","take-completed-mission"],block=>validateBoardEffects(block)),
   validator("validateSpaceEffects",[],(block,_gd,strict)=>validateSpaceEffects(block,strict)),
   validator("validateSpaceArrows",[],block=>validateSpaceArrows(block)),
   validator("validateBlockDefenseSpaces",[],(block,_gd,strict)=>validateBlockDefenseSpaces(block,strict)),

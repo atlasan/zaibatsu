@@ -6,7 +6,7 @@ func init() {
 	registerOp(OpDef{
 		ID: "place-controlled-pawn", Status: OpImplemented,
 		Class: OpPrimitive, Suspends: OpSuspendsNever,
-		Params:   []string{"target", "text"},
+		Params: []string{"target", "text"}, ValidatesNodes: true,
 		Bindings: []OpBinding{{Surface: OpSurfaceBlock, Kind: "place-controlled-pawn", Triggers: []string{"underControl"}}},
 		Resolve: func(ctx *OpContext, e OpEffect) (*EffectResolution, error) {
 			pawn, err := placeControlledPawn(ctx.State, ctx.Data, *ctx.Coord, e.Block.Target, ctx.Events)

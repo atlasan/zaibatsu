@@ -76,14 +76,14 @@ func financialSectorProfile(t *testing.T, f malwareFixture, playerID string) Han
 func TestFinancialSectorCaptureTakesControlCard(t *testing.T) {
 	f := financialSectorFixture(t)
 	b, ok := f.gd.BlockByID("financial-sector")
-	if !ok || b.IceValue != domain.IceBlack || !b.BlackIce || !slices.Equal(b.IceFaces, []int{6}) || b.BonusFragments != 3 || !reflect.DeepEqual(b.BonusCorners, []bool{true, true, false, false, true, false}) || !reflect.DeepEqual(b.Edges, []bool{true, false, true, false, false, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h4", "h6", "h7"}) || len(b.SpaceArrows) != 0 || b.Effects.InCybernet != nil || b.Effects.UnderControl == nil || b.Effects.UnderControl.Kind != "gain-control-card" || b.Effects.UnderControl.Text != "Place the Financial Sector card under your control." || b.Provisional {
+	if !ok || b.IceValue != domain.IceBlack || !b.BlackIce || !slices.Equal(b.IceFaces, []int{6}) || b.BonusFragments != 3 || !reflect.DeepEqual(b.BonusCorners, []bool{true, true, false, false, true, false}) || !reflect.DeepEqual(b.Edges, []bool{true, false, true, false, true, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h4", "h6"}) || len(b.SpaceArrows) != 0 || b.Effects.InCybernet != nil || b.Effects.UnderControl == nil || b.Effects.UnderControl.Kind != "gain-control-card" || b.Effects.UnderControl.Text != "Place the Financial Sector card under your control." || b.Provisional {
 		t.Fatal("printed Financial Sector record", b)
 	}
-	if !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"dial"}, {}, {"towers"}, {}, {}, {"logo"}}) || len(b.Spaces) != 3 {
+	if !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"dial"}, {}, {"towers"}, {}, {"left"}, {"logo"}}) || len(b.Spaces) != 4 {
 		t.Fatal("entrances", b.BoundarySpaces)
 	}
 	logo, dial, towers := b.Spaces[0], b.Spaces[1], b.Spaces[2]
-	if logo.ID != "logo" || logo.Capacity != 1 || !slices.Equal(logo.ZoneIDs, []string{"h2"}) || dial.ID != "dial" || dial.Capacity != 1 || !slices.Equal(dial.ZoneIDs, []string{"h3"}) || towers.ID != "towers" || towers.Type != "special" || towers.Capacity != domain.UnlimitedCapacity || !slices.Equal(towers.ZoneIDs, []string{"h1", "h5"}) {
+	if logo.ID != "logo" || logo.Capacity != 1 || !slices.Equal(logo.ZoneIDs, []string{"h2"}) || dial.ID != "dial" || dial.Capacity != 1 || !slices.Equal(dial.ZoneIDs, []string{"h3"}) || towers.ID != "towers" || towers.Type != "special" || towers.Capacity != domain.UnlimitedCapacity || !slices.Equal(towers.ZoneIDs, []string{"h1", "h5"}) || b.Spaces[3].ID != "left" || b.Spaces[3].Type != "normal" || b.Spaces[3].Capacity != 1 || !slices.Equal(b.Spaces[3].ZoneIDs, []string{"h7"}) {
 		t.Fatal("printed spaces", b.Spaces)
 	}
 	var def domain.ControlCard
@@ -145,9 +145,25 @@ func TestFinancialSectorEntrancesFaceCore(t *testing.T) {
 		}
 	}
 	// Rotation r turns local edge e toward direction (e+r) mod 6; the Core lies in direction 3 from (1,0).
-	// Entrances E1, E3 and E6 (indices 0, 2, 5) face it at rotations 3, 1 and 4.
-	if !slices.Equal(ids, []string{"place:0:1", "place:0:3", "place:0:4"}) {
-		t.Fatal("three entrances", ids)
+	// Entrances E1, E3, E5 and E6 (indices 0, 2, 4, 5) face it at rotations 3, 1, 5 and 4.
+	if !slices.Equal(ids, []string{"place:0:1", "place:0:3", "place:0:4", "place:0:5"}) {
+		t.Fatal("four entrances", ids)
+	}
+}
+
+// The left disc is entered through E5 and touches logo and towers, not the dial.
+func TestFinancialSectorLeftDiscEntranceAndLinks(t *testing.T) {
+	f := financialSectorFixture(t)
+	antroAccept(t, f, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"})
+	antroAccept(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:5"})
+	move := func(space string) Action {
+		return Action{Type: ActPlayMove, PawnID: f.actor, CardID: "move-2", Path: []SpaceRef{{Coord: financialSectorCoord, SpaceID: "left"}, {Coord: financialSectorCoord, SpaceID: space}}}
+	}
+	restrictionReject(t, f.s, f.gd, move("dial"))
+	for _, space := range []string{"logo", "towers"} {
+		if r := ApplyWithEvents(CloneState(f.s), f.gd, move(space)); !r.Accepted {
+			t.Fatal("left touches", space, r)
+		}
 	}
 }
 

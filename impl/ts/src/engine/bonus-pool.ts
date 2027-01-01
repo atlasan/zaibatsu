@@ -4,7 +4,7 @@ export interface BonusPool {supply:number;reserve:number;free:number;invested:nu
 /** All allocations are public; derive reserve to avoid a second mutable balance. */
 export function bonusCounterPool(s:GameState):BonusPool|undefined {
  if(s.bonusCounterSupply===undefined)return;
- const supply=s.bonusCounterSupply,values=[supply,...s.players.map(p=>p.bonusCounters),...s.cybernet.pawns.flatMap(p=>(p.attachments??[]).map(a=>a.bonusPaid??0)),...s.cybernet.blocks.flatMap(b=>(b.attachments??[]).map(a=>a.bonusPaid??0))];
+ const supply=s.bonusCounterSupply,values=[supply,...s.players.map(p=>p.bonusCounters),...s.cybernet.pawns.flatMap(p=>(p.attachments??[]).map(a=>a.bonusPaid??0)),...s.cybernet.blocks.flatMap(b=>(b.attachments??[]).map(a=>a.bonusPaid??0)),...(s.controlCards??[]).map(c=>c.bonusPaid??0)];
  if(values.some(n=>!Number.isInteger(n)||n<0))throw new Error("invalid physical bonus-counter allocation");
  let onBoard=0;for(const icon of s.cybernet.bonusIcons) {if(icon.counterPlaced && icon.collectedBy || !icon.collectedBy && !icon.counterPlaced)throw new Error("a source bonus icon needs exactly one uncollected physical counter");if(icon.counterPlaced)onBoard++;}
  for(const block of s.cybernet.blocks)if(block.bonusCounter!==undefined){const c=block.bonusCounter;if(!c || typeof c!=="object" || Array.isArray(c) || c.collectedBy!==undefined && (typeof c.collectedBy!=="string" || c.collectedBy && !s.players.some(p=>p.id===c.collectedBy)))throw new Error("invalid physical block bonus-counter allocation");if(!c.collectedBy)onBoard++;}

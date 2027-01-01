@@ -22,7 +22,9 @@ Quick matches use the explicit provisional four-marker profile adopted in
 current seven-block corpus. The official match (**Start official match**,
 [ADR-0044](adr/0044-official-speedrunners-mode.md)) plays the printed
 inventory with the 10/8/6 allotment and the printed starting roll.
-Network play, accounts, Shadowraiders, and public hosting remain outside this
+The seven modes of the Shadowraiders rulebook are playable the same way
+([ADR-0048](adr/0048-mode-recipes-and-automated-rivals.md)): choose the mode
+before starting. Network play, accounts, and public hosting remain outside this
 workstream. Browser-local replay saves resume after reload or host restart;
 explicit export/import remains available.
 
@@ -42,7 +44,7 @@ now and which authored/modelled slices are still pending.
 - A session is `{ playerNames, seed, accepted commands }`; it can be reset,
   replayed, undone, exported, and imported deterministically.
 - A standard trace remains `zaibatsu-speedrunners-trace/v1`: setup, accepted
-  phase/action command log, and a checksum over local Speedrunners data inputs.
+  phase/action command log, and a checksum over the data files of the mode's packs.
   A Test Lab trace is `zaibatsu-speedrunners-trace/v2` and additionally carries its scenario id so import
   reconstructs the same fixture before replay. An import with a different
   checksum, unknown fixture, or stale command is rejected before replay.
@@ -134,10 +136,10 @@ The Guard encounter in Test Lab exercises Shadowraiders awakening, a response,
 public Delete assignment and fixed retaliation. Canonical Guard combat data
 comes through the same validated sidecar loader in both languages.
 
-T-PLAY-002 includes all seven Shadowraiders modes and the combined variants.
-This wave does not close that item: mission state/rewards, complete source
-component transcription, solo AI, face-down boards and team marker pools still
-need implementation and mode-specific full-match acceptance.
+All seven modes of the Shadowraiders rulebook now run in this client: missions
+and medals, face-down boards, the automated rivals and team marker supplies.
+Their options and labels come from the engine (`play-modes.ts`); the client
+decides no rule.
 
 ## Source-foundation integration gate
 

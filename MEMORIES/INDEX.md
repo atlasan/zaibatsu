@@ -73,3 +73,5 @@ type: decision | domain | constraint | reference
 - [content-packs.md](content-packs.md) — decision: spec/data/<id>/pack.json packs; dependsOn is availability, mode expansions is the play set; manifest version picks the legacy path.
 - [freeside-extra-marker.md](freeside-extra-marker.md) — decision: Freeside extra markers live on PlacedBlock.extraMarkers; adding a block needs a golden refresh.
 - [block-control-cards.md](block-control-cards.md) — decision: block control cards follow the block; handSize and control-card-phase effects.
+
+- [mode-recipes.md](mode-recipes.md) — decision: official modes are data recipes; matches to a winner and how to replace their seeds.

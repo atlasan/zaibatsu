@@ -50,7 +50,12 @@
       "role": "control-cards",
       "kind": "control-card",
       "detector": "grid",
-      "sheetKind": "control-card-sheet"
+      "sheetKind": "control-card-sheet",
+      "target": {
+        "path": "spec/data/speedrunners/control-cards.json",
+        "collection": "controlCards",
+        "schema": "spec/schema/control-card.schema.json"
+      }
     },
     {
       "role": "markers",

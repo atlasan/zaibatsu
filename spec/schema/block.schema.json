@@ -33,6 +33,18 @@
       "type": "boolean",
       "default": false
     },
+    "directionDice": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6
+      },
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "description": "The die face printed at each edge E1..E6 of a Central Core with direction dice (Central Core 02)."
+    },
     "iceValue": {
       "enum": [
         "none",
@@ -184,6 +196,16 @@
           "properties": {
             "kind": {
               "enum": [
+                "attack-cybernet",
+                "discard-all-attachments",
+                "discard-hands-by-missions",
+                "draw-cards",
+                "eliminate-pawns",
+                "lose-bonus",
+                "release-pawns",
+                "relocate-pawns",
+                "seed-event-spaces",
+                "take-completed-mission",
                 "gain-control-card",
                 "place-pawn",
                 "place-neutral-pawn",
@@ -222,7 +244,11 @@
             "scope": {
               "enum": [
                 "adjacent-blocks",
-                "cybernet"
+                "cybernet",
+                "all-players",
+                "controlled-pawns",
+                "with-attachments",
+                "with-ice"
               ]
             },
             "optional": {
@@ -359,6 +385,11 @@
         "threatId": {
           "type": "string"
         },
+        "countsAsCore": {
+          "const": true,
+          "type": "boolean",
+          "description": "The printed space counts as a Central Core for every player (Pirate Radio)."
+        },
         "effect": {
           "type": "object",
           "required": [
@@ -377,7 +408,10 @@
             "cardType": {
               "enum": [
                 "add-on",
-                "gadget"
+                "gadget",
+                "weapon",
+                "armor",
+                "mission"
               ]
             },
             "scope": {

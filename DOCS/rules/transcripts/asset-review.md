@@ -31,6 +31,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 1 bonus counter.
+- Grants add-on slot.
 - Stealth movement +1.
 
 ## sh-en-action-cards-p01-c02 - Stealth Camo
@@ -49,6 +50,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 1 bonus counter.
+- Grants add-on slot.
 - Once-per-turn free stealth movement: 3 steps.
 
 ## sh-en-action-cards-p01-c03 - Cyber Wings
@@ -67,6 +69,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 2 bonus counters.
+- Grants add-on slot.
 - Once-per-turn free stealth movement: 1d6 steps.
 
 ## sh-en-action-cards-p01-c04 - Ghost N812
@@ -85,6 +88,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 1 bonus counter.
+- Grants add-on slot.
 - Grants card-activated stealth movement badge; no step count printed.
 
 Remaining interpretation/precision checks:
@@ -107,6 +111,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 1 bonus counter.
+- Grants add-on slot.
 - Grants gadget slot.
 - Card-activated Icebreaker.
 - Crossed-out Delete.
@@ -127,6 +132,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 1 bonus counter.
+- Grants add-on slot.
 - Grants mission slot.
 - Once-per-turn free Search.
 
@@ -298,6 +304,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Cost: 2 bonus counters.
+- Grants weapon slot.
 - Attack +1 skull.
 
 ## sh-en-action-cards-p02-c06 - P.K.D. III
@@ -703,12 +710,12 @@ Details and symbols:
 - Description: Standing Gangboss silhouette.
 - Category: mission; class: Mark: Gangboss.
 - Actions: delete; stealth move: 2 steps; Attach to pawn in the printed mission slot; apply its printed requirements and costs.
-- Specific instructions: Eliminate Gangboss in Edgezone; preserve an attached Accelerator as instructed.
+- Specific instructions: Two ways to complete: eliminate the Mark in Edgezone, or move to Edgezone and discard an attached Accelerator.
 
 Printed gameplay/assembly text (normalized):
 
 ```text
-Eliminate the Mark “Gangboss” in Edgezone. *Do not discard an attached Accelerator ([Accelerator icon]).
+Eliminate the Mark "Gangboss" in Edgezone. *Or go to Edgezone and discard an attached Accelerator ([Accelerator icon]).
 ```
 
 Inherited rulebook instructions:
@@ -743,7 +750,7 @@ Inherited rulebook instructions:
 Details and symbols:
 
 - Mark tag: fixed attack value 6.
-- Cargo tag: black die face 3.
+- Cargo tag: shielded defense face 6.
 - Defense: black faces 1-2 and 6; white faces 3-5.
 - Reward: 2 medals.
 
@@ -877,9 +884,9 @@ Details and symbols:
 - Source: `sh-en-action-cards`, PDF page 5; asset sh-en-action-cards-p05-c02.
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Standing runner with a sword.
-- Category: gadget; class: none printed.
-- Actions: icebreaker; move: 3 steps; Icebreaker: one card-activated badge and one once-per-turn free badge.; Attach to pawn in the printed gadget slot; apply its printed requirements and costs.
-- Specific instructions: Attach as pawn gadget; grant both card-activated and once-per-turn free Icebreaker; hand size -1; discard freely.
+- Category: mission; class: none printed.
+- Actions: icebreaker; move: 3 steps; Icebreaker: one card-activated badge and one once-per-turn free badge.; Attach to pawn in the printed mission slot; apply its printed requirements and costs.
+- Specific instructions: Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.
 
 Printed gameplay/assembly text (normalized):
 
@@ -893,6 +900,7 @@ Inherited rulebook instructions:
 
 Details and symbols:
 
+- Grants gadget slot.
 - Hand size -1.
 - Icebreaker: one card-activated badge and one once-per-turn free badge.
 
@@ -901,9 +909,9 @@ Details and symbols:
 - Source: `sh-en-action-cards`, PDF page 5; asset sh-en-action-cards-p05-c03.
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Standing runner with headphones.
-- Category: gadget; class: none printed.
-- Actions: icebreaker; move: 3 steps; Card-activated Icebreaker.; Attach to pawn in the printed gadget slot; apply its printed requirements and costs.
-- Specific instructions: Attach as pawn gadget; apply ICE face modifiers 1 and 5 and hand penalty; discard freely.
+- Category: mission; class: none printed.
+- Actions: icebreaker; move: 3 steps; Card-activated Icebreaker.; Attach to pawn in the printed mission slot; apply its printed requirements and costs.
+- Specific instructions: Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.
 
 Printed gameplay/assembly text (normalized):
 
@@ -917,8 +925,9 @@ Inherited rulebook instructions:
 
 Details and symbols:
 
+- Grants gadget slot.
 - Hand size -1.
-- White dice faces 1 and 5.
+- ICE dice: white faces 1 and 6 added to the Icebreaker value.
 - Card-activated Icebreaker.
 
 ## sh-en-action-cards-p05-c04 - Crud
@@ -951,9 +960,9 @@ Details and symbols:
 - Source: `sh-en-action-cards`, PDF page 5; asset sh-en-action-cards-p05-c05.
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Hooded runner silhouette.
-- Category: gadget; class: none printed.
-- Actions: icebreaker; move: 3 steps; Card-activated Icebreaker.; Attach to pawn in the printed gadget slot; apply its printed requirements and costs.
-- Specific instructions: Attach as pawn gadget; apply ICE and hand modifiers; discard freely.
+- Category: mission; class: none printed.
+- Actions: icebreaker; move: 3 steps; Card-activated Icebreaker.; Attach to pawn in the printed mission slot; apply its printed requirements and costs.
+- Specific instructions: Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.
 
 Printed gameplay/assembly text (normalized):
 
@@ -967,6 +976,7 @@ Inherited rulebook instructions:
 
 Details and symbols:
 
+- Grants gadget slot.
 - Cost: 1 bonus counter.
 - Hand size -1.
 - Plus white ICE die.
@@ -977,9 +987,9 @@ Details and symbols:
 - Source: `sh-en-action-cards`, PDF page 5; asset sh-en-action-cards-p05-c06.
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Running figure with cables.
-- Category: gadget; class: none printed.
-- Actions: icebreaker; move: 3 steps; Card-activated Icebreaker.; Attach to pawn in the printed gadget slot; apply its printed requirements and costs.
-- Specific instructions: Attach as pawn gadget; waive Brainchip costs on controlled pawns; apply printed modifiers.
+- Category: mission; class: none printed.
+- Actions: icebreaker; move: 3 steps; Card-activated Icebreaker.; Attach to pawn in the printed mission slot; apply its printed requirements and costs.
+- Specific instructions: Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.
 
 Printed gameplay/assembly text (normalized):
 
@@ -993,6 +1003,7 @@ Inherited rulebook instructions:
 
 Details and symbols:
 
+- Grants gadget slot.
 - Hand size -2.
 - Plus two black ICE dice.
 - Card-activated Icebreaker.
@@ -1241,7 +1252,7 @@ Details and symbols:
 
 - Cargo tag.
 - Turn counters 01 and 02.
-- Defense modifier: removes shields from die faces 1 and 2.
+- Defense modifier: tag 01 removes the shield from face 1; tag 02 removes the shields from faces 1 and 2.
 - Reward: 3 medals.
 
 ## sh-en-action-cards-p06-c08 - Bodyguard
@@ -1292,11 +1303,11 @@ Details and symbols:
 
 - Reward: Deviser-D control card and 1 medal.
 
-## sh-en-blocks-a4-p01-c01 - Geo.Framating
+## sh-en-blocks-a4-p01-c01 - Formatting
 
 - Source: `sh-en-blocks-a4`, PDF page 1; asset sh-en-blocks-a4-p01-c01.
 - Status: visual-reviewed; canonical promotion pending.
-- Description: Robotic face, skull space and several circular spaces.
+- Description: Large eye-bot space, eight ball space, cable space and two lower circles.
 - Category: information-block; class: none printed.
 - Actions: On placement, discard every pawn’s attachments.
 - Specific instructions: On placement, discard every pawn’s attachments.
@@ -1310,15 +1321,15 @@ Discard all cards attached to each pawn in the Cybernet.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 3, 4, 6.
-- Space Shield modifier: black face 5.
-- Space attack modifier: +1 skull.
+- Corner ICE faces: 3, 4, 6, at V6.
+- Space defense modifier: shielded face 5.
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V4/V5.
 
 Remaining interpretation/precision checks:
 
 - Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
-- The highly stylized title is read as Geo.Framating; preserve the source image when resolving naming aliases.
+- The stylized title reads Formatting; the first review misread it as Geo.Framating.
 
 ## sh-en-blocks-a4-p01-c02 - Reset
 
@@ -1338,10 +1349,11 @@ All players lose one Bonus token ([bonus icon]).
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 2, 5, 6.
+- Corner ICE faces: 2, 5, 6, at V2.
 - Event space.
-- Space ICE modifier: white face 2.
+- Space defense modifier: unshielded face 2 (a flat white die, not ICE).
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V4/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1365,10 +1377,11 @@ All players draw two action cards.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 2, 3, 6.
+- Corner ICE faces: 2, 3, 6, at V3.
 - Event space.
-- Space Shield modifier: black face 4.
+- Space defense modifier: shielded face 4.
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1392,7 +1405,8 @@ Place Bot-bomb A and Bot-bomb B in this block under your control.
 Details and symbols:
 
 - Under-control effect badge.
-- Corner ICE faces: 3, 5, 6.
+- Corner ICE faces: 3, 5, 6, at V5.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1415,10 +1429,11 @@ You may discard an attached Armor. You may discard an attached Weapon.
 
 Details and symbols:
 
-- Corner ICE faces: 2, 4, 6.
-- Space Shield modifiers: black face 4 in both discard spaces.
+- Corner ICE faces: 2, 4, 6, at V1.
+- Space defense modifier: shielded face 4 in both discard spaces.
 - Space hand-size modifier: -1.
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V4/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1442,9 +1457,10 @@ Place a Threat token on each empty Event space ([event icon]) in the Cybernet.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 2, 3, 6.
-- Space ICE modifier: white face 1.
+- Corner ICE faces: 4, 5, 6, at V6.
+- Space defense modifier: unshielded face 1 (a flat white die, not ICE).
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V5.
 
 Remaining interpretation/precision checks:
 
@@ -1468,10 +1484,11 @@ Place all Operative ([Operative icon]) pawns to this block.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 1, 6.
+- Corner ICE faces: 2, 6, at V3.
 - Event space.
 - Space attack modifier: +1 skull.
-- Guard Drone: Fury 161; fixed Threat attack value 5; defense black 1-4, white 5-6.
+- Guard Drone ("Fury" 161); fixed Threat attack value 5; defense black 1-4, white 5-6.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1495,9 +1512,10 @@ Place Merc B on this block.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 3, 6.
+- Corner ICE faces: 3, 6, at V6.
 - Space hand-size modifier: -1.
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5.
 
 Remaining interpretation/precision checks:
 
@@ -1521,9 +1539,10 @@ Place Merc A on this block.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 4, 6.
+- Corner ICE faces: 4, 6, at V2.
 - Event space.
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1533,7 +1552,7 @@ Remaining interpretation/precision checks:
 
 - Source: `sh-en-blocks-a4`, PDF page 4; asset sh-en-blocks-a4-p04-c01.
 - Status: visual-reviewed; canonical promotion pending.
-- Description: Merc C pawn space, broad white capsule and event circle.
+- Description: Merc C pawn space, broad white capsule and two event circles.
 - Category: information-block; class: none printed.
 - Actions: On placement, place Merc C on this block; ownership is not granted by this text.
 - Specific instructions: On placement, place Merc C on this block; ownership is not granted by this text.
@@ -1547,8 +1566,9 @@ Place Merc C on this block.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 2, 6.
-- Event space.
+- Corner ICE faces: 2, 6, at V3.
+- Two Event spaces.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1572,9 +1592,10 @@ All players with two or more Mission cards in front of them must discard their h
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 5, 6.
+- Corner ICE faces: 5, 6, at V5.
 - Event space.
 - Rhino Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V3/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1598,9 +1619,10 @@ Place Merc D on this block.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 5, 6.
-- Space ICE modifier: white face 1.
+- Corner ICE faces: 5, 6, at V3.
+- Space defense modifier: unshielded face 1 (a flat white die, not ICE).
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1623,8 +1645,9 @@ This space counts as a Central Core.
 
 Details and symbols:
 
-- Corner ICE face: 6.
+- Corner ICE face: 6, at V2.
 - The Central Core instruction labels the large space.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V3/V4/V5.
 
 Remaining interpretation/precision checks:
 
@@ -1647,10 +1670,11 @@ You may discard an attached Mission.
 
 Details and symbols:
 
-- Corner ICE faces: 3, 6.
-- Space ICE modifier: white face 1.
+- Corner ICE faces: 3, 6, at V5.
+- Space defense modifier: unshielded face 1 (a flat white die, not ICE).
 - One directional arrow.
 - Deviser A placement/control cue shown by small pawn badge.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V3/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1675,7 +1699,8 @@ All pawns with an ICE value are freed from player control.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE face: 6.
+- Corner ICE face: 6, at V1.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V3/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1699,8 +1724,9 @@ Draw one action card for each pawn under your control.
 Details and symbols:
 
 - Under-control effect badge.
-- Corner ICE face: 6.
+- Corner ICE face: 6, at V5.
 - One directional arrow.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1724,10 +1750,11 @@ Attack all player controlled pawns with ([1 skull]).
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE face: 6.
+- Corner ICE face: 6, at V3.
 - Event space.
 - Deviser B badge.
 - Guishen Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5.
 
 Remaining interpretation/precision checks:
 
@@ -1752,10 +1779,11 @@ All pawns with attached cards are eliminated.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Corner ICE faces: 4, 6.
+- Corner ICE faces: 4, 6, at V3.
 - Event space.
 - Space attack modifier: +1 skull.
 - Pushka Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1774,6 +1802,7 @@ Details and symbols:
 
 - No corner ICE.
 - Six rim die graphics: faces 1-6.
+- Bonus fragments (unused in Shadowraiders mode, p.8): none.
 
 Remaining interpretation/precision checks:
 
@@ -1797,8 +1826,9 @@ Place Cyberninja on this block.
 Details and symbols:
 
 - In-Cybernet effect badge.
-- Black ICE corner: face 6.
+- Black ICE corner: face 6, at V2.
 - Event space.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1822,7 +1852,8 @@ Place the Ballerina in this block under your control.
 Details and symbols:
 
 - Under-control effect badge.
-- Black ICE corner: face 6.
+- Black ICE corner: face 6, at V5.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1832,7 +1863,7 @@ Remaining interpretation/precision checks:
 
 - Source: `sh-en-blocks-a4`, PDF page 8; asset sh-en-blocks-a4-p08-c01.
 - Status: visual-reviewed; canonical promotion pending.
-- Description: Yellow corporate logo, two event spaces and TK-253 drone.
+- Description: Yellow corporate logo, two event spaces and TK-352 drone.
 - Category: information-block; class: none printed.
 - Actions: On gaining control, take another player’s completed mission and replace its control markers with yours.
 - Specific instructions: On gaining control, take another player’s completed mission and replace its control markers with yours.
@@ -1846,9 +1877,10 @@ Take a completed Mission card from another player and assign your own control ma
 Details and symbols:
 
 - Under-control effect badge.
-- Black ICE corner: face 6.
+- Black ICE corner: face 6, at V2.
 - Two Event spaces.
-- TK-253 Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+- TK-352 Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V3/V4/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -1872,9 +1904,10 @@ Put the Arkadia card under your control.
 Details and symbols:
 
 - Under-control effect badge.
-- Black ICE corner: face 6.
-- Space Shield modifier: black face 5.
+- Black ICE corner: face 6, at V6.
+- Space defense modifier: shielded face 5.
 - Deviser C badge.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V4/V5.
 
 Remaining interpretation/precision checks:
 
@@ -1899,9 +1932,10 @@ Put the Maas Biolabs card under your control.
 Details and symbols:
 
 - Under-control effect badge.
-- Black ICE corner: face 6.
-- Space ICE modifier: white face 1.
+- Black ICE corner: face 6, at V2.
+- Space defense modifier: unshielded face 1 (a flat white die, not ICE).
 - Deviser D badge.
+- Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6.
 
 Remaining interpretation/precision checks:
 
@@ -2237,7 +2271,7 @@ Details and symbols:
 - Slots: add-on, armor.
 - Search: discard 1 card.
 - Once-per-turn free movement: 3 steps.
-- ICE faces: 1, 5.
+- ICE faces: 1, 6.
 - Defense: black face 1; white faces 2-6.
 
 ## sh-en-control-cards-p02-c06 - Cyberninja
@@ -2260,7 +2294,7 @@ Details and symbols:
 - Slots: add-on, weapon, armor.
 - Once-per-turn free Delete: 3 skulls.
 - Once-per-turn free stealth movement: 2d6 steps.
-- ICE face: 6.
+- Black ICE face: 6.
 - Defense: black faces 1-5; white face 6.
 
 ## sh-en-control-cards-p02-c07 - Maas Biolabs
@@ -2311,21 +2345,20 @@ Details and symbols:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Suited man with tie and briefcase.
 - Category: pawn-control; class: TradeSecret.
-- Actions: Once-per-turn free Delete badge; no skull printed.; Card-activated movement.; Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.
+- Actions: Card-activated Delete badge; no skull printed.; Card-activated movement.; Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.
 - Specific instructions: Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.
 
 Details and symbols:
 
 - Slots: add-on, armor, weapon.
 - Hand size +1.
-- Once-per-turn free Delete badge; no skull printed.
+- Card-activated Delete badge; no skull printed.
 - Card-activated movement.
-- ICE faces: 2, 3, 4.
 - Defense: black face 1; white faces 2-6.
 
 Remaining interpretation/precision checks:
 
-- Deviser D prints a Delete activation badge without a skull; do not invent attack dice.
+- Deviser D prints a card-activated Delete badge without a skull; an attached weapon supplies the attack dice.
 
 ## sh-en-markers-p01-sheet - Shadowraiders control marker sheet
 
@@ -3857,10 +3890,10 @@ Details and symbols:
 
 - In-Cybernet placement effect badge.
 - Exact corner ICE: 2,5,6.
-- Bonus fragments: V2/V3/V4/V5/V6. ICE corners are not bonus fragments.
 - Square defense modifier: shielded2/3 in h2/h7.
 - Internal one-way arrow: h3 to h4.
 - Six connected edges; one physical tile in each alternative language sheet.
+- Bonus fragments: V2/V3/V4/V5. ICE and plain wall corners are not fragments.
 
 Remaining interpretation/precision checks:
 
@@ -3997,8 +4030,9 @@ Details and symbols:
 - Own white corner ICE2/6 at V6.
 - Large special space adds shielded defense faces4/3; unlimited occupancy.
 - All six entrances open; three mutually linked spaces.
-- No internal arrows or bonus fragments.
+- No internal arrows.
 - Lower block/enemy-style logos are normal artwork, without movement restriction text.
+- Bonus fragments: V2/V3/V4/V5. ICE and plain wall corners are not fragments.
 
 Remaining interpretation/precision checks:
 
@@ -4097,7 +4131,8 @@ Details and symbols:
 - Under-control effect badge.
 - Own white corner ICE5/6 at V1.
 - Flat black defense face3 on h5 shield.
-- All six entrances; bonusV2/V3/V5/V6; no arrows.
+- All six entrances; no arrows.
+- Bonus fragments: V2/V3/V4/V5/V6. ICE and plain wall corners are not fragments.
 
 Remaining interpretation/precision checks:
 
@@ -4186,10 +4221,10 @@ Remaining interpretation/precision checks:
 
 - Source: `sp-en-blocks-a4`, PDF page 5; asset sp-en-blocks-a4-p05-c03.
 - Status: visual-reviewed; canonical promotion pending.
-- Description: Three-space hand–Turret home–right line; h2/h3/h5/h6 title/effect art excluded.
+- Description: Five spaces: central Turret home with hand space left and normal discs upper right, right and lower right; h2/h6 excluded.
 - Category: information-block; class: none printed.
-- Actions: On obtaining control, place and control the one Drone Turret on its matching unlimited home.; One physical Military Development tile; alternate language/layout sheets are aliases. Three-space line: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, h4 normal right single. Exclude h2/h3 effect art and h5/h6 title art. Only E2/right and E5/left are entrances; exact white ICE4/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.
-- Specific instructions: One physical Military Development tile; alternate language/layout sheets are aliases. Three-space line: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, h4 normal right single. Exclude h2/h3 effect art and h5/h6 title art. Only E2/right and E5/left are entrances; exact white ICE4/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.
+- Actions: On obtaining control, place and control the one Drone Turret on its matching unlimited home.; One physical Military Development tile; alternate language/layout sheets are aliases. Five spaces: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, and normal singles h3 (partly under the instruction banner), h4 and h5 (partly under the title). Exclude h2 and h6. Entrances are E1/h3, E2/h4, E3/h5 and E5/h7; E4 and E6 are walls; exact white ICE5/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.
+- Specific instructions: One physical Military Development tile; alternate language/layout sheets are aliases. Five spaces: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, and normal singles h3 (partly under the instruction banner), h4 and h5 (partly under the title). Exclude h2 and h6. Entrances are E1/h3, E2/h4, E3/h5 and E5/h7; E4 and E6 are walls; exact white ICE5/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.
 
 Printed gameplay/assembly text (normalized):
 
@@ -4201,7 +4236,7 @@ Details and symbols:
 
 - Hand+1 on h7 normal single.
 - White ICE4/6 at V5.
-- Only E2/E5 entrances.
+- Entrances E1/E2/E3/E5.
 - BonusV1/V2/V3/V4/V6; no arrows.
 
 Remaining interpretation/precision checks:
@@ -4256,8 +4291,12 @@ Details and symbols:
 - Space defense: unshielded faces 1 and 2. These white dice are defense, not space ICE.
 - Space hand-size modifier: -1.
 - One directional arrow from the hand space into the circuit space.
-- One bonus fragment at V3.
 - All six edges are entrances. H1 is not a space.
+- Bonus fragments: V2/V3/V5/V6. ICE and plain wall corners are not fragments.
+
+Remaining interpretation/precision checks:
+
+- Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 
 ## sp-en-blocks-a4-p06-c03 - Cleaner (A)
 
@@ -4281,8 +4320,12 @@ Details and symbols:
 - Space defense: unshielded face 1 on h7 and unshielded face 2 on h4. These white dice are defense, not space ICE.
 - H2 and h3 are normal spaces; the CLEANER medallions are artwork.
 - One arrow from the face-1 space into the pawn home, and one from the face-2 space into the upper-right space.
-- No bonus fragment. The sheet BONUS legend and page index sit outside the tile.
 - All six edges are entrances. H1 is not a space.
+- Bonus fragments: V1/V2/V5/V6. ICE and plain wall corners are not fragments.
+
+Remaining interpretation/precision checks:
+
+- Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 
 ## sp-en-blocks-a4-p07-c01 - Armament Research
 
@@ -4305,7 +4348,12 @@ Details and symbols:
 - Black ICE corner: face 6 at V2.
 - H1 and h2 are the unlimited circular Drone Hulk home. H5 is hand-size −1. H3, h4, h6 and h7 are artwork and are not spaces.
 - Entrances are E3 (hand) and E6 (home).
-- No bonus fragment. The cyan plus inside the ring, the title, 07, warning and CYBERDYNE logo are artwork.
+- Bonus fragments: V3/V4/V5. ICE and plain wall corners are not fragments.
+- The cyan plus inside the ring, the title, 07, warning and CYBERDYNE logo are artwork.
+
+Remaining interpretation/precision checks:
+
+- Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 
 ## sp-en-blocks-a4-p07-c02 - Cleaner (C)
 
@@ -4329,7 +4377,11 @@ Details and symbols:
 - Space defense: unshielded face 2 on h7. This white die is defense, not space ICE.
 - H3 is hand-size −1. H2 and h4 are normal spaces. H5 and h6 are the unlimited pawn home. H1 is not a space.
 - One arrow from the face-2 space into the upper-left space, and one from the hand space into the right space.
-- One bonus fragment at V1.
+- Bonus fragments: V1/V2/V3/V5. ICE and plain wall corners are not fragments.
+
+Remaining interpretation/precision checks:
+
+- Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 
 ## sp-en-blocks-a4-p07-c03 - Cleaner (D)
 
@@ -4354,6 +4406,10 @@ Details and symbols:
 - H3 is attack +1 skull. H2 and h4 are normal spaces. H5 and h6 are the unlimited pawn home. H1 is not a space.
 - One arrow from the skull space into the upper-left space, and one from the home into the right space.
 - Bonus fragments at V1, V3, V5 and V6. The ICE die at V2 is not a fragment.
+
+Remaining interpretation/precision checks:
+
+- Exact h1-h7 space assignment, edge/vertex arrays and complete bonus-corner geometry are not promoted by this visual review; use the source crop for a dedicated topology pass.
 
 ## sp-en-blocks-a4-p08-c01 - Freeside
 
@@ -4386,7 +4442,7 @@ Remaining interpretation/precision checks:
 
 - Source: `sp-en-blocks-a4`, PDF page 8; asset sp-en-blocks-a4-p08-c02.
 - Status: visual-reviewed; canonical promotion pending.
-- Description: Many-eyed mechanical cloud in elongated space, capsule with white dice.
+- Description: Many-eyed mechanical cloud in elongated space, left circle with white dice, title disc and a lower-left disc partly under the banner.
 - Category: information-block; class: none printed.
 - Actions: On gaining control, take the Google ex Machina control card.
 - Specific instructions: On gaining control, take the Google ex Machina control card.
@@ -4401,7 +4457,8 @@ Details and symbols:
 
 - Under-control effect badge.
 - Black ICE corner: face 6.
-- Space ICE modifiers: white faces 1, 2.
+- Space defense: unshielded faces 1 and 2. These white dice are defense, not space ICE.
+- Bonus fragments: V1/V2/V4/V5/V6. ICE and plain wall corners are not fragments.
 
 Remaining interpretation/precision checks:
 
@@ -4411,7 +4468,7 @@ Remaining interpretation/precision checks:
 
 - Source: `sp-en-blocks-a4`, PDF page 8; asset sp-en-blocks-a4-p08-c03.
 - Status: visual-reviewed; canonical promotion pending.
-- Description: Black towers in broad circle with two upper circular spaces.
+- Description: Black towers in broad circle with two upper circular spaces and a left disc partly under the banner.
 - Category: information-block; class: none printed.
 - Actions: On gaining control, take the Financial Sector control card.
 - Specific instructions: On gaining control, take the Financial Sector control card.
@@ -4564,8 +4621,8 @@ Details and symbols:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Armed woman with long rifle.
 - Category: pawn-control; class: none printed.
-- Actions: Card-activated Delete: 1 skull(s).; Card-activated movement.; Activate Delete and movement with action cards; use the printed defense row. The dedicated EN/ES crop pass is SR-PAWN-013.
-- Specific instructions: Activate Delete and movement with action cards; use the printed defense row. Defense is shielded on 1–3 and unshielded on 4–6. The dedicated EN/ES crop pass is SR-PAWN-013.
+- Actions: Card-activated Delete: 1 skull(s).; Card-activated movement.; Activate Delete and movement with action cards; use the printed defense row.
+- Specific instructions: Activate Delete and movement with action cards; use the printed defense row.
 
 Details and symbols:
 
@@ -4580,8 +4637,8 @@ Details and symbols:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Armed woman with sword.
 - Category: pawn-control; class: none printed.
-- Actions: Card-activated Delete: 2 skull(s).; Card-activated movement.; Activate Delete and movement with action cards; use the printed defense row. The dedicated EN/ES crop pass is SR-PAWN-012.
-- Specific instructions: Activate Delete and movement with action cards; use the printed defense row. Defense is shielded on 1–2 and unshielded on 3–6. The dedicated EN/ES crop pass is SR-PAWN-012.
+- Actions: Card-activated Delete: 2 skull(s).; Card-activated movement.; Activate Delete and movement with action cards; use the printed defense row.
+- Specific instructions: Activate Delete and movement with action cards; use the printed defense row.
 
 Details and symbols:
 
@@ -4683,8 +4740,8 @@ Details and symbols:
 - Status: visual-reviewed; canonical promotion pending.
 - Description: Large heavy drone.
 - Category: pawn-control; class: Drone.
-- Actions: Card-activated Delete: 4 skulls.; Once-per-turn free movement: 1 hex.; Activate Delete with an action card; move one hex once per turn as a free action. The dedicated EN/ES crop pass is SR-PAWN-011.
-- Specific instructions: Activate Delete with an action card; move one hex once per turn as a free action. Paid card movement stays available after the native marker is spent. The dedicated EN/ES crop pass is SR-PAWN-011.
+- Actions: Card-activated Delete: 4 skulls.; Once-per-turn free movement: 1 hex.; Activate Delete with an action card; move one hex once per turn as a free action.
+- Specific instructions: Activate Delete with an action card; move one hex once per turn as a free action.
 
 Details and symbols:
 

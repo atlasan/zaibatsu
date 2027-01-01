@@ -1,0 +1,943 @@
+{
+  "$comment": "The 16 Shadowraiders pawns, read from the control cards on sh-en-control-cards pages 1-2.",
+  "pawns": [
+    {
+      "id": "shadowraider-blue",
+      "name": "Shadowraider (Blue)",
+      "expansion": "shadowraiders",
+      "class": [
+        "operative"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "search",
+          "activation": "card"
+        },
+        {
+          "ability": "reboot",
+          "activation": "card"
+        },
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor",
+        "weapon",
+        "mission"
+      ],
+      "isStarter": true,
+      "color": "blue",
+      "assetRefs": [
+        "sh-en-control-cards-p01-c02"
+      ]
+    },
+    {
+      "id": "shadowraider-green",
+      "name": "Shadowraider (Green)",
+      "expansion": "shadowraiders",
+      "class": [
+        "operative"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "search",
+          "activation": "card"
+        },
+        {
+          "ability": "reboot",
+          "activation": "card"
+        },
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor",
+        "weapon",
+        "mission"
+      ],
+      "isStarter": true,
+      "color": "green",
+      "assetRefs": [
+        "sh-en-control-cards-p01-c03"
+      ]
+    },
+    {
+      "id": "shadowraider-pink",
+      "name": "Shadowraider (Pink)",
+      "expansion": "shadowraiders",
+      "class": [
+        "operative"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "search",
+          "activation": "card"
+        },
+        {
+          "ability": "reboot",
+          "activation": "card"
+        },
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor",
+        "weapon",
+        "mission"
+      ],
+      "isStarter": true,
+      "color": "pink",
+      "assetRefs": [
+        "sh-en-control-cards-p01-c05"
+      ]
+    },
+    {
+      "id": "shadowraider-orange",
+      "name": "Shadowraider (Orange)",
+      "expansion": "shadowraiders",
+      "class": [
+        "operative"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "search",
+          "activation": "card"
+        },
+        {
+          "ability": "reboot",
+          "activation": "card"
+        },
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor",
+        "weapon",
+        "mission"
+      ],
+      "isStarter": true,
+      "color": "orange",
+      "assetRefs": [
+        "sh-en-control-cards-p01-c06"
+      ]
+    },
+    {
+      "id": "merc-a",
+      "name": "Merc A",
+      "expansion": "shadowraiders",
+      "class": [],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "weapon",
+        "armor"
+      ],
+      "mercCost": 1,
+      "skullsAgainst": [
+        {
+          "class": "drone",
+          "skulls": 1
+        }
+      ],
+      "assetRefs": [
+        "sh-en-control-cards-p01-c01"
+      ]
+    },
+    {
+      "id": "merc-b",
+      "name": "Merc B",
+      "expansion": "shadowraiders",
+      "class": [
+        "razorblade"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "weapon",
+        "armor"
+      ],
+      "mercCost": 1,
+      "wakesNoThreats": true,
+      "assetRefs": [
+        "sh-en-control-cards-p01-c04"
+      ]
+    },
+    {
+      "id": "merc-c",
+      "name": "Merc C",
+      "expansion": "shadowraiders",
+      "class": [
+        "cyborg"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "d6",
+        "activation": "once-per-turn"
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "weapon",
+        "armor"
+      ],
+      "mercCost": 1,
+      "iceFaces": [
+        1,
+        6
+      ],
+      "assetRefs": [
+        "sh-en-control-cards-p01-c09"
+      ]
+    },
+    {
+      "id": "merc-d",
+      "name": "Merc D",
+      "expansion": "shadowraiders",
+      "class": [
+        "sniper"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor"
+      ],
+      "mercCost": 1,
+      "deleteRange": {
+        "scope": "cybernet"
+      },
+      "assetRefs": [
+        "sh-en-control-cards-p01-c08"
+      ]
+    },
+    {
+      "id": "bot-bomb-a",
+      "name": "Bot-Bomb A",
+      "expansion": "shadowraiders",
+      "class": [
+        "explosive"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card"
+      },
+      "abilities": [],
+      "slots": [
+        "add-on",
+        "armor"
+      ],
+      "iceFaces": [
+        2,
+        4
+      ],
+      "sacrificeAttack": {
+        "skulls": 1
+      },
+      "assetRefs": [
+        "sh-en-control-cards-p02-c01"
+      ]
+    },
+    {
+      "id": "bot-bomb-b",
+      "name": "Bot-Bomb B",
+      "expansion": "shadowraiders",
+      "class": [
+        "explosive"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card"
+      },
+      "abilities": [],
+      "slots": [
+        "add-on",
+        "armor"
+      ],
+      "iceFaces": [
+        3,
+        5
+      ],
+      "sacrificeAttack": {
+        "skulls": 1
+      },
+      "assetRefs": [
+        "sh-en-control-cards-p02-c02"
+      ]
+    },
+    {
+      "id": "ballerina",
+      "name": "Ballerina",
+      "expansion": "shadowraiders",
+      "class": [
+        "lovedoll"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 1
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor",
+        "weapon"
+      ],
+      "iceFaces": [
+        1,
+        6
+      ],
+      "skullsAgainst": [
+        {
+          "class": "operative",
+          "skulls": 1
+        }
+      ],
+      "assetRefs": [
+        "sh-en-control-cards-p02-c03"
+      ]
+    },
+    {
+      "id": "deviser-a",
+      "name": "Deviser A",
+      "expansion": "shadowraiders",
+      "class": [],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": false
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card"
+      },
+      "abilities": [
+        {
+          "ability": "icebreaker",
+          "activation": "card"
+        }
+      ],
+      "slots": [
+        "add-on",
+        "gadget",
+        "armor"
+      ],
+      "controllerDefense": [
+        {
+          "value": 5,
+          "shielded": true
+        }
+      ],
+      "assetRefs": [
+        "sh-en-control-cards-p02-c04"
+      ]
+    },
+    {
+      "id": "deviser-b",
+      "name": "Deviser B",
+      "expansion": "shadowraiders",
+      "class": [],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": false
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "steps": 3,
+        "activation": "once-per-turn"
+      },
+      "abilities": [
+        {
+          "ability": "search",
+          "activation": "card"
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor"
+      ],
+      "iceFaces": [
+        1,
+        6
+      ],
+      "controlledBonus": 2,
+      "assetRefs": [
+        "sh-en-control-cards-p02-c05"
+      ]
+    },
+    {
+      "id": "deviser-c",
+      "name": "Deviser C",
+      "expansion": "shadowraiders",
+      "class": [
+        "cyborg"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": false
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "d6",
+        "activation": "once-per-turn"
+      },
+      "abilities": [],
+      "slots": [
+        "add-on",
+        "armor"
+      ],
+      "iceFaces": [
+        6
+      ],
+      "controlMarkerEffect": {
+        "kind": "place-on-control-card",
+        "amount": 2
+      },
+      "assetRefs": [
+        "sh-en-control-cards-p02-c08"
+      ]
+    },
+    {
+      "id": "deviser-d",
+      "name": "Deviser D",
+      "expansion": "shadowraiders",
+      "class": [
+        "trade-secret"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": false
+        },
+        {
+          "value": 3,
+          "shielded": false
+        },
+        {
+          "value": 4,
+          "shielded": false
+        },
+        {
+          "value": 5,
+          "shielded": false
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "steps",
+        "activation": "card"
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "card",
+          "skulls": 0
+        }
+      ],
+      "slots": [
+        "add-on",
+        "armor",
+        "weapon"
+      ],
+      "handModifier": 1,
+      "assetRefs": [
+        "sh-en-control-cards-p02-c09"
+      ]
+    },
+    {
+      "id": "cyberninja",
+      "name": "Cyberninja",
+      "expansion": "shadowraiders",
+      "class": [
+        "cyborg",
+        "razorblade"
+      ],
+      "defense": [
+        {
+          "value": 1,
+          "shielded": true
+        },
+        {
+          "value": 2,
+          "shielded": true
+        },
+        {
+          "value": 3,
+          "shielded": true
+        },
+        {
+          "value": 4,
+          "shielded": true
+        },
+        {
+          "value": 5,
+          "shielded": true
+        },
+        {
+          "value": 6,
+          "shielded": false
+        }
+      ],
+      "movement": {
+        "type": "2d6",
+        "activation": "once-per-turn",
+        "stealth": true
+      },
+      "abilities": [
+        {
+          "ability": "delete",
+          "activation": "once-per-turn",
+          "skulls": 3
+        }
+      ],
+      "slots": [
+        "add-on",
+        "weapon",
+        "armor"
+      ],
+      "iceFaces": [
+        6
+      ],
+      "iceValue": "black",
+      "wakesNoThreats": true,
+      "assetRefs": [
+        "sh-en-control-cards-p02-c06"
+      ]
+    }
+  ]
+}

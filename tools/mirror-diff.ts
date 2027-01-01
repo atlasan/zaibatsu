@@ -7,8 +7,10 @@
 //   bun tools/mirror-diff.ts                          default matrix (what the verify recipe runs)
 //   bun tools/mirror-diff.ts --seeds 1-50 --players 2,4 --steps 600
 //   bun tools/mirror-diff.ts --regression --seeds 7   one profile only
-//   bun tools/mirror-diff.ts --official --seeds 1 --players 2,4 --steps 2500 --expect-winner
-//                                                     official matches, each played to a winner (ADR-0044)
+//   bun tools/mirror-diff.ts --official --goal --seeds 1 --players 2 --steps 1200 --expect-winner
+//                                                     an official match played to a winner (ADR-0044)
+//   bun tools/mirror-diff.ts --official --pack shadowraiders --mode total-war --goal --seeds 2 --players 2
+//                                                     --goal prefers moves that take control or finish a mission
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -107,13 +109,14 @@ export async function main(argv: string[], root = repoRoot): Promise<number> {
       regression: { type: "boolean", default: false },
       source: { type: "boolean", default: false },
       official: { type: "boolean", default: false },
+      goal: { type: "boolean", default: false },
       "expect-winner": { type: "boolean", default: false },
       mode: { type: "string" },
       pack: { type: "string" },
       jobs: { type: "string", default: "8" },
     },
   });
-  const custom = [...(values.pack ? ["--pack", values.pack] : []), ...(values.mode ? ["--mode", values.mode] : [])];
+  const custom = [...(values.pack ? ["--pack", values.pack] : []), ...(values.mode ? ["--mode", values.mode] : []), ...(values.goal ? ["--goal"] : [])];
   let profiles = DEFAULT_PROFILES.map((p) => ({ ...p, args: [...p.args, ...custom] }));
   if (values.regression || values.source) profiles = profiles.filter((p) => (p.name === "regression" ? values.regression : values.source));
   if (values.official) profiles = [...(values.regression || values.source ? profiles : []), { ...OFFICIAL_PROFILE, args: [...OFFICIAL_PROFILE.args, ...custom] }];

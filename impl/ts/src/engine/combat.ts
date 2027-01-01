@@ -1,4 +1,9 @@
+import {attachedCard,type AttachedRef} from "./attached-card.ts";
+import {deleteReach,ignoresAttack,limitedDice,targetHasClass} from "./pawn-traits.ts";
+import {creditElimination,withAttackCredit} from "./missions.ts";
+import {awakenThreats} from "./threats.ts";
 import {defenseProfile} from "./defense.ts";
+import {areaHitsChaos} from "./rival.ts";
 import {abilityUseSpent,spendAbilityUse} from "./use-markers.ts";
 import {deleteActivationOptions,requireDeleteActivation} from "./delete-profile.ts";
 import type { EngineEvent } from "./index.ts";
@@ -48,20 +53,20 @@ export function findAbility(pawn: Pawn, name: string): Ability | undefined {
 export function effectiveAbility(
   gd: GameData,
   pawn: Pawn,
-  atts: { cardId: string }[] | undefined,
+  atts: readonly AttachedRef[] | undefined,
   name: string,
 ): Ability | undefined {
   if(name==="delete" && gd.regressionFixture!=="provisional-v1") return deleteActivationOptions(gd,pawn,atts)[0];
   const attached = atts ?? [];
   for (const a of attached) {
-    if (gd.cards.find((c) => c.id === a.cardId)?.attach?.removes?.includes(name as Ability["ability"])) {
+    if (attachedCard(gd,a)?.attach?.removes?.includes(name as Ability["ability"])) {
       return undefined;
     }
   }
   const innate = findAbility(pawn, name);
   if (innate) return innate;
   for (const a of attached) {
-    if (gd.cards.find((c) => c.id === a.cardId)?.attach?.grants?.includes(name as Ability["ability"])) {
+    if (attachedCard(gd,a)?.attach?.grants?.includes(name as Ability["ability"])) {
       return { ability: name as Ability["ability"], activation: "card" };
     }
   }
@@ -82,13 +87,19 @@ export function attackRoll(rng: Rng, skulls: number): number[] {
  */
 export function effectiveAttackSkulls(gd: GameData, s: GameState, pawnId: string, base: number): number {
   const placed = s.cybernet.pawnById(pawnId);
-  if (!placed) return Math.max(1, base);
-  let skulls = Math.max(1, base);
-  for (const att of placed.attachments ?? []) skulls += gd.cards.find(c => c.id === att.cardId)?.attach?.attackModifier ?? 0;
+  if (!placed) return Math.max(0, base);
+  let skulls = Math.max(0, base);
+  for (const att of placed.attachments ?? []) skulls += attachedCard(gd,att)?.attach?.attackModifier ?? 0;
   const blockId = s.cybernet.at(placed.coord)?.blockId;
   const modifier = gd.blocks.find(b => b.id === blockId)?.spaces?.find(sp => sp.id === placed.spaceId)?.modifier;
   skulls += querySpaceModifier("attack-skulls", modifier).amount;
-  return Math.max(1, skulls);
+  return Math.max(0, skulls);
+}
+
+/** A Delete needs at least one skull (a badge without printed skulls has none of its own). */
+export function requireSkulls(skulls: number): number {
+  if (skulls < 1) throw new Error("this Delete has no skulls");
+  return skulls;
 }
 
 /**
@@ -118,6 +129,7 @@ export function deleteAbility(
   targetId: string,
   extraSkulls = 0,
   activation:"card"|"once-per-turn"="once-per-turn",
+  missionEvents: EngineEvent[] = [],
 ): DeleteResult {
   if (attackerId === targetId) throw new Error("a pawn cannot Delete itself");
 
@@ -125,7 +137,8 @@ export function deleteAbility(
   if (!atkPob) throw new Error(`attacker "${attackerId}" is not on the board`);
   const tgtPob = s.cybernet.pawnById(targetId);
   if (!tgtPob) throw new Error(`target "${targetId}" is not on the board`);
-  if (atkPob.coord.q !== tgtPob.coord.q || atkPob.coord.r !== tgtPob.coord.r) {
+  const reach = atkPob.coord.q !== tgtPob.coord.q || atkPob.coord.r !== tgtPob.coord.r ? deleteReach(gd, atkPob) : undefined;
+  if (!reach && (atkPob.coord.q !== tgtPob.coord.q || atkPob.coord.r !== tgtPob.coord.r)) {
     throw new Error("attacker and target are not in the same block");
   }
   if (deleteImmune(gd, tgtPob)) throw new Error(`target "${targetId}" cannot be targeted by Delete abilities`);
@@ -148,11 +161,14 @@ export function deleteAbility(
   }
 
   let skulls = effectiveAttackSkulls(gd, s, attackerId, ability.skulls ?? 1);
-  skulls += extraSkulls;
+  skulls += extraSkulls + limitedDice(gd, atkPob, (name) => targetHasClass(s, gd, targetId, name)).length;
+  if (reach?.maxSkulls !== undefined) skulls = Math.min(skulls, reach.maxSkulls);
 
   if(s.rulesVersion && ability.activation==="once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
-  const roll = attackRoll(s.rng, skulls);
-  const eliminated = defeats(roll, defenseProfile(s,gd,tgtPob)) && eliminatePawn(s, targetId, gd);
+  const roll = attackRoll(s.rng, requireSkulls(skulls));
+  const eliminated = defeats(roll, defenseProfile(s,gd,tgtPob)) && withAttackCredit(s,gd,{playerId: owner.id, pawnIds: [attackerId]}, () => eliminatePawn(s, targetId, gd, "attack", [], missionEvents));
+  // The ability still wakes the threats of the attacker's block (Shadowraiders p.20); none of its dice reached them.
+  if (reach && awakenThreats(s, gd, attackerId)) { s.pendingThreats!.attackerIds = [attackerId]; s.pendingThreats!.stage = "retaliation"; }
   if (!s.rulesVersion && ability.activation === "once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
 
   return { targetPawnId: targetId, roll, eliminated };
@@ -161,18 +177,20 @@ export function deleteAbility(
 /**
  * Removes a pawn from the board and records it in the eliminated pool (for a
  * later Reboot). Attached cards are discarded and any bonus counters they held
- * are returned to the owner.
+ * are returned to the owner. A caller that lets the journal derive its events from the state change passes only
+ * missionEvents, for what the elimination earns.
  */
-export function eliminatePawn(s: GameState, pawnId: string, gd?: GameData, cause: "attack"|"black-ice"|"sacrifice" = "attack", events: EngineEvent[] = []): boolean {
+export function eliminatePawn(s: GameState, pawnId: string, gd?: GameData, cause: "attack"|"black-ice"|"sacrifice" = "attack", events: EngineEvent[] = [], missionEvents = events): boolean {
   if (gd && offerEliminationPrevention(s,gd,pawnId,cause)) return false;
-  return finalizePawnElimination(s,pawnId,gd,events);
+  return finalizePawnElimination(s,pawnId,gd,events,missionEvents);
 }
 
 /** Final cleanup runs only after replacement decisions have finished. */
-export function finalizePawnElimination(s: GameState, pawnId: string, gd?: GameData, events: EngineEvent[] = []): boolean {
+export function finalizePawnElimination(s: GameState, pawnId: string, gd?: GameData, events: EngineEvent[] = [], missionEvents = events): boolean {
   const pawn=s.cybernet.pawnById(pawnId);
   if (!pawn) return false;
   if (s.rulesVersion && !gd) throw new Error("source lifecycle elimination requires GameData");
+  if(gd) creditElimination(s,gd,pawn,missionEvents);
   const definition=gd && pawnById(gd,pawnId);
   const retained = !s.rulesVersion || !!(definition && effectiveAbility(gd!,definition,pawn.attachments,"reboot"));
   const card=s.controlCards?.find(card=>card.subject.kind==="pawn" && card.subject.id===pawnId);
@@ -223,6 +241,8 @@ export function resolveDeleteAreaAtCoord(
   gd: GameData,
   coord: Coord,
   skulls: number,
+  classes: readonly string[] = [],
+  missionEvents: EngineEvent[] = [],
 ): DeleteAreaResult {
   const roll = attackRoll(s.rng, skulls);
   const targetIds = s.cybernet.pawns
@@ -233,11 +253,12 @@ export function resolveDeleteAreaAtCoord(
   const eliminatedIds: string[] = [];
   for (const targetId of targetIds) {
     const tgt = pawnById(gd, targetId);
-    const eliminated = !!tgt && defeats(roll, defenseProfile(s,gd,s.cybernet.pawnById(targetId)!));
+    const eliminated = !!tgt && !ignoresAttack(gd, s.cybernet.pawnById(targetId)!, classes) && defeats(roll, defenseProfile(s,gd,s.cybernet.pawnById(targetId)!));
     targets.push({ targetPawnId: targetId, eliminated });
     if (eliminated) eliminatedIds.push(targetId);
   }
-  for (const targetId of eliminatedIds) targets.find(target=>target.targetPawnId===targetId)!.eliminated=eliminatePawn(s,targetId,gd);
+  areaHitsChaos(s,gd,roll,coord,missionEvents);
+  for (const targetId of eliminatedIds) targets.find(target=>target.targetPawnId===targetId)!.eliminated=eliminatePawn(s,targetId,gd,"attack",[],missionEvents);
   return { coord: { ...coord }, roll, targets };
 }
 
@@ -257,6 +278,7 @@ export function deleteMulti(
   targetIds: string[],
   extraSkulls = 0,
   activation:"card"|"once-per-turn"="once-per-turn",
+  missionEvents: EngineEvent[] = [],
 ): DeleteMultiResult {
   if (targetIds.length === 0) throw new Error("no targets given");
   const atkPob = s.cybernet.pawnById(attackerId);
@@ -276,11 +298,15 @@ export function deleteMulti(
 
   let skulls = effectiveAttackSkulls(gd, s, attackerId, ability.skulls ?? 1);
   skulls += extraSkulls;
+  const limited = limitedDice(gd, atkPob, (name) => targetIds.some((id) => targetHasClass(s, gd, id, name)));
+  const dieClasses = [...Array<string>(skulls).fill(""), ...limited];
+  skulls = requireSkulls(skulls + limited.length);
   if (targetIds.length > skulls) {
     throw new Error(`cannot attack ${targetIds.length} targets with only ${skulls} skull(s)`);
   }
 
-  for (const tid of targetIds) {
+  for (const [i, tid] of targetIds.entries()) {
+    if (dieClasses[i] && !targetHasClass(s, gd, tid, dieClasses[i]!)) throw new Error(`an extra die may only target the class "${dieClasses[i]}"`);
     if (tid === attackerId) throw new Error("a pawn cannot Delete itself");
     const tPob = s.cybernet.pawnById(tid);
     if (!tPob) throw new Error(`target "${tid}" is not on the board`);
@@ -308,7 +334,7 @@ export function deleteMulti(
   for (const tid of targetOrder) {
     const tgt = pawnById(gd, tid);
     const dice = diceByTarget.get(tid) ?? [];
-    const eliminated = !!tgt && defeats(dice, defenseProfile(s,gd,s.cybernet.pawnById(tid)!)) && eliminatePawn(s,tid,gd);
+    const eliminated = !!tgt && defeats(dice, defenseProfile(s,gd,s.cybernet.pawnById(tid)!)) && withAttackCredit(s,gd,{playerId: owner.id, pawnIds: [attackerId]}, () => eliminatePawn(s,tid,gd,"attack",[],missionEvents));
     targets.push({ targetPawnId: tid, dice, eliminated });
   }
   if (!s.rulesVersion && ability.activation === "once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
@@ -327,6 +353,7 @@ export function deleteArea(
   attackerId: string,
   extraSkulls = 0,
   activation:"card"|"once-per-turn"="once-per-turn",
+  missionEvents: EngineEvent[] = [],
 ): DeleteAreaResult {
   const atkPob = s.cybernet.pawnById(attackerId);
   if (!atkPob) throw new Error(`attacker "${attackerId}" is not on the board`);
@@ -351,12 +378,12 @@ export function deleteArea(
   let skulls = effectiveAttackSkulls(gd, s, attackerId, ability.skulls ?? 1);
   skulls += extraSkulls;
   if(s.rulesVersion && ability.activation==="once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
-  const result = resolveDeleteAreaAtCoord(s, gd, atkPob.coord, skulls);
+  const result = withAttackCredit(s,gd,{playerId: owner.id, pawnIds: [attackerId]}, () => resolveDeleteAreaAtCoord(s, gd, atkPob.coord, requireSkulls(skulls), effectivePawnClasses(gd, atkPob), missionEvents));
   if (!s.rulesVersion && ability.activation === "once-per-turn") spendAbilityUse(s,gd,owner,attackerId,"delete");
   return result;
 }
 
 /** An attachment forbids Delete abilities from targeting the pawn (Cardboard Box, SR-CARD-025); area attacks do not target. */
 export function deleteImmune(gd: GameData, pob: PawnOnBoard): boolean {
-  return (pob.attachments ?? []).some((a) => gd.cards.find((c) => c.id === a.cardId)?.attach?.deleteImmune === true);
+  return (pob.attachments ?? []).some((a) => attachedCard(gd,a)?.attach?.deleteImmune === true);
 }

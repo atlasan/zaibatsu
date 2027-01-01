@@ -11,6 +11,8 @@ type AvailableAction struct {
 	Targets           []SpaceRef                  `json:"targets,omitempty"`
 	MaxSteps          int                         `json:"maxSteps,omitempty"`
 	Directions        []int                       `json:"directions,omitempty"`
+	// SkullsPerDiscard is the extra skulls per hand card the caller names in cardIds (Sara Jane).
+	SkullsPerDiscard int `json:"skullsPerDiscard,omitempty"`
 }
 
 // AvailableActions does not mutate state or advance the live RNG.
@@ -77,6 +79,18 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "block-detach" {
 		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: BlockDetachResponses(s, gd)}}
 	}
+	if s.PendingChoice != nil && s.PendingChoice.Kind == "take-mission" {
+		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: TakeMissionResponses(s)}}
+	}
+	if s.PendingChoice != nil && s.PendingChoice.Kind == "icebreak-reroll" {
+		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: icebreakRerollResponses(s)}}
+	}
+	if s.PendingChoice != nil && s.PendingChoice.Kind == "opening-block" {
+		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: openingResponses(s, gd)}}
+	}
+	if s.PendingChoice != nil && s.PendingChoice.Kind == "flip-block" {
+		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: flipResponses(s)}}
+	}
 	if s.PendingChoice != nil && s.PendingChoice.Kind == "block-attack" {
 		return []AvailableAction{{Action: Action{Type: ActResolveChoice, ChoiceID: s.PendingChoice.ID}, Responses: BlockAttackResponses(s, gd)}}
 	}
@@ -103,6 +117,7 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		if preview.CanFinish {
 			option.Responses = []Action{{Type: ActResolveChoice, PlayerID: s.PendingChoice.PlayerID, ChoiceID: s.PendingChoice.ID, OptionID: "move", Path: []SpaceRef{}}}
 		}
+		option.Responses = append(option.Responses, movementRerollResponse(s, gd)...)
 		return []AvailableAction{option}
 	}
 	if s.PendingChoice != nil {
@@ -120,7 +135,11 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		if s.PendingAttack.PlayerID != s.CurrentPlayerPtr().ID {
 			a.PlayerID = s.PendingAttack.PlayerID
 		}
-		return []AvailableAction{{Action: a}}
+		waiting := []AvailableAction{{Action: a}}
+		if canReroll(s, gd, s.PendingAttack.PlayerID) {
+			waiting = append(waiting, AvailableAction{Action: Action{Type: ActReroll, PlayerID: a.PlayerID}})
+		}
+		return waiting
 	}
 	if s.PendingThreats != nil && s.PendingThreats.Stage == "retaliation" {
 		return []AvailableAction{{Action: Action{Type: ActAssignThreatAttack}}}
@@ -220,7 +239,11 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 						} else if movement.Type == "2d6" {
 							maximum = 12
 						}
-						maximum += MovementStepModifier(gd, placed)
+						stealth := option.Stealth
+						if cardID != "" && movementIndex == 0 {
+							stealth = cardMoveIsStealth(gd, placed, cardID)
+						}
+						maximum += MovementStepModifier(gd, placed, stealth)
 						if maximum < 0 {
 							maximum = 0
 						}
@@ -250,7 +273,7 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 					if card == nil {
 						continue
 					}
-					maximum := card.Movement + MovementStepModifier(gd, placed)
+					maximum := card.Movement + MovementStepModifier(gd, placed, cardMoveIsStealth(gd, placed, cardID))
 					if maximum < 0 {
 						maximum = 0
 					}
@@ -277,8 +300,15 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 						cards = hand
 					}
 					for _, cardID := range cards {
-						if SearchDeclarationError(s, gd, p.ID, pawn.ID, cardID) == nil {
-							a := Action{Type: ActSearch, PawnID: pawn.ID, CardID: cardID}
+						sides := []*domain.Coord{nil}
+						for _, at := range adjacentFaceDown(s, placed.Coord) {
+							sides = append(sides, &at)
+						}
+						for _, at := range sides {
+							if SearchDeclarationError(s, gd, p.ID, pawn.ID, cardID, at) != nil {
+								continue
+							}
+							a := Action{Type: ActSearch, PawnID: pawn.ID, CardID: cardID, Coord: at}
 							if cardID != "" {
 								a.Type = ActPlaySearch
 							}
@@ -315,21 +345,46 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 				threats++
 			}
 		}
+		perDiscard := 0
+		for _, rule := range attachRules(gd, placed.Attachments) {
+			perDiscard += rule.SkullsPerDiscard
+		}
+		far := []*domain.PawnOnBoard{}
+		if deleteReach(gd, placed) != nil && s.PendingThreats == nil {
+			for _, other := range s.Cybernet.Pawns {
+				if other.Coord != placed.Coord && !DeleteImmune(gd, other) {
+					far = append(far, other)
+				}
+			}
+		}
+		addDelete := func(a Action) { out = append(out, AvailableAction{Action: a, SkullsPerDiscard: perDiscard}) }
 		for _, option := range DeleteActivationOptions(gd, pawn, placed.Attachments) {
+			if !hasSkulls(s, gd, pawn.ID) && perDiscard == 0 {
+				continue
+			}
 			del := &option
-			if del != nil && del.Activation != "none" && !(del.Activation == "once-per-turn" && AbilityUseSpent(s, gd, p, pawn.ID, "delete")) && (len(targets) > 0 || threats > 0) {
+			if del != nil && del.Activation != "none" && !(del.Activation == "once-per-turn" && AbilityUseSpent(s, gd, p, pawn.ID, "delete")) && (len(targets) > 0 || threats > 0 || len(far) > 0) {
 				for _, cardID := range cardsFor(del.Activation, "delete") {
-					add(Action{Type: ActRollDelete, PawnID: pawn.ID, CardID: cardID})
+					for _, target := range far {
+						a := Action{Type: ActDelete, PawnID: pawn.ID, CardID: cardID, TargetID: target.PawnID}
+						if cardID != "" {
+							a.Type = ActPlayDelete
+						}
+						addDelete(a)
+					}
+					if len(targets) == 0 && threats == 0 {
+						continue
+					}
+					addDelete(Action{Type: ActRollDelete, PawnID: pawn.ID, CardID: cardID})
 					if gd.RegressionFixture != "provisional-v1" && threats > 0 {
 						count := 0
 						for _, other := range s.Cybernet.Pawns {
-							def, _ := gd.PawnByID(other.PawnID)
-							if def != nil && other.OwnerID == p.ID && other.Coord == placed.Coord && PawnDeleteProfile(gd, def, other.Attachments).Skulls > 0 {
+							if other.OwnerID == p.ID && other.Coord == placed.Coord && hasSkulls(s, gd, other.PawnID) {
 								count++
 							}
 						}
 						if count > 1 {
-							add(Action{Type: ActRollDelete, PawnID: pawn.ID, CardID: cardID, Joint: true})
+							addDelete(Action{Type: ActRollDelete, PawnID: pawn.ID, CardID: cardID, Joint: true})
 						}
 					}
 					if threats == 0 && s.PendingThreats == nil {
@@ -338,7 +393,7 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 							if cardID != "" {
 								a.Type = ActPlayDelete
 							}
-							add(a)
+							addDelete(a)
 						}
 					}
 				}
@@ -349,8 +404,24 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 		}
 		// Activated sacrifice attacks of attached cards, in attachment order (Kamikaze, SR-CARD-030).
 		for _, att := range placed.Attachments {
-			if SacrificeAttackCard(gd, placed, att.CardID) != nil {
+			if SacrificeAttackCard(gd, placed, att.CardID) != nil || activatedMissionCard(gd, placed, att.CardID) {
 				add(Action{Type: ActActivateAttachment, PawnID: pawn.ID, CardID: att.CardID})
+			}
+		}
+		if pawn.SacrificeAttack != nil {
+			add(Action{Type: ActActivateAttachment, PawnID: pawn.ID})
+		}
+		for _, att := range placed.Attachments {
+			if rules := attachRules(gd, []domain.Attachment{att}); len(rules) > 0 && rules[0].Discardable {
+				add(Action{Type: ActDiscardAttachment, PawnID: pawn.ID, CardID: att.CardID})
+			}
+		}
+		for _, action := range completableMissions(s, gd, placed) {
+			add(action)
+		}
+		for _, target := range targets {
+			if cost, ok := hireCost(s, gd, p.ID, target.PawnID); ok && cost <= p.BonusCounters {
+				add(Action{Type: ActHirePawn, PawnID: pawn.ID, TargetID: target.PawnID})
 			}
 		}
 		ice := effectiveAbility(gd, pawn, placed.Attachments, "icebreaker")
@@ -371,6 +442,9 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 						reach = append(reach, placed.Coord.Neighbor(dir))
 					}
 				}
+				if icebreaksPawnsOnly(gd, placed) {
+					reach = nil
+				}
 				for _, at := range reach {
 					block := s.Cybernet.At(at)
 					if block == nil {
@@ -385,6 +459,13 @@ func AvailableActions(s *domain.GameState, gd *domain.GameData, viewerIDs ...str
 						}
 						add(a)
 					}
+				}
+				if len(chaosFaces(s, placed.Coord)) > 0 {
+					a := Action{Type: ActIcebreakPawn, PawnID: pawn.ID, CardID: cardID, TargetID: chaosID}
+					if cardID != "" {
+						a.Type = ActPlayIcebreakPawn
+					}
+					add(a)
 				}
 				for _, target := range targets {
 					def, ok := gd.PawnByID(target.PawnID)

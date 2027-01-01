@@ -16,7 +16,7 @@ function kamikaze(){
 
 test("Kamikaze: bilingual record and its offered activation",()=>{
  const f=kamikaze(),card=f.gd.cards.find(c=>c.id==="kamikaze")!;
- expect(card).toEqual({id:"kamikaze",name:"Kamikaze",type:"add-on",class:["explosive"],copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",sacrificeAttack:{skulls:2}},assetRefs:["sp-en-action-cards-p05-c07"],summary:card.summary});
+ expect(card).toEqual({id:"kamikaze",name:"Kamikaze",type:"add-on",class:["explosive"],copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",cost:1,sacrificeAttack:{skulls:2}},assetRefs:["sp-en-action-cards-p05-c07"],summary:card.summary});
  expect(availableActions(f.s,f.gd).map(o=>o.action).filter(a=>a.type==="activate-attachment")).toEqual([{type:"activate-attachment",pawnId:f.pawnId,cardId:"kamikaze"}]);
 });
 

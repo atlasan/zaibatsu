@@ -29,10 +29,10 @@ function golden(value:unknown){const url=new URL("../../../golden/google-ex-mach
 
 test("Google ex Machina: capture takes the control card",()=>{
  const f=fixture(),b=f.gd.blocks.find(b=>b.id==="google-ex-machina")!;
- expect(b.iceValue).toBe("black");expect(b.blackIce).toBe(true);expect(b.iceFaces).toEqual([6]);expect(b.bonusFragments).toBe(4);expect(b.bonusCorners).toEqual([true,true,false,false,true,true]);expect(b.edges).toEqual([false,true,false,false,true,true]);expect(b.nonPlayableZoneIds).toEqual(["h3","h5","h6"]);expect(b.spaceArrows).toBeUndefined();expect(b.provisional).toBeUndefined();
+ expect(b.iceValue).toBe("black");expect(b.blackIce).toBe(true);expect(b.iceFaces).toEqual([6]);expect(b.bonusFragments).toBe(5);expect(b.bonusCorners).toEqual([true,true,false,true,true,true]);expect(b.edges).toEqual([false,true,false,true,true,true]);expect(b.nonPlayableZoneIds).toEqual(["h3","h5"]);expect(b.spaceArrows).toBeUndefined();expect(b.provisional).toBeUndefined();
  expect(b.effects).toEqual({underControl:{kind:"gain-control-card",text:"Place the Google Ex Machina card under your control."}});
- expect(b.boundarySpaces).toEqual([[],["capsule"],[],[],["dice"],["disc"]]);
- expect(b.spaces!.map(s=>[s.id,s.type,s.zoneIds,s.capacity])).toEqual([["disc","normal",["h2"],1],["capsule","normal",["h1","h4"],2],["dice","normal",["h7"],1]]);
+ expect(b.boundarySpaces).toEqual([[],["capsule"],[],["lower-left"],["dice"],["disc"]]);
+ expect(b.spaces!.map(s=>[s.id,s.type,s.zoneIds,s.capacity])).toEqual([["disc","normal",["h2"],1],["capsule","normal",["h1","h4"],2],["dice","normal",["h7"],1],["lower-left","normal",["h6"],1]]);
  expect(b.spaces![2]!.modifier).toEqual({kind:"defense",dice:[{value:1,shielded:false},{value:2,shielded:false}]});
  expect(f.gd.controlCards!.find(c=>c.id===cardId)).toEqual({id:cardId,name:"Google ex Machina",expansion:"speedrunners",subject:{kind:"block",id:"google-ex-machina"},handSize:-1,phaseEffects:[{trigger:"begin-turn",kind:"search-action-deck",optional:true}]});
  expect(card(f)).toEqual({cardId,subject:{kind:"block",id:"google-ex-machina"},ownerId:"",zone:"common"});
@@ -44,7 +44,14 @@ test("Google ex Machina: capture takes the control card",()=>{
 test("Google ex Machina: entrances face Core",()=>{
  const f=fixture();accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});
  // Rotation r turns local edge e toward direction (e+r) mod 6; E2, E5 and E6 face the Core at rotations 2, 5 and 4.
- expect(availableActions(f.s,f.gd)[0]!.responses!.filter(a=>a.optionId!.startsWith("place:0:")).map(a=>a.optionId)).toEqual(["place:0:2","place:0:4","place:0:5"]);
+ expect(availableActions(f.s,f.gd)[0]!.responses!.filter(a=>a.optionId!.startsWith("place:0:")).map(a=>a.optionId)).toEqual(["place:0:0","place:0:2","place:0:4","place:0:5"]);
+});
+
+test("Google ex Machina: the lower-left disc is entered through E4 and touches capsule and dice, not the title disc",()=>{
+ const f=fixture();accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});accept(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:0"});
+ const move=(spaceId:string):Action=>({type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord:at,spaceId:"lower-left"},{coord:at,spaceId}]});
+ const before=snapshot(f.s);expect(applyActionWithEvents(f.s,f.gd,move("disc")).accepted).toBe(false);expect(snapshot(f.s)).toBe(before);
+ for(const spaceId of ["capsule","dice"])expect(applyActionWithEvents(cloneGameState(f.s),f.gd,move(spaceId)).accepted).toBe(true);
 });
 
 test("Google ex Machina: beginning-of-turn deck search",()=>{

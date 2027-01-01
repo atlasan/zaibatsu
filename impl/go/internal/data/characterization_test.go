@@ -137,8 +137,8 @@ func TestLoaderCharacterizationBoundaries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := summarizeThreats(threats).Threats; !reflect.DeepEqual(got, []string{"guard"}) {
-		t.Fatalf("LoadThreats(shadowraiders) = %v, want [guard]", got)
+	if got := summarizeThreats(threats).Threats; !reflect.DeepEqual(got, []string{"guard", "rhino", "gui-shen", "pushka", "tk-352", "token-4-2", "token-4-3", "token-5-3", "token-5-4", "chaos-a", "chaos-b", "chaos-c", "chaos-d"}) {
+		t.Fatalf("LoadThreats(shadowraiders) = %v, want the four drones and the token kinds", got)
 	}
 	gd, err := LoadDefault("speedrunners")
 	if err != nil {

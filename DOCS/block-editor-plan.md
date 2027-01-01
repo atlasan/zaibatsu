@@ -121,8 +121,8 @@ asset's pack is its artifact's source-catalog game; the editor never infers a
 game from an asset-id prefix. `GET /api/packs` gives the UIs the pack names,
 kinds, rule prefixes and targets for source groups and Expansion selects. The
 deck export writes one patch per pack with an action-card target. `/play/`
-trace checksums keep literal file lists (`play-files.test.ts` guards them;
-T-DATA-048 derives them from packs). See `tools/block-editor/README.md`.
+trace checksums cover every file the mode's packs declare (T-DATA-048;
+`play-files.test.ts` guards them). See `tools/block-editor/README.md`.
 
 ## Acceptance criteria for the block MVP
 
@@ -243,7 +243,7 @@ Engineering War source authoring verifies existing controlled-placement target s
 
 Combat Prototypes authoring uses the existing controlled-placement target `drone-probe`, central h1 unlimited matching home, h2/h4/h5/h7 singles, excluded h3/h6 and four E2/E3/E5/E6 entrances. Source/model/browser persistence tests retain exact geometry and target through save/load/export. Artwork creates no arrows/modifiers. No new schema fields or prose-driven handler is introduced; canonical decisions remain SR-BOARD-019/SR-PAWN-007 and domain/parity.
 
-Military Development/Turret authoring retains the existing controlled-placement target, three-space matching home/hand+1 geometry, excluded title/effect zones and two entrances. Model/source/browser save/load tests prove target/patch support; no prose parsing is added. Canonical timing/card-owner behavior is SR-PAWN-008/SR-TURN-009 and ADR-0025, not editor policy.
+Military Development/Turret authoring retains the existing controlled-placement target, matching home/hand+1 geometry with five spaces, excluded h2/h6 and four entrances. Model/source/browser save/load tests prove target/patch support; no prose parsing is added. Canonical timing/card-owner behavior is SR-PAWN-008/SR-TURN-009 and ADR-0025, not editor policy.
 
 Arms Industry authoring adds typed place-block-bonus(amount1) and collect-block-bonus as a required placement/control pair, with no extra target/cost/optional policy. Model/source/browser persistence tests cover save/load/export and reject malformed pairing. Center storage remains non-playable; canonical model/acceptance policy is SR-BOARD-021/SR-BONUS-002 and ADR-0026; ADR-0042 settles reserve exhaustion.
 

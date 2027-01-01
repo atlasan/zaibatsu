@@ -37,6 +37,9 @@ jobs:
         run: python -m unittest discover -s tools/artifacts/tests
       - name: 'python: hexvision tests'
         run: python -m pytest -q tools/hexvision
+      - name: 'python: vector block reader scorecard'
+        run: python -m hexvision scorecard
+        working-directory: tools
       - name: 'docs: validate governed docs'
         run: bun tools/validate-docs.ts
       - name: 'docs: rebuild knowledge'
@@ -61,10 +64,32 @@ jobs:
         working-directory: impl/go
       - name: 'engines: Go/TS differential parity (mirror-diff)'
         run: bun tools/mirror-diff.ts
-      - name: 'engines: official 2- and 4-player matches to victory in both mirrors (ADR-0044)'
-        run: bun tools/mirror-diff.ts --official --seeds 1 --players 2,4 --steps 2500 --expect-winner
-      - name: 'engines: official 3-player match to victory in both mirrors (ADR-0044)'
-        run: bun tools/mirror-diff.ts --official --seeds 7 --players 3 --steps 2500 --expect-winner
+      - name: 'engines: official Speedrunners 2- and 4-player matches to victory in both mirrors (ADR-0044)'
+        run: bun tools/mirror-diff.ts --official --goal --seeds 1 --players 2,4 --steps 1200 --expect-winner
+      - name: 'engines: official Speedrunners 3-player match to victory in both mirrors (ADR-0044)'
+        run: bun tools/mirror-diff.ts --official --goal --seeds 3 --players 3 --steps 1500 --expect-winner
+      - name: 'engines: official Shadowraiders 2-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode shadowraiders --goal --seeds 4 --players 2 --steps 1500 --expect-winner
+      - name: 'engines: official Shadowraiders 3-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode shadowraiders --goal --seeds 14 --players 3 --steps 3700 --expect-winner
+      - name: 'engines: official Shadowraiders 4-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode shadowraiders --goal --seeds 1 --players 4 --steps 3300 --expect-winner
+      - name: 'engines: official Total War 2-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode total-war --goal --seeds 2 --players 2 --steps 1000 --expect-winner
+      - name: 'engines: official Total War 4-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode total-war --goal --seeds 3 --players 4 --steps 1200 --expect-winner
+      - name: 'engines: official Strategic Alliance match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode strategic-alliance --goal --seeds 2 --players 2 --steps 1000 --expect-winner
+      - name: 'engines: official Cyber-Revolution 2-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode cyber-revolution --goal --seeds 3 --players 2 --steps 800 --expect-winner
+      - name: 'engines: official Cyber-Revolution 4-player match to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode cyber-revolution --goal --seeds 1 --players 4 --steps 1200 --expect-winner
+      - name: 'engines: official Chaos matches to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode chaos --goal --seeds 1-3 --players 1 --steps 400 --expect-winner
+      - name: 'engines: official Outbreak matches to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode outbreak --goal --seeds 1-3 --players 1 --steps 400 --expect-winner
+      - name: 'engines: official Total War - Chaos matches to a winner in both mirrors (ADR-0048)'
+        run: bun tools/mirror-diff.ts --official --pack shadowraiders --mode total-war-chaos --goal --seeds 1-2 --players 1,3 --steps 400 --expect-winner
       - name: 'types: engine typecheck'
         run: bun run typecheck
         working-directory: impl/ts

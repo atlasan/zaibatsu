@@ -1,3 +1,4 @@
+import {attachedCard} from "./attached-card.ts";
 import type { GameData, GameState, PendingElimination } from "../domain/types.ts";
 import type { Action, EngineEvent } from "./index.ts";
 import type { OpContext, OpPrevention } from "./ops-define.ts";
@@ -9,7 +10,7 @@ import { boundOp, choiceOp } from "./ops-registry.ts";
  */
 export function preventionCards(s: GameState, gd: GameData, pawnId: string): string[] {
   return [...new Set((s.cybernet.pawnById(pawnId)?.attachments ?? [])
-    .filter(attachment => {const kind=gd.cards.find(card => card.id === attachment.cardId)?.attach?.eliminationPrevention?.kind;return kind!==undefined && !!boundOp("elimination-prevention",kind);})
+    .filter(attachment => {const kind=attachedCard(gd,attachment)?.attach?.eliminationPrevention?.kind;return kind!==undefined && !!boundOp("elimination-prevention",kind);})
     .map(attachment => attachment.cardId))];
 }
 
@@ -67,4 +68,5 @@ export function resolveEliminationChoice(s: GameState, gd: GameData, action: Act
   answered.choice.resolve(preventionOpContext(s,gd,choice.cardId,choice.playerId,events),{prevention},choice,action);
   delete s.pendingChoice;
   delete s.pendingEliminations;
+  delete s.attackCredit;
 }

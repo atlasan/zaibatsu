@@ -86,17 +86,7 @@ func PlaceBlock(s *domain.GameState, refCoord domain.Coord, dir int, gd *domain.
 	if err := CanPlace(s.Cybernet, gd, refCoord, dir, blockID, rot); err != nil {
 		return nil, err
 	}
-	pb := &domain.PlacedBlock{
-		BlockID:  blockID,
-		Rotation: rot,
-		Coord:    refCoord.Neighbor(dir),
-	}
-	s.Cybernet.Blocks = append(s.Cybernet.Blocks, pb)
-	if _, err := DetectBonusIconsAfterPlacement(s, gd, pb); err != nil {
-		s.Cybernet.Blocks = s.Cybernet.Blocks[:len(s.Cybernet.Blocks)-1]
-		return nil, err
-	}
-	return pb, nil
+	return setBlock(s, gd, refCoord.Neighbor(dir), blockID, rot)
 }
 
 // ValidPlacements returns every legal (dir, rotation) for placing blockID

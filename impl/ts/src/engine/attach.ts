@@ -1,3 +1,6 @@
+import {attachedCard,type AttachedRef} from "./attached-card.ts";
+import {overlayDice} from "./pawn-traits.ts";
+import {attachesFree} from "./missions.ts";
 import {supportsAttachmentTiming,validateAttachmentRules} from "./attachment-timing.ts";
 import {newAttachmentInstance} from "./use-markers.ts";
 import { boundOp } from "./ops-registry.ts";
@@ -39,9 +42,9 @@ function cardById(gd: GameData, id: string): ActionCard | undefined {
   return gd.cards.find((c) => c.id === id);
 }
 
-function attachmentCards(gd: GameData, atts: Attachment[] | undefined): ActionCard[] {
+function attachmentCards(gd: GameData, atts: readonly AttachedRef[] | undefined): ActionCard[] {
   return (atts ?? [])
-    .map((att) => cardById(gd, att.cardId))
+    .map((att) => attachedCard(gd, att))
     .filter((card): card is ActionCard => !!card);
 }
 
@@ -106,6 +109,7 @@ export function playerAttachmentModifiers(
   let drawModifier = 0;
   let handModifier = 0;
   for (const pawn of s.cybernet.pawns.filter((p) => p.ownerId === playerId)) {
+    handModifier += pawnById(gd, pawn.pawnId)?.handModifier ?? 0;
     for (const card of attachmentCards(gd, pawn.attachments)) {
       drawModifier += card.attach?.drawModifier ?? 0;
       handModifier += card.attach?.handModifier ?? 0;
@@ -124,12 +128,13 @@ export function effectiveDefenseDice(gd: GameData, pob: PawnOnBoard): DefenseDie
   const base = pawnById(gd, pob.pawnId)?.defense ?? [];
   let override: DefenseDie[] | undefined;
   for (const card of attachmentCards(gd, pob.attachments)) if (card.attach?.defenseOverride?.length) override = card.attach.defenseOverride;
-  return (override ?? base).map(die=>({...die}));
+  const changes = attachmentCards(gd, pob.attachments).flatMap((card) => card.attach?.defenseModifier ?? []);
+  return overlayDice((override ?? base).map(die=>({...die})), changes);
 }
 
 export function targetIceNullified(
   gd: GameData,
-  atts: { cardId: string }[] | undefined,
+  atts: readonly AttachedRef[] | undefined,
 ): boolean {
   return attachmentCards(gd, atts).some((card) => card.attach?.nullifiesIce === true);
 }
@@ -155,14 +160,14 @@ function attachToPawnElement(s: GameState, gd: GameData, p: Player, card: Action
     if(slotRef) {if(!free.some(location=>location.ref===slotRef)) throw new Error("the selected attachment slot is unavailable");selected=slotRef;}
     else {if(!free.length) throw new Error(`pawn "${tgt.pawnId}" has no empty ${slot} slot`);if(free.length>1) throw new Error("choose a physical attachment slot");selected=free[0]!.ref;}
   }
-  const paid = payAttachCost(p, card.attach?.cost ?? 0);
+  const paid = payAttachCost(p, tgt.ownerId===p.id && attachesFree(s,gd,p.id,card.class??[]) ? 0 : card.attach?.cost ?? 0);
   try {
     removeCardFromHand(p, card.id);
   } catch (e) {
     p.bonusCounters += paid;
     throw e;
   }
-  const att: Attachment = { cardId: card.id, slot, ...(selected?{slotRef:selected}:{}), bonusPaid: paid,...(s.rulesVersion?{instanceId:newAttachmentInstance(s)}:{}) };
+  const att: Attachment = { cardId: card.id, slot, ...(selected?{slotRef:selected}:{}), bonusPaid: paid,...(s.rulesVersion?{instanceId:newAttachmentInstance(s)}:{}),...(card.mission && !card.mission.location && card.mission.tags.length?{missionTag:1}:{}) };
   (tgt.attachments ??= []).push(att);
   // The card-attach surface (T-DATA-023): the on-attach effect resolves through the op bound to its kind (Virus:
   // gain-target-control). supportsAttachmentTiming has already rejected any other on-attach effect.
@@ -266,7 +271,7 @@ export function effectivePawnClasses(gd: GameData, pob: PawnOnBoard): string[] {
   };
   for (const c of pawnById(gd, pob.pawnId)?.class ?? []) add(c);
   for (const a of pob.attachments ?? []) {
-    const card=cardById(gd,a.cardId);
+    const card=attachedCard(gd,a);
     for (const c of card?.class??[]) add(c);
     if (gd.regressionFixture === "provisional-v1") for (const c of card?.attach?.class ?? []) add(c);
   }

@@ -132,7 +132,8 @@ export function recipeErrors(root = repoRoot): string[] {
       roles.add(profile.role);
       if (profile.target && !existsSync(join(root, profile.target.schema))) errors.push(`${label}: ${profile.role} target schema ${profile.target.schema} does not exist`);
       if (profile.target && !profile.target.path.startsWith(`spec/data/${recipe.game}/`)) errors.push(`${label}: ${profile.role} target ${profile.target.path} must live under spec/data/${recipe.game}/`);
-      if (profile.target && !profile.analyzer) errors.push(`${label}: ${profile.role} declares a promotion target without an analyzer`);
+      // Control cards have no detector: their target only says where hand-read records go.
+      if (profile.target && !profile.analyzer && profile.kind !== "control-card") errors.push(`${label}: ${profile.role} declares a promotion target without an analyzer`);
     }
     for (const item of catalog.filter((entry) => entry.game === recipe.game && !DOCUMENT_ROLES.has(entry.role))) {
       if (!roles.has(item.role)) errors.push(`${label}: catalogued artifact ${item.id} has role ${item.role} without a profile`);

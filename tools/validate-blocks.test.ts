@@ -1,5 +1,5 @@
 import {test,expect} from "bun:test";
-import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks} from "./validate-blocks.ts";
+import {blockSourceErrors,controlCardSourceErrors,expandedSourceBlocks,withDerivedTopology} from "./validate-blocks.ts";
 import {loadBehaviours} from "../impl/ts/src/data/behaviours.ts";
 import {findSpecDir} from "../impl/ts/src/data/index.ts";
 import blocks from "../spec/data/speedrunners/blocks.json";
@@ -27,7 +27,7 @@ test("EMP source geometry and sacrifice threshold semantics validate independent
 
 test("Antro source effects retain geometry and reject unsupported space policies",()=>{
  const original:any=structuredClone(blocks.blocks.find(b=>b.id==="antro")!);original.provisional=false;expect(blockSourceErrors([original],pawns.pawns,cards.controlCards)).toEqual([]);
- for(const change of ["type","family","scope","optional","handler"]) {const b=structuredClone(original),s=b.spaces.find((s:any)=>s.effect);if(change==="type")s.type="normal";if(change==="family")s.effect.cardType="weapon";if(change==="scope")s.effect.scope="self";if(change==="optional")s.effect.optional=false;if(change==="handler")s.effect.kind="prose";expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("optional attachment");}
+ for(const change of ["type","family","scope","optional","handler"]) {const b=structuredClone(original),s=b.spaces.find((s:any)=>s.effect);if(change==="type")s.type="normal";if(change==="family")s.effect.cardType="vehicle";if(change==="scope")s.effect.scope="self";if(change==="optional")s.effect.optional=false;if(change==="handler")s.effect.kind="prose";expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).join(" ")).toContain("optional attachment");}
 });
 
 test("verified block source accounting rejects phantom zones, dangling neutral targets and misplaced defense symbols",()=>{
@@ -65,7 +65,7 @@ test("Combat Prototypes four entrances, exact excluded zones and matching Drone 
 });
 
 test("Military Development exact hand topology and physical Turret card reject phantom entrances and missing cards",()=>{
- const b:any=structuredClone(blocks.blocks.find(b=>b.id==="military-development")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="drone-turret")).length).toBeGreaterThan(0);b.edges[0]=true;b.boundarySpaces[0]=["drone-turret"];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).length).toBeGreaterThan(0);
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="military-development")!);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual([]);expect(blockSourceErrors([b],pawns.pawns,cards.controlCards.filter(c=>c.subject.id!=="drone-turret")).length).toBeGreaterThan(0);b.edges[3]=true;b.boundarySpaces[3]=["drone-turret"];expect(blockSourceErrors([b],pawns.pawns,cards.controlCards).length).toBeGreaterThan(0);
 });
 
 test("Cleaner D matching home, skull entrance, two arrows and physical card reject a reversed arrow and a missing card",()=>{
@@ -113,4 +113,15 @@ test("source rules see {use} references expanded, so a reference to an invalid p
  expect(blockSourceErrors(bad.blocks,pawns.pawns,cards.controlCards).join(" ")).toContain("controlled placement");
  expect(authored.effects.underControl).toEqual({use:"controlled-pawn-arrives",with:{pawn:"cracker"}});
  expect(expandedSourceBlocks([{...structuredClone(original),effects:{underControl:{use:"no-such-behaviour"}}}],library).errors).toEqual([`cleaner-b: unknown behaviour "no-such-behaviour" at blocks[0].effects.underControl`]);
+});
+
+test("every recorded block matches the topology its spaces decide, and a closed side in front of a space is rejected",()=>{
+ // T-DATA-051. Neighbor order is authored, so it is compared as a set.
+ for(const b of (blocks.blocks as any[]).filter(b=>!b.provisional)) {
+  const derived=withDerivedTopology(b);
+  expect([derived.edges,derived.boundarySpaces,[...derived.nonPlayableZoneIds].sort()]).toEqual([b.edges,b.boundarySpaces,[...b.nonPlayableZoneIds??[]].sort()]);
+  expect(derived.spaces.map((sp:any)=>[...sp.neighbors].sort())).toEqual(b.spaces.map((sp:any)=>[...sp.neighbors].sort()));
+ }
+ const b:any=structuredClone(blocks.blocks.find(b=>b.id==="military-development")!);b.edges[0]=false;b.boundarySpaces[0]=[];
+ expect(blockSourceErrors([b],pawns.pawns,cards.controlCards)).toEqual(["military-development: edges must be open exactly where a space owns the ring zone"]);
 });

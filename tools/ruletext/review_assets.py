@@ -90,13 +90,13 @@ def uncertainties(a, note):
     if 'Deviser' in ' '.join(note['symbols']) and a['kind'] == 'block':
         result.append('The small Deviser badge is recorded as printed evidence; its complete placement/reward interpretation requires the expansion rules.')
     if a['assetId'] == 'sh-en-blocks-a4-p01-c01':
-        result.append('The highly stylized title is read as Geo.Framating; preserve the source image when resolving naming aliases.')
+        result.append('The stylized title reads Formatting; the first review misread it as Geo.Framating.')
     if a['assetId'] == 'sp-en-action-cards-p02-c07':
         result.append('Resolve attachment-discard ordering against the rulebook before implementing Spammer.')
     if a['assetId'] == 'sh-en-action-cards-p01-c04':
         result.append('Ghost N812 has a card-activation stealth badge without a step count; do not invent a numeric movement budget.')
     if a['assetId'] == 'sh-en-control-cards-p02-c09':
-        result.append('Deviser D prints a Delete activation badge without a skull; do not invent attack dice.')
+        result.append('Deviser D prints a card-activated Delete badge without a skull; an attached weapon supplies the attack dice.')
     if a['kind'] == 'mode-reference':
         result.append('Chaos card glyphs and four defense tracks must be interpreted with the full Chaos procedure, not as an ordinary pawn profile.')
     return result

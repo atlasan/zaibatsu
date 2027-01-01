@@ -40,9 +40,12 @@ test("rule coverage accounts for every reviewed asset and all eight modes withou
   expect(entries.filter(e => e.id.startsWith("asset/"))).toHaveLength(228);
   expect(entries.filter(e => e.kind === "mode")).toHaveLength(8);
   expect(entries.some(e => e.id === "rule/SR-TURN-005")).toBe(true);
-  const mission = entries.find(e => e.id === "asset/sh-en-action-cards-p03-c01")!;
-  expect(mission.sourceStatus).toBe("visual-reviewed");
-  expect(mission.runtime).toBe("planned");
+  // A reviewed sheet that nobody claims as implemented keeps its review status.
+  const tokenBacks = entries.find(e => e.id === "asset/sortme-token-backs-p01-c01")!;
+  expect(tokenBacks.sourceStatus).toBe("visual-reviewed");
+  expect(tokenBacks.runtime).toBe("informational");
+  // Every printed rule, component and mode is implemented or print-only (completion plan, 2026-12-31).
+  expect(entries.filter(e => e.runtime !== "implemented" && e.runtime !== "informational").map(e => e.id)).toEqual([]);
   for (const entry of entries.filter(e => e.runtime === "implemented")) {
     expect(entry.sourceStatus).toBe("verified");
     expect(entry.tests.go.length).toBeGreaterThan(0);

@@ -126,6 +126,8 @@ type Space struct {
 	Modifier     *SpaceModifier  `json:"modifier,omitempty"`
 	// Direction restricts pawn exit to a single edge (0=top, clockwise); nil = unrestricted.
 	Direction *int `json:"direction,omitempty"`
+	// CountsAsCore makes the space a Central Core for anyone (Pirate Radio): Reboot may land here.
+	CountsAsCore bool `json:"countsAsCore,omitempty"`
 }
 
 // BlockEffect is a block effect: a bare source effect-id (legacy string form) or
@@ -221,6 +223,9 @@ type Block struct {
 	// IceFaces are the specific 1-6 die faces a successful Icebreak must match.
 	// When present the engine uses these instead of deriving from IceValue.
 	IceFaces []int `json:"iceFaces,omitempty"`
+	// DirectionDice is the die face printed at each edge, E1 to E6 (Central Core 02): it picks a random direction
+	// (Shadowraiders p.9).
+	DirectionDice []int `json:"directionDice,omitempty"`
 	// BlackIce marks a block whose failed Icebreak eliminates the attacker.
 	BlackIce bool   `json:"blackIce,omitempty"`
 	Edges    []bool `json:"edges,omitempty"`
@@ -239,6 +244,20 @@ type Movement struct {
 	Type       string `json:"type"`
 	Steps      int    `json:"steps,omitempty"`
 	Activation string `json:"activation"`
+	// Stealth marks a badge that gives stealth movement (Shadowraiders p.12).
+	Stealth bool `json:"stealth,omitempty"`
+}
+
+// ClassSkulls are extra Delete dice that may only be assigned to a target of the class.
+type ClassSkulls struct {
+	Class  string `json:"class"`
+	Skulls int    `json:"skulls"`
+}
+
+// DeleteRange lets Delete target any pawn in the Cybernet; MaxSkulls limits the dice of such an attack (0: no limit).
+type DeleteRange struct {
+	Scope     string `json:"scope"`
+	MaxSkulls int    `json:"maxSkulls,omitempty"`
 }
 
 // Ability is a pawn ability with its activation mode.
@@ -246,6 +265,40 @@ type Ability struct {
 	Ability    string `json:"ability"`
 	Activation string `json:"activation"`
 	Skulls     int    `json:"skulls,omitempty"`
+	// NoSkulls records a printed badge with an explicit zero strength (Deviser D): it attacks only with skulls from
+	// other sources. An ability without the field keeps the default of one.
+	NoSkulls bool `json:"-"`
+}
+
+type abilityFields Ability
+
+// UnmarshalJSON keeps an authored zero apart from an absent strength.
+func (a *Ability) UnmarshalJSON(b []byte) error {
+	var raw struct {
+		abilityFields
+		Skulls *int `json:"skulls"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(b))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&raw); err != nil {
+		return err
+	}
+	*a = Ability(raw.abilityFields)
+	if raw.Skulls != nil {
+		a.Skulls, a.NoSkulls = *raw.Skulls, *raw.Skulls == 0
+	}
+	return nil
+}
+
+// MarshalJSON writes the authored zero back.
+func (a Ability) MarshalJSON() ([]byte, error) {
+	if !a.NoSkulls {
+		return json.Marshal(abilityFields(a))
+	}
+	return json.Marshal(struct {
+		abilityFields
+		Skulls int `json:"skulls"`
+	}{abilityFields(a), 0})
 }
 
 type MovementGrant struct {
@@ -322,10 +375,24 @@ type Pawn struct {
 	Special             string               `json:"special,omitempty"`
 	IsStarter           bool                 `json:"isStarter,omitempty"`
 	Color               string               `json:"color,omitempty"`
-	MercCost            int                  `json:"mercCost,omitempty"`
-	Provisional         bool                 `json:"provisional,omitempty"`
-	AssetRefs           []string             `json:"assetRefs,omitempty"`
-	Artwork             *PawnArtwork         `json:"artwork,omitempty"`
+	// MercCost is the bonus counters a player pays to hire this mercenary; stealing it costs one more than its card
+	// holds (Shadowraiders p.11).
+	MercCost int `json:"mercCost,omitempty"`
+	// WakesNoThreats: the pawn's movement and Delete activate no threats.
+	WakesNoThreats bool          `json:"wakesNoThreats,omitempty"`
+	SkullsAgainst  []ClassSkulls `json:"skullsAgainst,omitempty"`
+	DeleteRange    *DeleteRange  `json:"deleteRange,omitempty"`
+	// SacrificeAttack is activated: sacrifice this pawn, then attack each pawn left in its block.
+	SacrificeAttack *SacrificeAttack `json:"sacrificeAttack,omitempty"`
+	// ControlledBonus is the bonus counters its controller holds while controlling this pawn.
+	ControlledBonus int `json:"controlledBonus,omitempty"`
+	// ControllerDefense changes defense faces on every pawn its controller controls.
+	ControllerDefense []DefenseDie `json:"controllerDefense,omitempty"`
+	// HandModifier changes the controller's hand size.
+	HandModifier int          `json:"handModifier,omitempty"`
+	Provisional  bool         `json:"provisional,omitempty"`
+	AssetRefs    []string     `json:"assetRefs,omitempty"`
+	Artwork      *PawnArtwork `json:"artwork,omitempty"`
 }
 
 // PawnArtwork is a source sheet window used only by clients; it has no rule effect.
@@ -384,22 +451,104 @@ type Attach struct {
 	EffectTrigger          string           `json:"effectTrigger,omitempty"`
 	Cost                   int              `json:"cost,omitempty"`
 	AttackModifier         int              `json:"attackModifier,omitempty"`
+	// StealthModifier adds steps to each stealth movement (Invisible Serum).
+	StealthModifier int `json:"stealthModifier,omitempty"`
+	// BlocksStealth: the pawn cannot use stealth movement (p.12).
+	BlocksStealth bool `json:"blocksStealth,omitempty"`
+	// DefenseModifier lists the defense faces this attachment changes, after any armor.
+	DefenseModifier []DefenseDie  `json:"defenseModifier,omitempty"`
+	SkullsAgainst   []ClassSkulls `json:"skullsAgainst,omitempty"`
+	// SkullsPerDiscard is the extra Delete dice per action card discarded from hand when the roll is declared (Sara Jane).
+	SkullsPerDiscard int          `json:"skullsPerDiscard,omitempty"`
+	DeleteRange      *DeleteRange `json:"deleteRange,omitempty"`
+	WakesNoThreats   bool         `json:"wakesNoThreats,omitempty"`
+	// IgnoresClassAttacks: area attacks whose source has one of these classes do not affect the pawn (Hardsuits).
+	IgnoresClassAttacks []string `json:"ignoresClassAttacks,omitempty"`
+	// FreeCostClasses: the controller attaches cards of these classes to their pawns without paying (Runner B).
+	FreeCostClasses []string `json:"freeCostClasses,omitempty"`
+	// Discardable: the controller may discard the card as a free action (Runners A, C and D).
+	Discardable bool `json:"discardable,omitempty"`
+	// IcebreakerTargets "pawns": the pawn may only Icebreak pawns (Glitch).
+	IcebreakerTargets string `json:"icebreakerTargets,omitempty"`
+}
+
+// MissionLocation is a mission's printed location; exactly one field is set.
+type MissionLocation struct {
+	Block     string `json:"block,omitempty"`
+	WithClass string `json:"withClass,omitempty"`
+	RivalPawn bool   `json:"rivalPawn,omitempty"`
+}
+
+// MissionTag is one printed tag. Grants are the attributes it gives the attached pawn while it is active.
+type MissionTag struct {
+	Kind      string       `json:"kind"`
+	Name      string       `json:"name"`
+	Class     []string     `json:"class,omitempty"`
+	AttackDie int          `json:"attackDie,omitempty"`
+	Defense   []DefenseDie `json:"defense,omitempty"`
+	Grants    *Attach      `json:"grants,omitempty"`
+}
+
+type MissionObjective struct {
+	Kind       string `json:"kind"`
+	To         string `json:"to,omitempty"`
+	AllThreats bool   `json:"allThreats,omitempty"`
+	Unit       string `json:"unit,omitempty"`
+	Count      int    `json:"count,omitempty"`
+	Class      string `json:"class,omitempty"`
+	StarterOf  string `json:"starterOf,omitempty"`
+	StopEarly  bool   `json:"stopEarly,omitempty"`
+	Turns      int    `json:"turns,omitempty"`
+	Counters   int    `json:"counters,omitempty"`
+}
+
+type MissionRewardRule struct {
+	Medals        int    `json:"medals,omitempty"`
+	MedalsByCount []int  `json:"medalsByCount,omitempty"`
+	PawnID        string `json:"pawnId,omitempty"`
+}
+
+type MissionAlternative struct {
+	Kind  string `json:"kind"`
+	Class string `json:"class"`
+}
+
+type MissionSacrifice struct {
+	Kind   string `json:"kind"`
+	Skulls int    `json:"skulls,omitempty"`
+}
+
+// MissionRule is the typed rule of a Mission card (Shadowraiders pp.14-19, ADR-0047).
+type MissionRule struct {
+	Location           *MissionLocation    `json:"location,omitempty"`
+	Tags               []MissionTag        `json:"tags"`
+	Objective          MissionObjective    `json:"objective"`
+	Reward             *MissionRewardRule  `json:"reward,omitempty"`
+	Alternative        *MissionAlternative `json:"alternative,omitempty"`
+	Sacrifice          *MissionSacrifice   `json:"sacrifice,omitempty"`
+	AfterAttack        *SacrificeAttack    `json:"afterAttack,omitempty"`
+	ThenDeliver        string              `json:"thenDeliver,omitempty"`
+	RewardToEliminator bool                `json:"rewardToEliminator,omitempty"`
+	StealOnElimination int                 `json:"stealOnElimination,omitempty"`
 }
 
 // ActionCard is a multi-use card from the shared action deck.
 type ActionCard struct {
-	Type        string       `json:"type,omitempty"`
-	Class       []string     `json:"class,omitempty"`
-	ID          string       `json:"id"`
-	Name        string       `json:"name"`
-	Copies      int          `json:"copies,omitempty"`
-	Movement    int          `json:"movement,omitempty"`
-	Activates   []string     `json:"activates,omitempty"`
-	Effects     []CardEffect `json:"effects,omitempty"`
-	Attach      *Attach      `json:"attach,omitempty"`
-	AssetRefs   []string     `json:"assetRefs,omitempty"`
-	Summary     string       `json:"summary,omitempty"`
-	Provisional bool         `json:"provisional,omitempty"`
+	Type     string   `json:"type,omitempty"`
+	Class    []string `json:"class,omitempty"`
+	ID       string   `json:"id"`
+	Name     string   `json:"name"`
+	Copies   int      `json:"copies,omitempty"`
+	Movement int      `json:"movement,omitempty"`
+	// MovementStealth: the printed steps are stealth steps for a pawn with a card-activated stealth badge (p.12).
+	MovementStealth bool         `json:"movementStealth,omitempty"`
+	Mission         *MissionRule `json:"mission,omitempty"`
+	Activates       []string     `json:"activates,omitempty"`
+	Effects         []CardEffect `json:"effects,omitempty"`
+	Attach          *Attach      `json:"attach,omitempty"`
+	AssetRefs       []string     `json:"assetRefs,omitempty"`
+	Summary         string       `json:"summary,omitempty"`
+	Provisional     bool         `json:"provisional,omitempty"`
 }
 
 // ControlCard is a physical card that controls a pawn or block.
@@ -412,8 +561,10 @@ type ControlCard struct {
 	// HandSize is the printed signed hand-size change for the player holding a block control card (SR-BOARD-028).
 	HandSize     int                      `json:"handSize,omitempty"`
 	PhaseEffects []ControlCardPhaseEffect `json:"phaseEffects,omitempty"`
-	IsStarter    bool                     `json:"isStarter,omitempty"`
-	Provisional  bool                     `json:"provisional,omitempty"`
+	// RerollPerTurn: the holder may repeat one of their own dice rolls once per turn (Arkadia).
+	RerollPerTurn int  `json:"rerollPerTurn,omitempty"`
+	IsStarter     bool `json:"isStarter,omitempty"`
+	Provisional   bool `json:"provisional,omitempty"`
 }
 
 type CardSubject struct {
@@ -450,21 +601,51 @@ type MissionReward struct {
 
 // Mode is a playable game mode definition.
 type Mode struct {
-	BonusCounterSupply  *int           `json:"bonusCounterSupply,omitempty"`
-	ID                  string         `json:"id"`
-	Name                string         `json:"name"`
-	Expansions          []Expansion    `json:"expansions,omitempty"`
-	Players             PlayerRange    `json:"players"`
-	AllowedPlayerCounts []int          `json:"allowedPlayerCounts,omitempty"`
-	SourceID            string         `json:"sourceId,omitempty"`
-	Setup               []string       `json:"setup,omitempty"`
-	ControlMarkers      map[string]int `json:"controlMarkers"`
-	MaxHandSize         int            `json:"maxHandSize,omitempty"`
-	StartingHand        []int          `json:"startingHand,omitempty"`
-	Win                 []string       `json:"win,omitempty"`
-	Lose                []string       `json:"lose,omitempty"`
-	Notes               string         `json:"notes,omitempty"`
-	Provisional         bool           `json:"provisional,omitempty"`
+	BonusCounterSupply  *int        `json:"bonusCounterSupply,omitempty"`
+	ID                  string      `json:"id"`
+	Name                string      `json:"name"`
+	Expansions          []Expansion `json:"expansions,omitempty"`
+	Players             PlayerRange `json:"players"`
+	AllowedPlayerCounts []int       `json:"allowedPlayerCounts,omitempty"`
+	SourceID            string      `json:"sourceId,omitempty"`
+	// Setup lists setup steps with a registered handler, in order (T-PLAY-004).
+	Setup []string `json:"setup,omitempty"`
+	// CentralCores are the Central Core blocks in play when the packs hold more than one.
+	CentralCores []string `json:"centralCores,omitempty"`
+	// NoBonusIcons: printed bonus corners form no icons (Shadowraiders p.8).
+	NoBonusIcons   bool           `json:"noBonusIcons,omitempty"`
+	ControlMarkers map[string]int `json:"controlMarkers"`
+	MaxHandSize    int            `json:"maxHandSize,omitempty"`
+	StartingHand   []int          `json:"startingHand,omitempty"`
+	Win            []string       `json:"win,omitempty"`
+	Lose           []string       `json:"lose,omitempty"`
+	Notes          string         `json:"notes,omitempty"`
+	Provisional    bool           `json:"provisional,omitempty"`
+	// Components are the records a pack lends to the mode, by collection; a pack without an entry lends all of them
+	// (Outbreak, p.35).
+	Components map[string]map[string][]string `json:"components,omitempty"`
+	// Starters "one-per-pack": every player starts with one starter of each pack in play (Strategic Alliance, p.42).
+	Starters string `json:"starters,omitempty"`
+	// Teams: two equal teams, one per pack, each sharing one marker supply (Cyber-Revolution, p.42).
+	Teams bool `json:"teams,omitempty"`
+	// MixedCounters: collected threat tokens add to the bonus counters instead of being all of them (Total War, p.39).
+	MixedCounters bool       `json:"mixedCounters,omitempty"`
+	Rival         *RivalRule `json:"rival,omitempty"`
+}
+
+// RivalRule holds an automated rival's printed numbers and components (Shadowraiders pp.26-38).
+type RivalRule struct {
+	Kind string `json:"kind"`
+	// Markers are the Outbreak markers in play; for Chaos, the blocks that win the match.
+	Markers int `json:"markers"`
+	Hand    int `json:"hand"`
+	// IceTokens is the ICE value of each Black ICE token.
+	IceTokens []int `json:"iceTokens"`
+	// Skulls and Reward are Chaos' Delete skulls and the medals for its capture.
+	Skulls int `json:"skulls,omitempty"`
+	Reward int `json:"reward,omitempty"`
+	// Arm is the number of blocks between an Outbreak marker's start and the Core.
+	Arm int `json:"arm,omitempty"`
 }
 
 // PlayerRange is a mode's supported player count.
@@ -520,10 +701,12 @@ func (gd *GameData) PawnByID(id string) (*Pawn, bool) {
 
 // Player is a Zaibatsu — one participant.
 type Player struct {
-	ID                   string   `json:"id"`
-	Name                 string   `json:"name"`
-	Color                string   `json:"color"`
-	PawnID               string   `json:"pawnId"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Color  string `json:"color"`
+	PawnID string `json:"pawnId"`
+	// Team is the pack whose starters this player's team controls, in a team mode.
+	Team                 string   `json:"team,omitempty"`
 	ControlMarkersTotal  int      `json:"controlMarkersTotal"`
 	ControlMarkersPlaced int      `json:"controlMarkersPlaced"`
 	BonusCounters        int      `json:"bonusCounters"`
@@ -613,10 +796,24 @@ type GameState struct {
 	Threats             []ThreatOnBoard      `json:"threats,omitempty"`
 	ThreatPile          []string             `json:"threatPile,omitempty"`
 	ClearedEvents       []string             `json:"clearedEvents,omitempty"`
-	PendingAttack       *PendingAttack       `json:"pendingAttack,omitempty"`
-	PendingThreats      *PendingThreatCombat `json:"pendingThreats,omitempty"`
-	BlockPile           []string             `json:"blockPile"`
-	Cybernet            *Cybernet            `json:"cybernet"`
+	// CollectedTokens are collected threat tokens in collection order: they are players' bonus counters until a
+	// loss returns them to the pile (Shadowraiders p.5).
+	CollectedTokens []string `json:"collectedTokens,omitempty"`
+	// CompletedMissions are the completed Mission cards in front of their owners, in completion order, with the
+	// control markers on them (Shadowraiders p.19).
+	CompletedMissions []CompletedMission `json:"completedMissions,omitempty"`
+	// PendingSetup holds the opening blocks still to place and the seat that places next (Shadowraiders p.7).
+	PendingSetup *PendingSetup `json:"pendingSetup,omitempty"`
+	// Rival is the automated rival of a solitaire mode (pp.26-38).
+	Rival *RivalState `json:"rival,omitempty"`
+	// MixedCounters: collected threat tokens add to the counter supply (Total War, p.39).
+	MixedCounters bool `json:"mixedCounters,omitempty"`
+	// AttackCredit is who made the attack being resolved, kept while a prevention decision holds one of its eliminations.
+	AttackCredit   *AttackCredit        `json:"attackCredit,omitempty"`
+	PendingAttack  *PendingAttack       `json:"pendingAttack,omitempty"`
+	PendingThreats *PendingThreatCombat `json:"pendingThreats,omitempty"`
+	BlockPile      []string             `json:"blockPile"`
+	Cybernet       *Cybernet            `json:"cybernet"`
 	// Eliminated holds pawn ids removed from the Cybernet. A Reboot re-enters one
 	// at the Central Core under the rebooting player's control.
 	Eliminated []string `json:"eliminated"`
@@ -701,6 +898,53 @@ type PendingChoice struct {
 	SpaceID   string           `json:"spaceId,omitempty"`
 	Reference *Coord           `json:"reference,omitempty"`
 	Movement  *PendingMovement `json:"movement,omitempty"`
+	// Icebreak is the failed Icebreak an open reroll decision holds (Arkadia).
+	Icebreak *PendingIcebreak `json:"icebreak,omitempty"`
+}
+
+type PendingIcebreak struct {
+	Faces    []int  `json:"faces"`
+	Dice     int    `json:"dice"`
+	Black    bool   `json:"black"`
+	TargetID string `json:"targetId,omitempty"`
+}
+
+type RivalState struct {
+	Kind string   `json:"kind"`
+	Hand []string `json:"hand"`
+	// Acting is set while the rival's turn runs, across the decisions it causes.
+	Acting bool `json:"acting,omitempty"`
+	// Chaos: its block, the blocks it controls, the Black ICE tokens on its megacard and those still face down.
+	Coord   *Coord     `json:"coord,omitempty"`
+	Markers []Coord    `json:"markers,omitempty"`
+	Ice     []RivalIce `json:"ice,omitempty"`
+	IcePile []int      `json:"icePile,omitempty"`
+	// Steps taken by the Outbreak marker of each die value.
+	Steps      []int  `json:"steps,omitempty"`
+	CapturedBy string `json:"capturedBy,omitempty"`
+	Medals     int    `json:"medals,omitempty"`
+}
+
+// RivalIce is a Black ICE token on a section of Chaos' megacard.
+type RivalIce struct {
+	Section string `json:"section"`
+	Value   int    `json:"value"`
+}
+
+type PendingSetup struct {
+	BlocksLeft int `json:"blocksLeft"`
+	Seat       int `json:"seat"`
+}
+
+type AttackCredit struct {
+	PlayerID string   `json:"playerId"`
+	PawnIDs  []string `json:"pawnIds"`
+}
+
+type CompletedMission struct {
+	CardID  string `json:"cardId"`
+	OwnerID string `json:"ownerId"`
+	Markers int    `json:"markers"`
 }
 
 type ThreatOnBoard struct {
@@ -715,6 +959,8 @@ type PendingAttack struct {
 	AttackerIDs []string `json:"attackerIds"`
 	Coord       Coord    `json:"coord"`
 	Roll        []int    `json:"roll"`
+	// DieClasses is, per die, the target class it is limited to, or ""; nil when no die is limited.
+	DieClasses []string `json:"dieClasses,omitempty"`
 }
 type PendingThreatCombat struct {
 	Coord       Coord    `json:"coord"`
@@ -743,6 +989,8 @@ type ControlCardState struct {
 	CardID  string      `json:"cardId"`
 	OwnerID string      `json:"ownerId"`
 	Zone    string      `json:"zone,omitempty"`
+	// BonusPaid is the counters a player paid for the mercenary (Shadowraiders p.11).
+	BonusPaid int `json:"bonusPaid,omitempty"`
 }
 
 // SacrificeAttack is an attached card's activated "Sacrifice this pawn: attack each pawn in this block" (Kamikaze,

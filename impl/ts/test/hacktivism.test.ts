@@ -48,3 +48,8 @@ test("Hacktivism: with no placed markers no batch opens",()=>{
  const f=fixture(false);delete f.s.cybernet.at({q:0,r:0})!.ownerId;delete f.s.cybernet.at({q:0,r:1})!.ownerId;f.s.controlCardMarkers=[];for(const p of f.s.players)p.controlMarkersPlaced=0;place(f);
  expect(f.s.pendingBlockSacrifices).toBeUndefined();expect(f.s.pendingChoice).toBeUndefined();
 });
+
+test("Hacktivism: a completed mission stands outside the Cybernet and keeps its markers",()=>{
+ const f=fixture(false);f.s.completedMissions=[{cardId:"wetwork",ownerId:"p1",markers:2},{cardId:"fragged",ownerId:"p2",markers:1}];f.s.players[0]!.controlMarkersPlaced+=2;f.s.players[1]!.controlMarkersPlaced++;place(f);
+ expect(f.s.pendingBlockSacrifices!.decisions.map(d=>d.candidateMarkerIds)).toEqual([["block:0,0","control-card:idoru-control"],["block:0,1"]]);
+});

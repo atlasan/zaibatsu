@@ -383,22 +383,28 @@ test("pack load matches the legacy load",()=>{
 });
 
 test("loadMode recomposes the play set",()=>{
-  // Mirrors TestLoadModeRecomposesPlaySet: Outbreak plays [speedrunners, shadowraiders], so its GameData holds the
-  // Speedrunners blocks and the Guard threat, and modes lists every modes record of the closure.
+  // Mirrors TestLoadModeRecomposesPlaySet: Outbreak plays Speedrunners with the one block Shadowraiders
+  // lends it (Central Core 02), and modes lists every modes record of the closure.
   const dir=canonicalPackRepo();
   const outbreak=loadGameData(dir,"shadowraiders","outbreak");
   const speedrunners=loadGameData(dir,"speedrunners");
-  expect([outbreak.blocks,outbreak.pawns,outbreak.cards]).toEqual([speedrunners.blocks,speedrunners.pawns,speedrunners.cards]);
-  expect((outbreak.threats??[]).map(threat=>threat.id)).toEqual(["guard"]);
+  const shadowraiders=loadGameData(dir,"shadowraiders");
+  expect(outbreak.blocks).toEqual([...speedrunners.blocks.filter(block=>!block.isCentralCore),...shadowraiders.blocks.filter(block=>block.isCentralCore)]);
+  expect([outbreak.pawns,outbreak.cards]).toEqual([speedrunners.pawns,speedrunners.cards]);
+  const war=loadGameData(dir,"shadowraiders","total-war");
+  expect([war.blocks.length,war.pawns.length,war.cards.length]).toEqual([speedrunners.blocks.length+shadowraiders.blocks.length,speedrunners.pawns.length+shadowraiders.pawns.length,speedrunners.cards.length+shadowraiders.cards.length]);
+  expect([outbreak.threats,war.threats]).toEqual([[],shadowraiders.threats]);
   expect(outbreak.mode.id).toBe("outbreak");
   const modes=(outbreak.modes??[]).map(mode=>mode.id);
   expect(modes[0]).toBe("speedrunners-quick-match");
   expect(modes).toContain("outbreak");
 });
 
-test("Shadowraiders reports no blocks in play",()=>{
-  // Mirrors TestLoadShadowraidersReportsNoBlocksInPlay (D12).
-  expect(()=>loadGameData(canonicalPackRepo(),"shadowraiders")).toThrow(new Error(`mode "shadowraiders" plays packs shadowraiders but none declares blocks`));
+test("Shadowraiders plays only its own records",()=>{
+  // Mirrors TestLoadShadowraidersPlaysOnlyItsOwnRecords (D12).
+  const data=loadGameData(canonicalPackRepo(),"shadowraiders");
+  expect([data.blocks.length,data.pawns.length,data.cards.length,data.controlCards!.length,data.threats!.length]).toEqual([24,16,54,18,13]);
+  expect(data.blocks.filter(block=>block.isCentralCore).map(block=>block.id)).toEqual(["central-core-02"]);
 });
 
 test("canonical data loads through the pack path",()=>{
@@ -410,8 +416,8 @@ test("canonical data loads through the pack path",()=>{
   }
   const outbreak=loadMode("shadowraiders","outbreak");
   expect(outbreak.blocks.length).toBeGreaterThan(0);
-  expect((outbreak.threats??[]).map(threat=>threat.id)).toEqual(["guard"]);
-  expect(()=>loadDefault("shadowraiders")).toThrow(new Error(`mode "shadowraiders" plays packs shadowraiders but none declares blocks`));
+  expect(outbreak.threats).toEqual([]);
+  expect(loadDefault("shadowraiders").mode.id).toBe("shadowraiders");
 });
 
 test("a v1 manifest beside the canonical pack.json files is rejected",()=>{

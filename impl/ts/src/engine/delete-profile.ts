@@ -1,3 +1,4 @@
+import {attachedCard,type AttachedRef} from "./attached-card.ts";
 import type {Ability,Attach,GameData,Pawn} from "../domain/types.ts";
 
 export function validateDeleteAttachment(attach:Attach|undefined):void {
@@ -13,15 +14,15 @@ export function validateDeleteAttachment(attach:Attach|undefined):void {
 export interface DeleteProfile {skulls:number;card:boolean;freeActivators:number;cancelled:boolean;}
 
 /** Printed strength and activation badges are independent contributions. */
-export function deleteProfile(gd:GameData,pawn:Pawn,atts:{cardId:string}[]=[]):DeleteProfile {
+export function deleteProfile(gd:GameData,pawn:Pawn,atts:readonly AttachedRef[]=[]):DeleteProfile {
   const native=pawn.abilities?.find(ability=>ability.ability==="delete");
-  const cards=atts.map(att=>gd.cards.find(card=>card.id===att.cardId));
+  const cards=atts.map(att=>attachedCard(gd,att));
   const cancelled=cards.some(card=>card?.attach?.removes?.includes("delete")) || native?.activation==="none";
   if(gd.regressionFixture==="provisional-v1") {
     const ability=native??(cards.some(card=>card?.attach?.grants?.includes("delete"))?{activation:"card",skulls:1}:undefined);
     return {skulls:ability?Math.max(1,ability.skulls??1):0,card:!cancelled&&ability?.activation==="card",freeActivators:!cancelled&&ability?.activation==="once-per-turn"?1:0,cancelled};
   }
-  let skulls=native?Math.max(1,native.skulls??1):0,card=native?.activation==="card",freeActivators=native?.activation==="once-per-turn"?1:0;
+  let skulls=native?native.skulls??1:0,card=native?.activation==="card",freeActivators=native?.activation==="once-per-turn"?1:0;
   for(const definition of cards) {
     const attach=definition?.attach;
     if(attach?.delete) {
@@ -34,19 +35,20 @@ export function deleteProfile(gd:GameData,pawn:Pawn,atts:{cardId:string}[]=[]):D
       for(const use of uses) {card ||= use.activation==="card";if(use.activation==="once-per-turn") freeActivators++;}
     }
   }
-  if((card||freeActivators) && !skulls) skulls=1; // Explicit compatibility grants without printed strength.
+  // A printed Delete badge without skulls attacks only with skulls from other sources (Deviser D).
+  if((card||freeActivators) && !skulls && native?.skulls!==0) skulls=1; // Explicit compatibility grants without printed strength.
   return {skulls,card:!cancelled&&card,freeActivators:cancelled?0:freeActivators,cancelled};
 }
 
 /** Multiple free badges are cumulative (English p.26, ADR-0031): one free option while any badge is unspent. */
-export function deleteActivationOptions(gd:GameData,pawn:Pawn,atts:{cardId:string}[]=[]):Ability[] {
+export function deleteActivationOptions(gd:GameData,pawn:Pawn,atts:readonly AttachedRef[]=[]):Ability[] {
   const profile=deleteProfile(gd,pawn,atts),options:Ability[]=[];
   if(profile.card) options.push({ability:"delete",activation:"card",skulls:profile.skulls});
   if(profile.freeActivators>0) options.push({ability:"delete",activation:"once-per-turn",skulls:profile.skulls});
   return options;
 }
 
-export function requireDeleteActivation(gd:GameData,pawn:Pawn,atts:{cardId:string}[]|undefined,activation:"card"|"once-per-turn"):Ability {
+export function requireDeleteActivation(gd:GameData,pawn:Pawn,atts:readonly AttachedRef[]|undefined,activation:"card"|"once-per-turn"):Ability {
   const ability=deleteActivationOptions(gd,pawn,atts).find(option=>option.activation===activation);
   if(!ability) throw new Error(`pawn "${pawn.id}" cannot activate Delete by ${activation}`);
   return ability;

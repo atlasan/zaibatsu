@@ -1,0 +1,2276 @@
+{
+  "$comment": "The 54 Shadowraiders action cards, read from sh-en-action-cards pages 1-6. Mission cards carry a typed mission rule (ADR-0047).",
+  "cards": [
+    {
+      "id": "invisible-serum",
+      "name": "Invisible Serum",
+      "type": "add-on",
+      "class": [
+        "accelerator"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 1,
+        "grantsSlot": [
+          "add-on"
+        ],
+        "stealthModifier": 1
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c01"
+      ],
+      "summary": "Every stealth movement the pawn activates gains one step."
+    },
+    {
+      "id": "stealth-camo",
+      "name": "Stealth Camo",
+      "type": "add-on",
+      "class": [
+        "e-synapse"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 1,
+        "grantsSlot": [
+          "add-on"
+        ],
+        "grantsMovement": [
+          {
+            "type": "fixed",
+            "amount": 3,
+            "stealth": true
+          }
+        ],
+        "abilityUses": [
+          {
+            "ability": "move",
+            "activation": "once-per-turn"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c02"
+      ],
+      "summary": "Once per turn, three free stealth steps."
+    },
+    {
+      "id": "cyber-wings",
+      "name": "Cyber Wings",
+      "type": "add-on",
+      "class": [
+        "cyborg"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 2,
+        "grantsSlot": [
+          "add-on"
+        ],
+        "grantsMovement": [
+          {
+            "type": "d6",
+            "stealth": true
+          }
+        ],
+        "abilityUses": [
+          {
+            "ability": "move",
+            "activation": "once-per-turn"
+          }
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c03"
+      ],
+      "summary": "Once per turn, one die of free stealth steps."
+    },
+    {
+      "id": "ghost-n812",
+      "name": "Ghost N812",
+      "type": "add-on",
+      "class": [
+        "brainchip"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 1,
+        "grantsSlot": [
+          "add-on"
+        ],
+        "grantsStealth": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c04"
+      ],
+      "summary": "The pawn may use stealth movement cards for stealth."
+    },
+    {
+      "id": "flatline",
+      "name": "Flatline",
+      "type": "add-on",
+      "class": [
+        "brainchip"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 1,
+        "grantsSlot": [
+          "add-on",
+          "gadget"
+        ],
+        "grants": [
+          "icebreaker"
+        ],
+        "removes": [
+          "delete"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c05"
+      ],
+      "summary": "Card-activated Icebreaker and a Gadget slot; the pawn cannot Delete."
+    },
+    {
+      "id": "alpha-wolf",
+      "name": "Alpha Wolf",
+      "type": "add-on",
+      "class": [
+        "brainchip"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "add-on",
+        "cost": 1,
+        "grantsSlot": [
+          "add-on",
+          "mission"
+        ],
+        "grants": [
+          "search"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c06"
+      ],
+      "summary": "Search by discarding one card, and an extra Mission slot."
+    },
+    {
+      "id": "hardsuit-volcano",
+      "name": "Hardsuit Volcano",
+      "type": "armor",
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 2,
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ],
+        "ignoresClassAttacks": [
+          "explosive"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c07"
+      ],
+      "summary": "Shields faces 1 to 4 and ignores Explosive attacks."
+    },
+    {
+      "id": "hardsuit-chimaera",
+      "name": "Hardsuit Chimaera",
+      "type": "armor",
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 2,
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ],
+        "ignoresClassAttacks": [
+          "explosive"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c08"
+      ],
+      "summary": "Shields faces 1 to 4 and ignores Explosive attacks."
+    },
+    {
+      "id": "hardsuit-basilisk",
+      "name": "Hardsuit Basilisk",
+      "type": "armor",
+      "copies": 1,
+      "movement": 1,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "armor",
+        "cost": 2,
+        "defenseOverride": [
+          {
+            "value": 1,
+            "shielded": true
+          },
+          {
+            "value": 2,
+            "shielded": true
+          },
+          {
+            "value": 3,
+            "shielded": true
+          },
+          {
+            "value": 4,
+            "shielded": true
+          },
+          {
+            "value": 5,
+            "shielded": false
+          },
+          {
+            "value": 6,
+            "shielded": false
+          }
+        ],
+        "ignoresClassAttacks": [
+          "explosive"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p01-c09"
+      ],
+      "summary": "Shields faces 1 to 4 and ignores Explosive attacks."
+    },
+    {
+      "id": "viper",
+      "name": "Viper",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 1,
+        "delete": {
+          "skulls": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c01"
+      ],
+      "summary": "One more skull."
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 3,
+        "delete": {
+          "skulls": 2
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c02"
+      ],
+      "summary": "Two more skulls."
+    },
+    {
+      "id": "sara-jane",
+      "name": "Sara Jane",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 2,
+        "skullsPerDiscard": 1
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c03"
+      ],
+      "summary": "On a Delete, one more skull per action card discarded from hand."
+    },
+    {
+      "id": "stryker",
+      "name": "Stryker",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 1,
+        "delete": {
+          "skulls": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c04"
+      ],
+      "summary": "One more skull."
+    },
+    {
+      "id": "cerberus",
+      "name": "Cerberus",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 2,
+        "delete": {
+          "skulls": 1
+        },
+        "grantsSlot": [
+          "weapon"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c05"
+      ],
+      "summary": "One more skull and another Weapon slot."
+    },
+    {
+      "id": "pkd-iii",
+      "name": "P.K.D. III",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 2,
+        "delete": {
+          "skulls": 1
+        },
+        "skullsAgainst": [
+          {
+            "class": "cyborg",
+            "skulls": 2
+          }
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c06"
+      ],
+      "summary": "One more skull, and two more against a Cyborg."
+    },
+    {
+      "id": "jack-the-ripper",
+      "name": "Jack the Ripper",
+      "type": "weapon",
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 1,
+        "delete": {
+          "skulls": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c07"
+      ],
+      "summary": "One more skull."
+    },
+    {
+      "id": "masamune",
+      "name": "Masamune",
+      "type": "weapon",
+      "class": [
+        "razorblade"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 1,
+        "wakesNoThreats": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c08"
+      ],
+      "summary": "The pawn does not activate threats."
+    },
+    {
+      "id": "valkyrie",
+      "name": "Valkyrie",
+      "type": "weapon",
+      "class": [
+        "sniper"
+      ],
+      "copies": 1,
+      "movement": 1,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "weapon",
+        "cost": 2,
+        "deleteRange": {
+          "scope": "cybernet",
+          "maxSkulls": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p02-c09"
+      ],
+      "summary": "Delete may target any pawn in the Cybernet with one skull."
+    },
+    {
+      "id": "know-how",
+      "name": "Know How",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "cost": 1
+      },
+      "mission": {
+        "location": {
+          "rivalPawn": true
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Code",
+            "class": [
+              "trade-secret"
+            ],
+            "grants": {
+              "blocksStealth": true,
+              "handModifier": 1
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c01"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "hot-potato",
+      "name": "Hot Potato",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "hot-zone"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Mule",
+            "class": [
+              "explosive"
+            ],
+            "grants": {
+              "blocksStealth": true
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        },
+        "sacrifice": {
+          "kind": "attack-block",
+          "skulls": 2
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c02"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "babysitter",
+      "name": "Babysitter",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "arkadia"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Lost Child",
+            "grants": {
+              "movementModifier": -1,
+              "blocksStealth": true
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1,
+          "pawnId": "deviser-c"
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c03"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "glitch",
+      "name": "Glitch",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "shooter"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Aimbot",
+            "class": [
+              "bot"
+            ],
+            "grants": {
+              "blocksStealth": true,
+              "grants": [
+                "icebreaker"
+              ],
+              "icebreakerTargets": "pawns"
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c04"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "brain-drain",
+      "name": "Brain Drain",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "triad"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Isolated Brain",
+            "grants": {
+              "blocksStealth": true,
+              "grantsMovement": [
+                {
+                  "type": "fixed",
+                  "amount": 3
+                }
+              ],
+              "abilityUses": [
+                {
+                  "ability": "move",
+                  "activation": "once-per-turn"
+                }
+              ]
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c05"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "show-busineess",
+      "name": "Show Busineess",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "senso-red"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Popstar",
+            "class": [
+              "lovedoll"
+            ],
+            "grants": {
+              "movementModifier": -1
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c06"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "shipper",
+      "name": "Shipper",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "memory-maker"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Reminder",
+            "grants": {
+              "movementModifier": -1
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        },
+        "sacrifice": {
+          "kind": "activate-under-control"
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c07"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "prison-break",
+      "name": "Prison Break",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "srona-corp"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "The Convict",
+            "grants": {
+              "blocksStealth": true,
+              "defenseModifier": [
+                {
+                  "value": 3,
+                  "shielded": false
+                }
+              ]
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c08"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "escort",
+      "name": "Escort",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "beauty-claire"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Glittergirl",
+            "class": [
+              "cyborg"
+            ],
+            "grants": {
+              "movementModifier": -1
+            }
+          }
+        ],
+        "objective": {
+          "kind": "deliver",
+          "to": "central-core"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p03-c09"
+      ],
+      "summary": "Carry the cargo to a Central Core."
+    },
+    {
+      "id": "extraction",
+      "name": "Extraction",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "triad"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Doughboy",
+            "attackDie": 5,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": true
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark",
+          "allThreats": true
+        },
+        "reward": {
+          "medals": 1,
+          "pawnId": "deviser-b"
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c01"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block."
+    },
+    {
+      "id": "commission",
+      "name": "Commission",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "srona-corp"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Breetva",
+            "attackDie": 5,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": true
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark",
+          "allThreats": true
+        },
+        "reward": {
+          "medals": 2
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c02"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block."
+    },
+    {
+      "id": "fragged",
+      "name": "Fragged",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "hot-zone"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Sardine",
+            "attackDie": 5,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": true
+              },
+              {
+                "value": 5,
+                "shielded": true
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark",
+          "allThreats": true
+        },
+        "reward": {
+          "medals": 3
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c03"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block."
+    },
+    {
+      "id": "gangsta",
+      "name": "Gangsta",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "edgezone"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Gangboss",
+            "attackDie": 4,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": true
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark"
+        },
+        "reward": {
+          "medals": 1
+        },
+        "alternative": {
+          "kind": "discard-attached",
+          "class": "accelerator"
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c04"
+      ],
+      "summary": "Eliminate the mark in the named block."
+    },
+    {
+      "id": "emulator",
+      "name": "Emulator",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "maas-biolabs"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Copycat",
+            "attackDie": 6,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": false
+              },
+              {
+                "value": 4,
+                "shielded": false
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": true
+              }
+            ]
+          },
+          {
+            "kind": "cargo",
+            "name": "Copycat",
+            "grants": {
+              "defenseModifier": [
+                {
+                  "value": 6,
+                  "shielded": true
+                }
+              ]
+            }
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark"
+        },
+        "reward": {
+          "medals": 2
+        },
+        "thenDeliver": "central-core"
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c05"
+      ],
+      "summary": "Eliminate the mark in the named block."
+    },
+    {
+      "id": "strafing",
+      "name": "Strafing",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "shooter"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Bioroid",
+            "class": [
+              "cyborg"
+            ],
+            "attackDie": 6,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": true
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark",
+          "allThreats": true
+        },
+        "reward": {
+          "medals": 3
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c06"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block."
+    },
+    {
+      "id": "wetwork",
+      "name": "Wetwork",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "zion-cluster"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Natty-Dread",
+            "attackDie": 5,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": false
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c07"
+      ],
+      "summary": "Eliminate the mark in the named block."
+    },
+    {
+      "id": "snooper",
+      "name": "Snooper",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "withClass": "drone"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Spycam",
+            "class": [
+              "drone"
+            ],
+            "attackDie": 4,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": false
+              },
+              {
+                "value": 4,
+                "shielded": false
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark",
+          "allThreats": true
+        },
+        "reward": {
+          "medals": 2
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c08"
+      ],
+      "summary": "Eliminate the mark and every other threat in the named block."
+    },
+    {
+      "id": "luddism",
+      "name": "Luddism",
+      "type": "mission",
+      "copies": 1,
+      "movement": 2,
+      "movementStealth": true,
+      "activates": [
+        "delete"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "arkadia"
+        },
+        "tags": [
+          {
+            "kind": "mark",
+            "name": "Tupilaq",
+            "class": [
+              "explosive"
+            ],
+            "attackDie": 6,
+            "defense": [
+              {
+                "value": 1,
+                "shielded": true
+              },
+              {
+                "value": 2,
+                "shielded": true
+              },
+              {
+                "value": 3,
+                "shielded": true
+              },
+              {
+                "value": 4,
+                "shielded": true
+              },
+              {
+                "value": 5,
+                "shielded": false
+              },
+              {
+                "value": 6,
+                "shielded": false
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-mark"
+        },
+        "reward": {
+          "medals": 3
+        },
+        "afterAttack": {
+          "skulls": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p04-c09"
+      ],
+      "summary": "Eliminate the mark in the named block."
+    },
+    {
+      "id": "adquisition",
+      "name": "Adquisition",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "norad"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Heavy Plume",
+            "class": [
+              "bot"
+            ],
+            "grants": {
+              "grants": [
+                "icebreaker"
+              ],
+              "icebreakerModifier": {
+                "faces": [
+                  3
+                ],
+                "black": true
+              }
+            }
+          }
+        ],
+        "objective": {
+          "kind": "control-block"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c01"
+      ],
+      "summary": "Gain control of the named block with the bot."
+    },
+    {
+      "id": "runner-c",
+      "name": "Runner C",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "grantsSlot": [
+          "gadget"
+        ],
+        "grants": [
+          "icebreaker"
+        ],
+        "handModifier": -1,
+        "abilityUses": [
+          {
+            "ability": "icebreaker",
+            "activation": "card"
+          },
+          {
+            "ability": "icebreaker",
+            "activation": "once-per-turn"
+          }
+        ],
+        "discardable": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c02"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete."
+    },
+    {
+      "id": "runner-a",
+      "name": "Runner A",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "grantsSlot": [
+          "gadget"
+        ],
+        "grants": [
+          "icebreaker"
+        ],
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "faces": [
+            1,
+            6
+          ]
+        },
+        "discardable": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c03"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete."
+    },
+    {
+      "id": "crud",
+      "name": "Crud",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "beauty-claire"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Gecko",
+            "class": [
+              "bot"
+            ],
+            "grants": {
+              "grants": [
+                "icebreaker"
+              ],
+              "icebreakerModifier": {
+                "faces": [
+                  2
+                ],
+                "black": true
+              }
+            }
+          }
+        ],
+        "objective": {
+          "kind": "control-block"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c04"
+      ],
+      "summary": "Gain control of the named block with the bot."
+    },
+    {
+      "id": "runner-d",
+      "name": "Runner D",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "grantsSlot": [
+          "gadget"
+        ],
+        "grants": [
+          "icebreaker"
+        ],
+        "cost": 1,
+        "handModifier": -1,
+        "icebreakerModifier": {
+          "rollDice": 1
+        },
+        "discardable": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c05"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete."
+    },
+    {
+      "id": "runner-b",
+      "name": "Runner B",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "grantsSlot": [
+          "gadget"
+        ],
+        "grants": [
+          "icebreaker"
+        ],
+        "handModifier": -2,
+        "icebreakerModifier": {
+          "rollDice": 2,
+          "black": true
+        },
+        "freeCostClasses": [
+          "brainchip"
+        ]
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c06"
+      ],
+      "summary": "A Mission-slot attachment with Icebreaker and a Gadget slot; it is not a mission to complete."
+    },
+    {
+      "id": "blackmail",
+      "name": "Blackmail",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "memory-maker"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Eyebug",
+            "class": [
+              "bot"
+            ],
+            "grants": {
+              "grants": [
+                "icebreaker"
+              ],
+              "icebreakerModifier": {
+                "rollDice": 1,
+                "black": true
+              }
+            }
+          }
+        ],
+        "objective": {
+          "kind": "control-block"
+        },
+        "reward": {
+          "medals": 1,
+          "pawnId": "deviser-a"
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c07"
+      ],
+      "summary": "Gain control of the named block with the bot."
+    },
+    {
+      "id": "beat-the-dealer",
+      "name": "Beat the Dealer",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "arkadia"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Shark FX",
+            "class": [
+              "bot"
+            ],
+            "grants": {
+              "grants": [
+                "icebreaker"
+              ],
+              "icebreakerModifier": {
+                "faces": [
+                  5
+                ],
+                "black": true
+              }
+            }
+          }
+        ],
+        "objective": {
+          "kind": "control-block"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c08"
+      ],
+      "summary": "Gain control of the named block with the bot."
+    },
+    {
+      "id": "simstim-tech",
+      "name": "Simstim Tech",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "icebreaker"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "senso-red"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Paparazzo",
+            "class": [
+              "bot"
+            ],
+            "grants": {
+              "grants": [
+                "icebreaker"
+              ],
+              "icebreakerModifier": {
+                "faces": [
+                  4
+                ],
+                "black": true
+              }
+            }
+          }
+        ],
+        "objective": {
+          "kind": "control-block"
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p05-c09"
+      ],
+      "summary": "Gain control of the named block with the bot."
+    },
+    {
+      "id": "car-chase",
+      "name": "Car Chase",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "cost": 1
+      },
+      "mission": {
+        "tags": [],
+        "objective": {
+          "kind": "traverse",
+          "unit": "blocks",
+          "count": 6
+        },
+        "reward": {
+          "medals": 2
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c01"
+      ],
+      "summary": "Move through six different blocks in one turn."
+    },
+    {
+      "id": "street-racing",
+      "name": "Street Racing",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "cost": 1
+      },
+      "mission": {
+        "tags": [],
+        "objective": {
+          "kind": "traverse",
+          "unit": "spaces",
+          "count": 10
+        },
+        "reward": {
+          "medals": 1
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c02"
+      ],
+      "summary": "Move through ten different spaces in one turn."
+    },
+    {
+      "id": "red-riding-hood",
+      "name": "Red Riding Hood",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "norad"
+        },
+        "tags": [
+          {
+            "kind": "cargo",
+            "name": "Hit-girl",
+            "grants": {
+              "delete": {
+                "skulls": 2
+              }
+            }
+          }
+        ],
+        "objective": {
+          "kind": "clear-threats"
+        },
+        "reward": {
+          "medals": 2
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c03"
+      ],
+      "summary": "Eliminate every threat in NORAD."
+    },
+    {
+      "id": "terminator",
+      "name": "Terminator",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "cost": 1
+      },
+      "mission": {
+        "tags": [
+          {
+            "kind": "counter",
+            "name": "01"
+          },
+          {
+            "kind": "counter",
+            "name": "02"
+          },
+          {
+            "kind": "counter",
+            "name": "03"
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-count",
+          "count": 3,
+          "starterOf": "shadowraiders",
+          "stopEarly": true
+        },
+        "reward": {
+          "medalsByCount": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c04"
+      ],
+      "summary": "Eliminate up to three Shadowraiders; stop early for the current reward."
+    },
+    {
+      "id": "can-opener",
+      "name": "Can Opener",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "tags": [
+          {
+            "kind": "counter",
+            "name": "01"
+          },
+          {
+            "kind": "counter",
+            "name": "02"
+          }
+        ],
+        "objective": {
+          "kind": "eliminate-count",
+          "count": 2,
+          "class": "drone"
+        },
+        "reward": {
+          "medals": 3
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c05"
+      ],
+      "summary": "Eliminate two Drones."
+    },
+    {
+      "id": "lacuna-inc",
+      "name": "Lacuna Inc",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission",
+        "phaseEffects": [
+          {
+            "trigger": "begin-turn",
+            "kind": "discard-self"
+          }
+        ]
+      },
+      "mission": {
+        "tags": [],
+        "objective": {
+          "kind": "ongoing"
+        },
+        "stealOnElimination": 1
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c06"
+      ],
+      "summary": "Steal a random card from the controller of each pawn eliminated; discarded at the start of the next turn."
+    },
+    {
+      "id": "the-running-man",
+      "name": "The Running Man",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "tags": [
+          {
+            "kind": "counter",
+            "name": "01",
+            "grants": {
+              "defenseModifier": [
+                {
+                  "value": 1,
+                  "shielded": false
+                }
+              ]
+            }
+          },
+          {
+            "kind": "counter",
+            "name": "02",
+            "grants": {
+              "defenseModifier": [
+                {
+                  "value": 1,
+                  "shielded": false
+                },
+                {
+                  "value": 2,
+                  "shielded": false
+                }
+              ]
+            }
+          }
+        ],
+        "objective": {
+          "kind": "survive",
+          "turns": 2
+        },
+        "reward": {
+          "medals": 3
+        },
+        "rewardToEliminator": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c07"
+      ],
+      "summary": "Survive two full turns; another player who eliminates the pawn takes the reward."
+    },
+    {
+      "id": "bodyguard",
+      "name": "Bodyguard",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "tags": [
+          {
+            "kind": "counter",
+            "name": "01"
+          },
+          {
+            "kind": "counter",
+            "name": "02"
+          }
+        ],
+        "objective": {
+          "kind": "survive",
+          "turns": 2
+        },
+        "reward": {
+          "medals": 2
+        },
+        "rewardToEliminator": true
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c08"
+      ],
+      "summary": "Survive two full turns; another player who eliminates the pawn takes the reward."
+    },
+    {
+      "id": "bribery",
+      "name": "Bribery",
+      "type": "mission",
+      "copies": 1,
+      "movement": 3,
+      "activates": [
+        "reboot"
+      ],
+      "attach": {
+        "as": "pawn",
+        "slot": "mission"
+      },
+      "mission": {
+        "location": {
+          "block": "maas-biolabs"
+        },
+        "tags": [],
+        "objective": {
+          "kind": "pay-at-location",
+          "counters": 1
+        },
+        "reward": {
+          "medals": 1,
+          "pawnId": "deviser-d"
+        }
+      },
+      "assetRefs": [
+        "sh-en-action-cards-p06-c09"
+      ],
+      "summary": "Go to Maas Biolabs and discard one bonus counter."
+    }
+  ]
+}

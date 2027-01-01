@@ -76,7 +76,7 @@ test("Idoru: the control-marker effect dispatches through the op registry",()=>{
  // control without a marker.
  const op=boundOp("control-marker","place-on-control-card")!;
  expect(op.id).toBe("place-on-control-card");expect(op.suspends).toBe("never");expect(Object.keys(op.choices??{})).toEqual([]);expect(op.query).toBeUndefined();expect(op.params).toEqual(["amount"]);
- for(const mutate of [(e:any)=>{e.kind="unbound";},(e:any)=>{e.amount=2;}]) {
+ for(const mutate of [(e:any)=>{e.kind="unbound";},(e:any)=>{e.amount=3;}]) {
   const bad=fixture(),effect=bad.gd.pawns.find(p=>p.id==="idoru")!.controlMarkerEffect!;mutate(effect);
   expect(()=>newGame({data:bad.gd,allowProvisional:true,playerNames:["A","B"],seed:42})).toThrow(/^unsupported control-marker effect$/);
   const before=snapshot(bad.s);expect(()=>gainPawnControl(bad.s,bad.gd,"idoru","p1",[])).toThrow(/^unsupported control-marker effect$/);expect(snapshot(bad.s)).toBe(before);

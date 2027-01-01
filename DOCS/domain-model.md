@@ -126,9 +126,30 @@ chooses exactly one use; the others are void.
   - `drawModifier` / `handModifier` during recycle for the controller of the attached target.
 - Printed Delete contributions now use `attach.delete`, with independent paid/single-free routes (SR-ABILITY-003). Broader non-move `abilityUses` budgets and `attach.effectText` remain pending; unsupported Delete budgets reject at source construction.
 
-### MissionCard _(shadowraiders, planned)_
-Attached to a pawn's mission slot; tracks state via tags (mark/cargo/counter);
-completing grants **medals** (→ control markers) or **control of a pawn**.
+### Mission _(shadowraiders, ADR-0047)_
+An action card with a typed `mission` object, attached to a pawn's mission slot. It
+tracks state via tags (mark/cargo/counter) on the attachment; completing it grants
+**medals** (→ control markers) or **control of a pawn** and moves it to
+`GameState.completedMissions` (`CompletedMission`: `cardId`, `ownerId`, `markers`).
+
+### Mode recipe and automated rival _(ADR-0048)_
+- **Mode** — `setup` steps (`opening-blocks`, `central-core-row`, `face-down-arms`,
+  `face-down-ring`), `win` and `lose` conditions, `centralCores`, `components` (records a
+  pack lends, by collection), `starters: "one-per-pack"`, `teams`, `mixedCounters` and
+  `rival`. Unknown names and incomplete combinations are refused before play.
+- **RivalRule** — `kind` (`chaos` | `outbreak`), `markers`, `hand`, `iceTokens`, and
+  `skulls`/`reward` for Chaos or `arm` for Outbreak.
+- **RivalState** (`GameState.rival`) — `hand`, `acting` while its turn is open, Chaos'
+  `coord`, `markers`, `ice` (`{section, value}`) and face-down `icePile`, the Outbreak
+  `steps` per die value, and `capturedBy`/`medals`. Views show counts for the hand and the
+  pile. A rival wins by `winnerId` equal to its kind.
+- **FaceDownBlock** (`Cybernet.faceDown`) — `blockId` and `coord`. The cell is occupied, no
+  pawn enters it, and views show only its place. A `search` with `coord` opens the
+  `flip-block` choice, answered with `flip:<rotation>`.
+- **Player.team** — the pack whose starters the team controls. A team shares one marker
+  supply, so `controlMarkersTotal` is what the teammates left.
+- **Chaos sections** — threats of type `chaos` (`chaos-a` to `chaos-d`), on the board as
+  `chaos:<section>` without a space.
 
 ### Counters
 - **ControlMarker** — a player's claim on a block/mission. **Placing all of
@@ -373,7 +394,7 @@ pack id is the directory name and the value records write in `expansion`.
   when its pack is not in play. It is emitted only when the patching pack is in
   play, after that pack's file records, in patch order.
 - **Central core**: "exactly one central core" holds per load. Modes with
-  `setup` steps (Outbreak, Total War, …) stay non-executable until T-PLAY-002.
+  `setup` steps run through the engine's setup handlers (ADR-0048).
 - **Shadowraiders**: an expansion depending on Speedrunners (SH-SETUP-001). Its
   `shadowraiders` mode plays only its own pack, which declares no blocks yet;
   the cross-game modes play both packs.
@@ -689,7 +710,7 @@ Public Delete's optional controller argument selects the paying player. Pending 
 
 GameState `playedCardOwners?: string[]` / `PlayedCardOwners` parallels the existing physical `playedCards` zone by index, retaining duplicate definitions and order. It is public allocation metadata, not a duplicate zone. Source paid plays record the payer in all permitted phases; explicit discard costs bypass the face-up zone. Recycling discards only that player's allocated cards before refill; other owners' cards survive turn changes, pawn elimination and takeover. Clones, snapshots and views copy the metadata. Present mismatched/unknown owners reject before resolution; programmatic fixtures lacking metadata keep the active-player fallback, and frozen games keep historical global recycling.
 
-Military Development has the exact three-space/two-entrance geometry, ICE4/6 at V5, five fragments and hand+1 stopped-controller space in shared data. Capture deploys one matching Turret pawn/card. The pawn replaces its pilot with Drone, shielded1–4/vulnerable5–6, ICE1/4, Module-only, card one-skull Delete and no movement. Nine current control-card definitions are loaded in the mixed corpus (20 blocks/11 pawns); these are not official physical completeness counts. Source protocol/checksum is source-v25 / source-v25/cleaner-d. All28 source evidence files refresh, old source traces reject, and22 frozen fixture files stay unchanged.
+Military Development has five spaces and four entrances (SR-BOARD-020), ICE5/6 at V5, five fragments and hand+1 stopped-controller space in shared data. Capture deploys one matching Turret pawn/card. The pawn replaces its pilot with Drone, shielded1–4/vulnerable5–6, ICE1/4, Module-only, card one-skull Delete and no movement. Nine current control-card definitions are loaded in the mixed corpus (20 blocks/11 pawns); these are not official physical completeness counts. Source protocol/checksum is source-v25 / source-v25/cleaner-d. All28 source evidence files refresh, old source traces reject, and22 frozen fixture files stay unchanged.
 
 ## Physical Bonus counters on blocks
 

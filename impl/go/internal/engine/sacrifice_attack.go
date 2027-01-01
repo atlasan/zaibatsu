@@ -40,5 +40,7 @@ func ActivateSacrificeAttack(s *domain.GameState, gd *domain.GameData, playerID,
 	if _, err := attemptEliminatePawn(s, gd, pawnID, "sacrifice", events); err != nil {
 		return err
 	}
-	return phaseAreaAttack(&OpContext{State: s, Data: gd, Surface: OpSurfaceAttachPhase, SourceID: cardID, Actor: playerID, Events: events}, cardID, attack.Skulls, &coord)
+	return withAttackCredit(s, gd, playerID, nil, func() error {
+		return phaseAreaAttack(cardContext(s, gd, cardID, playerID, events), cardID, attack.Skulls, &coord, false, cardByID(gd, cardID).Class)
+	})
 }

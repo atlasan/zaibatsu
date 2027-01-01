@@ -251,6 +251,9 @@ type OpDef struct {
 	// vocabulary node naming this op may set (nodeEffect), so a node cannot carry a descriptor field
 	// the op does not take (a misplaced field the whole-block validators would reject in a legacy slot).
 	Params []string
+	// ValidatesNodes mirrors the catalog validatesNodes: the owning whole-block validator also checks the op as an
+	// effect node or composer step, so it may be authored as one.
+	ValidatesNodes bool
 	// NodeParams are a composer's params holding child nodes (catalog nodeParams), e.g. ["steps"].
 	NodeParams []string
 	// ActorScoped mirrors the catalog actorScoped: the op reads the actor from OpContext.Actor only, so a
@@ -654,7 +657,7 @@ func validateEffectNode(surface OpSurface, trigger string, node *domain.EffectNo
 	if surface == OpSurfaceBlock && !opBindingAllows(op, surface, kind, trigger) {
 		return fmt.Errorf("unsupported block effect op %q on %s", op.ID, trigger)
 	}
-	if name := blockValidatorOwning(op.ID); name != "" {
+	if name := blockValidatorOwning(op.ID); name != "" && !op.ValidatesNodes {
 		return fmt.Errorf("op %q is policed by the whole-block validator %s and cannot be authored as an effect node yet", op.ID, name)
 	}
 	if opBindingKind(op, OpSurfaceCardAttach) != "" {

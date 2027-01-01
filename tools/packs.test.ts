@@ -25,7 +25,7 @@ test("packs closure prints the load order and the v2 manifest entry the loaders 
   const closure = run(["closure", "shadowraiders"]);
   expect(closure.code).toBe(0);
   expect(closure.out[0]).toBe("load order: shared -> speedrunners -> shadowraiders");
-  expect(closure.out[1]).toBe("manifest entry (v2, verified by the loaders): 25 files");
+  expect(closure.out[1]).toBe("manifest entry (v2, verified by the loaders): 26 files");
   expect(run(["closure", "nowhere"]).code).toBe(2);
 });
 

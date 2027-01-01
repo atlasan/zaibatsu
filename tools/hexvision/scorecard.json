@@ -1,0 +1,31 @@
+{
+  "$comment": "Lowest accepted scores of the vector readers against verified records (T-VISION-001 to T-VISION-004). Raise a floor when a reader improves; never lower one to pass.",
+  "sheets": [
+    {
+      "artifact": "sp-en-blocks-a4", "kind": "blocks", "records": "spec/data/speedrunners/blocks.json",
+      "symbols": {"compared": 24, "fields": {"iceFaces": 24, "blackIce": 24, "defenseDice": 24, "drones": 24}},
+      "spaces": {"compared": 24, "fields": {"spaces": 22, "spacesTop3": 23, "edges": 24, "nonPlayableZoneIds": 23, "bonusCorners": 24, "walls": 24}}
+    },
+    {
+      "artifact": "sp-en-action-cards", "kind": "cards", "records": "spec/data/speedrunners/action-cards.json",
+      "symbols": {"compared": 54, "fields": {"activates": 54, "movement": 54, "stealth": 54, "cost": 54, "slot": 54, "attachTo": 54, "defense": 54, "name": 54, "class": 54}}
+    },
+    {
+      "artifact": "sp-en-control-cards", "kind": "pawns", "records": "spec/data/speedrunners/pawns.json",
+      "symbols": {"compared": 11, "fields": {"defense": 11, "slots": 11, "hireCost": 11, "class": 11}}
+    },
+    {
+      "artifact": "sh-en-blocks-a4", "kind": "blocks", "records": "spec/data/shadowraiders/blocks.json",
+      "symbols": {"compared": 24, "fields": {"iceFaces": 24, "blackIce": 24, "defenseDice": 24, "drones": 24}},
+      "spaces": {"compared": 24, "fields": {"spaces": 22, "spacesTop3": 22, "edges": 22, "nonPlayableZoneIds": 22, "bonusCorners": 24, "walls": 23}}
+    },
+    {
+      "artifact": "sh-en-action-cards", "kind": "cards", "records": "spec/data/shadowraiders/action-cards.json",
+      "symbols": {"compared": 54, "fields": {"activates": 54, "movement": 54, "stealth": 54, "cost": 54, "slot": 54, "attachTo": 54, "defense": 54, "name": 54, "class": 54}}
+    },
+    {
+      "artifact": "sh-en-control-cards", "kind": "pawns", "records": "spec/data/shadowraiders/pawns.json",
+      "symbols": {"compared": 16, "fields": {"defense": 16, "slots": 16, "hireCost": 16, "class": 16}}
+    }
+  ]
+}

@@ -282,7 +282,7 @@ func TestIdoruFailedRollAndAttachmentRefunds(t *testing.T) {
 
 // TestControlMarkerEffectDispatchesThroughPlaceOnControlCardOp pins the control-marker surface hook (T-DATA-022):
 // construction and GainPawnControl accept a pawn's control-marker effect only when its kind has an op bound on
-// control-marker (and its amount is 1), rejecting otherwise with the unchanged message and no state change; once
+// control-marker (and its amount is 1 or 2), rejecting otherwise with the unchanged message and no state change; once
 // control changes, the bound place-on-control-card op places the new controller's marker after the previous
 // allocation's return, with or without an event sink; the op itself places the marker and checks victory; a pawn
 // with no control-marker effect gains control without a marker. Mirrors "Idoru: the control-marker effect dispatches
@@ -294,7 +294,7 @@ func TestControlMarkerEffectDispatchesThroughPlaceOnControlCardOp(t *testing.T) 
 	}
 	for _, mutate := range []func(e *domain.ControlMarkerEffect){
 		func(e *domain.ControlMarkerEffect) { e.Kind = "unbound" },
-		func(e *domain.ControlMarkerEffect) { e.Amount = 2 },
+		func(e *domain.ControlMarkerEffect) { e.Amount = 3 },
 	} {
 		bad := cardMarkerFixture(t)
 		p, _ := bad.gd.PawnByID("idoru")

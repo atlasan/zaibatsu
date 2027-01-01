@@ -1422,6 +1422,7 @@
       "attach": {
         "as": "pawn",
         "slot": "add-on",
+        "cost": 1,
         "phaseEffects": [
           {
             "trigger": "begin-turn",
@@ -1432,7 +1433,7 @@
       "assetRefs": [
         "sp-en-action-cards-p05-c03"
       ],
-      "summary": "Add-on: at the beginning of your turn discard this card, then activate the in-Cybernet effect of the block its pawn occupies; no bonus-counter cost."
+      "summary": "Add-on: at the beginning of your turn discard this card, then activate the in-Cybernet effect of the block its pawn occupies."
     },
     {
       "id": "tsar-bomba",
@@ -1668,6 +1669,7 @@
       "attach": {
         "as": "pawn",
         "slot": "add-on",
+        "cost": 1,
         "skipsBeginningPhase": true
       },
       "assetRefs": [
@@ -1717,6 +1719,7 @@
       "attach": {
         "as": "pawn",
         "slot": "add-on",
+        "cost": 1,
         "sacrificeAttack": {
           "skulls": 2
         }

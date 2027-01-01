@@ -81,7 +81,7 @@
         "begin-turn"
       ],
       "schemaKinds": [
-        "spec/schema/control-card.schema.json#/properties/phaseEffects/items/properties/kind/const"
+        "spec/schema/control-card.schema.json#/properties/phaseEffects/items/properties/kind/enum"
       ],
       "actor": "holder of the source control card",
       "coord": "none; the pending effect names the control card"
@@ -419,7 +419,6 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "trigger",
           "amount"
         ],
         "properties": {
@@ -429,17 +428,26 @@
           "amount": {
             "type": "integer",
             "minimum": 1
+          },
+          "scope": {
+            "const": "controlled-pawns"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
-      "validator": null,
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
       "eligibility": {
-        "search": null
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
       },
       "demand": false,
       "actorScoped": false,
       "suspends": "never",
-      "resolution": null,
+      "resolution": "attack-cybernet",
       "choice": null,
       "events": [
         "card-discarded",
@@ -449,9 +457,11 @@
       "callerEvents": [],
       "rng": true,
       "rules": [
-        "SR-CARD-023"
+        "SR-CARD-023",
+        "SH-BOARD-003"
       ],
       "data": [
+        "triad",
         "tsar-bomba"
       ],
       "handlers": {
@@ -471,6 +481,10 @@
           {
             "path": "impl/go/internal/engine/op_attack_cybernet_test.go",
             "contains": "TestOpAttackCybernetProtectedCasualtyDecides"
+          },
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
           }
         ],
         "ts": [
@@ -485,13 +499,44 @@
           {
             "path": "impl/ts/test/op-attack-cybernet.test.ts",
             "contains": "op attack-cybernet: the protected casualty decides, pausing the phase until answered"
+          },
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
           }
         ]
       },
       "goldens": [
         "golden/op-attack-cybernet.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "triad",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "scope": "controlled-pawns"
+          },
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "triad-without-scope",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"attack-cybernet\" block effect descriptor"
+          }
+        }
+      ]
     },
     {
       "id": "attack-pawn",
@@ -968,23 +1013,26 @@
       "params": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "trigger"
-        ],
         "properties": {
           "trigger": {
             "const": "begin-turn"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
-      "validator": null,
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
       "eligibility": {
-        "search": null
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
       },
       "demand": false,
       "actorScoped": false,
       "suspends": "never",
-      "resolution": null,
+      "resolution": "discard-all-attachments",
       "choice": null,
       "events": [
         "card-discarded"
@@ -992,9 +1040,11 @@
       "callerEvents": [],
       "rng": false,
       "rules": [
-        "SR-CARD-022"
+        "SR-CARD-022",
+        "SH-BOARD-003"
       ],
       "data": [
+        "formatting",
         "zero-day-attack"
       ],
       "handlers": {
@@ -1010,6 +1060,10 @@
           {
             "path": "impl/go/internal/engine/op_discard_all_attachments_test.go",
             "contains": "TestOpDiscardAllAttachmentsZeroDayStripsEveryPawn"
+          },
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
           }
         ],
         "ts": [
@@ -1020,13 +1074,29 @@
           {
             "path": "impl/ts/test/op-discard-all-attachments.test.ts",
             "contains": "op discard-all-attachments: Zero-Day Attack strips every pawn"
+          },
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
           }
         ]
       },
       "goldens": [
         "golden/op-discard-all-attachments.json"
       ],
-      "vectors": []
+      "vectors": [
+        {
+          "name": "formatting",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        }
+      ]
     },
     {
       "id": "discard-all-hands",
@@ -1443,6 +1513,100 @@
       ]
     },
     {
+      "id": "discard-hands-by-missions",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every player with at least `markerThreshold` completed Mission cards discards their hand.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "markerThreshold"
+        ],
+        "properties": {
+          "markerThreshold": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "discard-hands-by-missions",
+      "choice": null,
+      "events": [
+        "block-hand-discarded",
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "shooter"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_hands_by_missions.go",
+        "ts": "impl/ts/src/engine/op-discard-hands-by-missions.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "shooter",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "markerThreshold": 2
+          },
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "no-threshold",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"discard-hands-by-missions\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
       "id": "discard-or-sacrifice",
       "class": "primitive",
       "status": "implemented",
@@ -1768,6 +1932,7 @@
       ],
       "data": [
         "cardboard-box",
+        "lacuna-inc",
         "selective-disclosure"
       ],
       "handlers": {
@@ -1806,6 +1971,280 @@
         },
         "order": 0
       }
+    },
+    {
+      "id": "discard-to-reboot",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "At the beginning of their turn the holder of the source control card may discard one hand card to Reboot an eliminated pawn they control (Maas Biolabs).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger",
+          "optional"
+        ],
+        "properties": {
+          "trigger": {
+            "const": "begin-turn"
+          },
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "validator": null,
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": null,
+      "choice": "discard-to-reboot",
+      "events": [
+        "card-discarded"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-004"
+      ],
+      "data": [
+        "maas-biolabs-control"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_discard_to_reboot.go",
+        "ts": "impl/ts/src/engine/op-discard-to-reboot.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/shadowraiders_cards_test.go",
+            "contains": "TestMaasBiolabsDiscardsToReboot"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/shadowraiders-cards.test.ts",
+            "contains": "Maas Biolabs: discards a card to Reboot"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/shadowraiders-missions.json"
+      ],
+      "vectors": []
+    },
+    {
+      "id": "draw-cards",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "From the active player in turn order, every player draws `amount` cards (scope all-players), or the source block's controller draws `amount` for each pawn they control in the Cybernet (scope controlled-pawns).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "scope"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "enum": [
+              "all-players",
+              "controlled-pawns"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "draw-cards",
+      "choice": null,
+      "events": [
+        "draw"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "akasen",
+        "senso-red"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_draw_cards.go",
+        "ts": "impl/ts/src/engine/op-draw-cards.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "akasen",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 2,
+            "scope": "all-players"
+          },
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "senso-red",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 1,
+            "scope": "controlled-pawns"
+          },
+          "expect": {
+            "validate": "ok"
+          }
+        },
+        {
+          "name": "no-amount",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "scope": "all-players"
+          },
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"draw-cards\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "id": "eliminate-pawns",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every pawn in the Cybernet with an attached card is eliminated together.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "const": "with-attachments"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "eliminate-pawns",
+      "choice": null,
+      "events": [
+        "elimination"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "hot-zone"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_eliminate_pawns.go",
+        "ts": "impl/ts/src/engine/op-eliminate-pawns.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "hot-zone",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "scope": "with-attachments"
+          },
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "wrong-scope",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "scope": "with-ice"
+          },
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"eliminate-pawns\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
     },
     {
       "id": "for-each",
@@ -2136,8 +2575,10 @@
         "SR-BOARD-029"
       ],
       "data": [
+        "arkadia",
         "financial-sector",
-        "google-ex-machina"
+        "google-ex-machina",
+        "maas-biolabs"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_gain_control_card.go",
@@ -2287,6 +2728,106 @@
         },
         "order": 14
       }
+    },
+    {
+      "id": "lose-bonus",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "From the active player in turn order, every player loses up to `amount` free counters to the reserve; a counter that is a collected threat token returns to the token pile, which is shuffled.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "scope"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "const": "all-players"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "lose-bonus",
+      "choice": null,
+      "events": [
+        "bonus-withdrawn"
+      ],
+      "callerEvents": [],
+      "rng": true,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "reset"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_lose_bonus.go",
+        "ts": "impl/ts/src/engine/op-lose-bonus.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "reset",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1,
+            "scope": "all-players"
+          },
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "wrong-slot",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {
+            "amount": 1,
+            "scope": "all-players"
+          },
+          "expect": {
+            "validate": "unsupported \"lose-bonus\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
     },
     {
       "id": "optional",
@@ -2615,6 +3156,7 @@
         "go": "ValidateControlledPlacement",
         "ts": "validateControlledPlacement"
       },
+      "validatesNodes": true,
       "eligibility": {
         "search": null
       },
@@ -2640,12 +3182,14 @@
       ],
       "data": [
         "armament-research",
+        "beauty-claire",
         "cleaner-a",
         "cleaner-b",
         "cleaner-c",
         "cleaner-d",
         "combat-prototypes",
         "engineering-war",
+        "landfill",
         "military-development",
         "pink-district"
       ],
@@ -2771,7 +3315,12 @@
         "SR-BOARD-007"
       ],
       "data": [
-        "idoru"
+        "idoru",
+        "kanematsu-ltd",
+        "mercenary-a",
+        "mercenary-b",
+        "mercenary-c",
+        "mercenary-d"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_place_neutral_pawn.go",
@@ -2898,7 +3447,10 @@
         ],
         "properties": {
           "amount": {
-            "const": 1
+            "enum": [
+              1,
+              2
+            ]
           }
         }
       },
@@ -2920,6 +3472,7 @@
         "SR-PAWN-004"
       ],
       "data": [
+        "deviser-c",
         "idoru"
       ],
       "handlers": {
@@ -3150,6 +3703,206 @@
         },
         "order": 12
       }
+    },
+    {
+      "id": "release-pawns",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every pawn in the Cybernet with a printed ICE value leaves player control: its attached cards are discarded and its control card returns to the common area.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "const": "with-ice"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "release-pawns",
+      "choice": null,
+      "events": [
+        "card-discarded",
+        "control-card-released"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "synthetic-sunrise"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_release_pawns.go",
+        "ts": "impl/ts/src/engine/op-release-pawns.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "synthetic-sunrise",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "scope": "with-ice"
+          },
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "no-scope",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"release-pawns\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "id": "relocate-pawns",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "Every pawn of class `target` in the Cybernet is placed on the source block's one unlimited special space; this is a placement, not a movement.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "relocate-pawns",
+      "choice": null,
+      "events": [
+        "pawn-relocated"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "srona-corp"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_relocate_pawns.go",
+        "ts": "impl/ts/src/engine/op-relocate-pawns.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "srona",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "Operative"
+          },
+          "spaces": [
+            {
+              "id": "s",
+              "type": "special",
+              "zoneIds": [
+                "h2",
+                "h3"
+              ],
+              "capacity": "unlimited",
+              "neighbors": []
+            }
+          ],
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "no-landing-space",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "target": "Operative"
+          },
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"relocate-pawns\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
     },
     {
       "id": "return-control-marker",
@@ -3599,6 +4352,92 @@
       "vectors": []
     },
     {
+      "id": "seed-event-spaces",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "A threat token from the pile goes on every event space in the Cybernet that has none, including one whose token was collected.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": "the descriptor is the printed shape in BOARD_EFFECT_SHAPES on placement"
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "never",
+      "resolution": "seed-event-spaces",
+      "choice": null,
+      "events": [
+        "threats-placed"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "edgezone"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_seed_event_spaces.go",
+        "ts": "impl/ts/src/engine/op-seed-event-spaces.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestBoardEffectsSharedGolden"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "whole-board effects: shared golden"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "edgezone",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": true,
+            "validate": "ok",
+            "validateStrict": "ok"
+          }
+        },
+        {
+          "name": "phantom-amount",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {
+            "amount": 1
+          },
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"seed-event-spaces\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
       "id": "sequence",
       "class": "composer",
       "status": "implemented",
@@ -3636,7 +4475,9 @@
       "rng": false,
       "rules": [],
       "provenance": "effect vocabulary composer (ADR-0027 addendum, T-DATA-011); no spec/data record authors effect nodes in Phase 4",
-      "data": [],
+      "data": [
+        "landfill"
+      ],
       "handlers": {
         "go": "impl/go/internal/engine/op_sequence.go",
         "ts": "impl/ts/src/engine/op-sequence.ts"
@@ -3701,7 +4542,9 @@
         "SR-CARD-003"
       ],
       "data": [
-        "cleaner-d"
+        "cleaner-d",
+        "hot-zone",
+        "srona-corp"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_space_attack_bonus.go",
@@ -3792,7 +4635,9 @@
         "SR-DEFENSE-001"
       ],
       "data": [
+        "akasen",
         "antro",
+        "arkadia",
         "black-clinic",
         "chiba-city",
         "clandestine-broadcast",
@@ -3802,13 +4647,20 @@
         "cleaner-d",
         "copyleft",
         "corporate-scandal",
+        "edgezone",
         "electromagnetic-pulse",
         "engineering-war",
         "firewall-node",
+        "formatting",
         "google-ex-machina",
         "hacktivism",
         "idoru",
-        "yakuza"
+        "maas-biolabs",
+        "memory-maker",
+        "mercenary-d",
+        "reset",
+        "yakuza",
+        "zion-cluster"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_space_defense.go",
@@ -3865,7 +4717,10 @@
           "cardType": {
             "enum": [
               "add-on",
-              "gadget"
+              "gadget",
+              "weapon",
+              "armor",
+              "mission"
             ]
           },
           "scope": {
@@ -3896,7 +4751,9 @@
         "SR-SPACE-001"
       ],
       "data": [
-        "antro"
+        "antro",
+        "memory-maker",
+        "zion-cluster"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_space_discard_attachment.go",
@@ -3979,7 +4836,9 @@
         "cleaner-b",
         "cleaner-c",
         "freeside",
-        "military-development"
+        "mercenary-b",
+        "military-development",
+        "zion-cluster"
       ],
       "handlers": {
         "go": "impl/go/internal/engine/op_space_hand_size.go",
@@ -4183,6 +5042,90 @@
         },
         "order": 6
       }
+    },
+    {
+      "id": "take-completed-mission",
+      "class": "primitive",
+      "status": "implemented",
+      "summary": "The source block's controller takes one completed Mission card from another player and replaces its control markers with their own; without one nothing happens.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "validator": {
+        "go": "ValidateBoardEffects",
+        "ts": "validateBoardEffects"
+      },
+      "eligibility": {
+        "search": null
+      },
+      "demand": false,
+      "actorScoped": false,
+      "suspends": "pending-choice",
+      "resolution": "take-completed-mission",
+      "choice": "take-mission",
+      "events": [
+        "control-changed",
+        "control-marker-placed",
+        "control-marker-returned"
+      ],
+      "callerEvents": [],
+      "rng": false,
+      "rules": [
+        "SH-BOARD-003"
+      ],
+      "data": [
+        "norad"
+      ],
+      "handlers": {
+        "go": "impl/go/internal/engine/op_take_completed_mission.go",
+        "ts": "impl/ts/src/engine/op-take-completed-mission.ts"
+      },
+      "tests": {
+        "go": [
+          {
+            "path": "impl/go/internal/engine/board_effects_test.go",
+            "contains": "TestTakeCompletedMission"
+          }
+        ],
+        "ts": [
+          {
+            "path": "impl/ts/test/board-effects.test.ts",
+            "contains": "NORAD: takes a completed mission"
+          }
+        ]
+      },
+      "goldens": [
+        "golden/board-effects.json"
+      ],
+      "gaps": [],
+      "vectors": [
+        {
+          "name": "norad",
+          "surface": "block",
+          "trigger": "underControl",
+          "effect": {},
+          "expect": {
+            "validate": "ok"
+          }
+        },
+        {
+          "name": "wrong-slot",
+          "surface": "block",
+          "trigger": "inCybernet",
+          "effect": {},
+          "expect": {
+            "search": false,
+            "validate": "unsupported \"take-completed-mission\" block effect descriptor"
+          }
+        }
+      ],
+      "provisional": true
     }
   ],
   "bindings": [
@@ -4322,6 +5265,15 @@
     },
     {
       "surface": "block",
+      "kind": "attack-cybernet",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "attack-cybernet"
+    },
+    {
+      "surface": "block",
       "kind": "attack-pawn",
       "triggers": [
         "underControl"
@@ -4359,12 +5311,30 @@
     },
     {
       "surface": "block",
+      "kind": "discard-all-attachments",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "discard-all-attachments"
+    },
+    {
+      "surface": "block",
       "kind": "discard-hands-above-markers",
       "triggers": [
         "underControl"
       ],
       "disposition": "op",
       "op": "discard-hands-above-markers"
+    },
+    {
+      "surface": "block",
+      "kind": "discard-hands-by-missions",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "discard-hands-by-missions"
     },
     {
       "surface": "block",
@@ -4387,6 +5357,25 @@
     },
     {
       "surface": "block",
+      "kind": "draw-cards",
+      "triggers": [
+        "inCybernet",
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "draw-cards"
+    },
+    {
+      "surface": "block",
+      "kind": "eliminate-pawns",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "eliminate-pawns"
+    },
+    {
+      "surface": "block",
       "kind": "gain-bonus-all-players",
       "triggers": [
         "inCybernet"
@@ -4402,6 +5391,15 @@
       ],
       "disposition": "op",
       "op": "gain-control-card"
+    },
+    {
+      "surface": "block",
+      "kind": "lose-bonus",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "lose-bonus"
     },
     {
       "surface": "block",
@@ -4462,6 +5460,24 @@
     },
     {
       "surface": "block",
+      "kind": "release-pawns",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "release-pawns"
+    },
+    {
+      "surface": "block",
+      "kind": "relocate-pawns",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "relocate-pawns"
+    },
+    {
+      "surface": "block",
       "kind": "return-control-marker",
       "triggers": [
         "inCybernet"
@@ -4477,6 +5493,24 @@
       ],
       "disposition": "op",
       "op": "sacrifice-per-player"
+    },
+    {
+      "surface": "block",
+      "kind": "seed-event-spaces",
+      "triggers": [
+        "inCybernet"
+      ],
+      "disposition": "op",
+      "op": "seed-event-spaces"
+    },
+    {
+      "surface": "block",
+      "kind": "take-completed-mission",
+      "triggers": [
+        "underControl"
+      ],
+      "disposition": "op",
+      "op": "take-completed-mission"
     },
     {
       "surface": "card",
@@ -4653,6 +5687,15 @@
     },
     {
       "surface": "control-card-phase",
+      "kind": "discard-to-reboot",
+      "triggers": [
+        "begin-turn"
+      ],
+      "disposition": "op",
+      "op": "discard-to-reboot"
+    },
+    {
+      "surface": "control-card-phase",
       "kind": "search-action-deck",
       "triggers": [
         "begin-turn"
@@ -4810,6 +5853,10 @@
     {
       "go": "ValidateBlockSacrifices",
       "ts": "validateBlockSacrifices"
+    },
+    {
+      "go": "ValidateBoardEffects",
+      "ts": "validateBoardEffects"
     },
     {
       "go": "ValidateSpaceEffects",

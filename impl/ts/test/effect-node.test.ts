@@ -75,6 +75,11 @@ function composedRecords(dir:string,root:string,mode:string):Record<PackPlayColl
     records.set(pack.id,own);
   }
   const composition=composePacks(order,records,mode);
+  // A pack that lends the mode only some records plays none of the others (Outbreak).
+  for(const [pack,parts] of Object.entries((composition.mode as {components?:Record<string,Record<string,string[]>>}).components??{}))for(const collection of PACK_PLAY_COLLECTIONS){
+    const kept=new Set(parts[collection]??[]),own=new Set(records.get(pack)![collection]??[]);
+    composition.collections[collection]=composition.collections[collection].filter(record=>!own.has(record) || kept.has((record as {id:string}).id));
+  }
   const library=behaviourLibrary(libraries);
   return Object.fromEntries(PACK_PLAY_COLLECTIONS.map(collection=>[collection,composition.collections[collection].map(record=>expandRecordRefs(collection,structuredClone(record),library,"record"))])) as Record<PackPlayCollection,unknown[]>;
 }
@@ -111,7 +116,8 @@ test("typed decode drops nothing",()=>{
       try{data=loadGameData(dir,pack,mode);}
       catch(error){expect([pack,mode,(error as Error).message.includes(`" plays packs `)]).toEqual([pack,mode,true]);continue;}
       // The composed records, read afresh and expanded as the loader expands them.
-      const fresh=composedRecords(dir,pack,mode);
+      const fresh=composedRecords(dir,pack,mode),cores=data.mode.centralCores;
+      if(cores)fresh.blocks=(fresh.blocks as any[]).filter(block=>!block.isCentralCore || cores.includes(block.id));
       for(const collection of PACK_PLAY_COLLECTIONS){
         const loaded=(data[collection]??[]) as unknown[];
         expect([pack,mode,collection,loaded.length]).toEqual([pack,mode,collection,fresh[collection].length]);

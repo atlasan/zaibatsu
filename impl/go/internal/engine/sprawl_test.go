@@ -89,7 +89,7 @@ func TestSprawlGeometryAndSharedCommitmentEvidence(t *testing.T) {
 	f := sprawlFixture(t)
 	hack, _ := f.gd.BlockByID("hacktivism")
 	sprawl, _ := f.gd.BlockByID("chiba-city")
-	if !reflect.DeepEqual(hack.IceFaces, []int{2, 5, 6}) || !reflect.DeepEqual(hack.BonusCorners, []bool{false, true, true, true, true, true}) || !reflect.DeepEqual(hack.BoundarySpaces, [][]string{{"upper"}, {"right"}, {"lower"}, {"mask"}, {"shield"}, {"shield"}}) || !reflect.DeepEqual(hack.Spaces[0].Modifier.Dice, []domain.DefenseDie{{Value: 2, Shielded: true}, {Value: 3, Shielded: true}}) || !reflect.DeepEqual(sprawl.IceFaces, []int{2, 4, 6}) || !reflect.DeepEqual(sprawl.BonusCorners, []bool{true, true, true, false, false, true}) || !reflect.DeepEqual(sprawl.BoundarySpaces, [][]string{{"shield"}, {"right"}, {"city"}, {"city"}, {"left"}, {"rabbit"}}) || sprawl.Effects.UnderControl != nil {
+	if !reflect.DeepEqual(hack.IceFaces, []int{2, 5, 6}) || !reflect.DeepEqual(hack.BonusCorners, []bool{false, true, true, true, true, false}) || !reflect.DeepEqual(hack.BoundarySpaces, [][]string{{"upper"}, {"right"}, {"lower"}, {"mask"}, {"shield"}, {"shield"}}) || !reflect.DeepEqual(hack.Spaces[0].Modifier.Dice, []domain.DefenseDie{{Value: 2, Shielded: true}, {Value: 3, Shielded: true}}) || !reflect.DeepEqual(sprawl.IceFaces, []int{2, 4, 6}) || !reflect.DeepEqual(sprawl.BonusCorners, []bool{true, true, true, false, false, true}) || !reflect.DeepEqual(sprawl.BoundarySpaces, [][]string{{"shield"}, {"right"}, {"city"}, {"city"}, {"left"}, {"rabbit"}}) || sprawl.Effects.UnderControl != nil {
 		t.Fatal("bilingual printed fields")
 	}
 	if ControlledPawnCount(f.s, "p1") != 2 || ControlledPawnCount(f.s, "p2") != 1 {

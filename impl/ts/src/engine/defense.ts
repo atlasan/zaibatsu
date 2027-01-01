@@ -1,6 +1,7 @@
-import type {Block,GameData,GameState,SpaceModifier,DefenseDie} from "../domain/types.ts";
+import {pawnById,type Block,type GameData,type GameState,type SpaceModifier,type DefenseDie} from "../domain/types.ts";
 import type {PawnOnBoard} from "../domain/pawn_board.ts";
 import {effectiveDefenseDice} from "./attach.ts";
+import {overlayDice} from "./pawn-traits.ts";
 import {boundOp,querySpaceModifier} from "./ops-registry.ts";
 
 export function validateSpaceModifier(modifier:SpaceModifier|undefined,strict=false):void {
@@ -17,7 +18,9 @@ export function validateBlockDefenseSpaces(block:Block,strict=false):void {for(c
  * answers the defense-profile query through its bound space-modifier op (space-defense, T-DATA-020).
  */
 export function defenseProfile(s:GameState,gd:GameData,pawn:PawnOnBoard):DefenseDie[] {
-  const dice=effectiveDefenseDice(gd,pawn);if(gd.regressionFixture==="provisional-v1") return dice;
+  const own=effectiveDefenseDice(gd,pawn);if(gd.regressionFixture==="provisional-v1") return own;
+  // A controlled pawn may change every pawn of its controller (Deviser A), after armor and before the space.
+  const dice=overlayDice(own,pawn.ownerId?s.cybernet.pawns.filter(p=>p.ownerId===pawn.ownerId).flatMap(p=>pawnById(gd,p.pawnId)?.controllerDefense??[]):[]);
   const placed=s.cybernet.at(pawn.coord),modifier=gd.blocks.find(b=>b.id===placed?.blockId)?.spaces?.find(space=>space.id===pawn.spaceId)?.modifier;
   validateSpaceModifier(modifier,true);
   const answer=querySpaceModifier("defense-profile",modifier,dice);

@@ -902,8 +902,8 @@ func TestPackLoadMatchesLegacyLoad(t *testing.T) {
 }
 
 func TestLoadModeRecomposesPlaySet(t *testing.T) {
-	// Mirrors "loadMode recomposes the play set": Outbreak plays [speedrunners, shadowraiders], so its GameData holds
-	// the Speedrunners blocks and the Guard threat, and Modes lists every modes record of the closure.
+	// Mirrors "loadMode recomposes the play set": Outbreak plays Speedrunners with the one block
+	// Shadowraiders lends it (Central Core 02), and Modes lists every modes record of the closure.
 	dir := canonicalPackRepo(t)
 	gd, err := Load(dir, "shadowraiders", "outbreak")
 	if err != nil {
@@ -913,11 +913,23 @@ func TestLoadModeRecomposesPlaySet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(gd.Blocks, speedrunners.Blocks) || !reflect.DeepEqual(gd.Pawns, speedrunners.Pawns) || !reflect.DeepEqual(gd.Cards, speedrunners.Cards) {
-		t.Fatal("outbreak does not play the Speedrunners records")
+	shadowraiders, err := Load(dir, "shadowraiders")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if got := recordIDs(gd.Threats, func(r domain.Threat) string { return r.ID }); !reflect.DeepEqual(got, []string{"guard"}) {
-		t.Fatalf("threats = %v, want [guard]", got)
+	blocks := slices.DeleteFunc(slices.Clone(speedrunners.Blocks), func(b domain.Block) bool { return b.IsCentralCore })
+	if !reflect.DeepEqual(gd.Blocks, append(blocks, slices.DeleteFunc(slices.Clone(shadowraiders.Blocks), func(b domain.Block) bool { return !b.IsCentralCore })...)) || !reflect.DeepEqual(gd.Pawns, speedrunners.Pawns) || !reflect.DeepEqual(gd.Cards, speedrunners.Cards) {
+		t.Fatal("outbreak does not play Speedrunners with Central Core 02")
+	}
+	if len(gd.Threats) != 0 {
+		t.Fatalf("threats = %v, want none", gd.Threats)
+	}
+	war, err := Load(dir, "shadowraiders", "total-war")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(war.Blocks) != len(speedrunners.Blocks)+len(shadowraiders.Blocks) || len(war.Pawns) != len(speedrunners.Pawns)+len(shadowraiders.Pawns) || len(war.Cards) != len(speedrunners.Cards)+len(shadowraiders.Cards) || !reflect.DeepEqual(war.Threats, shadowraiders.Threats) {
+		t.Fatal("total-war does not play the records of both packs")
 	}
 	if gd.Mode.ID != "outbreak" {
 		t.Fatalf("mode = %s", gd.Mode.ID)
@@ -928,12 +940,18 @@ func TestLoadModeRecomposesPlaySet(t *testing.T) {
 	}
 }
 
-func TestLoadShadowraidersReportsNoBlocksInPlay(t *testing.T) {
-	// Mirrors "Shadowraiders reports no blocks in play" (D12): the shadowraiders mode plays [shadowraiders], which
-	// declares no blocks yet (T-PLAY-002).
-	_, err := Load(canonicalPackRepo(t), "shadowraiders")
-	if want := `mode "shadowraiders" plays packs shadowraiders but none declares blocks`; err == nil || err.Error() != want {
-		t.Fatalf("Load(shadowraiders) = %v, want %q", err, want)
+func TestLoadShadowraidersPlaysOnlyItsOwnRecords(t *testing.T) {
+	// Mirrors "Shadowraiders plays only its own records" (D12).
+	gd, err := Load(canonicalPackRepo(t), "shadowraiders")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := []int{len(gd.Blocks), len(gd.Pawns), len(gd.Cards), len(gd.ControlCards), len(gd.Threats)}; !reflect.DeepEqual(got, []int{24, 16, 54, 18, 13}) {
+		t.Fatalf("record counts = %v", got)
+	}
+	cores := slices.DeleteFunc(slices.Clone(gd.Blocks), func(b domain.Block) bool { return !b.IsCentralCore })
+	if got := recordIDs(cores, func(b domain.Block) string { return b.ID }); !reflect.DeepEqual(got, []string{"central-core-02"}) {
+		t.Fatalf("cores = %v", got)
 	}
 }
 
@@ -957,10 +975,10 @@ func TestCanonicalDataLoadsThroughThePackPath(t *testing.T) {
 		}
 	}
 	gd, err := LoadMode("shadowraiders", "outbreak")
-	if err != nil || len(gd.Blocks) == 0 || len(gd.Threats) != 1 || gd.Threats[0].ID != "guard" {
+	if err != nil || len(gd.Blocks) == 0 || len(gd.Threats) != 0 {
 		t.Fatalf("LoadMode(shadowraiders, outbreak) = %v", err)
 	}
-	if _, err := LoadDefault("shadowraiders"); err == nil || err.Error() != `mode "shadowraiders" plays packs shadowraiders but none declares blocks` {
+	if gd, err := LoadDefault("shadowraiders"); err != nil || gd.Mode.ID != "shadowraiders" {
 		t.Fatalf("LoadDefault(shadowraiders) = %v", err)
 	}
 }

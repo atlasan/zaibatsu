@@ -118,6 +118,11 @@ func placePawnEffectOn(s *domain.GameState, gd *domain.GameData, playerID string
 // rejects it in content, so this guards direct callers.
 // A vocabulary node resolves through resolveEffectNode (T-DATA-011).
 func applyTypedBlockEffect(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, effect *domain.BlockEffect, sinks ...*[]EngineEvent) (*EffectResolution, error) {
+	return applyTypedBlockEffectAs(s, gd, coord, trigger, effect, "", sinks...)
+}
+
+// applyTypedBlockEffectAs resolves the effect for actor, or for the block's controller when actor is "".
+func applyTypedBlockEffectAs(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, effect *domain.BlockEffect, actor string, sinks ...*[]EngineEvent) (*EffectResolution, error) {
 	if effect == nil {
 		return nil, nil
 	}
@@ -127,6 +132,9 @@ func applyTypedBlockEffect(s *domain.GameState, gd *domain.GameData, coord domai
 		if trigger != "" {
 			ctx.Address = blockSlotAddress(placed.BlockID, string(trigger))
 		}
+	}
+	if actor != "" {
+		ctx.Actor = actor
 	}
 	if effect.Node != nil {
 		return resolveEffectNode(ctx, effect.Node)
@@ -371,6 +379,26 @@ func applyBlockEffectAt(s *domain.GameState, gd *domain.GameData, coord domain.C
 		return nil, nil
 	}
 	return applyTypedBlockEffect(s, gd, coord, trigger, effect, sinks...)
+}
+
+// applyBlockEffectAs runs the block's effect for a player who need not control it (Shipper).
+func applyBlockEffectAs(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, actor string, events *[]EngineEvent) (*EffectResolution, error) {
+	placed := s.Cybernet.At(coord)
+	if placed == nil {
+		return nil, nil
+	}
+	block, ok := gd.BlockByID(placed.BlockID)
+	if !ok {
+		return nil, nil
+	}
+	effect := block.Effects.InCybernet
+	if trigger == BlockEffectUnderControl {
+		effect = block.Effects.UnderControl
+	}
+	if effect == nil || effect.Kind == "" && effect.Node == nil {
+		return nil, nil
+	}
+	return applyTypedBlockEffectAs(s, gd, coord, trigger, effect, actor, events)
 }
 
 func ApplyBlockEffectForTrigger(s *domain.GameState, gd *domain.GameData, coord domain.Coord, trigger BlockEffectTrigger, sinks ...*[]EngineEvent) (*EffectResolution, error) {

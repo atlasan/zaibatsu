@@ -3,22 +3,52 @@
   "$id": "https://zaibatsu/spec/schema/control-card.schema.json",
   "title": "Control card",
   "type": "object",
-  "required": ["id", "name", "expansion", "subject"],
+  "required": [
+    "id",
+    "name",
+    "expansion",
+    "subject"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-    "name": { "type": "string" },
-    "expansion": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "Owning content pack id: the spec/data/<pack>/ directory whose pack.json declares this record (ADR-0028)." },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "expansion": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Owning content pack id: the spec/data/<pack>/ directory whose pack.json declares this record (ADR-0028)."
+    },
     "subject": {
       "type": "object",
-      "required": ["kind", "id"],
+      "required": [
+        "kind",
+        "id"
+      ],
       "additionalProperties": false,
       "properties": {
-        "kind": { "enum": ["pawn", "block"] },
-        "id": { "type": "string" }
+        "kind": {
+          "enum": [
+            "pawn",
+            "block"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
       }
     },
-    "handSize": { "type": "integer", "not": { "const": 0 }, "description": "Printed signed hand-size change for the player holding this block control card (SR-BOARD-028)." },
+    "handSize": {
+      "type": "integer",
+      "not": {
+        "const": 0
+      },
+      "description": "Printed signed hand-size change for the player holding this block control card (SR-BOARD-028)."
+    },
     "phaseEffects": {
       "type": "array",
       "maxItems": 1,
@@ -26,15 +56,38 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["trigger", "kind", "optional"],
+        "required": [
+          "trigger",
+          "kind",
+          "optional"
+        ],
         "properties": {
-          "trigger": { "const": "begin-turn" },
-          "kind": { "const": "search-action-deck" },
-          "optional": { "const": true }
+          "trigger": {
+            "const": "begin-turn"
+          },
+          "kind": {
+            "enum": [
+              "search-action-deck",
+              "discard-to-reboot"
+            ]
+          },
+          "optional": {
+            "const": true
+          }
         }
       }
     },
-    "isStarter": { "type": "boolean", "default": false },
-    "provisional": { "type": "boolean", "default": false }
+    "isStarter": {
+      "type": "boolean",
+      "default": false
+    },
+    "provisional": {
+      "type": "boolean",
+      "default": false
+    },
+    "rerollPerTurn": {
+      "const": 1,
+      "description": "The holder may repeat one of their own dice rolls once per turn (Arkadia)."
+    }
   }
 }

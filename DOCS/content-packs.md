@@ -77,9 +77,7 @@ The content-pack wave lands in slices (T-DATA-031…042 in
 - **Landed (T-DATA-038, control cards):** `PRE_PACK_UNCATALOGUED` is gone, so
   build-knowledge catalogues every declared file of every playable pack: the 10
   Speedrunners control cards are now `control-card/*` entries (verified by
-  provenance) with their relations. The Shadowraiders control-card and mission
-  files hold no records yet, and the shared behaviours library stays
-  uncatalogued.
+  provenance) with their relations. The shared behaviours library stays uncatalogued.
 - **Landed (T-DATA-039):** agent tooling. `bun tools/scaffold.ts pack <id>
   --kind <kind> [--depends a,b] [--name "…"] [--rules-prefix XX]` writes
   `pack.json` (`files: {}`) and a README, inserts the `game:<id>` taxonomy tag
@@ -92,8 +90,7 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   (or adopts an existing undeclared one as is), declares it in canonical
   collection order and adds its provenance file entry with candidate sources;
   both entries are inserted as text, so hand-formatted files keep their layout. The `pack-file:<pack>/<collection>` queue item
-  replaces the `target-file:` blocker (today `pack-file:shadowraiders/blocks`
-  and `pack-file:shadowraiders/cards`, which block 24 and 54 imports).
+  replaces the `target-file:` blocker (none is open today).
   `bun tools/promote.ts apply` refuses a target its pack does not declare and
   takes provenance through `packProvenancePath` (a homebrew pack without one
   skips it with a note); ingest-lib requires every recipe game to be a pack and
@@ -106,8 +103,10 @@ The content-pack wave lands in slices (T-DATA-031…042 in
   every served asset carries its source-catalog `game` (no `sh-` prefix
   fallback; an uncatalogued artifact fails); both UIs group sources and build
   the Expansion select from the packs; exports and the per-pack deck export
-  write to those targets and note an undeclared one. `play.ts` keeps its
-  literal checksum lists, guarded by `tools/block-editor/play-files.test.ts`.
+  write to those targets and note an undeclared one.
+- **Landed (T-DATA-026, T-DATA-048):** `/play/` trace checksums cover every file
+  the mode's packs declare and the shared behaviours library
+  (`tools/block-editor/play-modes.ts`, guarded by `play-files.test.ts`).
 - **Landed (T-DATA-042, Phase 6 proof):** the homebrew demo pack `neon-heist`
   (below, [worked example](#worked-example-the-neon-heist-homebrew-pack)),
   built with the Phase 3 tools only. It added data, docs and tests: no engine,
@@ -119,11 +118,11 @@ The content-pack wave lands in slices (T-DATA-031…042 in
 |---|---|---|---|---|
 | `shared` | library | — | shared | `behaviours` |
 | `speedrunners` | base | shared | shared, speedrunners | `blocks`, `pawns`, `cards`, `mode`, `controlCards`, `modes` |
-| `shadowraiders` | expansion | speedrunners | shared, speedrunners, shadowraiders | `controlCards`, `threats`, `missions`, `modes` |
+| `shadowraiders` | expansion | speedrunners | shared, speedrunners, shadowraiders | `blocks`, `pawns`, `cards`, `controlCards`, `threats`, `modes` |
 | `neon-heist` | homebrew (demo) | speedrunners | shared, speedrunners, neon-heist | `behaviours`, `cards`, `modes`; one `extend` patch |
 
 Shadowraiders depends on Speedrunners because SH-SETUP-001 says the expansion
-extends the base game. It declares no blocks yet (T-PLAY-002). `neon-heist` is
+extends the base game. Its missions are action cards (ADR-0047). `neon-heist` is
 not a printed product: it is the homebrew demo pack of T-DATA-042, and every
 record in it is provisional.
 
@@ -306,7 +305,7 @@ reports the first error in this order: file-record index, extends, mode, play se
 | `pack <root>: <path> is not listed in its validation manifest entry; run …` | A declared file (or a closure pack.json, or `block-layouts.json`) is missing from the root's entry; rerun validate-spec. |
 | `spec validation manifest v1 cannot validate spec/data/<root>/pack.json; run …` | A pack directory needs the v2 manifest (T-DATA-036); rerun validate-spec, which writes v2. |
 | `pack <root> is a library and cannot be loaded as a game` | Load a base, expansion, promo or homebrew pack. |
-| `mode "<m>" plays packs <p, …> but none declares <collection>` | The selected mode's play set has no `blocks`, `pawns` or `cards` (checked in that order), so it cannot be played (Shadowraiders until T-PLAY-002); pick a mode whose `expansions` include a pack with that collection. |
+| `mode "<m>" plays packs <p, …> but none declares <collection>` | The selected mode's play set has no `blocks`, `pawns` or `cards` (checked in that order), so it cannot be played; pick a mode whose `expansions` include a pack with that collection. |
 | `pack <root> declares no threats in its packs` | No pack of the root's closure declares a `threats` file. |
 | `pack <root>: spec/data/block-layouts.json is missing` | v2 only: restore the layout registry. |
 | `expand <file>: <behaviour message> at <site>` | The site is `blocks[<i>].effects.<slot>` or `cards[<i>].effects[<j>]` of a file record, or `patches[<k>].set.…` of an extend result in `<file>` = its pack.json; fix the `{use}` reference (ADR-0027 messages). |

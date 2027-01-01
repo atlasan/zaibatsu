@@ -25,7 +25,7 @@ func kamikazeGame(t *testing.T) (*domain.GameData, *domain.GameState, string, st
 func TestKamikazeRecordAndOfferedActivation(t *testing.T) {
 	gd, s, pawnID, _ := kamikazeGame(t)
 	card := cardByID(gd, "kamikaze")
-	want := domain.ActionCard{ID: "kamikaze", Name: "Kamikaze", Type: "add-on", Class: []string{"explosive"}, Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", SacrificeAttack: &domain.SacrificeAttack{Skulls: 2}}, AssetRefs: []string{"sp-en-action-cards-p05-c07"}, Summary: card.Summary}
+	want := domain.ActionCard{ID: "kamikaze", Name: "Kamikaze", Type: "add-on", Class: []string{"explosive"}, Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", Cost: 1, SacrificeAttack: &domain.SacrificeAttack{Skulls: 2}}, AssetRefs: []string{"sp-en-action-cards-p05-c07"}, Summary: card.Summary}
 	if !reflect.DeepEqual(*card, want) {
 		t.Fatalf("record = %+v", *card)
 	}

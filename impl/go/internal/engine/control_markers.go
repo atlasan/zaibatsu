@@ -23,6 +23,11 @@ func ControlMarkerAllocations(s *domain.GameState) []ControlMarkerAllocation {
 	for _, m := range s.ControlCardMarkers {
 		out = append(out, ControlMarkerAllocation{m.PlayerID, "control-card", m.CardID, m.Amount})
 	}
+	for _, m := range s.CompletedMissions {
+		if m.Markers > 0 {
+			out = append(out, ControlMarkerAllocation{m.OwnerID, "mission", m.CardID, m.Markers})
+		}
+	}
 	return out
 }
 
@@ -75,7 +80,7 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 	if effect != nil {
 		op = boundOp(OpSurfaceControlMarker, effect.Kind)
 	}
-	if effect != nil && (op == nil || effect.Amount != 1) {
+	if effect != nil && (op == nil || effect.Amount != 1 && effect.Amount != 2) {
 		return fmt.Errorf("unsupported control-marker effect")
 	}
 	if len(marked) > 1 {
@@ -95,7 +100,7 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 			return nil
 		}
 		p := s.PlayerByID(m.PlayerID)
-		if m.Amount != 1 || p == nil || p.ControlMarkersPlaced < 1 {
+		if m.Amount < 1 || p == nil || p.ControlMarkersPlaced < m.Amount {
 			return fmt.Errorf("invalid control-card marker allocation")
 		}
 	}
@@ -103,7 +108,7 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 		return fmt.Errorf("no control marker remains for the control card")
 	}
 	for _, m := range marked {
-		s.PlayerByID(m.PlayerID).ControlMarkersPlaced -= m.Amount
+		returnMarkers(s, s.PlayerByID(m.PlayerID), m.Amount)
 		if events != nil {
 			*events = append(*events, EngineEvent{Type: "control-marker-returned", PlayerID: m.PlayerID, CardID: m.CardID, Element: "control-card", ElementID: m.CardID})
 		}

@@ -1,5 +1,7 @@
 # Engine completion workstream
 
+All six gates below were met on 2026-12-31. This page is kept as the delivery record; see [remaining work](remaining-work.md) for what is left.
+
 The accepted delivery order is Speedrunners, Shadowraiders, then Total War, Strategic Alliance, Cyber-Revolution, Chaos, Outbreak and Total War–Chaos. Each rule completes source review, schema/data, both engines, tests, sandbox integration and delivery evidence before its task closes. Live status belongs to [the backlog](../tasks/BACKLOG.md); mirror evidence belongs to [parity](parity.md).
 
 ## Ordered delivery gates
@@ -179,7 +181,7 @@ Continue printed order at **p5 tile3 Military Development**, verifying actual EN
 
 ## Military Development / Drone Turret and owned played cards checkpoint
 
-SR-BOARD-020/T-RULES-045 verifies EN/ES p5 tile3: three-space hand–Turret home–right line, h1 unlimited matching home, two normal singles, h2/h3/h5/h6 title/effect exclusions, only E2/E5 entrances, ICE4/6 at V5 and the other five bonus corners. All six primary crop corners were inspected; the ICE corner is not a fragment. Hand+1 follows current stopped-pawn ownership under SR-TURN-008. Control deploys the same one physical Turret/card through existing matching placement, with ownership-sensitive Module cleanup/refunds, retained uses, guards and immediate victory stopping. Tile placement alone grants no pawn/control.
+(Layout since corrected to five spaces and four entrances by T-RULES-072; see SR-BOARD-020.) SR-BOARD-020/T-RULES-045 verifies EN/ES p5 tile3: three-space hand–Turret home–right line, h1 unlimited matching home, two normal singles, h2/h3/h5/h6 title/effect exclusions, only E2/E5 entrances, ICE4/6 at V5 and the other five bonus corners. All six primary crop corners were inspected; the ICE corner is not a fragment. Hand+1 follows current stopped-pawn ownership under SR-TURN-008. Control deploys the same one physical Turret/card through existing matching placement, with ownership-sensitive Module cleanup/refunds, retained uses, guards and immediate victory stopping. Tile placement alone grants no pawn/control.
 
 SR-PAWN-008/T-RULES-046 verifies EN/ES p2c8, bilingual p20/p24 and EN pawn p2 separate folded unit8. Corrected the pilot to Drone, Module, shielded1–4/vulnerable5/6, exact ICE1/4, card-activated one-skull Delete and crossed-out movement. Shared schema/model field abilityTurn:any-player-turn enables only this controller's ability actions between completed actions, in any idle turn phase, without changing active player/phase. It does not grant another pawn, movement, attachment, free payment or interleaving of pending paths/Search/combat/replacement/phase resolution. The source timing reading is documented; no simultaneous-priority policy is invented. Shadowraiders joint-threat initiative remains separate.
 

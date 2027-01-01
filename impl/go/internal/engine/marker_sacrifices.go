@@ -10,11 +10,12 @@ import (
 const MarkerSacrificeBatch = "marker"
 
 // PlacedMarkerIDs lists the physical locations of a player's control markers in the Cybernet, in allocation order:
-// "block:q,r" for a controlled block and "control-card:<id>" for a marked control card (ADR-0037 point 5).
+// "block:q,r" for a controlled block and "control-card:<id>" for a marked control card (ADR-0037 point 5). A completed
+// mission stands in front of its player, outside the Cybernet.
 func PlacedMarkerIDs(s *domain.GameState, playerID string) []string {
 	ids := []string{}
 	for _, a := range ControlMarkerAllocations(s) {
-		if a.PlayerID == playerID && a.Amount > 0 {
+		if a.PlayerID == playerID && a.Kind != "mission" && a.Amount > 0 {
 			ids = append(ids, a.Kind+":"+a.ElementID)
 		}
 	}
@@ -125,7 +126,7 @@ func returnPlacedMarker(s *domain.GameState, playerID, markerID string, events *
 		if b.OwnerID != playerID || "block:"+elementID != markerID {
 			continue
 		}
-		player.ControlMarkersPlaced--
+		returnMarkers(s, player, 1)
 		*events = append(*events, EngineEvent{Type: "control-marker-returned", PlayerID: playerID, Element: "block", ElementID: elementID, Amount: 1})
 		if b.ExtraMarkers > 0 {
 			b.ExtraMarkers--
@@ -139,7 +140,7 @@ func returnPlacedMarker(s *domain.GameState, playerID, markerID string, events *
 		if m.PlayerID != playerID || "control-card:"+m.CardID != markerID || m.Amount < 1 {
 			continue
 		}
-		player.ControlMarkersPlaced--
+		returnMarkers(s, player, 1)
 		m.Amount--
 		if m.Amount == 0 {
 			s.ControlCardMarkers = append(s.ControlCardMarkers[:i], s.ControlCardMarkers[i+1:]...)
