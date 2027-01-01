@@ -10,11 +10,12 @@ import (
 const MarkerSacrificeBatch = "marker"
 
 // PlacedMarkerIDs lists the physical locations of a player's control markers in the Cybernet, in allocation order:
-// "block:q,r" for a controlled block and "control-card:<id>" for a marked control card (ADR-0037 point 5).
+// "block:q,r" for a controlled block and "control-card:<id>" for a marked control card (ADR-0037 point 5). A completed
+// mission stands in front of its player, outside the Cybernet.
 func PlacedMarkerIDs(s *domain.GameState, playerID string) []string {
 	ids := []string{}
 	for _, a := range ControlMarkerAllocations(s) {
-		if a.PlayerID == playerID && a.Amount > 0 {
+		if a.PlayerID == playerID && a.Kind != "mission" && a.Amount > 0 {
 			ids = append(ids, a.Kind+":"+a.ElementID)
 		}
 	}

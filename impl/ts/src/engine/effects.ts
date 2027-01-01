@@ -27,6 +27,8 @@ import { canEndOn, firstOpenSpace } from "./movement.ts";
 export type BlockEffectTrigger = "inCybernet" | "underControl";
 export type EffectResolution =
   | {kind:"block-bonus"}
+  /** The whole-board effects report their changes as events only (board-effects.ts). */
+  | {kind:"attack-cybernet"|"discard-all-attachments"|"discard-hands-by-missions"|"draw-cards"|"eliminate-pawns"|"lose-bonus"|"release-pawns"|"relocate-pawns"|"seed-event-spaces"|"take-completed-mission"}
   | {kind:"marker-hand-discard"}
   | {kind:"extra-control-marker"}
   | {kind:"block-control-card"}
@@ -93,10 +95,11 @@ function applyTypedBlockEffect(
   trigger: BlockEffectTrigger | "",
   effect: Exclude<BlockEffect, string> | undefined,
   events:EngineEvent[],
+  actor?: string,
 ): EffectResolution | undefined {
   if (!effect || (!effect.kind && effect.op === undefined)) return undefined;
   const placed = s.cybernet.at(coord);
-  const ctx:OpContext={state:s,data:gd,surface:"block",trigger,sourceId:placed?.blockId ?? "",actor:placed?.ownerId ?? "",coord,events,...(placed && trigger?{address:blockSlotAddress(placed.blockId,trigger)}:{})};
+  const ctx:OpContext={state:s,data:gd,surface:"block",trigger,sourceId:placed?.blockId ?? "",actor:actor ?? placed?.ownerId ?? "",coord,events,...(placed && trigger?{address:blockSlotAddress(placed.blockId,trigger)}:{})};
   if (effect.op !== undefined) return resolveEffectNode(ctx, effect);
   const op = boundOp("block", effect.kind);
   if (!op) throw new Error(`unsupported block effect "${effect.kind}"`);
@@ -219,6 +222,7 @@ export function applyBlockEffectForTrigger(
   coord: Coord,
   trigger: BlockEffectTrigger,
   events:EngineEvent[]=[],
+  actor?: string,
 ): EffectResolution | undefined {
   const placed = s.cybernet.at(coord);
   if (!placed) return undefined;
@@ -226,7 +230,7 @@ export function applyBlockEffectForTrigger(
   if (!block) return undefined;
   const effect = trigger === "inCybernet" ? block.effects?.inCybernet : block.effects?.underControl;
   if (!effect || typeof effect === "string") return undefined;
-  return applyTypedBlockEffect(s, gd, coord, trigger, effect, events);
+  return applyTypedBlockEffect(s, gd, coord, trigger, effect, events, actor);
 }
 
 /** The indices of the card's effects for trigger (absent: "on-play"), in order. */

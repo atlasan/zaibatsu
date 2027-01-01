@@ -1,5 +1,5 @@
 {
-  "$comment": "Source-verified mode metadata. Per-component data remains intentionally absent until direct component-sheet transcription is complete.",
+  "$comment": "Game modes of the Shadowraiders rulebook: pp.6-9 (Shadowraiders), 26-34 (Chaos), 35-38 (Outbreak), 39-41 (Total War) and 42 (alternate rule sets).",
   "modes": [
     {
       "id": "shadowraiders",
@@ -19,10 +19,19 @@
         "all-control-markers-assigned"
       ],
       "setup": [
-        "shadowraider-starters",
-        "seed-threat-tokens"
+        "opening-blocks"
       ],
-      "notes": "Use Shadowraiders components; each assigned control marker earns a medal."
+      "notes": "Use Shadowraiders components. Every control marker assigned to a block, a control card or a completed mission counts toward victory; bonus corners are not used (p.8).",
+      "maxHandSize": 5,
+      "startingHand": [
+        3,
+        4,
+        5,
+        5
+      ],
+      "bonusCounterSupply": 24,
+      "noBonusIcons": true,
+      "lose": []
     },
     {
       "id": "chaos",
@@ -45,10 +54,31 @@
         "chaos-wins"
       ],
       "setup": [
-        "chaos-ai",
-        "black-ice-tokens"
+        "opening-blocks",
+        "face-down-ring"
       ],
-      "notes": "Solo mode against the Chaos pawn and megacard."
+      "notes": "Solitaire: the player and Chaos race to assign six markers (pp.26-34).",
+      "rival": {
+        "kind": "chaos",
+        "markers": 6,
+        "hand": 5,
+        "iceTokens": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "skulls": 4,
+        "reward": 6
+      },
+      "maxHandSize": 5,
+      "startingHand": [
+        5
+      ],
+      "bonusCounterSupply": 24,
+      "noBonusIcons": true
     },
     {
       "id": "outbreak",
@@ -72,10 +102,38 @@
         "outbreak-reaches-core"
       ],
       "setup": [
-        "central-core-02",
-        "outbreak-markers"
+        "face-down-arms"
       ],
-      "notes": "Solo mode using Speedrunners material and Shadowraiders outbreak components."
+      "notes": "Solitaire with one Speedrunner, the Speedrunners components and Central Core 02 (pp.35-38).",
+      "centralCores": [
+        "central-core-02"
+      ],
+      "rival": {
+        "kind": "outbreak",
+        "markers": 6,
+        "hand": 5,
+        "iceTokens": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "arm": 3
+      },
+      "components": {
+        "shadowraiders": {
+          "blocks": [
+            "central-core-02"
+          ]
+        }
+      },
+      "maxHandSize": 5,
+      "startingHand": [
+        5
+      ],
+      "bonusCounterSupply": 24
     },
     {
       "id": "total-war",
@@ -103,10 +161,24 @@
         "all-control-markers-assigned"
       ],
       "setup": [
-        "two-central-cores",
-        "mixed-control-cards"
+        "central-core-row",
+        "opening-blocks"
       ],
-      "notes": "Threat tokens and bonus counters are interchangeable."
+      "notes": "Both games together (pp.39-41). A collected threat token serves as a bonus counter.",
+      "centralCores": [
+        "central-core",
+        "central-core-02"
+      ],
+      "mixedCounters": true,
+      "lose": [],
+      "maxHandSize": 5,
+      "startingHand": [
+        3,
+        4,
+        5,
+        5
+      ],
+      "bonusCounterSupply": 24
     },
     {
       "id": "strategic-alliance",
@@ -127,9 +199,25 @@
         "all-control-markers-assigned"
       ],
       "setup": [
-        "one-speedrunner-and-one-shadowraider-per-player"
+        "central-core-row",
+        "opening-blocks"
       ],
-      "notes": "Total War alternate rule set."
+      "notes": "Total War in which every player starts with a Speedrunner and a Shadowraider (p.42).",
+      "centralCores": [
+        "central-core",
+        "central-core-02"
+      ],
+      "mixedCounters": true,
+      "starters": "one-per-pack",
+      "lose": [],
+      "maxHandSize": 5,
+      "startingHand": [
+        3,
+        4,
+        5,
+        5
+      ],
+      "bonusCounterSupply": 24
     },
     {
       "id": "cyber-revolution",
@@ -150,17 +238,31 @@
         "team-all-control-markers-assigned"
       ],
       "setup": [
-        "two-equal-teams",
-        "speedrunner-team",
-        "shadowraider-team"
+        "central-core-row",
+        "opening-blocks"
       ],
-      "notes": "Two equal teams, Speedrunners versus Shadowraiders; eight control markers per team.",
+      "notes": "Total War between a Speedrunners team and a Shadowraiders team, alternating seats; eight control markers per team (p.42).",
       "allowedPlayerCounts": [
         2,
         4,
         6,
         8
-      ]
+      ],
+      "centralCores": [
+        "central-core",
+        "central-core-02"
+      ],
+      "mixedCounters": true,
+      "teams": true,
+      "lose": [],
+      "maxHandSize": 5,
+      "startingHand": [
+        3,
+        4,
+        5,
+        5
+      ],
+      "bonusCounterSupply": 24
     },
     {
       "id": "total-war-chaos",
@@ -175,6 +277,13 @@
         "max": 8
       },
       "controlMarkers": {
+        "2": 8,
+        "3": 8,
+        "4": 8,
+        "5": 6,
+        "6": 6,
+        "7": 6,
+        "8": 6,
         "default": 8
       },
       "win": [
@@ -184,10 +293,39 @@
         "chaos-wins"
       ],
       "setup": [
-        "total-war",
-        "chaos-after-each-player"
+        "central-core-row",
+        "opening-blocks",
+        "face-down-ring"
       ],
-      "notes": "Total War alternate rule set."
+      "notes": "Total War in which Chaos plays after every player's turn (p.42).",
+      "centralCores": [
+        "central-core",
+        "central-core-02"
+      ],
+      "mixedCounters": true,
+      "rival": {
+        "kind": "chaos",
+        "markers": 6,
+        "hand": 5,
+        "iceTokens": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "skulls": 4,
+        "reward": 6
+      },
+      "maxHandSize": 5,
+      "startingHand": [
+        3,
+        4,
+        5,
+        5
+      ],
+      "bonusCounterSupply": 24
     }
   ]
 }

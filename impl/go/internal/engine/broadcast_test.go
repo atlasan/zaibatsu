@@ -40,7 +40,7 @@ func broadcastTarget() *domain.Coord { return &domain.Coord{Q: 1} }
 func TestBroadcastBilingualGeometryAndSharedRebootEvidence(t *testing.T) {
 	f := broadcastFixture(t, true)
 	b, _ := f.gd.BlockByID("clandestine-broadcast")
-	if b.Provisional || b.IsCentralCore || !slices.Equal(b.IceFaces, []int{2, 6}) || !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"broadcast"}, {"broadcast"}, {"right"}, {"left"}, {"broadcast"}, {"broadcast"}}) || !reflect.DeepEqual(b.BonusCorners, []bool{false, false, false, false, false, false}) || b.Spaces[0].Capacity != domain.UnlimitedCapacity || b.Spaces[1].Capacity != 1 || b.Spaces[2].Capacity != 1 || !slices.Equal(b.Spaces[0].ZoneIDs, []string{"h1", "h2", "h3", "h4", "h7"}) || b.Effects.UnderControl.Kind != "controller-core" || b.Effects.UnderControl.Target != "broadcast" {
+	if b.Provisional || b.IsCentralCore || !slices.Equal(b.IceFaces, []int{2, 6}) || !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"broadcast"}, {"broadcast"}, {"right"}, {"left"}, {"broadcast"}, {"broadcast"}}) || !reflect.DeepEqual(b.BonusCorners, []bool{false, true, true, true, true, false}) || b.Spaces[0].Capacity != domain.UnlimitedCapacity || b.Spaces[1].Capacity != 1 || b.Spaces[2].Capacity != 1 || !slices.Equal(b.Spaces[0].ZoneIDs, []string{"h1", "h2", "h3", "h4", "h7"}) || b.Effects.UnderControl.Kind != "controller-core" || b.Effects.UnderControl.Target != "broadcast" {
 		t.Fatal("printed attributes", b)
 	}
 	initial := Snapshot(f.s)

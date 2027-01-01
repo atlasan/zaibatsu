@@ -876,6 +876,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 1 bonus counter.",
+      "Grants add-on slot.",
       "Stealth movement +1."
     ],
     "specificInstructions": "Attach to a pawn; add a stealth movement step.",
@@ -892,6 +893,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 1 bonus counter.",
+      "Grants add-on slot.",
       "Once-per-turn free stealth movement: 3 steps."
     ],
     "specificInstructions": "Attach to a pawn; grant once-per-turn free three-step stealth movement.",
@@ -908,6 +910,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 2 bonus counters.",
+      "Grants add-on slot.",
       "Once-per-turn free stealth movement: 1d6 steps."
     ],
     "specificInstructions": "Attach to a pawn; grant once-per-turn free 1d6 stealth movement.",
@@ -924,6 +927,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 1 bonus counter.",
+      "Grants add-on slot.",
       "Grants card-activated stealth movement badge; no step count printed."
     ],
     "specificInstructions": "Attach to a pawn; grants the printed stealth movement attribute; interpret its interaction with existing movement separately.",
@@ -940,6 +944,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 1 bonus counter.",
+      "Grants add-on slot.",
       "Grants gadget slot.",
       "Card-activated Icebreaker.",
       "Crossed-out Delete."
@@ -958,6 +963,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 1 bonus counter.",
+      "Grants add-on slot.",
       "Grants mission slot.",
       "Once-per-turn free Search."
     ],
@@ -1086,6 +1092,7 @@
     "printedRules": null,
     "symbols": [
       "Cost: 2 bonus counters.",
+      "Grants weapon slot.",
       "Attack +1 skull."
     ],
     "specificInstructions": "Attach as pawn weapon; add one skull.",
@@ -1371,13 +1378,13 @@
     "classification": "Mark: Gangboss",
     "category": "mission",
     "description": "Standing Gangboss silhouette.",
-    "printedRules": "Eliminate the Mark “Gangboss” in Edgezone. *Do not discard an attached Accelerator ([Accelerator icon]).",
+    "printedRules": "Eliminate the Mark \"Gangboss\" in Edgezone. *Or go to Edgezone and discard an attached Accelerator ([Accelerator icon]).",
     "symbols": [
       "Mark tag: fixed attack value 4.",
       "Defense: black faces 1-4; white faces 5-6.",
       "Reward: 1 medal."
     ],
-    "specificInstructions": "Eliminate Gangboss in Edgezone; preserve an attached Accelerator as instructed.",
+    "specificInstructions": "Two ways to complete: eliminate the Mark in Edgezone, or move to Edgezone and discard an attached Accelerator.",
     "actions": [
       "delete",
       "stealth move: 2 steps"
@@ -1391,7 +1398,7 @@
     "printedRules": "Eliminate the Mark “Copycat” in Maas Biolabs. *Then return to the Central Core with this card.",
     "symbols": [
       "Mark tag: fixed attack value 6.",
-      "Cargo tag: black die face 3.",
+      "Cargo tag: shielded defense face 6.",
       "Defense: black faces 1-2 and 6; white faces 3-5.",
       "Reward: 2 medals."
     ],
@@ -1489,14 +1496,15 @@
   "sh-en-action-cards-p05-c02": {
     "name": "Runner C",
     "classification": null,
-    "category": "gadget",
+    "category": "mission",
     "description": "Standing runner with a sword.",
     "printedRules": "You may discard this card at any time.",
     "symbols": [
+      "Grants gadget slot.",
       "Hand size -1.",
       "Icebreaker: one card-activated badge and one once-per-turn free badge."
     ],
-    "specificInstructions": "Attach as pawn gadget; grant both card-activated and once-per-turn free Icebreaker; hand size -1; discard freely.",
+    "specificInstructions": "Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",
     "actions": [
       "icebreaker",
       "move: 3 steps"
@@ -1505,15 +1513,16 @@
   "sh-en-action-cards-p05-c03": {
     "name": "Runner A",
     "classification": null,
-    "category": "gadget",
+    "category": "mission",
     "description": "Standing runner with headphones.",
     "printedRules": "You may discard this card at any time.",
     "symbols": [
+      "Grants gadget slot.",
       "Hand size -1.",
-      "White dice faces 1 and 5.",
+      "ICE dice: white faces 1 and 6 added to the Icebreaker value.",
       "Card-activated Icebreaker."
     ],
-    "specificInstructions": "Attach as pawn gadget; apply ICE face modifiers 1 and 5 and hand penalty; discard freely.",
+    "specificInstructions": "Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",
     "actions": [
       "icebreaker",
       "move: 3 steps"
@@ -1539,16 +1548,17 @@
   "sh-en-action-cards-p05-c05": {
     "name": "Runner D",
     "classification": null,
-    "category": "gadget",
+    "category": "mission",
     "description": "Hooded runner silhouette.",
     "printedRules": "You may discard this card at any time.",
     "symbols": [
+      "Grants gadget slot.",
       "Cost: 1 bonus counter.",
       "Hand size -1.",
       "Plus white ICE die.",
       "Card-activated Icebreaker."
     ],
-    "specificInstructions": "Attach as pawn gadget; apply ICE and hand modifiers; discard freely.",
+    "specificInstructions": "Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",
     "actions": [
       "icebreaker",
       "move: 3 steps"
@@ -1557,15 +1567,16 @@
   "sh-en-action-cards-p05-c06": {
     "name": "Runner B",
     "classification": null,
-    "category": "gadget",
+    "category": "mission",
     "description": "Running figure with cables.",
     "printedRules": "You may attach Brainchip ([Brainchip icon]) cards to pawns you control without paying their cost.",
     "symbols": [
+      "Grants gadget slot.",
       "Hand size -2.",
       "Plus two black ICE dice.",
       "Card-activated Icebreaker."
     ],
-    "specificInstructions": "Attach as pawn gadget; waive Brainchip costs on controlled pawns; apply printed modifiers.",
+    "specificInstructions": "Runner Mission (rulebook p.18): attach in the printed mission slot. While attached it grants a gadget slot, the printed Icebreaker activation and hand-size change. It has no reward.",
     "actions": [
       "icebreaker",
       "move: 3 steps"
@@ -1729,7 +1740,7 @@
     "symbols": [
       "Cargo tag.",
       "Turn counters 01 and 02.",
-      "Defense modifier: removes shields from die faces 1 and 2.",
+      "Defense modifier: tag 01 removes the shield from face 1; tag 02 removes the shields from faces 1 and 2.",
       "Reward: 3 medals."
     ],
     "specificInstructions": "Track two full turns survived; another player who eliminates the pawn takes the reward.",
@@ -2278,7 +2289,7 @@
       "Slots: add-on, armor.",
       "Search: discard 1 card.",
       "Once-per-turn free movement: 3 steps.",
-      "ICE faces: 1, 5.",
+      "ICE faces: 1, 6.",
       "Defense: black face 1; white faces 2-6."
     ],
     "specificInstructions": "Gain two bonus counters while controlled; use printed abilities.",
@@ -2294,7 +2305,7 @@
       "Slots: add-on, weapon, armor.",
       "Once-per-turn free Delete: 3 skulls.",
       "Once-per-turn free stealth movement: 2d6 steps.",
-      "ICE face: 6.",
+      "Black ICE face: 6.",
       "Defense: black faces 1-5; white face 6."
     ],
     "specificInstructions": "Does not activate Threats; movement uses two seeded dice.",
@@ -2337,9 +2348,8 @@
     "symbols": [
       "Slots: add-on, armor, weapon.",
       "Hand size +1.",
-      "Once-per-turn free Delete badge; no skull printed.",
+      "Card-activated Delete badge; no skull printed.",
       "Card-activated movement.",
-      "ICE faces: 2, 3, 4.",
       "Defense: black face 1; white faces 2-6."
     ],
     "specificInstructions": "Apply hand-size modifier and printed abilities; preserve the Delete badge without inventing an attack skull.",
@@ -2369,10 +2379,10 @@
     "symbols": [
       "In-Cybernet placement effect badge.",
       "Exact corner ICE: 2,5,6.",
-      "Bonus fragments: V2/V3/V4/V5/V6. ICE corners are not bonus fragments.",
       "Square defense modifier: shielded2/3 in h2/h7.",
       "Internal one-way arrow: h3 to h4.",
-      "Six connected edges; one physical tile in each alternative language sheet."
+      "Six connected edges; one physical tile in each alternative language sheet.",
+      "Bonus fragments: V2/V3/V4/V5. ICE and plain wall corners are not fragments."
     ],
     "specificInstructions": "Source geometry, capacities, arrow and faces are checked against EN/ES A4 p1. Every player with a placed control marker sacrifices one (SR-BOARD-008, ADR-0039).",
     "actions": [
@@ -2465,8 +2475,9 @@
       "Own white corner ICE2/6 at V6.",
       "Large special space adds shielded defense faces4/3; unlimited occupancy.",
       "All six entrances open; three mutually linked spaces.",
-      "No internal arrows or bonus fragments.",
-      "Lower block/enemy-style logos are normal artwork, without movement restriction text."
+      "No internal arrows.",
+      "Lower block/enemy-style logos are normal artwork, without movement restriction text.",
+      "Bonus fragments: V2/V3/V4/V5. ICE and plain wall corners are not fragments."
     ],
     "specificInstructions": "EN/ES A4 p3 tile1 and bilingual rulebooks pp12–14/18/23/27 checked. Controller may choose the large broadcast space as an optional Reboot Core while control lasts. Do not mark isCentralCore, grant Reboot, relocate on acquisition, change normal lower capacity or allow another player/out-of-turn use. One physical tile; paper/language sheets are aliases. Both engines, pure destination queries, byte snapshots/events and sandbox/editor/replay now cover this component.",
     "actions": []
@@ -2529,7 +2540,8 @@
       "Under-control effect badge.",
       "Own white corner ICE5/6 at V1.",
       "Flat black defense face3 on h5 shield.",
-      "All six entrances; bonusV2/V3/V5/V6; no arrows."
+      "All six entrances; no arrows.",
+      "Bonus fragments: V2/V3/V4/V5/V6. ICE and plain wall corners are not fragments."
     ],
     "specificInstructions": "After capture and old-owner marker return, every player with more than five physical Cybernet markers discards all remaining hand cards. Idoru counted card marker contributes; played payment, attachments and reserve markers do not discard. Empty hands are valid. EN/ES p4 tile2 and rulebooks pp8–10/12–14/18/28/38 verified.",
     "actions": [
@@ -2593,15 +2605,15 @@
     "name": "Military Development",
     "classification": null,
     "category": "information-block",
-    "description": "Three-space hand–Turret home–right line; h2/h3/h5/h6 title/effect art excluded.",
+    "description": "Five spaces: central Turret home with hand space left and normal discs upper right, right and lower right; h2/h6 excluded.",
     "printedRules": "Place the Drone Turret in this block under your control.",
     "symbols": [
       "Hand+1 on h7 normal single.",
       "White ICE4/6 at V5.",
-      "Only E2/E5 entrances.",
+      "Entrances E1/E2/E3/E5.",
       "BonusV1/V2/V3/V4/V6; no arrows."
     ],
-    "specificInstructions": "One physical Military Development tile; alternate language/layout sheets are aliases. Three-space line: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, h4 normal right single. Exclude h2/h3 effect art and h5/h6 title art. Only E2/right and E5/left are entrances; exact white ICE4/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.",
+    "specificInstructions": "One physical Military Development tile; alternate language/layout sheets are aliases. Five spaces: h7 normal hand+1 single, central h1 unlimited matching Drone Turret home, and normal singles h3 (partly under the instruction banner), h4 and h5 (partly under the title). Exclude h2 and h6. Entrances are E1/h3, E2/h4, E3/h5 and E5/h7; E4 and E6 are walls; exact white ICE5/6 at V5, fragmentsV1/V2/V3/V4/V6, no arrows. Teal lettering/circuit and STOP are artwork. Capture places/relocates and controls the same one physical Turret and card, with ownership-sensitive Module cleanup/refunds, preserved uses, physical guards and immediate-victory stop. Placement alone deploys nothing. Hand+1 aggregates for the controller of a stopped pawn, independent of tile ownership; no movement activation is granted to the Turret. Both mirrors and source Search/capture/byte evidence plus sandbox/editor persistence verify the component; full setup/content/mode acceptance remains separate.",
     "actions": [
       "On obtaining control, place and control the one Drone Turret on its matching unlimited home."
     ]
@@ -2636,8 +2648,8 @@
       "Space defense: unshielded faces 1 and 2. These white dice are defense, not space ICE.",
       "Space hand-size modifier: -1.",
       "One directional arrow from the hand space into the circuit space.",
-      "One bonus fragment at V3.",
-      "All six edges are entrances. H1 is not a space."
+      "All six edges are entrances. H1 is not a space.",
+      "Bonus fragments: V2/V3/V5/V6. ICE and plain wall corners are not fragments."
     ],
     "specificInstructions": "On gaining control, place the one Cleaner B pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-022.",
     "actions": []
@@ -2646,44 +2658,52 @@
     "name": "Cleaner (A)",
     "classification": null,
     "category": "information-block",
-    "description": "Cleaner A pawn space and two separate white die spaces.",
+    "description": "Cleaner A pawn space, two separate white defense dice, two CLEANER medallion spaces and two arrows.",
     "printedRules": "Place the Cleaner A in this block under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Corner ICE face: 6.",
-      "Space ICE modifiers: white faces 1, 2.",
-      "Two directional arrows."
+      "Corner ICE face: 6 at V3 (high, not black).",
+      "Space defense: unshielded face 1 on h7 and unshielded face 2 on h4. These white dice are defense, not space ICE.",
+      "H2 and h3 are normal spaces; the CLEANER medallions are artwork.",
+      "One arrow from the face-1 space into the pawn home, and one from the face-2 space into the upper-right space.",
+      "All six edges are entrances. H1 is not a space.",
+      "Bonus fragments: V1/V2/V5/V6. ICE and plain wall corners are not fragments."
     ],
-    "specificInstructions": "On gaining control, place Cleaner A under your control.",
+    "specificInstructions": "On gaining control, place the one Cleaner A pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-023.",
     "actions": []
   },
   "sp-en-blocks-a4-p07-c01": {
     "name": "Armament Research",
     "classification": null,
     "category": "information-block",
-    "description": "Large Drone Hulk pawn space plus smaller circular space.",
+    "description": "Large Drone Hulk pawn space plus a smaller hand-size −1 circle.",
     "printedRules": "Place the Drone Hulk in this block under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Black ICE corner: face 6."
+      "Black ICE corner: face 6 at V2.",
+      "H1 and h2 are the unlimited circular Drone Hulk home. H5 is hand-size −1. H3, h4, h6 and h7 are artwork and are not spaces.",
+      "Entrances are E3 (hand) and E6 (home).",
+      "Bonus fragments: V3/V4/V5. ICE and plain wall corners are not fragments.",
+      "The cyan plus inside the ring, the title, 07, warning and CYBERDYNE logo are artwork."
     ],
-    "specificInstructions": "On gaining control, place Drone Hulk under your control.",
+    "specificInstructions": "On gaining control, place the one Drone Hulk on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-024.",
     "actions": []
   },
   "sp-en-blocks-a4-p07-c02": {
     "name": "Cleaner (C)",
     "classification": null,
     "category": "information-block",
-    "description": "Cleaner C pawn space, hand icon and white die space.",
+    "description": "Cleaner C pawn space, hand-size −1 circle, white defense face 2 and two arrows.",
     "printedRules": "Place the Cleaner C in this block under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Corner ICE face: 6.",
-      "Space ICE modifier: white face 2.",
-      "Space hand-size modifier: -1.",
-      "Two directional arrows."
+      "Corner ICE face: 6 at V6 (high, not black).",
+      "Space defense: unshielded face 2 on h7. This white die is defense, not space ICE.",
+      "H3 is hand-size −1. H2 and h4 are normal spaces. H5 and h6 are the unlimited pawn home. H1 is not a space.",
+      "One arrow from the face-2 space into the upper-left space, and one from the hand space into the right space.",
+      "Bonus fragments: V1/V2/V3/V5. ICE and plain wall corners are not fragments."
     ],
-    "specificInstructions": "On gaining control, place Cleaner C under your control.",
+    "specificInstructions": "On gaining control, place the one Cleaner C pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-025.",
     "actions": []
   },
   "sp-en-blocks-a4-p07-c03": {
@@ -2694,13 +2714,13 @@
     "printedRules": "Place the Cleaner D in this block under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Corner ICE face: 6.",
-      "Space ICE modifier: white face 1.",
-      "Space attack modifier: +1 skull.",
-      "Two directional arrows.",
-      "Four bonus corners."
+      "Corner ICE face: 6 at V2 (high, not black).",
+      "Space defense: unshielded face 1 on h7. This white die is defense, not space ICE.",
+      "H3 is attack +1 skull. H2 and h4 are normal spaces. H5 and h6 are the unlimited pawn home. H1 is not a space.",
+      "One arrow from the skull space into the upper-left space, and one from the home into the right space.",
+      "Bonus fragments at V1, V3, V5 and V6. The ICE die at V2 is not a fragment."
     ],
-    "specificInstructions": "On gaining control, place Cleaner D under your control.",
+    "specificInstructions": "On gaining control, place the one Cleaner D pawn on its home and take its control card. The dedicated EN/ES crop pass is SR-BOARD-026.",
     "actions": []
   },
   "sp-en-blocks-a4-p08-c01": {
@@ -2723,12 +2743,13 @@
     "name": "Google ex Machina",
     "classification": null,
     "category": "information-block",
-    "description": "Many-eyed mechanical cloud in elongated space, capsule with white dice.",
+    "description": "Many-eyed mechanical cloud in elongated space, left circle with white dice, title disc and a lower-left disc partly under the banner.",
     "printedRules": "Place the Google Ex Machina card under your control.",
     "symbols": [
       "Under-control effect badge.",
       "Black ICE corner: face 6.",
-      "Space ICE modifiers: white faces 1, 2."
+      "Space defense: unshielded faces 1 and 2. These white dice are defense, not space ICE.",
+      "Bonus fragments: V1/V2/V4/V5/V6. ICE and plain wall corners are not fragments."
     ],
     "specificInstructions": "On gaining control, take the Google ex Machina control card.",
     "actions": []
@@ -2737,7 +2758,7 @@
     "name": "Financial Sector",
     "classification": null,
     "category": "information-block",
-    "description": "Black towers in broad circle with two upper circular spaces.",
+    "description": "Black towers in broad circle with two upper circular spaces and a left disc partly under the banner.",
     "printedRules": "Place the Financial Sector card under your control.",
     "symbols": [
       "Under-control effect badge.",
@@ -2747,17 +2768,17 @@
     "actions": []
   },
   "sh-en-blocks-a4-p01-c01": {
-    "name": "Geo.Framating",
+    "name": "Formatting",
     "classification": null,
     "category": "information-block",
-    "description": "Robotic face, skull space and several circular spaces.",
+    "description": "Large eye-bot space, eight ball space, cable space and two lower circles.",
     "printedRules": "Discard all cards attached to each pawn in the Cybernet.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 3, 4, 6.",
-      "Space Shield modifier: black face 5.",
-      "Space attack modifier: +1 skull.",
-      "One directional arrow."
+      "Corner ICE faces: 3, 4, 6, at V6.",
+      "Space defense modifier: shielded face 5.",
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V4/V5."
     ],
     "specificInstructions": "On placement, discard every pawn’s attachments.",
     "actions": []
@@ -2770,10 +2791,11 @@
     "printedRules": "All players lose one Bonus token ([bonus icon]).",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 2, 5, 6.",
+      "Corner ICE faces: 2, 5, 6, at V2.",
       "Event space.",
-      "Space ICE modifier: white face 2.",
-      "One directional arrow."
+      "Space defense modifier: unshielded face 2 (a flat white die, not ICE).",
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V4/V5/V6."
     ],
     "specificInstructions": "On placement, every player loses one bonus token.",
     "actions": []
@@ -2786,10 +2808,11 @@
     "printedRules": "All players draw two action cards.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 2, 3, 6.",
+      "Corner ICE faces: 2, 3, 6, at V3.",
       "Event space.",
-      "Space Shield modifier: black face 4.",
-      "One directional arrow."
+      "Space defense modifier: shielded face 4.",
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6."
     ],
     "specificInstructions": "On placement, every player draws two action cards.",
     "actions": []
@@ -2802,7 +2825,8 @@
     "printedRules": "Place Bot-bomb A and Bot-bomb B in this block under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Corner ICE faces: 3, 5, 6."
+      "Corner ICE faces: 3, 5, 6, at V5.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V6."
     ],
     "specificInstructions": "On gaining control, place both Bot-Bomb pawns under your control.",
     "actions": []
@@ -2814,10 +2838,11 @@
     "description": "Yellow Zion icon, two black-die spaces and dark portrait.",
     "printedRules": "You may discard an attached Armor. You may discard an attached Weapon.",
     "symbols": [
-      "Corner ICE faces: 2, 4, 6.",
-      "Space Shield modifiers: black face 4 in both discard spaces.",
+      "Corner ICE faces: 2, 4, 6, at V1.",
+      "Space defense modifier: shielded face 4 in both discard spaces.",
       "Space hand-size modifier: -1.",
-      "One directional arrow."
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V4/V5/V6."
     ],
     "specificInstructions": "In the corresponding spaces optionally discard an attached Armor or Weapon.",
     "actions": []
@@ -2830,9 +2855,10 @@
     "printedRules": "Place a Threat token on each empty Event space ([event icon]) in the Cybernet.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 2, 3, 6.",
-      "Space ICE modifier: white face 1.",
-      "One directional arrow."
+      "Corner ICE faces: 4, 5, 6, at V6.",
+      "Space defense modifier: unshielded face 1 (a flat white die, not ICE).",
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V5."
     ],
     "specificInstructions": "On placement, deploy a Threat token on every empty Cybernet Event space.",
     "actions": []
@@ -2845,10 +2871,11 @@
     "printedRules": "Place all Operative ([Operative icon]) pawns to this block.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 1, 6.",
+      "Corner ICE faces: 2, 6, at V3.",
       "Event space.",
       "Space attack modifier: +1 skull.",
-      "Guard Drone: Fury 161; fixed Threat attack value 5; defense black 1-4, white 5-6."
+      "Guard Drone (\"Fury\" 161); fixed Threat attack value 5; defense black 1-4, white 5-6.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6."
     ],
     "specificInstructions": "On placement, relocate all Operative pawns to this block; resolve Guard Threat by expansion rules.",
     "actions": []
@@ -2861,9 +2888,10 @@
     "printedRules": "Place Merc B on this block.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 3, 6.",
+      "Corner ICE faces: 3, 6, at V6.",
       "Space hand-size modifier: -1.",
-      "One directional arrow."
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5."
     ],
     "specificInstructions": "On placement, place Merc B on this block; ownership is not granted by this text.",
     "actions": []
@@ -2876,9 +2904,10 @@
     "printedRules": "Place Merc A on this block.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 4, 6.",
+      "Corner ICE faces: 4, 6, at V2.",
       "Event space.",
-      "One directional arrow."
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6."
     ],
     "specificInstructions": "On placement, place Merc A on this block; ownership is not granted by this text.",
     "actions": []
@@ -2887,12 +2916,13 @@
     "name": "Mercenary (C)",
     "classification": null,
     "category": "information-block",
-    "description": "Merc C pawn space, broad white capsule and event circle.",
+    "description": "Merc C pawn space, broad white capsule and two event circles.",
     "printedRules": "Place Merc C on this block.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 2, 6.",
-      "Event space."
+      "Corner ICE faces: 2, 6, at V3.",
+      "Two Event spaces.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V5/V6."
     ],
     "specificInstructions": "On placement, place Merc C on this block; ownership is not granted by this text.",
     "actions": []
@@ -2905,9 +2935,10 @@
     "printedRules": "All players with two or more Mission cards in front of them must discard their hands.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 5, 6.",
+      "Corner ICE faces: 5, 6, at V5.",
       "Event space.",
-      "Rhino Drone: fixed Threat attack value 5; defense black 1-4, white 5-6."
+      "Rhino Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V3/V6."
     ],
     "specificInstructions": "On placement, players with at least two mission cards discard their hands; resolve Rhino by Threat rules.",
     "actions": []
@@ -2920,9 +2951,10 @@
     "printedRules": "Place Merc D on this block.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 5, 6.",
-      "Space ICE modifier: white face 1.",
-      "One directional arrow."
+      "Corner ICE faces: 5, 6, at V3.",
+      "Space defense modifier: unshielded face 1 (a flat white die, not ICE).",
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5/V6."
     ],
     "specificInstructions": "On placement, place Merc D on this block; ownership is not granted by this text.",
     "actions": []
@@ -2934,8 +2966,9 @@
     "description": "Huge broadcast circle and smaller cable circle.",
     "printedRules": "This space counts as a Central Core.",
     "symbols": [
-      "Corner ICE face: 6.",
-      "The Central Core instruction labels the large space."
+      "Corner ICE face: 6, at V2.",
+      "The Central Core instruction labels the large space.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V3/V4/V5."
     ],
     "specificInstructions": "Treat the labeled space as a Central Core; this is a space-specific instruction.",
     "actions": []
@@ -2947,10 +2980,11 @@
     "description": "REK ALL circular space, yellow memory logo and Deviser A small badge.",
     "printedRules": "You may discard an attached Mission.",
     "symbols": [
-      "Corner ICE faces: 3, 6.",
-      "Space ICE modifier: white face 1.",
+      "Corner ICE faces: 3, 6, at V5.",
+      "Space defense modifier: unshielded face 1 (a flat white die, not ICE).",
       "One directional arrow.",
-      "Deviser A placement/control cue shown by small pawn badge."
+      "Deviser A placement/control cue shown by small pawn badge.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V3/V6."
     ],
     "specificInstructions": "In the labeled space optionally discard an attached Mission; preserve the small Deviser badge for source interpretation.",
     "actions": []
@@ -2963,7 +2997,8 @@
     "printedRules": "All pawns with an ICE value are freed from player control.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE face: 6."
+      "Corner ICE face: 6, at V1.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V3/V5/V6."
     ],
     "specificInstructions": "On placement, release every pawn with an ICE value from player control.",
     "actions": []
@@ -2976,8 +3011,9 @@
     "printedRules": "Draw one action card for each pawn under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Corner ICE face: 6.",
-      "One directional arrow."
+      "Corner ICE face: 6, at V5.",
+      "One directional arrow.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V2/V3/V6."
     ],
     "specificInstructions": "On gaining control, draw one action card per controlled pawn.",
     "actions": []
@@ -2990,10 +3026,11 @@
     "printedRules": "Attack all player controlled pawns with ([1 skull]).",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE face: 6.",
+      "Corner ICE face: 6, at V3.",
       "Event space.",
       "Deviser B badge.",
-      "Guishen Drone: fixed Threat attack value 5; defense black 1-4, white 5-6."
+      "Guishen Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5."
     ],
     "specificInstructions": "On placement, attack all player-controlled pawns with one skull; preserve Deviser B badge and drone attributes.",
     "actions": []
@@ -3006,10 +3043,11 @@
     "printedRules": "All pawns with attached cards are eliminated.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Corner ICE faces: 4, 6.",
+      "Corner ICE faces: 4, 6, at V3.",
       "Event space.",
       "Space attack modifier: +1 skull.",
-      "Pushka Drone: fixed Threat attack value 5; defense black 1-4, white 5-6."
+      "Pushka Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V2/V5/V6."
     ],
     "specificInstructions": "On placement, eliminate all pawns with attachments; resolve Pushka by Threat rules.",
     "actions": []
@@ -3022,7 +3060,8 @@
     "printedRules": null,
     "symbols": [
       "No corner ICE.",
-      "Six rim die graphics: faces 1-6."
+      "Six rim die graphics: faces 1-6.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): none."
     ],
     "specificInstructions": "Use as expansion Central Core; distinguish direction die graphics from corner ICE.",
     "actions": []
@@ -3035,8 +3074,9 @@
     "printedRules": "Place Cyberninja on this block.",
     "symbols": [
       "In-Cybernet effect badge.",
-      "Black ICE corner: face 6.",
-      "Event space."
+      "Black ICE corner: face 6, at V2.",
+      "Event space.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6."
     ],
     "specificInstructions": "On placement, put Cyberninja on this block; the text does not grant ownership.",
     "actions": []
@@ -3049,7 +3089,8 @@
     "printedRules": "Place the Ballerina in this block under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Black ICE corner: face 6."
+      "Black ICE corner: face 6, at V5.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V6."
     ],
     "specificInstructions": "On gaining control, place Ballerina under your control.",
     "actions": []
@@ -3058,13 +3099,14 @@
     "name": "NORAD",
     "classification": null,
     "category": "information-block",
-    "description": "Yellow corporate logo, two event spaces and TK-253 drone.",
+    "description": "Yellow corporate logo, two event spaces and TK-352 drone.",
     "printedRules": "Take a completed Mission card from another player and assign your own control markers to it.",
     "symbols": [
       "Under-control effect badge.",
-      "Black ICE corner: face 6.",
+      "Black ICE corner: face 6, at V2.",
       "Two Event spaces.",
-      "TK-253 Drone: fixed Threat attack value 5; defense black 1-4, white 5-6."
+      "TK-352 Drone: fixed Threat attack value 5; defense black 1-4, white 5-6.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V3/V4/V5/V6."
     ],
     "specificInstructions": "On gaining control, take another player’s completed mission and replace its control markers with yours.",
     "actions": []
@@ -3077,9 +3119,10 @@
     "printedRules": "Put the Arkadia card under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Black ICE corner: face 6.",
-      "Space Shield modifier: black face 5.",
-      "Deviser C badge."
+      "Black ICE corner: face 6, at V6.",
+      "Space defense modifier: shielded face 5.",
+      "Deviser C badge.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V4/V5."
     ],
     "specificInstructions": "On gaining control, take Arkadia control card; preserve Deviser C badge as separate source evidence.",
     "actions": []
@@ -3092,9 +3135,10 @@
     "printedRules": "Put the Maas Biolabs card under your control.",
     "symbols": [
       "Under-control effect badge.",
-      "Black ICE corner: face 6.",
-      "Space ICE modifier: white face 1.",
-      "Deviser D badge."
+      "Black ICE corner: face 6, at V2.",
+      "Space defense modifier: unshielded face 1 (a flat white die, not ICE).",
+      "Deviser D badge.",
+      "Bonus fragments (unused in Shadowraiders mode, p.8): V1/V3/V5/V6."
     ],
     "specificInstructions": "On gaining control, take Maas Biolabs control card; preserve Deviser D badge as separate source evidence.",
     "actions": []

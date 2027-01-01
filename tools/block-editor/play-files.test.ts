@@ -1,11 +1,12 @@
-// Guard for play.ts trace checksums (T-DATA-040, phase3 plan risk 14). play.ts deliberately keeps its literal file
-// lists: the checksums hash raw file bytes, and deriving them from pack declarations needs a trace-format bump
-// (T-DATA-048, with T-DATA-026). This test reads those lists from the play.ts source so a renamed or undeclared data
-// file, or a list edit, fails loudly here instead of silently changing every trace checksum.
+// Guard for the /play/ trace checksums (T-DATA-026, T-DATA-040, T-DATA-048). A mode's checksum covers every file its
+// packs declare plus the shared behaviour library. The frozen provisional-v1 list stays literal, so this test reads it
+// from the play.ts source: a renamed file or a list edit fails here instead of silently changing old trace checksums.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { packFiles, readPackRegistry } from "../pack-lib.ts";
+import { sha256 } from "./model.ts";
+import { modeChecksum, playMode } from "./play-modes.ts";
 
 const repoRoot = resolve(import.meta.dir, "../..");
 const source = readFileSync(join(import.meta.dir, "play.ts"), "utf8");
@@ -14,7 +15,7 @@ const FROZEN = "spec/fixtures/provisional-v1";
 /** Every repository path the statement reads with readFileSync(join(repoRoot, "<dir>", file)) or a literal path. */
 function checksumPaths(name: string): string[] {
   const start = source.indexOf(`const ${name} =`);
-  if (start < 0) throw new Error(`play.ts no longer defines ${name}; update this guard (T-DATA-048 derives the lists from packs)`);
+  if (start < 0) throw new Error(`play.ts no longer defines ${name}; update this guard`);
   const ends = ["\nconst ", "\nfunction "].map((marker) => source.indexOf(marker, start)).filter((index) => index > start);
   const statement = source.slice(start, Math.min(...ends));
   const paths: string[] = [];
@@ -29,11 +30,13 @@ function checksumPaths(name: string): string[] {
 }
 
 describe("play.ts checksum files (T-DATA-040)", () => {
-  test("the canonical checksum hashes exactly the six declared Speedrunners files", () => {
-    const paths = checksumPaths("canonicalChecksum");
-    expect(paths).toEqual(["blocks.json", "pawns.json", "action-cards.json", "control-cards.json", "mode.json", "modes.json"].map((file) => `spec/data/speedrunners/${file}`));
-    const declared = new Set(packFiles(readPackRegistry(repoRoot)).filter((file) => file.pack === "speedrunners").map((file) => file.path));
-    for (const path of paths) expect(declared.has(path), `${path} is hashed by play.ts but not declared in spec/data/speedrunners/pack.json`).toBe(true);
+  test("a mode's checksum covers every declared file of its packs and the behaviour library", () => {
+    const registry = packFiles(readPackRegistry(repoRoot)), read = (path: string) => readFileSync(join(repoRoot, path), "utf8");
+    for (const [id, packs] of [["speedrunners", ["speedrunners"]], ["shadowraiders", ["shadowraiders"]], ["total-war", ["shadowraiders", "speedrunners"]]] as const) {
+      const files = packs.flatMap((pack) => registry.filter((file) => file.pack === pack).map((file) => file.path.replace("spec/data/", "")).sort());
+      const expected = ["source-v26", read("spec/data/shared/behaviours.json"), ...files.map((file) => `${file}\n${read(`spec/data/${file}`)}`)].join("\n");
+      expect(modeChecksum(playMode(id)!)).toBe(sha256(expected));
+    }
   });
 
   test("the regression checksum hashes exactly the frozen provisional-v1 files the legacy loader reads", () => {

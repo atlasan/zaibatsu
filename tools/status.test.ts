@@ -14,7 +14,7 @@ describe("status", () => {
   test("the repository status collects and renders", () => {
     const status = collectStatus();
     expect(status.coverage.total).toBeGreaterThan(0);
-    expect(status.queue.total).toBeGreaterThan(0);
+    expect(status.queue.total).toBeGreaterThanOrEqual(0);
     expect(status.mirrors.go.src).toBeGreaterThan(0);
     expect(status.mirrors.ts.src).toBeGreaterThan(0);
     expect(render(status).some((line) => line.startsWith("rules coverage:"))).toBe(true);

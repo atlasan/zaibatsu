@@ -67,6 +67,7 @@ test("op registry matches spec/engine/ops.json in both directions",async()=>{
     if(op.status!==c.status || !!op.eligible!==(c.eligibility.search!==null) || !!op.demand!==c.demand)problems.push(`op ${c.id}: TS status/eligible/demand diverge from spec/engine/ops.json`);
     if(op.params.join()!==catalogNodeParams(c).join())problems.push(`op ${c.id}: TS params ${op.params.join()} diverge from the spec/engine/ops.json params properties ${catalogNodeParams(c).join()} (minus trigger, sorted)`);
     if(op.class!==c.class || op.suspends!==c.suspends || (op.nodeParams??[]).join()!==(c.nodeParams??[]).join())problems.push(`op ${c.id}: TS class/suspends/nodeParams ${op.class}/${op.suspends}/${(op.nodeParams??[]).join()} diverge from spec/engine/ops.json ${c.class}/${c.suspends}/${(c.nodeParams??[]).join()}`);
+    if(!!op.validatesNodes!==!!c.validatesNodes)problems.push(`op ${c.id}: TS validatesNodes diverges from spec/engine/ops.json`);
     if(!!op.actorScoped!==c.actorScoped || (op.selectors??[]).join()!==(c.selectors??[]).join())problems.push(`op ${c.id}: TS actorScoped/selectors ${!!op.actorScoped}/${(op.selectors??[]).join()} diverge from spec/engine/ops.json ${c.actorScoped}/${(c.selectors??[]).join()}`);
     const file=`impl/ts/src/engine/op-${c.id}.ts`;
     if(c.handlers?.ts!==file || ((await import(join(repoRoot,file))) as {op?:OpDef}).op!==op)problems.push(`op ${c.id} must be exported as \`op\` from ${file}`);

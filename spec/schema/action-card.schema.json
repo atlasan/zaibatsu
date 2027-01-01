@@ -351,9 +351,14 @@
         "sacrificeAttack": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["skulls"],
+          "required": [
+            "skulls"
+          ],
           "properties": {
-            "skulls": {"type": "integer", "minimum": 1}
+            "skulls": {
+              "type": "integer",
+              "minimum": 1
+            }
           },
           "description": "Activated text \"Sacrifice this pawn: attack each pawn in this block\" (Kamikaze, SR-CARD-030, provisional): during its controller's action phase, the activate-attachment action sacrifices the pawn, then one roll of these skulls attacks every pawn left in its block."
         },
@@ -502,6 +507,117 @@
               "type": "boolean"
             }
           }
+        },
+        "stealthModifier": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          },
+          "description": "Steps added to each stealth movement (Invisible Serum)."
+        },
+        "blocksStealth": {
+          "const": true,
+          "description": "The pawn cannot use stealth movement (rulebook p.12)."
+        },
+        "defenseModifier": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "shielded"
+            ],
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "shielded": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "Defense faces this attachment changes, after any armor (Prison Break)."
+        },
+        "skullsAgainst": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "class",
+              "skulls"
+            ],
+            "properties": {
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "skulls": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "Extra Delete dice that may only be assigned to a target of the class (P.K.D. III)."
+        },
+        "skullsPerDiscard": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Extra Delete dice for each action card discarded from hand when the roll is declared (Sara Jane)."
+        },
+        "deleteRange": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope"
+          ],
+          "properties": {
+            "scope": {
+              "const": "cybernet"
+            },
+            "maxSkulls": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "Delete may target any pawn in the Cybernet. maxSkulls limits the dice of such an attack (Merc D, Valkyrie)."
+        },
+        "wakesNoThreats": {
+          "const": true,
+          "description": "The pawn activates no threats (Masamune)."
+        },
+        "ignoresClassAttacks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Area attacks whose source has one of these classes do not affect the pawn (Hardsuits)."
+        },
+        "freeCostClasses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "The controller attaches cards of these classes to their pawns without paying (Runner B)."
+        },
+        "discardable": {
+          "const": true,
+          "description": "The controller may discard the card as a free action in their action phase (Runners A, C and D)."
+        },
+        "icebreakerTargets": {
+          "enum": [
+            "pawns"
+          ],
+          "description": "The pawn may only Icebreak pawns (Glitch)."
         }
       }
     },
@@ -517,6 +633,175 @@
     "provisional": {
       "type": "boolean",
       "default": false
+    },
+    "movementStealth": {
+      "type": "boolean",
+      "description": "The printed steps are stealth steps for a pawn with a card-activated stealth badge; any other pawn moves normally (rulebook p.12)."
+    },
+    "mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tags",
+        "objective"
+      ],
+      "properties": {
+        "location": {
+          "$ref": "#/$defs/missionLocation"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/missionTag"
+          },
+          "description": "The printed tags in order. A counter mission starts on its first tag; cargo and marks start inactive and activate at the location."
+        },
+        "objective": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "deliver",
+                "eliminate-mark",
+                "control-block",
+                "traverse",
+                "eliminate-count",
+                "survive",
+                "clear-threats",
+                "pay-at-location",
+                "ongoing"
+              ]
+            },
+            "to": {
+              "const": "central-core"
+            },
+            "allThreats": {
+              "const": true
+            },
+            "unit": {
+              "enum": [
+                "blocks",
+                "spaces"
+              ]
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "class": {
+              "type": "string",
+              "minLength": 1
+            },
+            "starterOf": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stopEarly": {
+              "const": true
+            },
+            "turns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "counters": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "reward": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "medals": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "medalsByCount": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 1
+            },
+            "pawnId": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "alternative": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "class"
+          ],
+          "properties": {
+            "kind": {
+              "const": "discard-attached"
+            },
+            "class": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "A second way to complete it at the location (Gangsta)."
+        },
+        "sacrifice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "attack-block",
+                "activate-under-control"
+              ]
+            },
+            "skulls": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "Activated: give up the active cargo for this effect (Hot Potato, Shipper)."
+        },
+        "afterAttack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skulls"
+          ],
+          "properties": {
+            "skulls": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "After completion, attack each pawn in the block (Luddism)."
+        },
+        "thenDeliver": {
+          "const": "central-core",
+          "description": "After the mark is eliminated the second tag must be carried to a Core (Emulator)."
+        },
+        "rewardToEliminator": {
+          "const": true,
+          "description": "Another player who eliminates the pawn takes the reward (The Running Man, Bodyguard)."
+        },
+        "stealOnElimination": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Random cards taken from the controller of each pawn eliminated (Lacuna Inc)."
+        }
+      },
+      "description": "The typed mission rule of a Mission card (ADR-0047, rulebook pp.14-19)."
     }
   },
   "$defs": {
@@ -715,6 +1000,237 @@
     "vocab-id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "missionGrants": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "movementModifier": {
+          "type": "integer"
+        },
+        "handModifier": {
+          "type": "integer",
+          "description": "Change to the target's max hand size (+/-)."
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "search",
+              "delete",
+              "reboot",
+              "icebreaker",
+              "move"
+            ]
+          },
+          "description": "Abilities this attachment GIVES its target (e.g. a weapon grants Delete). May include move."
+        },
+        "grantsMovement": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/movementValue"
+          },
+          "description": "Movement options this attachment GIVES its target (fixed / d6 / 2d6 / hex, optionally stealth). Frequency (per-turn / d6 / card) is carried by abilityUses with ability=move."
+        },
+        "abilityUses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ability"
+            ],
+            "properties": {
+              "ability": {
+                "enum": [
+                  "search",
+                  "delete",
+                  "reboot",
+                  "icebreaker",
+                  "move"
+                ]
+              },
+              "perTurn": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "A fixed number of uses per turn."
+              },
+              "dice": {
+                "const": "d6",
+                "description": "Uses per turn are a d6 roll instead of a fixed count."
+              },
+              "activation": {
+                "enum": [
+                  "card",
+                  "once-per-turn"
+                ],
+                "description": "Or the granted ability is card-activated / once-per-turn."
+              }
+            }
+          },
+          "description": "How a granted ability may be used: a fixed perTurn count, a d6 roll, or card/once-per-turn activation."
+        },
+        "icebreakerModifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "faces": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "uniqueItems": true
+            },
+            "rollDice": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "black": {
+              "type": "boolean"
+            },
+            "ignoresBlackIce": {
+              "type": "boolean"
+            }
+          }
+        },
+        "delete": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skulls"
+          ],
+          "properties": {
+            "skulls": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "activation": {
+              "enum": [
+                "card",
+                "once-per-turn"
+              ]
+            }
+          },
+          "description": "Printed Delete contribution. Skulls add to the pawn's attack; an activation is granted only when its badge is printed. Strength alone does not grant Delete. Do not combine with legacy grants/abilityUses for Delete on the same card."
+        },
+        "defenseModifier": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "shielded"
+            ],
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "shielded": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "Defense faces this attachment changes, after any armor (Prison Break)."
+        },
+        "blocksStealth": {
+          "const": true,
+          "description": "The pawn cannot use stealth movement (rulebook p.12)."
+        },
+        "icebreakerTargets": {
+          "enum": [
+            "pawns"
+          ],
+          "description": "The pawn may only Icebreak pawns (Glitch)."
+        }
+      },
+      "description": "Attributes the attached pawn has only while this tag is at the mission slot."
+    },
+    "missionLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "block": {
+          "type": "string",
+          "minLength": 1
+        },
+        "withClass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rivalPawn": {
+          "const": true
+        }
+      },
+      "description": "Exactly one: a named block, a block holding a threat or pawn of a class, or a block with a pawn another player controls.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "missionTag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "cargo",
+            "mark",
+            "counter"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "attackDie": {
+          "enum": [
+            4,
+            5,
+            6
+          ]
+        },
+        "defense": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "shielded"
+            ],
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "shielded": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "grants": {
+          "$ref": "#/$defs/missionGrants"
+        }
+      }
     }
   }
 }

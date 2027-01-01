@@ -2,6 +2,8 @@ package engine
 
 import (
 	"fmt"
+	"slices"
+
 	"github.com/zaibatsu/zaibatsu-go/internal/domain"
 )
 
@@ -19,7 +21,7 @@ func SupportsSearchBlockEffect(block *domain.Block) bool {
 }
 
 // SearchDeclarationError checks public eligibility without inspecting the hidden tile.
-func SearchDeclarationError(s *domain.GameState, gd *domain.GameData, playerID, pawnID, cardID string) error {
+func SearchDeclarationError(s *domain.GameState, gd *domain.GameData, playerID, pawnID, cardID string, flips ...*domain.Coord) error {
 	if s.WinnerID != "" || s.Phase != domain.PhaseAction || s.PendingChoice != nil || s.PendingPhase != "" || s.PendingAttack != nil || s.PendingThreats != nil {
 		return fmt.Errorf("Search cannot begin during pending resolution or outside the action phase")
 	}
@@ -42,6 +44,12 @@ func SearchDeclarationError(s *domain.GameState, gd *domain.GameData, playerID, 
 	if ability.Activation == "once-per-turn" && (cardID != "" || AbilityUseSpent(s, gd, player, pawnID, "search")) {
 		return fmt.Errorf("free Search is already spent or cannot use a hand card")
 	}
+	if len(flips) > 0 && flips[0] != nil {
+		if !slices.Contains(adjacentFaceDown(s, placed.Coord), *flips[0]) {
+			return fmt.Errorf("Search turns up only a face-down block beside the pawn's block")
+		}
+		return nil
+	}
 	if len(s.BlockPile) == 0 {
 		return fmt.Errorf("no blocks left in the pile")
 	}
@@ -60,13 +68,23 @@ func SearchDeclarationError(s *domain.GameState, gd *domain.GameData, playerID, 
 
 // BeginSearch commits activation and reveals one physical tile into PendingChoice.
 func BeginSearch(s *domain.GameState, gd *domain.GameData, playerID, pawnID, cardID string, eventSinks ...*[]EngineEvent) error {
-	if err := SearchDeclarationError(s, gd, playerID, pawnID, cardID); err != nil {
+	return beginSearch(s, gd, playerID, pawnID, cardID, nil, eventSinks...)
+}
+
+// beginSearch is BeginSearch; flip names an adjacent face-down block to turn up instead (Shadowraiders p.29).
+func beginSearch(s *domain.GameState, gd *domain.GameData, playerID, pawnID, cardID string, flip *domain.Coord, eventSinks ...*[]EngineEvent) error {
+	if err := SearchDeclarationError(s, gd, playerID, pawnID, cardID, flip); err != nil {
 		return err
 	}
 	events := phaseEventSink(eventSinks)
 	placed := s.Cybernet.PawnByID(pawnID)
 	player := s.PlayerByID(playerID)
-	blockID := s.BlockPile[len(s.BlockPile)-1]
+	kind, reference, blockID := "place-block", placed.Coord, ""
+	if flip != nil {
+		kind, reference, blockID = "flip-block", *flip, s.Cybernet.FaceDownAt(*flip).BlockID
+	} else {
+		blockID = s.BlockPile[len(s.BlockPile)-1]
+	}
 	block, ok := gd.BlockByID(blockID)
 	connected := false
 	if ok {
@@ -90,11 +108,12 @@ func BeginSearch(s *domain.GameState, gd *domain.GameData, playerID, pawnID, car
 	} else {
 		SpendAbilityUse(s, gd, player, pawnID, "search")
 	}
-	s.BlockPile = s.BlockPile[:len(s.BlockPile)-1]
+	if flip == nil {
+		s.BlockPile = s.BlockPile[:len(s.BlockPile)-1]
+	}
 	s.DecisionSerial++
 	id := fmt.Sprintf("search-%d", s.DecisionSerial)
-	reference := placed.Coord
-	s.PendingChoice = &domain.PendingChoice{ID: id, PlayerID: playerID, Kind: "place-block", EffectID: id, PawnID: pawnID, CardID: cardID, BlockID: blockID, Reference: &reference}
+	s.PendingChoice = &domain.PendingChoice{ID: id, PlayerID: playerID, Kind: kind, EffectID: id, PawnID: pawnID, CardID: cardID, BlockID: blockID, Reference: &reference}
 	*events = append(*events, EngineEvent{Type: EventBlockDrawn, PlayerID: playerID, PawnID: pawnID, Element: "block", ElementID: blockID, Coord: &reference})
 	return nil
 }
@@ -140,16 +159,47 @@ func ResolveSearchPlacement(s *domain.GameState, gd *domain.GameData, a Action, 
 	if err := BonusPlacementError(s, gd, &domain.PlacedBlock{BlockID: choice.BlockID, Coord: choice.Reference.Neighbor(int(option[6] - '0')), Rotation: int(option[8] - '0')}); err != nil {
 		return err
 	}
+	if err := CanPlace(s.Cybernet, gd, *choice.Reference, int(option[6]-'0'), choice.BlockID, int(option[8]-'0')); err != nil {
+		return err
+	}
+	return enterBlock(s, gd, choice, choice.Reference.Neighbor(int(option[6]-'0')), int(option[8]-'0'), phaseEventSink(eventSinks))
+}
+
+// flipResponses: the turned block stays where it is, in any rotation (p.29).
+func flipResponses(s *domain.GameState) []Action {
+	out, choice := []Action{}, s.PendingChoice
+	if choice == nil || choice.Kind != "flip-block" {
+		return out
+	}
+	for rotation := 0; rotation < 6; rotation++ {
+		out = append(out, Action{Type: ActResolveChoice, PlayerID: choice.PlayerID, ChoiceID: choice.ID, OptionID: fmt.Sprintf("flip:%d", rotation)})
+	}
+	return out
+}
+
+func resolveFlip(s *domain.GameState, gd *domain.GameData, a Action, events *[]EngineEvent) error {
+	choice := s.PendingChoice
+	if choice != nil && choice.Kind == "flip-block" && a.ChoiceID == choice.ID {
+		for rotation, response := range flipResponses(s) {
+			if response.OptionID == a.OptionID {
+				return enterBlock(s, gd, choice, *choice.Reference, rotation, events)
+			}
+		}
+	}
+	return fmt.Errorf("choose a rotation for the turned block")
+}
+
+// enterBlock brings the searched block into the Cybernet: its bonus icons, its effect and its threats.
+func enterBlock(s *domain.GameState, gd *domain.GameData, choice *domain.PendingChoice, at domain.Coord, rotation int, events *[]EngineEvent) error {
 	bonusKeys := map[string]bool{}
 	for _, icon := range s.Cybernet.BonusIcons {
 		bonusKeys[icon.Key] = true
 	}
-	pb, err := PlaceBlock(s, *choice.Reference, int(option[6]-'0'), gd, choice.BlockID, int(option[8]-'0'))
+	pb, err := setBlock(s, gd, at, choice.BlockID, rotation)
 	if err != nil {
 		return err
 	}
 	s.PendingChoice = nil
-	events := phaseEventSink(eventSinks)
 	coord := pb.Coord
 	*events = append(*events, EngineEvent{Type: EventBlockPlaced, PlayerID: choice.PlayerID, PawnID: choice.PawnID, Element: "block", ElementID: pb.BlockID, Coord: &coord})
 	for _, icon := range s.Cybernet.BonusIcons {

@@ -22,7 +22,9 @@ const POLICY_SALT = 0x5eedn;
  *  direction, a one-space path per target (for a resolve-choice also
  *  the target as coord + spaceId, with option "relocate" when unset), otherwise the template itself (when it needs no completion). An
  *  assign-delete template is followed by one concentrated assignment (every die on that target) per non-attacking
- *  pawn, then per live threat, at the attack's coordinate. A bare resolve-choice template is followed by a discard
+ *  pawn, then per live threat, at the attack's coordinate; dice limited to a class are discarded. An
+ *  assign-threat-attack template becomes one allocation over the active player's pawns, attackers first, then one
+ *  that sends the dice left over to the other pawns there. A bare resolve-choice template is followed by a discard
  *  of the responder's first min(max(amount, 1), hand size) hand cards (a short hand discards what it holds, ADR-0030) (when its option is unset or "discard"), then by "sacrifice"
  *  (when its option is unset). */
 export function candidates(s: GameState, options: AvailableAction[]): Action[] {
@@ -30,10 +32,20 @@ export function candidates(s: GameState, options: AvailableAction[]): Action[] {
   for (const o of options) {
     const at = s.pendingAttack;
     if (o.action.type === "assign-delete" && at) {
-      const concentrate = (id: string) => out.push({ ...o.action, targetIds: at.roll.map(() => id) });
+      const concentrate = (id: string) => out.push({ ...o.action, targetIds: at.roll.map((_, i) => at.dieClasses?.[i] ? "" : id) });
       out.push(o.action);
       for (const pawn of s.cybernet.pawns) if (pawn.coord.q === at.coord.q && pawn.coord.r === at.coord.r && !at.attackerIds.includes(pawn.pawnId)) concentrate(pawn.pawnId);
       for (const threat of s.threats ?? []) if (threat.coord.q === at.coord.q && threat.coord.r === at.coord.r && threat.status !== "eliminated") concentrate(threat.id);
+      continue;
+    }
+    if (o.action.type === "assign-threat-attack" && s.pendingThreats) {
+      const { coord, attackerIds } = s.pendingThreats, here = s.cybernet.pawnsAt(coord), active = s.players[s.currentPlayer]!.id;
+      const count = (s.threats ?? []).filter((t) => t.status === "active" && t.coord.q === coord.q && t.coord.r === coord.r).length;
+      const own = here.filter((p) => p.ownerId === active).map((p) => p.pawnId).sort((a, b) => Number(attackerIds.includes(b)) - Number(attackerIds.includes(a)));
+      const others = here.filter((p) => p.ownerId !== active).map((p) => p.pawnId);
+      const allocate = (rest: string[]) => { if (own.length || rest.length) out.push({ ...o.action, targetIds: Array.from({ length: count }, (_, i) => own[i] ?? (rest.length ? rest[(i - own.length) % rest.length]! : own[i % own.length]!)) }); };
+      allocate([]);
+      if (others.length) allocate(others);
       continue;
     }
     const c = s.pendingChoice;
@@ -59,6 +71,15 @@ export function candidates(s: GameState, options: AvailableAction[]): Action[] {
   return out;
 }
 
+const GOAL_MOVES = ["icebreak-block", "play-icebreak-block", "complete-mission"], LAST_MOVES = ["pass", "discard-attachment"];
+
+/** Keeps the moves that take control or finish a mission; without one, every move that is not ending the turn or
+ *  discarding. It is the opt-in --goal policy, which brings official matches to a winner in fewer steps. */
+export function goalMoves(legal: Action[]): Action[] {
+  const best = legal.filter((a) => GOAL_MOVES.includes(a.type)), rest = legal.filter((a) => !LAST_MOVES.includes(a.type));
+  return best.length ? best : rest.length ? rest : legal;
+}
+
 const eventTypes = (events: EngineEvent[]): string[] => events.map((e) => e.type);
 
 function load(pack: string, mode: string, regression: boolean): GameData {
@@ -73,6 +94,7 @@ function main(): void {
       mode: { type: "string", default: "" },
       regression: { type: "boolean", default: false },
       official: { type: "boolean", default: false },
+      goal: { type: "boolean", default: false },
       seed: { type: "string", default: "1" },
       players: { type: "string", default: "2" },
       steps: { type: "string", default: "100" },
@@ -106,8 +128,12 @@ function main(): void {
     const options = candidates(s, availableActions(s, gd));
     // Legal moves are the candidates a cloned state accepts, in candidate order,
     // then "advance the phase" when a clone accepts that.
-    const legal = options.filter((a) => applyActionWithEvents(cloneGameState(s), gd, a).accepted);
-    const canAdvance = advancePhase(cloneGameState(s), gd).accepted;
+    let legal = options.filter((a) => applyActionWithEvents(cloneGameState(s), gd, a).accepted);
+    let canAdvance = advancePhase(cloneGameState(s), gd).accepted;
+    if (values.goal) {
+      legal = goalMoves(legal);
+      canAdvance &&= !legal.length || LAST_MOVES.includes(legal[0]!.type);
+    }
     const total = legal.length + (canAdvance ? 1 : 0);
     const count = `"candidates":${options.length}`;
     if (total === 0) {

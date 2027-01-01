@@ -73,6 +73,15 @@ type Cybernet struct {
 	Blocks     []*PlacedBlock `json:"blocks"`
 	Pawns      []*PawnOnBoard `json:"pawns"`
 	BonusIcons []*BonusIcon   `json:"bonusIcons,omitempty"`
+	// FaceDown lists the blocks lying face down (Shadowraiders pp.28-29): no pawn enters them and nothing on them is
+	// in play.
+	FaceDown []FaceDownBlock `json:"faceDown,omitempty"`
+}
+
+// FaceDownBlock is a block no player has seen yet, at its place in the Cybernet.
+type FaceDownBlock struct {
+	BlockID string `json:"blockId"`
+	Coord   Coord  `json:"coord"`
 }
 
 // NewCybernet returns an empty Cybernet.
@@ -90,10 +99,20 @@ func (cy *Cybernet) At(c Coord) *PlacedBlock {
 	return nil
 }
 
-// Occupied reports whether cell c holds a block or is covered by a card attached to a neighbouring block's side
+// FaceDownAt returns the face-down block at coord c, or nil.
+func (cy *Cybernet) FaceDownAt(c Coord) *FaceDownBlock {
+	for i := range cy.FaceDown {
+		if cy.FaceDown[i].Coord == c {
+			return &cy.FaceDown[i]
+		}
+	}
+	return nil
+}
+
+// Occupied reports whether cell c holds a block, face down too, or is covered by a card attached to a neighbouring block's side
 // (ADR-0035).
 func (cy *Cybernet) Occupied(c Coord) bool {
-	if cy.At(c) != nil {
+	if cy.At(c) != nil || cy.FaceDownAt(c) != nil {
 		return true
 	}
 	for _, pb := range cy.Blocks {

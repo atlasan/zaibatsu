@@ -1,5 +1,5 @@
 import {test,expect} from "bun:test";
-import {readFileSync} from "node:fs";
+import {readFileSync,writeFileSync} from "node:fs";
 import {loadDefault} from "../src/data/index.ts";
 import {newRng} from "../src/domain/rng.ts";
 import {newGame,applyActionWithEvents,advancePhase,availableActions,snapshot,cloneGameState,playerView,eventsForPlayer,grantBonusCounters,effectiveMovementOptions,handSizeProfile,useMarkerAllocations,gainPawnControl,eliminatePawn,type Action} from "../src/engine/index.ts";
@@ -29,7 +29,7 @@ function evidence(){const f=fixture(),initial=snapshot(f.s),deployed=prepare(f),
 
 test("Military Development / Drone Turret: bilingual facts, ordinary deployment and controller-owned off-turn public combat share byte evidence",()=>{
  const f=fixture(),b=f.gd.blocks.find(b=>b.id==="military-development")!,p=f.gd.pawns.find(p=>p.id==="drone-turret")!;
- expect(b.edges).toEqual([false,true,false,false,true,false]);expect(b.boundarySpaces).toEqual([[],["right"],[],[],["hand"],[]]);expect(b.iceFaces).toEqual([4,6]);expect(b.bonusCorners).toEqual([true,true,true,true,false,true]);expect(b.nonPlayableZoneIds).toEqual(["h2","h3","h5","h6"]);expect(b.spaces!.map(s=>s.capacity)).toEqual([1,"unlimited",1]);expect(b.spaces![0]!.modifier).toEqual({kind:"hand-size",amount:1});expect(p.class).toEqual(["drone"]);expect(p.defense).toEqual([1,2,3,4,5,6].map(value=>({value,shielded:value<=4})));expect(p.iceFaces).toEqual([1,4]);expect(p.abilities).toEqual([{ability:"delete",activation:"card",skulls:1}]);expect(p.abilityTurn).toBe("any-player-turn");expect(p.slots).toEqual(["module"]);expect(p.movement.activation).toBe("none");expect(evidence()).toEqual(JSON.parse(readFileSync(new URL("../../../golden/drone-turret.json",import.meta.url),"utf8")));
+ expect(b.edges).toEqual([true,true,true,false,true,false]);expect(b.boundarySpaces).toEqual([["upper-right"],["right"],["lower-right"],[],["hand"],[]]);expect(b.iceFaces).toEqual([5,6]);expect(b.bonusCorners).toEqual([true,true,true,true,false,true]);expect(b.nonPlayableZoneIds).toEqual(["h2","h6"]);expect(b.spaces!.map(s=>[s.id,s.zoneIds,s.capacity])).toEqual([["hand",["h7"],1],["drone-turret",["h1"],"unlimited"],["right",["h4"],1],["upper-right",["h3"],1],["lower-right",["h5"],1]]);expect(b.spaces![0]!.modifier).toEqual({kind:"hand-size",amount:1});expect(p.class).toEqual(["drone"]);expect(p.defense).toEqual([1,2,3,4,5,6].map(value=>({value,shielded:value<=4})));expect(p.iceFaces).toEqual([1,4]);expect(p.abilities).toEqual([{ability:"delete",activation:"card",skulls:1}]);expect(p.abilityTurn).toBe("any-player-turn");expect(p.slots).toEqual(["module"]);expect(p.movement.activation).toBe("none");const url=new URL("../../../golden/drone-turret.json",import.meta.url);if(process.env.UPDATE_GOLDEN==="1")writeFileSync(url,JSON.stringify(evidence()));expect(evidence()).toEqual(JSON.parse(readFileSync(url,"utf8")));
 });
 test("Drone Turret: off-turn roll and assignment retain the active turn and pay only the controller's card",()=>{
  const f=fixture();prepare(f);approach(f);const cards=inventory(f),otherHand=[...f.s.players[1]!.hand],rng=f.s.rng.clone();const r=roll(f);expect(r.events.find(e=>e.type==="roll")!.roll).toEqual([3]);expect(f.s.pendingAttack!.playerId).toBe("p1");expect(f.s.currentPlayer).toBe(1);expect(f.s.phase).toBe("action");expect(f.s.players[1]!.hand).toEqual(otherHand);expect(f.s.playedCardOwners).toEqual(["p2","p1"]);
@@ -71,6 +71,14 @@ test("Drone Turret: unsupported permission, finished games and corrupt played ow
 });
 
 test("Military Development: malformed deployment rolls back payment and victory stops before placing the Turret",()=>{
- const f=fixture();accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});expect(availableActions(f.s,f.gd)[0]!.responses!.filter(a=>a.optionId?.startsWith("place:0:")).map(a=>a.optionId)).toEqual(["place:0:2","place:0:5"]);accept(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:5"});accept(f,{type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord:{q:1,r:0},spaceId:"hand"},{coord:{q:1,r:0},spaceId:"drone-turret"}]});f.s.controlCards=f.s.controlCards!.filter(c=>c.subject.id!=="drone-turret");f.s.rng=newRng(5);reject(f,{type:"play-icebreak-block",pawnId:f.actor,cardId:"worm",coord:{q:1,r:0}});
+ const f=fixture();accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});expect(availableActions(f.s,f.gd)[0]!.responses!.filter(a=>a.optionId?.startsWith("place:0:")).map(a=>a.optionId)).toEqual(["place:0:1","place:0:2","place:0:3","place:0:5"]);accept(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:5"});accept(f,{type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord:{q:1,r:0},spaceId:"hand"},{coord:{q:1,r:0},spaceId:"drone-turret"}]});f.s.controlCards=f.s.controlCards!.filter(c=>c.subject.id!=="drone-turret");f.s.rng=newRng(5);reject(f,{type:"play-icebreak-block",pawnId:f.actor,cardId:"worm",coord:{q:1,r:0}});
  const g=fixture();g.s.players[0]!.controlMarkersTotal=1;prepare(g);expect(g.s.winnerId).toBe("p1");expect(g.s.cybernet.pawnById("drone-turret")).toBeUndefined();expect(g.s.reserve).toContain("drone-turret");expect(g.s.controlCards!.find(c=>c.subject.id==="drone-turret")).toMatchObject({zone:"common",ownerId:""});
+});
+
+test("Military Development: the right-hand discs are entered through E1 and E3 and touch right and the Turret home, not the hand space",()=>{
+ for(const [rotation,entry] of [[3,"upper-right"],[1,"lower-right"]] as const){
+  const f=fixture(),coord={q:1,r:0};accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});accept(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:`place:0:${rotation}`});
+  const move=(spaceId:string):Action=>({type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord,spaceId:entry},{coord,spaceId}]});
+  reject(f,move("hand"));for(const spaceId of ["right","drone-turret"])expect(applyActionWithEvents(cloneGameState(f.s),f.gd,move(spaceId)).accepted).toBe(true);
+ }
 });

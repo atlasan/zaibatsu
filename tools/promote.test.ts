@@ -77,7 +77,8 @@ describe("ingest recipes", () => {
     expect(declaredTarget(root, "speedrunners", "blocks")).toEqual({ path: "spec/data/speedrunners/blocks.json", collection: "blocks", schema: "spec/schema/block.schema.json" });
     expect(declaredTarget(root, "speedrunners", "cards")).toBeNull();
     expect(declaredTarget(root, "nowhere", "blocks")).toBeNull();
-    expect(declaredTarget(repoRoot, "shadowraiders", "blocks")).toBeNull();
+    expect(declaredTarget(repoRoot, "shadowraiders", "blocks")).toEqual({ path: "spec/data/shadowraiders/blocks.json", collection: "blocks", schema: "spec/schema/block.schema.json" });
+    expect(declaredTarget(repoRoot, "speedrunners", "threats")).toBeNull();
     expect(declaredTarget(repoRoot, "speedrunners", "cards")).toEqual({ path: "spec/data/speedrunners/action-cards.json", collection: "cards", schema: "spec/schema/action-card.schema.json" });
   });
   test("a recipe missing a catalogued role is reported", () => {

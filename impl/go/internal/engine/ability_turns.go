@@ -68,5 +68,5 @@ func permittedAttackAssignment(s *domain.GameState, a Action) bool {
 	if id == "" {
 		id = s.CurrentPlayerPtr().ID
 	}
-	return a.Type == ActAssignDelete && s.PendingAttack != nil && s.PendingAttack.PlayerID == id
+	return (a.Type == ActAssignDelete || a.Type == ActReroll) && s.PendingAttack != nil && s.PendingAttack.PlayerID == id
 }

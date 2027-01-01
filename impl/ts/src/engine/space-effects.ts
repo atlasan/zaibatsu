@@ -1,3 +1,4 @@
+import {attachedCard} from "./attached-card.ts";
 import {blockById,playerById,type Block,type GameData,type GameState,type Space} from "../domain/types.ts";
 import type {Coord} from "../domain/hex.ts";
 import type {Action,EngineEvent} from "./index.ts";
@@ -12,7 +13,7 @@ import {boundOp,choiceOp} from "./ops-registry.ts";
 export function validateSpaceEffects(block:Block,strict=false):void {
  for(const space of block.spaces??[]) {
   const effect=space.effect;
-  if(effect && (space.type!=="effect" || !boundOp("space-effect",effect.kind) || !["add-on","gadget"].includes(effect.cardType) || effect.scope!=="cybernet" || effect.optional!==true)) throw new Error("unsupported or malformed optional space effect");
+  if(effect && (space.type!=="effect" || !boundOp("space-effect",effect.kind) || !["add-on","gadget","weapon","armor","mission"].includes(effect.cardType) || effect.scope!=="cybernet" || effect.optional!==true)) throw new Error("unsupported or malformed optional space effect");
   // ADR-0043 settles Antro's target scope and stop timing, so official content accepts typed effect spaces; an
   // untyped one still needs source review.
   if(strict && !effect && space.type==="effect") throw new Error("an official effect space needs a typed stop effect");
@@ -46,7 +47,7 @@ export function spaceEffectResponses(s:GameState,gd:GameData):Action[] {
  const choice=s.pendingChoice;if(choice?.kind!=="space-discard") return [];
  const {space}=context(s,gd),base={type:"resolve-choice" as const,playerId:choice.playerId,choiceId:choice.id},responses:Action[]=[{...base,optionId:"skip"}],seen=new Set<string>();
  for(const pawn of s.cybernet.pawns) for(const attachment of pawn.attachments??[]) {
-  if((gd.cards.find(c=>c.id===attachment.cardId)?.type??gd.cards.find(c=>c.id===attachment.cardId)?.attach?.slot)!==space.effect!.cardType) continue;
+  if((attachedCard(gd,attachment)?.type??attachedCard(gd,attachment)?.attach?.slot)!==space.effect!.cardType) continue;
   if(!attachment.instanceId || seen.has(attachment.instanceId)) throw new Error("space effects require unique physical attachment ids");
   seen.add(attachment.instanceId);responses.push({...base,optionId:"discard",targetId:pawn.pawnId,attachmentId:attachment.instanceId});
  }

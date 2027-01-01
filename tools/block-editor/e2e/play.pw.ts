@@ -74,7 +74,7 @@ test("verified source scenario exposes canonical attachments and searchable evid
 
 async function standardSession(page: import("@playwright/test").Page) {
   await page.goto("/play/");
-  await page.getByLabel("Player names (2–4, comma-separated)").fill("Ada, Bea");
+  await page.getByLabel("Player names (comma-separated)").fill("Ada, Bea");
   await page.getByLabel("Explicit seed").fill("6358");
   await page.getByTestId("create-standard-session").click();
   await expect(page.getByLabel("Action")).toBeVisible();
@@ -533,7 +533,7 @@ test("Drone Probe exposes free Search from its home, preserves the revealed tile
 });
 
 test("Drone Turret hands off private choices, preserves the active turn and restores its off-turn public roll",async({page})=>{
- const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("/play/");await page.getByText("Test Lab and content coverage",{exact:true}).click();await page.getByTestId("scenario-drone-turret").click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play DJ: Search"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByLabel("Revealed block placement").locator("option").filter({hasText:"Edge 0"})).toHaveCount(2);await page.getByLabel("Revealed block placement").selectOption({label:"Edge 0 · rotation 5"});await page.getByRole("button",{name:"Place revealed block",exact:true}).click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Fast Uplink: Move 2"});for(const spaceId of ["hand","drone-turret"]){await page.getByLabel("Next adjacent space",{exact:true}).selectOption(JSON.stringify({coord:{q:1,r:0},spaceId}));await page.getByRole("button",{name:"Add step",exact:true}).click();}await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Worm: Icebreak block"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByText("✓ Capture Military Development and control its one Drone Turret.",{exact:true})).toBeVisible();
+ const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("/play/");await page.getByText("Test Lab and content coverage",{exact:true}).click();await page.getByTestId("scenario-drone-turret").click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play DJ: Search"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByLabel("Revealed block placement").locator("option").filter({hasText:"Edge 0"})).toHaveCount(4);await page.getByLabel("Revealed block placement").selectOption({label:"Edge 0 · rotation 5"});await page.getByRole("button",{name:"Place revealed block",exact:true}).click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Fast Uplink: Move 2"});for(const spaceId of ["hand","drone-turret"]){await page.getByLabel("Next adjacent space",{exact:true}).selectOption(JSON.stringify({coord:{q:1,r:0},spaceId}));await page.getByRole("button",{name:"Add step",exact:true}).click();}await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Worm: Icebreak block"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByText("✓ Capture Military Development and control its one Drone Turret.",{exact:true})).toBeVisible();
  for(const name of ["Finish actions & recycle","Resolve end phase","Next player's turn","Start action phase"])await page.getByRole("button",{name,exact:true}).click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Fast Uplink: Move 2"});for(const spaceId of ["hand","drone-turret"]){await page.getByLabel("Next adjacent space",{exact:true}).selectOption(JSON.stringify({coord:{q:1,r:0},spaceId}));await page.getByRole("button",{name:"Add step",exact:true}).click();}await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await page.getByRole("button",{name:"Let Ada use permitted abilities",exact:true}).click();await expect(page.getByRole("heading",{name:"Pass to Ada",exact:true})).toBeVisible();await page.getByRole("button",{name:"I'm ready to use abilities",exact:true}).click();await expect(page.getByRole("heading",{name:"Ada's permitted abilities",exact:true})).toBeVisible();await expect(page.getByRole("heading",{name:"Ada's cards",exact:true})).toBeVisible();await page.getByRole("button",{name:"Play Uplink: Roll Delete with Drone Turret",exact:true}).click();await expect(page.getByLabel("Attack roll",{exact:true})).toHaveText("3");await expect(page.getByTestId("attack-controller")).toHaveText("Ada assigns this roll; Bea keeps the turn.");await expect(page.getByRole("button",{name:"Finish actions & recycle",exact:true})).toBeDisabled();await page.locator(".command-sidebar").evaluate(n=>{n.scrollTop=200;});await page.screenshot({path:"../../tmp/drone-turret-off-turn-desktop.png",fullPage:true});
  const downloading=page.waitForEvent("download");await page.getByRole("button",{name:"Export trace",exact:true}).click();const path=await(await downloading).path();await page.getByLabel("Die 1 · rolled 3",{exact:true}).selectOption({label:"Speedrunner (Green)"});await page.getByRole("button",{name:"Resolve attack",exact:true}).click();await expect(page.getByText("✓ Assign Ada’s public roll while Bea keeps the turn.",{exact:true})).toBeVisible();await expect(page.getByRole("heading",{name:"Bea's cards",exact:true})).toBeVisible();await page.getByRole("button",{name:"Undo",exact:true}).click();await expect(page.getByTestId("attack-controller")).toBeVisible();await page.getByLabel("Die 1 · rolled 3",{exact:true}).selectOption({label:"Speedrunner (Green)"});await page.getByRole("button",{name:"Resolve attack",exact:true}).click();await expect(page.locator(".trace-input")).toBeEnabled();await page.locator(".trace-input").setInputFiles(path!);await expect(page.getByTestId("attack-controller")).toBeVisible();await expect(page.getByLabel("Attack roll",{exact:true})).toHaveText("3");await page.getByLabel("Die 1 · rolled 3",{exact:true}).selectOption({label:"Speedrunner (Green)"});await page.getByRole("button",{name:"Resolve attack",exact:true}).click();await expect(page.getByText("✓ Assign Ada’s public roll while Bea keeps the turn.",{exact:true})).toBeVisible();await expect(page.getByText("Ada: Uplink",{exact:true})).toBeVisible();await expect(page.getByRole("button",{name:"Pawn Speedrunner (Green)",exact:true})).toHaveCount(0);expect(errors).toEqual([]);
 });
@@ -567,4 +567,52 @@ test("Cleaner B places toward Core, shows the hand limit and defense faces, then
 test("Arms Industry shows and replays its physical held counter, then collects it with the icon at empty reserve",async({page})=>{
  const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("/play/");await page.getByText("Test Lab and content coverage",{exact:true}).click();await page.getByTestId("scenario-arms-industry").click();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play DJ: Search"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByRole("img",{name:"Bonus counter on Arms Industry",exact:true})).toHaveCount(0);await page.getByLabel("Revealed block placement").selectOption({label:"Edge 0 · rotation 0"});await page.getByRole("button",{name:"Place revealed block",exact:true}).click();await expect(page.getByRole("img",{name:"Bonus counter on Arms Industry",exact:true})).toBeVisible();await expect(page.getByTestId("bonus-pool")).toHaveText("Bonus reserve 0/24 · on board 2 · invested 0");await page.getByRole("button",{name:"Block Arms Industry",exact:true}).click();await expect(page.getByText("1 physical counter held",{exact:true})).toBeVisible();await page.getByRole("button",{name:"Fit board",exact:true}).click();await page.screenshot({path:"../../tmp/arms-industry-held-desktop.png",fullPage:true});
  const downloading=page.waitForEvent("download");await page.getByRole("button",{name:"Export trace",exact:true}).click();const path=await(await downloading).path();await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Uplink: Move 1"});await page.getByLabel("Next adjacent space",{exact:true}).selectOption(JSON.stringify({coord:{q:1,r:0},spaceId:"hand"}));await page.getByRole("button",{name:"Add step",exact:true}).click();await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByTestId("hand-size-limit")).toContainText("recycling: 4");await page.getByLabel("Action",{exact:true}).selectOption({label:"Play Worm: Icebreak block"});await page.getByRole("button",{name:"Execute selected action",exact:true}).click();await expect(page.getByText("✓ Capture and collect icon then block counter at empty reserve.",{exact:true})).toBeVisible();await expect(page.getByTestId("bonus-pool")).toHaveText("Bonus reserve 0/24 · on board 0 · invested 0");await expect(page.getByRole("img",{name:"Bonus counter on Arms Industry",exact:true})).toHaveCount(0);await page.getByRole("button",{name:"Undo",exact:true}).click();await expect(page.getByRole("img",{name:"Bonus counter on Arms Industry",exact:true})).toBeVisible();await expect(page.locator(".trace-input")).toBeEnabled();await page.locator(".trace-input").setInputFiles(path!);await expect(page.getByTestId("bonus-pool")).toHaveText("Bonus reserve 0/24 · on board 2 · invested 0");await page.getByRole("button",{name:"Block Arms Industry",exact:true}).click();await expect(page.getByText("1 physical counter held",{exact:true})).toBeVisible();expect(errors).toEqual([]);
+});
+
+test("every official game of both rulebooks starts from the mode list", async ({ page }) => {
+  const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
+  for (const [name, players] of [["Shadowraiders", "Ada, Bea"], ["Total War", "Ada, Bea, Cy"], ["Strategic Alliance", "Ada, Bea"], ["Cyber-Revolution", "Ada, Bea, Cy, Dee"], ["Total War - Chaos", "Ada"], ["Outbreak", "Ada"], ["Chaos", "Ada"]] as const) {
+    await page.goto("/play/");
+    await page.getByLabel("Official game", { exact: true }).selectOption({ label: name });
+    await page.getByLabel("Player names (comma-separated)", { exact: true }).fill(players);
+    await page.getByTestId("create-official-session").click();
+    await expect(page.getByText(`${name.toUpperCase()} · OFFICIAL MATCH`, { exact: true })).toBeVisible();
+    await expect(page.locator(".tile").first()).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("Shadowraiders opening blocks are placed before the first turn", async ({ page }) => {
+  await page.goto("/play/");
+  await page.getByLabel("Official game", { exact: true }).selectOption("shadowraiders");
+  await page.getByTestId("create-official-session").click();
+  for (let block = 0; block < 4; block++) {
+    await expect(page.locator(".board .tile:not(.placement-preview)")).toHaveCount(1 + block);
+    await expect(page.getByRole("heading", { name: "Opening: place your block", exact: true })).toBeVisible();
+    const ready = page.getByRole("button", { name: "I'm ready", exact: true });
+    if (await ready.isVisible()) await ready.click();
+    await page.getByRole("button", { name: "Place revealed block", exact: true }).click();
+  }
+  await expect(page.locator(".board .tile:not(.placement-preview)")).toHaveCount(5);
+  const ready = page.getByRole("button", { name: "I'm ready", exact: true });
+  if (await ready.isVisible()) await ready.click();
+  await page.getByRole("button", { name: "Start action phase", exact: true }).click();
+  await expect(page.getByLabel("Action", { exact: true })).toBeVisible();
+});
+
+test("a solo turn ends with the rival's turn and hides its cards", async ({ page }) => {
+  await page.goto("/play/");
+  await page.getByLabel("Official game", { exact: true }).selectOption("outbreak");
+  await page.getByLabel("Player names (comma-separated)", { exact: true }).fill("Ada");
+  await page.getByTestId("create-official-session").click();
+  await expect(page.locator(".tile.face-down")).toHaveCount(18);
+  await expect(page.getByTestId("rival-panel")).toContainText("The Outbreak");
+  await expect(page.getByTestId("rival-panel")).toContainText("5 cards in hand");
+  await page.getByRole("button", { name: "End turn", exact: true }).click();
+  await page.getByRole("button", { name: "Keep hand & draw", exact: true }).click();
+  const ready = page.getByRole("button", { name: "I'm ready", exact: true });
+  if (await ready.isVisible()) await ready.click();
+  await expect(page.locator(".phase-state").first()).toHaveText("TURN2");
+  await page.getByRole("button", { name: "Fit board", exact: true }).click();
+  await page.screenshot({ path: "../../tmp/outbreak-desktop.png" });
 });

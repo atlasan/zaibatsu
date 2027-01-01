@@ -76,7 +76,7 @@ func PawnDeleteProfile(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Att
 	profile := DeleteProfile{Cancelled: cancelled}
 	if native != nil {
 		profile.Skulls = native.Skulls
-		if profile.Skulls < 1 {
+		if profile.Skulls < 1 && !native.NoSkulls {
 			profile.Skulls = 1
 		}
 		profile.Card = native.Activation == "card"
@@ -111,7 +111,8 @@ func PawnDeleteProfile(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Att
 			}
 		}
 	}
-	if (profile.Card || profile.FreeActivators > 0) && profile.Skulls == 0 {
+	// A printed Delete badge without skulls attacks only with skulls from other sources (Deviser D).
+	if (profile.Card || profile.FreeActivators > 0) && profile.Skulls == 0 && !(native != nil && native.NoSkulls) {
 		profile.Skulls = 1
 	}
 	if cancelled {

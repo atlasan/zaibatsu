@@ -320,6 +320,7 @@ func (s *packSource) records(packs []Pack) (map[string]PackRecords, []map[string
 type recordOrigin struct {
 	path string
 	site string
+	pack string
 }
 
 // origins returns the origin of every emitted record of a collection, in emission order (ComposePacks step 5): for
@@ -333,13 +334,13 @@ func (s *packSource) origins(packs []Pack, records map[string]PackRecords, comp 
 	for _, id := range comp.PlayPacks {
 		if path, ok := s.paths[id][collection]; ok {
 			for index := range records[id][collection] {
-				out = append(out, recordOrigin{path: path.full, site: fmt.Sprintf("%s[%d]", collection, index)})
+				out = append(out, recordOrigin{path: path.full, site: fmt.Sprintf("%s[%d]", collection, index), pack: id})
 			}
 		}
 		descriptor := s.path(id, "pack.json")
 		for index, patch := range byID[id].Patches {
 			if patch.Collection == collection {
-				out = append(out, recordOrigin{path: descriptor.full, site: fmt.Sprintf("patches[%d].set", index)})
+				out = append(out, recordOrigin{path: descriptor.full, site: fmt.Sprintf("patches[%d].set", index), pack: id})
 			}
 		}
 	}

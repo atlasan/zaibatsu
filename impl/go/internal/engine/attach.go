@@ -210,7 +210,11 @@ func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, pla
 	if !SupportsAttachmentTiming(card) {
 		return fmt.Errorf("attachment-time effects require unsupported placement/choice resolution")
 	}
-	paid, err := payAttachCost(player, card.Attach)
+	charged := card.Attach
+	if tgt.OwnerID == player.ID && attachesFree(s, gd, player.ID, card.Class) {
+		charged = nil
+	}
+	paid, err := payAttachCost(player, charged)
 	if err != nil {
 		return err
 	}
@@ -221,6 +225,9 @@ func attachToPawnElementWithEvents(s *domain.GameState, gd *domain.GameData, pla
 	att := domain.Attachment{CardID: card.ID, Slot: slot, SlotRef: selected, BonusPaid: paid}
 	if s.RulesVersion != "" {
 		att.InstanceID = NewAttachmentInstance(s)
+	}
+	if card.Mission != nil && card.Mission.Location == nil && len(card.Mission.Tags) > 0 {
+		att.MissionTag = 1
 	}
 	tgt.Attachments = append(tgt.Attachments, att)
 	// The card-attach surface (T-DATA-023): each on-attach effect resolves through the op bound to its kind
@@ -339,7 +346,7 @@ func containsString(items []string, want string) bool {
 func attachmentCards(gd *domain.GameData, atts []domain.Attachment) []*domain.ActionCard {
 	out := make([]*domain.ActionCard, 0, len(atts))
 	for _, att := range atts {
-		if card := cardByID(gd, att.CardID); card != nil {
+		if card := attachedCard(gd, att); card != nil {
 			out = append(out, card)
 		}
 	}
@@ -363,7 +370,7 @@ func EffectivePawnClasses(gd *domain.GameData, pob *domain.PawnOnBoard) []string
 		}
 	}
 	for _, a := range pob.Attachments {
-		if card := cardByID(gd, a.CardID); card != nil && card.Attach != nil {
+		if card := attachedCard(gd, a); card != nil && card.Attach != nil {
 			for _, c := range card.Class {
 				add(c)
 			}
@@ -420,6 +427,9 @@ func PlayerAttachmentModifiers(s *domain.GameState, gd *domain.GameData, playerI
 		if pawn.OwnerID != playerID {
 			continue
 		}
+		if def, ok := gd.PawnByID(pawn.PawnID); ok {
+			handModifier += def.HandModifier
+		}
 		for _, card := range attachmentCards(gd, pawn.Attachments) {
 			if card.Attach == nil {
 				continue
@@ -453,7 +463,13 @@ func EffectiveDefenseDice(gd *domain.GameData, pob *domain.PawnOnBoard) []domain
 			base = card.Attach.DefenseOverride
 		}
 	}
-	return append([]domain.DefenseDie{}, base...)
+	changes := []domain.DefenseDie{}
+	for _, card := range attachmentCards(gd, pob.Attachments) {
+		if card.Attach != nil {
+			changes = append(changes, card.Attach.DefenseModifier...)
+		}
+	}
+	return overlayDice(base, changes)
 }
 
 func TargetIceNullified(gd *domain.GameData, atts []domain.Attachment) bool {

@@ -148,7 +148,7 @@ test("source foundation: action templates match shared mirror evidence", () => {
 test("source foundation: cataloged expansion modes cannot silently run base setup", () => {
   const gd=loadDefault("speedrunners");
   const {modes}=JSON.parse(readFileSync(join(findSpecDir(),"shadowraiders/modes.json"),"utf8"));
-  for (const mode of modes) expect(()=>newGame({allowProvisional:true,data:{...gd,mode},playerNames:Array.from({length:mode.players.min},(_,i)=>String(i)),seed:42})).toThrow(/unsupported mode setup/);
+  for (const mode of modes) expect(()=>newGame({allowProvisional:true,data:{...gd,mode},playerNames:Array.from({length:mode.players.min},(_,i)=>String(i)),seed:42})).toThrow(/the starting layout needs a Core with direction dice|the Core row needs two Central Cores/);
 });
 
 test("source foundation: official construction requires verified content and supported end conditions", () => {

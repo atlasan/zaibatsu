@@ -8,8 +8,8 @@
 import type { GameState } from "../domain/types.ts";
 import type { Attachment } from "../domain/pawn_board.ts";
 
-function snapAtts(atts: Attachment[] | undefined): Array<{ cardId: string; slot: string; slotRef?:string; bonusPaid: number;instanceId?:string;useMarkers?:import("../domain/types.ts").UseMarker[];side?:number }> {
-  return (atts ?? []).map((a) => ({ cardId: a.cardId, slot: a.slot ?? "", ...(a.slotRef?{slotRef:a.slotRef}:{}), bonusPaid: a.bonusPaid ?? 0,...(a.instanceId?{instanceId:a.instanceId}:{}),...(a.useMarkers?.length?{useMarkers:a.useMarkers}:{}),...(a.side!==undefined?{side:a.side}:{}) }));
+function snapAtts(atts: Attachment[] | undefined): Array<{ cardId: string; slot: string; slotRef?:string; bonusPaid: number;instanceId?:string;useMarkers?:import("../domain/types.ts").UseMarker[];side?:number;missionTag?:number;missionCount?:number;missionVisited?:string[] }> {
+  return (atts ?? []).map((a) => ({ cardId: a.cardId, slot: a.slot ?? "", ...(a.slotRef?{slotRef:a.slotRef}:{}), bonusPaid: a.bonusPaid ?? 0,...(a.instanceId?{instanceId:a.instanceId}:{}),...(a.useMarkers?.length?{useMarkers:a.useMarkers}:{}),...(a.side!==undefined?{side:a.side}:{}),...(a.missionTag?{missionTag:a.missionTag}:{}),...(a.missionCount?{missionCount:a.missionCount}:{}),...(a.missionVisited?.length?{missionVisited:a.missionVisited}:{}) }));
 }
 
 function sortedKeys(m: Record<string, boolean>): string[] {
@@ -32,6 +32,7 @@ export function snapshot(s: GameState): string {
       bonus: p.bonusCounters,
       hand: p.hand ?? [],
       oncePerTurn: sortedKeys(p.oncePerTurnUsed),
+      ...(p.team?{team:p.team}:{}),
     })),
     deck: s.deck ?? [],
     discard: s.discard ?? [],
@@ -69,7 +70,7 @@ export function snapshot(s: GameState): string {
       attachments: snapAtts(pw.attachments),
       ...(pw.addOnsBanned?{addOnsBanned:true}:{}),
     })),
-    ...(s.controlCards?.length ? { controlCards: s.controlCards.map(card => ({ subject: {kind: card.subject.kind, id: card.subject.id}, cardId: card.cardId, ownerId: card.ownerId,...(card.zone?{zone:card.zone}:{}) })) } : {}),
+    ...(s.controlCards?.length ? { controlCards: s.controlCards.map(card => ({ subject: {kind: card.subject.kind, id: card.subject.id}, cardId: card.cardId, ownerId: card.ownerId,...(card.zone?{zone:card.zone}:{}),...(card.bonusPaid?{bonusPaid:card.bonusPaid}:{}) })) } : {}),
     ...(s.pendingBlockSacrifices?{pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices)}:{}),
     ...(s.pendingBlockDiscards?{pendingBlockDiscards:s.pendingBlockDiscards}:{}),
     ...(s.pendingPhase ? {pendingPhase:s.pendingPhase} : {}),
@@ -81,6 +82,13 @@ export function snapshot(s: GameState): string {
     ...(s.threats?.length ? { threats: s.threats } : {}),
     ...(s.threatPile?.length ? { threatPile: s.threatPile } : {}),
     ...(s.clearedEvents?.length ? { clearedEvents: s.clearedEvents } : {}),
+    ...(s.collectedTokens?.length ? { collectedTokens: s.collectedTokens } : {}),
+    ...(s.completedMissions?.length ? { completedMissions: s.completedMissions.map(m=>({cardId:m.cardId,ownerId:m.ownerId,markers:m.markers})) } : {}),
+    ...(s.attackCredit ? {attackCredit:{playerId:s.attackCredit.playerId,pawnIds:s.attackCredit.pawnIds}} : {}),
+    ...(s.pendingSetup ? {pendingSetup:{blocksLeft:s.pendingSetup.blocksLeft,seat:s.pendingSetup.seat}} : {}),
+    ...(s.cybernet.faceDown.length ? {faceDown:s.cybernet.faceDown.map(b=>({blockId:b.blockId,q:b.coord.q,r:b.coord.r}))} : {}),
+    ...(s.rival ? {rival:{kind:s.rival.kind,hand:s.rival.hand,...(s.rival.acting?{acting:true}:{}),...(s.rival.coord?{coord:s.rival.coord}:{}),...(s.rival.markers?.length?{markers:s.rival.markers}:{}),...(s.rival.ice?.length?{ice:s.rival.ice}:{}),...(s.rival.icePile?.length?{icePile:s.rival.icePile}:{}),...(s.rival.steps?{steps:s.rival.steps}:{}),...(s.rival.capturedBy?{capturedBy:s.rival.capturedBy,medals:s.rival.medals}:{})}} : {}),
+    ...(s.mixedCounters ? {mixedCounters:true} : {}),
     ...(s.pendingAttack ? { pendingAttack: s.pendingAttack } : {}),
     ...(s.pendingThreats ? { pendingThreats: s.pendingThreats } : {}),
   };

@@ -367,14 +367,14 @@
         true,
         true
       ],
-      "bonusFragments": 5,
+      "bonusFragments": 4,
       "bonusCorners": [
         false,
         true,
         true,
         true,
         true,
-        true
+        false
       ],
       "spaces": [
         {
@@ -1119,13 +1119,13 @@
           "broadcast"
         ]
       ],
-      "bonusFragments": 0,
+      "bonusFragments": 4,
       "bonusCorners": [
         false,
-        false,
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
+        true,
         false
       ],
       "spaces": [
@@ -1485,12 +1485,12 @@
           "camera"
         ]
       ],
-      "bonusFragments": 4,
+      "bonusFragments": 5,
       "bonusCorners": [
         false,
         true,
         true,
-        false,
+        true,
         true,
         true
       ],
@@ -1967,23 +1967,27 @@
       "layoutId": "standard-seven-zone-2-3-2-pointy",
       "iceValue": "medium",
       "iceFaces": [
-        4,
+        5,
         6
       ],
       "edges": [
-        false,
         true,
-        false,
+        true,
+        true,
         false,
         true,
         false
       ],
       "boundarySpaces": [
-        [],
+        [
+          "upper-right"
+        ],
         [
           "right"
         ],
-        [],
+        [
+          "lower-right"
+        ],
         [],
         [
           "hand"
@@ -2001,8 +2005,6 @@
       ],
       "nonPlayableZoneIds": [
         "h2",
-        "h3",
-        "h5",
         "h6"
       ],
       "spaces": [
@@ -2031,7 +2033,9 @@
           "capacity": "unlimited",
           "neighbors": [
             "hand",
-            "right"
+            "upper-right",
+            "right",
+            "lower-right"
           ]
         },
         {
@@ -2042,6 +2046,32 @@
           ],
           "capacity": 1,
           "neighbors": [
+            "upper-right",
+            "drone-turret",
+            "lower-right"
+          ]
+        },
+        {
+          "id": "upper-right",
+          "type": "normal",
+          "zoneIds": [
+            "h3"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "right",
+            "drone-turret"
+          ]
+        },
+        {
+          "id": "lower-right",
+          "type": "normal",
+          "zoneIds": [
+            "h5"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "right",
             "drone-turret"
           ]
         }
@@ -2206,14 +2236,14 @@
           "hand"
         ]
       ],
-      "bonusFragments": 1,
+      "bonusFragments": 4,
       "bonusCorners": [
         false,
-        false,
+        true,
         true,
         false,
-        false,
-        false
+        true,
+        true
       ],
       "nonPlayableZoneIds": [
         "h1"
@@ -2353,14 +2383,14 @@
           "upper-left"
         ]
       ],
-      "bonusFragments": 0,
+      "bonusFragments": 4,
       "bonusCorners": [
+        true,
+        true,
         false,
         false,
-        false,
-        false,
-        false,
-        false
+        true,
+        true
       ],
       "nonPlayableZoneIds": [
         "h1"
@@ -2498,13 +2528,13 @@
           "drone-hulk"
         ]
       ],
-      "bonusFragments": 0,
+      "bonusFragments": 3,
       "bonusCorners": [
         false,
         false,
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
         false
       ],
       "nonPlayableZoneIds": [
@@ -2591,13 +2621,13 @@
           "upper-left"
         ]
       ],
-      "bonusFragments": 1,
+      "bonusFragments": 4,
       "bonusCorners": [
         true,
+        true,
+        true,
         false,
-        false,
-        false,
-        false,
+        true,
         false
       ],
       "nonPlayableZoneIds": [
@@ -2967,7 +2997,7 @@
         false,
         true,
         false,
-        false,
+        true,
         true
       ],
       "boundarySpaces": [
@@ -2979,7 +3009,9 @@
           "towers"
         ],
         [],
-        [],
+        [
+          "left"
+        ],
         [
           "logo"
         ]
@@ -2995,8 +3027,7 @@
       ],
       "nonPlayableZoneIds": [
         "h4",
-        "h6",
-        "h7"
+        "h6"
       ],
       "spaces": [
         {
@@ -3008,7 +3039,8 @@
           "capacity": 1,
           "neighbors": [
             "dial",
-            "towers"
+            "towers",
+            "left"
           ]
         },
         {
@@ -3034,7 +3066,20 @@
           "displayShape": "circle",
           "neighbors": [
             "logo",
-            "dial"
+            "dial",
+            "left"
+          ]
+        },
+        {
+          "id": "left",
+          "type": "normal",
+          "zoneIds": [
+            "h7"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "logo",
+            "towers"
           ]
         }
       ],
@@ -3062,7 +3107,7 @@
         false,
         true,
         false,
-        false,
+        true,
         true,
         true
       ],
@@ -3072,7 +3117,9 @@
           "capsule"
         ],
         [],
-        [],
+        [
+          "lower-left"
+        ],
         [
           "dice"
         ],
@@ -3080,19 +3127,18 @@
           "disc"
         ]
       ],
-      "bonusFragments": 4,
+      "bonusFragments": 5,
       "bonusCorners": [
         true,
         true,
         false,
-        false,
+        true,
         true,
         true
       ],
       "nonPlayableZoneIds": [
         "h3",
-        "h5",
-        "h6"
+        "h5"
       ],
       "spaces": [
         {
@@ -3118,7 +3164,8 @@
           "displayShape": "capsule",
           "neighbors": [
             "disc",
-            "dice"
+            "dice",
+            "lower-left"
           ]
         },
         {
@@ -3130,7 +3177,8 @@
           "capacity": 1,
           "neighbors": [
             "disc",
-            "capsule"
+            "capsule",
+            "lower-left"
           ],
           "modifier": {
             "kind": "defense",
@@ -3145,6 +3193,18 @@
               }
             ]
           }
+        },
+        {
+          "id": "lower-left",
+          "type": "normal",
+          "zoneIds": [
+            "h6"
+          ],
+          "capacity": 1,
+          "neighbors": [
+            "capsule",
+            "dice"
+          ]
         }
       ],
       "effects": {

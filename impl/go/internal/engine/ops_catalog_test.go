@@ -28,8 +28,9 @@ type catalogOp struct {
 	Suspends   string   `json:"suspends"`
 	NodeParams []string `json:"nodeParams"`
 	// ActorScoped and Selectors describe how the op runs under a for-each (T-DATA-013).
-	ActorScoped bool     `json:"actorScoped"`
-	Selectors   []string `json:"selectors"`
+	ActorScoped    bool     `json:"actorScoped"`
+	ValidatesNodes bool     `json:"validatesNodes"`
+	Selectors      []string `json:"selectors"`
 	// Params is the op's params schema; its property names (minus trigger) must equal OpDef.Params.
 	Params struct {
 		Properties map[string]json.RawMessage `json:"properties"`
@@ -163,6 +164,9 @@ func TestOpRegistryMatchesCatalog(t *testing.T) {
 		}
 		if string(op.Class) != c.Class || string(op.Suspends) != c.Suspends || !slices.Equal(op.NodeParams, c.NodeParams) {
 			t.Errorf("op %s: Go class/suspends/nodeParams %s/%s/%v diverge from spec/engine/ops.json %s/%s/%v", c.ID, op.Class, op.Suspends, op.NodeParams, c.Class, c.Suspends, c.NodeParams)
+		}
+		if op.ValidatesNodes != c.ValidatesNodes {
+			t.Errorf("op %s: Go ValidatesNodes diverges from spec/engine/ops.json", c.ID)
 		}
 		if op.ActorScoped != c.ActorScoped || !slices.Equal(op.Selectors, c.Selectors) {
 			t.Errorf("op %s: Go actorScoped/selectors %v/%v diverge from spec/engine/ops.json %v/%v", c.ID, op.ActorScoped, op.Selectors, c.ActorScoped, c.Selectors)

@@ -269,6 +269,65 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+SCORECARD_FLOOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorecard.json")
+
+
+def cmd_propose(args: argparse.Namespace) -> int:
+    """Print what the original PDF shows, one record per line: ranked block layouts with their symbols, or card fields."""
+    from . import symbols, vector
+    kind = "blocks" if "blocks" in args.asset else "pawns" if "control" in args.asset else "cards"
+    read = symbols.read_symbols(args.asset, kind)
+    if read is None:
+        proposals = None
+    elif kind == "blocks":
+        proposals = [{**proposal, **read[proposal["asset"]]} for proposal in vector.read_artifact(args.asset)]
+    else:
+        proposals = [{"asset": asset, **fields} for asset, fields in sorted(read.items())]
+    if proposals is None:
+        print(f"error: the original PDF of {args.asset} is not on disk", file=sys.stderr)
+        return 2
+    for proposal in proposals:
+        if args.tile and proposal["asset"] != args.tile:
+            continue
+        print(json.dumps(proposal))
+    return 0
+
+
+def _report(title: str, card: dict, floor: dict) -> bool:
+    """Print one scorecard and say whether it reaches its stored floor."""
+    print(f"scorecard: {title}: {card['compared']} verified records")
+    reached = card["compared"] >= floor["compared"]
+    if not reached:
+        print(f"  compared fewer records than the floor {floor['compared']}")
+    for field, minimum in floor["fields"].items():
+        value = card["fields"].get(field, 0)
+        reached = reached and value >= minimum
+        print(f"  {field:20} {value}/{card['compared']}  floor {minimum}{'  BELOW FLOOR' if value < minimum else ''}")
+    for record, fields in sorted(card["misses"].items()):
+        print(f"  miss: {record}: {', '.join(fields)}")
+    return reached
+
+
+def cmd_scorecard(_args: argparse.Namespace) -> int:
+    """Compare the vector readers with every verified record and fail when a score drops below its stored floor."""
+    from . import symbols, vector
+    with open(SCORECARD_FLOOR, encoding="utf-8") as handle:
+        sheets = json.load(handle)["sheets"]
+    passed = True
+    for sheet in sheets:
+        artifact, kind = sheet["artifact"], sheet["kind"]
+        with open(os.path.join(vector.ROOT, *sheet["records"].split("/")), encoding="utf-8") as handle:
+            records = json.load(handle)[kind]
+        read = symbols.read_symbols(artifact, kind)
+        if read is None:
+            print(f"scorecard: SKIPPED {artifact}: the original PDF is not on disk")
+            continue
+        passed &= _report(f"{artifact} symbols", symbols.symbol_scorecard(read, records, kind), sheet["symbols"])
+        if "spaces" in sheet:
+            passed &= _report(f"{artifact} spaces", vector.scorecard(vector.read_artifact(artifact), records), sheet["spaces"])
+    return 0 if passed else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="hexvision", description=__doc__)
     ap.add_argument("--asset", default="sp-en-blocks-a4", help="asset id (default: sp-en-blocks-a4)")
@@ -277,10 +336,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--analyzer", default=None, choices=sorted(ANALYZERS),
                     help="override the analyzer the ingest recipe selects for the asset")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("generate", cmd_generate), ("check", cmd_check), ("brief", cmd_brief), ("compile", cmd_compile), ("score", cmd_score), ("verify", cmd_verify)):
+    for name, fn in (("generate", cmd_generate), ("check", cmd_check), ("brief", cmd_brief), ("compile", cmd_compile), ("score", cmd_score), ("verify", cmd_verify), ("propose", cmd_propose), ("scorecard", cmd_scorecard)):
         sp = sub.add_parser(name)
         if name in ("brief", "compile", "score"):
             sp.add_argument("--tile", required=True, help="one cut-tile asset id, such as sp-en-blocks-a4-p07-c02")
+        if name == "propose":
+            sp.add_argument("--tile", default=None, help="only this cut-tile asset id")
         sp.set_defaults(func=fn)
     args = ap.parse_args(argv)
     try:

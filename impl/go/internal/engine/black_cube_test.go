@@ -25,7 +25,7 @@ func blackCubeGame(t *testing.T) (*domain.GameData, *domain.GameState, string) {
 func TestBlackCubeBilingualRecord(t *testing.T) {
 	gd, _, _ := blackCubeGame(t)
 	card := cardByID(gd, "black-cube")
-	want := domain.ActionCard{ID: "black-cube", Name: "Black Cube", Type: "add-on", Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", SkipsBeginningPhase: true}, AssetRefs: []string{"sp-en-action-cards-p05-c04"}, Summary: card.Summary}
+	want := domain.ActionCard{ID: "black-cube", Name: "Black Cube", Type: "add-on", Copies: 1, Movement: 3, Activates: []string{"delete"}, Attach: &domain.Attach{As: "pawn", Slot: "add-on", Cost: 1, SkipsBeginningPhase: true}, AssetRefs: []string{"sp-en-action-cards-p05-c04"}, Summary: card.Summary}
 	if !reflect.DeepEqual(*card, want) {
 		t.Fatalf("record = %+v", *card)
 	}

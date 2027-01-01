@@ -31,7 +31,7 @@ func EffectiveIcebreakerModifier(gd *domain.GameData, pawn *domain.PawnOnBoard) 
 		parts = append(parts, p.IcebreakerModifier)
 	}
 	for _, a := range pawn.Attachments {
-		if c := cardByID(gd, a.CardID); c != nil && c.Attach != nil {
+		if c := attachedCard(gd, a); c != nil && c.Attach != nil {
 			parts = append(parts, c.Attach.IcebreakerModifier)
 		}
 	}

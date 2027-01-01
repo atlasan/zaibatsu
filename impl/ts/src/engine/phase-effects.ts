@@ -1,3 +1,4 @@
+import {attachedCard} from "./attached-card.ts";
 import {pawnPhaseEffects,pawnPhaseSourceAvailable,resolvePawnTheft} from "./pawn-phase-effects.ts";
 import {controlCardPhaseEffects,controlCardPhaseSourceAvailable,resolveControlCardPhase} from "./control-card-phase.ts";
 import {offerSpaceEffect,resolveSpaceEffect,spaceStopError} from "./space-effects.ts";
@@ -110,7 +111,7 @@ export function startPhaseEffects(s: GameState, gd: GameData, phase: "beginning"
   const trigger=phase==="beginning"?"begin-turn":"end-action";
   const effects: PendingEffect[]=[...pawnPhaseEffects(s,gd,phase),...controlCardPhaseEffects(s,gd,phase)];
   for (const pawn of s.cybernet.pawns.filter(p=>p.ownerId===currentPlayer(s).id)) for (const [index,att] of (pawn.attachments??[]).entries()) {
-    for (const [effectIndex,effect] of (gd.cards.find(c=>c.id===att.cardId)?.attach?.phaseEffects??[]).entries()) if (effect.trigger===trigger) {
+    for (const [effectIndex,effect] of (attachedCard(gd,att)?.attach?.phaseEffects??[]).entries()) if (effect.trigger===trigger) {
       validatePhaseEffect(effect);
       effects.push({...effect,id:`${s.turn}:${phase}:${pawn.pawnId}:${index}:${effectIndex}`,playerId:pawn.ownerId,pawnId:pawn.pawnId,cardId:att.cardId});
     }
@@ -193,7 +194,7 @@ export function resolvePhaseChoice(s: GameState, gd: GameData, choiceId: string|
  */
 export function skipsBeginningPhase(s: GameState, gd: GameData): boolean {
   const current = currentPlayer(s).id;
-  return s.cybernet.pawns.some((pawn) => pawn.ownerId === current && (pawn.attachments ?? []).some((att) => gd.cards.find((card) => card.id === att.cardId)?.attach?.skipsBeginningPhase === true));
+  return s.cybernet.pawns.some((pawn) => pawn.ownerId === current && (pawn.attachments ?? []).some((att) => attachedCard(gd,att)?.attach?.skipsBeginningPhase === true));
 }
 
 /** The active player's choice of the next due phase effect (ADR-0029). */

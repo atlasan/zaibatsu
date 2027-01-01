@@ -21,5 +21,5 @@ export function permittedAbilityTurn(s:GameState,gd:GameData,a:Action):boolean {
 }
 
 export function permittedAttackAssignment(s:GameState,a:Action):boolean {
-  return a.type==="assign-delete" && !!s.pendingAttack && s.pendingAttack.playerId===(a.playerId??currentPlayer(s).id);
+  return (a.type==="assign-delete" || a.type==="reroll") && !!s.pendingAttack && s.pendingAttack.playerId===(a.playerId??currentPlayer(s).id);
 }

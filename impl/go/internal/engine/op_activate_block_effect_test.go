@@ -91,6 +91,17 @@ func TestOpActivateBlockEffectDejaVuOnASpentBlockCounter(t *testing.T) {
 	}
 }
 
+func TestOpActivateBlockEffectDejaVuOnASpentPawn(t *testing.T) {
+	gd, s := dejaVu(t, domain.BlockEffect{Kind: "place-neutral-pawn", Target: "idoru"})
+	s.Reserve = slices.DeleteFunc(s.Reserve, func(id string) bool { return id == "idoru" })
+	if r := AdvancePhase(s, gd); !r.Accepted {
+		t.Fatal(r.Error)
+	}
+	if !slices.Equal(s.Discard, []string{"deja-vu"}) || s.Cybernet.PawnByID("idoru") != nil || s.Phase != domain.PhaseAction {
+		t.Fatalf("discard %v phase %s", s.Discard, s.Phase)
+	}
+}
+
 // TestOpActivateBlockEffectSharedGolden compares the evidence with golden/op-activate-block-effect.json, written by
 // UPDATE_GOLDEN=1 bun test impl/ts/test/op-activate-block-effect.test.ts.
 func TestOpActivateBlockEffectSharedGolden(t *testing.T) {

@@ -6,14 +6,14 @@
         "sh-en-rulebook",
         "sh-es-rulebook"
       ],
-      "note": "Mode-level facts verified; component records have not yet been transcribed."
+      "note": "All seven modes transcribed from the English rulebook pp.6-9 and 26-42."
     },
     "data/shadowraiders/control-cards.json": {
       "candidateSources": [
         "sh-en-control-cards",
         "sh-es-control-cards"
       ],
-      "note": "Canonical file shell present; no control-card record has been transcribed yet."
+      "note": "All 18 control cards transcribed; each record cites its printed asset."
     },
     "data/shadowraiders/threats.json": {
       "candidateSources": [
@@ -24,16 +24,30 @@
         "sh-en-chaos-card",
         "sh-es-chaos-card"
       ],
-      "note": "Guard drone reviewed against the primary English rulebook p.21. Other threat records remain untranscribed."
+      "note": "Printed drones, threat tokens and the four Chaos sections transcribed; the tokens are read from the block sheets and the rulebook."
     },
-    "data/shadowraiders/missions.json": {
+    "data/shadowraiders/blocks.json": {
       "candidateSources": [
-        "sh-en-control-cards",
-        "sh-es-control-cards",
-        "sh-en-rulebook",
-        "sh-es-rulebook"
+        "sh-en-blocks-a4",
+        "sh-en-blocks-letter",
+        "sh-es-blocks-a4",
+        "sh-es-blocks-letter"
       ],
-      "note": "Canonical file shell present; no mission-card record has been transcribed yet."
+      "note": "Every printed record transcribed; each record cites its printed asset."
+    },
+    "data/shadowraiders/action-cards.json": {
+      "candidateSources": [
+        "sh-en-action-cards",
+        "sh-es-action-cards"
+      ],
+      "note": "Every printed record transcribed; each record cites its printed asset."
+    },
+    "data/shadowraiders/pawns.json": {
+      "candidateSources": [
+        "sh-en-pawns",
+        "sh-es-pawns"
+      ],
+      "note": "Every printed record transcribed; each record cites its printed asset."
     }
   },
   "records": {

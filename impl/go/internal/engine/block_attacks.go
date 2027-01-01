@@ -16,7 +16,7 @@ func ValidateBlockAttack(block *domain.Block) error {
 			continue
 		}
 		if e.Kind != "attack-pawn" {
-			if e.Scope != "" && e.Kind != "discard-pawn-attachments" || e.Optional {
+			if e.Scope != "" && e.Kind != "discard-pawn-attachments" && !isBoardEffect(e.Kind) || e.Optional {
 				return fmt.Errorf("block attack scope/optionality belongs only to a targeted attack")
 			}
 			continue
@@ -116,7 +116,10 @@ func ResolveBlockAttack(s *domain.GameState, gd *domain.GameData, a Action, even
 	*events = append(*events, EngineEvent{Type: "block-attack-targeted", PlayerID: c.PlayerID, PawnID: target.PawnID, Element: "block", ElementID: c.BlockID, Coord: &origin}, EngineEvent{Type: EventRoll, PlayerID: c.PlayerID, ActionType: ActResolveChoice, Element: "block", ElementID: c.BlockID, Roll: roll})
 	s.PendingChoice = nil
 	if Defeats(roll, defense) {
-		_, err = attemptEliminatePawn(s, gd, target.PawnID, "attack", events)
+		err = withAttackCredit(s, gd, c.PlayerID, nil, func() error {
+			_, err := attemptEliminatePawn(s, gd, target.PawnID, "attack", events)
+			return err
+		})
 	}
 	return err
 }

@@ -1,4 +1,179 @@
 {
-  "$comment": "Shadowraiders control cards. Canonical file shell only; direct component transcription is still pending.",
-  "controlCards": []
+  "$comment": "The 18 Shadowraiders control cards: 16 pawn cards and the Arkadia and Maas Biolabs block cards.",
+  "controlCards": [
+    {
+      "id": "shadowraider-blue-control",
+      "name": "Shadowraider (Blue)",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "shadowraider-blue"
+      },
+      "isStarter": true
+    },
+    {
+      "id": "shadowraider-green-control",
+      "name": "Shadowraider (Green)",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "shadowraider-green"
+      },
+      "isStarter": true
+    },
+    {
+      "id": "shadowraider-pink-control",
+      "name": "Shadowraider (Pink)",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "shadowraider-pink"
+      },
+      "isStarter": true
+    },
+    {
+      "id": "shadowraider-orange-control",
+      "name": "Shadowraider (Orange)",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "shadowraider-orange"
+      },
+      "isStarter": true
+    },
+    {
+      "id": "merc-a-control",
+      "name": "Merc A",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "merc-a"
+      }
+    },
+    {
+      "id": "merc-b-control",
+      "name": "Merc B",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "merc-b"
+      }
+    },
+    {
+      "id": "merc-c-control",
+      "name": "Merc C",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "merc-c"
+      }
+    },
+    {
+      "id": "merc-d-control",
+      "name": "Merc D",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "merc-d"
+      }
+    },
+    {
+      "id": "bot-bomb-a-control",
+      "name": "Bot-Bomb A",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "bot-bomb-a"
+      }
+    },
+    {
+      "id": "bot-bomb-b-control",
+      "name": "Bot-Bomb B",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "bot-bomb-b"
+      }
+    },
+    {
+      "id": "ballerina-control",
+      "name": "Ballerina",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "ballerina"
+      }
+    },
+    {
+      "id": "deviser-a-control",
+      "name": "Deviser A",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "deviser-a"
+      }
+    },
+    {
+      "id": "deviser-b-control",
+      "name": "Deviser B",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "deviser-b"
+      }
+    },
+    {
+      "id": "deviser-c-control",
+      "name": "Deviser C",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "deviser-c"
+      }
+    },
+    {
+      "id": "deviser-d-control",
+      "name": "Deviser D",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "deviser-d"
+      }
+    },
+    {
+      "id": "cyberninja-control",
+      "name": "Cyberninja",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "pawn",
+        "id": "cyberninja"
+      }
+    },
+    {
+      "id": "arkadia-control",
+      "name": "Arkadia",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "block",
+        "id": "arkadia"
+      },
+      "rerollPerTurn": 1
+    },
+    {
+      "id": "maas-biolabs-control",
+      "name": "Maas Biolabs",
+      "expansion": "shadowraiders",
+      "subject": {
+        "kind": "block",
+        "id": "maas-biolabs"
+      },
+      "phaseEffects": [
+        {
+          "trigger": "begin-turn",
+          "kind": "discard-to-reboot",
+          "optional": true
+        }
+      ]
+    }
+  ]
 }

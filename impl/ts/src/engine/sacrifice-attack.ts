@@ -4,6 +4,7 @@ import type {EngineEvent} from "./index.ts";
 import type {OpContext} from "./ops-define.ts";
 import type {PawnOnBoard} from "../domain/pawn_board.ts";
 import type {GameData, GameState} from "../domain/types.ts";
+import {withAttackCredit} from "./missions.ts";
 import {eliminatePawn} from "./combat.ts";
 import {phaseAreaAttack} from "./op-attack-cybernet.ts";
 import {preventionCards} from "./prevention.ts";
@@ -29,5 +30,5 @@ export function activateSacrificeAttack(s: GameState, gd: GameData, playerId: st
   const coord = {...pob.coord};
   eliminatePawn(s, pawnId, gd, "sacrifice", events);
   const ctx: OpContext = {state: s, data: gd, surface: "attach-phase", trigger: "", sourceId: cardId, actor: playerId, events};
-  phaseAreaAttack(ctx, cardId, attack.skulls, coord);
+  withAttackCredit(s,gd,{playerId, pawnIds: []}, () => phaseAreaAttack(ctx, cardId, attack.skulls, coord, false, gd.cards.find((card) => card.id === cardId)?.class));
 }

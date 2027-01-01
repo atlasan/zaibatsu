@@ -147,7 +147,7 @@ func PlayMove(s *domain.GameState, gd *domain.GameData, playerID, cardID, pawnID
 	if err := requireOwnedActor(s, playerID, pawnID); err != nil {
 		return nil, err
 	}
-	pob, err := MovePathWithBudget(s, gd, pawnID, path, card.Movement)
+	pob, err := movePath(s, gd, pawnID, path, card.Movement, true, cardMoveIsStealth(gd, s.Cybernet.PawnByID(pawnID), cardID))
 	if err != nil {
 		return nil, err
 	}
@@ -158,7 +158,7 @@ func PlayMove(s *domain.GameState, gd *domain.GameData, playerID, cardID, pawnID
 // PlayDelete plays a Delete-capable card to activate the attacker's Delete
 // ability against a co-located target. The card is consumed only if the play is
 // legal (a rolled miss still consumes it).
-func PlayDelete(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID, targetID string, extraSkulls int) (DeleteResult, error) {
+func PlayDelete(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID, targetID string, extraSkulls int, sinks ...*[]EngineEvent) (DeleteResult, error) {
 	var res DeleteResult
 	player := s.PlayerByID(playerID)
 	if player == nil {
@@ -173,7 +173,7 @@ func PlayDelete(s *domain.GameState, gd *domain.GameData, playerID, cardID, atta
 	if err := requireOwnedActor(s, playerID, attackerID); err != nil {
 		return res, err
 	}
-	res, err := Delete(s, gd, attackerID, targetID, extraSkulls, "card")
+	res, err := deleteWithEvents(s, gd, attackerID, targetID, extraSkulls, phaseEventSink(sinks), "card")
 	if err != nil {
 		return res, err
 	}
@@ -182,7 +182,7 @@ func PlayDelete(s *domain.GameState, gd *domain.GameData, playerID, cardID, atta
 }
 
 // PlayDeleteMulti spends one Delete card and assigns dice, including concentration.
-func PlayDeleteMulti(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID string, targetIDs []string, extraSkulls int) (DeleteMultiResult, error) {
+func PlayDeleteMulti(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID string, targetIDs []string, extraSkulls int, sinks ...*[]EngineEvent) (DeleteMultiResult, error) {
 	var res DeleteMultiResult
 	p := s.PlayerByID(playerID)
 	if p == nil {
@@ -197,7 +197,7 @@ func PlayDeleteMulti(s *domain.GameState, gd *domain.GameData, playerID, cardID,
 	if err := requireOwnedActor(s, playerID, attackerID); err != nil {
 		return res, err
 	}
-	res, err := DeleteMulti(s, gd, attackerID, targetIDs, extraSkulls, "card")
+	res, err := deleteMultiWithEvents(s, gd, attackerID, targetIDs, extraSkulls, phaseEventSink(sinks), "card")
 	if err != nil {
 		return res, err
 	}
@@ -206,7 +206,7 @@ func PlayDeleteMulti(s *domain.GameState, gd *domain.GameData, playerID, cardID,
 }
 
 // PlayDeleteArea spends a Delete card to activate a Bomb-class area Delete.
-func PlayDeleteArea(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID string, extraSkulls int) (DeleteAreaResult, error) {
+func PlayDeleteArea(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID string, extraSkulls int, sinks ...*[]EngineEvent) (DeleteAreaResult, error) {
 	var res DeleteAreaResult
 	player := s.PlayerByID(playerID)
 	if player == nil {
@@ -221,7 +221,7 @@ func PlayDeleteArea(s *domain.GameState, gd *domain.GameData, playerID, cardID, 
 	if err := requireOwnedActor(s, playerID, attackerID); err != nil {
 		return res, err
 	}
-	res, err := DeleteArea(s, gd, attackerID, extraSkulls, "card")
+	res, err := deleteAreaWithEvents(s, gd, attackerID, extraSkulls, phaseEventSink(sinks), "card")
 	if err != nil {
 		return res, err
 	}
@@ -269,7 +269,7 @@ func PlayIcebreakBlock(s *domain.GameState, gd *domain.GameData, playerID, cardI
 }
 
 // PlayIcebreakPawn plays an Icebreaker-capable card to Icebreak a co-located pawn.
-func PlayIcebreakPawn(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID, targetID string, extraRollDice int) (IcebreakResult, error) {
+func PlayIcebreakPawn(s *domain.GameState, gd *domain.GameData, playerID, cardID, attackerID, targetID string, extraRollDice int, sinks ...*[]EngineEvent) (IcebreakResult, error) {
 	var res IcebreakResult
 	player := s.PlayerByID(playerID)
 	if player == nil {
@@ -284,7 +284,7 @@ func PlayIcebreakPawn(s *domain.GameState, gd *domain.GameData, playerID, cardID
 	if err := requireOwnedActor(s, playerID, attackerID); err != nil {
 		return res, err
 	}
-	res, err := icebreakPawn(s, gd, attackerID, targetID, extraRollDice, false)
+	res, err := icebreakPawn(s, gd, attackerID, targetID, extraRollDice, false, phaseEventSink(sinks))
 	if err != nil {
 		return res, err
 	}

@@ -410,7 +410,7 @@ Tests in both mirrors check the printed record, the Drone class and Module slot,
 - **Source:** `sp-en-action-cards` — page 5, cell 4; cross-check `sp-es-action-cards`, page 5, cell 4. Both rulebooks pp.8–10 (turn phases and the beginning-of-turn phase), 18 (start-of-turn markers), 32–33 (attachment) and 36–38 (Add-ons and symbols).
 - **Applies to:** Speedrunners.
 - **Maturity:** implemented.
-- **Rule:** Black Cube is a one-copy Add-on with no printed cost, attached to a controlled pawn. "As long as you control this card, skip the beginning of your turn phase". Its action strip gives three movement steps or Delete activation.
+- **Rule:** Black Cube is a one-copy Add-on attached to a controlled pawn for one bonus counter. "As long as you control this card, skip the beginning of your turn phase". Its action strip gives three movement steps or Delete activation.
 
 The typed `attach.skipsBeginningPhase` makes the controller's beginning phase advance straight to the action phase. No begin-turn effects resolve, so Hazards, Cardboard Box's discard and Berserker's sacrifice wait, and no threat reset happens.
 
@@ -434,7 +434,7 @@ Tests in both mirrors check the printed record, the adjacent option and its card
 - **Source:** `sp-en-action-cards` — page 5, cell 7; cross-check `sp-es-action-cards`, page 5, cell 7. Both rulebooks pp.10 (action phase), 21–23 (attacks, area attacks, sacrifice and elimination), 32–33 (attachment) and 36–38 (Add-ons, classes and symbols).
 - **Applies to:** Speedrunners.
 - **Maturity:** implemented.
-- **Rule:** Kamikaze is a one-copy Explosive Add-on with no printed cost, attached to a controlled pawn. "Sacrifice this pawn: Attack each pawn in this block with" two skulls. Its action strip gives three movement steps or Delete activation.
+- **Rule:** Kamikaze is a one-copy Explosive Add-on attached to a controlled pawn for one bonus counter. "Sacrifice this pawn: Attack each pawn in this block with" two skulls. Its action strip gives three movement steps or Delete activation.
 
 The typed `attach.sacrificeAttack` (`skulls` 2) is offered as the `activate-attachment` action. The pawn is sacrificed first as the cost, and elimination cleanup discards Kamikaze and the pawn's other attachments. Then one seeded two-skull roll applies to every pawn left in that block as a p.23 area attack, eliminating each pawn it defeats in board order. The sacrificed pawn is not offered prevention; a defeated pawn carrying Dummy gets its decision ([ADR-0034](../../adr/0034-elimination-prevention-readings.md)).
 
@@ -447,11 +447,11 @@ Tests in both mirrors check the printed record, the offered activation, the pinn
 - **Source:** `sp-en-action-cards` — page 5, cell 3; cross-check `sp-es-action-cards`, page 5 (Deja Vu). Both rulebooks pp.8–10 (beginning of turn), 14–15 (block effects) and 32–33, 36–38 (attachment and Add-ons).
 - **Applies to:** Speedrunners.
 - **Maturity:** implemented.
-- **Rule:** Deja Vu is a one-copy Add-on with no printed class or cost, attached to a controlled pawn. "Discard this card at the beginning of your turn: Activate this block's" in-Cybernet effect. Spanish names the block "where this pawn is located". Its action strip gives three movement steps or Delete activation.
+- **Rule:** Deja Vu is a one-copy Add-on with no printed class, attached to a controlled pawn for one bonus counter. "Discard this card at the beginning of your turn: Activate this block's" in-Cybernet effect. Spanish names the block "where this pawn is located". Its action strip gives three movement steps or Delete activation.
 
-The begin-turn phase effect `activate-block-effect` discards Deja Vu, then activates the in-Cybernet effect of the block its pawn occupies, as if the block had just been placed. A block with no in-Cybernet effect does nothing more. Like the Hazard cards, the effect is mandatory. An effect that needs decisions (Chiba City discards, the EMP sacrifices) pauses the beginning phase; answering the last decision resumes it. Simultaneous phase effects follow ADR-0029. On a block whose single physical counter was already placed (Arms Industry), the re-activation adds nothing more: Deja Vu is still discarded and the phase continues ([ADR-0045](../../adr/0045-deja-vu-spent-block-counter.md)).
+The begin-turn phase effect `activate-block-effect` discards Deja Vu, then activates the in-Cybernet effect of the block its pawn occupies, as if the block had just been placed. A block with no in-Cybernet effect does nothing more. Like the Hazard cards, the effect is mandatory. An effect that needs decisions (Chiba City discards, the EMP sacrifices) pauses the beginning phase; answering the last decision resumes it. Simultaneous phase effects follow ADR-0029. On a block whose single physical counter was already placed (Arms Industry), the re-activation adds nothing more: Deja Vu is still discarded and the phase continues ([ADR-0045](../../adr/0045-deja-vu-spent-block-counter.md)). For the same reason a block that places its printed pawn adds nothing when that one pawn is not in the reserve or its space is taken.
 
-Tests in both mirrors check the printed record, an immediate effect (every player gains a bonus counter), an effect whose discards pause and then resume the phase, and a spent versus an unplaced block counter.
+Tests in both mirrors check the printed record, an immediate effect (every player gains a bonus counter), an effect whose discards pause and then resume the phase, a spent versus an unplaced block counter, and a block whose pawn is already in play.
 
 ## SR-PAWN-005 — Gynoid beginning-of-turn theft
 

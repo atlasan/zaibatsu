@@ -72,7 +72,7 @@ func BeginRolledMovement(s *domain.GameState, gd *domain.GameData, a Action) (Mo
 	if option.Movement.Type == "2d6" {
 		dice = 2
 	}
-	budget := MovementStepModifier(gd, placed)
+	budget := MovementStepModifier(gd, placed, option.Stealth)
 	roll := []int{}
 	for i := 0; i < dice; i++ {
 		die := s.RNG.Intn(6) + 1
@@ -89,12 +89,11 @@ func BeginRolledMovement(s *domain.GameState, gd *domain.GameData, a Action) (Mo
 }
 
 func movementThreatening(s *domain.GameState, gd *domain.GameData, coord domain.Coord, pawnID string, stealth bool) bool {
-	pawn, _ := gd.PawnByID(pawnID)
-	if stealth || (pawn != nil && pawn.Special == "does-not-activate-threats") {
+	if stealth || wakesNoThreats(gd, pawnID, s.Cybernet.PawnByID(pawnID)) {
 		return false
 	}
 	for _, t := range s.Threats {
-		if t.Status != "eliminated" && t.Coord == coord {
+		if threatAnswers(gd, t) && t.Coord == coord {
 			return true
 		}
 	}
@@ -167,8 +166,39 @@ func MovementChoicePreview(s *domain.GameState, gd *domain.GameData, path []Spac
 	return MovementChoiceProjection{choice.PawnID, append([]int{}, m.Roll...), m.Budget, append([]SpaceRef{}, path...), endError == "", endError, next}, nil
 }
 
+// rerollMovement repeats the dice of the waiting movement (Arkadia).
+func rerollMovement(s *domain.GameState, gd *domain.GameData, events *[]EngineEvent) error {
+	choice := s.PendingChoice
+	m := choice.Movement
+	if err := spendReroll(s, gd, choice.PlayerID); err != nil {
+		return err
+	}
+	m.Budget = MovementStepModifier(gd, s.Cybernet.PawnByID(choice.PawnID), m.Stealth)
+	for i := range m.Roll {
+		m.Roll[i] = s.RNG.Intn(6) + 1
+		m.Budget += m.Roll[i]
+	}
+	m.Budget = max(0, m.Budget)
+	s.DecisionSerial++
+	choice.ID = fmt.Sprintf("movement-%d", s.DecisionSerial)
+	choice.EffectID = choice.ID
+	*events = append(*events, EngineEvent{Type: EventRoll, PlayerID: choice.PlayerID, PawnID: choice.PawnID, Roll: append([]int{}, m.Roll...)})
+	return nil
+}
+
+// movementRerollResponse is the reroll answer of the waiting movement, when its player still has one.
+func movementRerollResponse(s *domain.GameState, gd *domain.GameData) []Action {
+	if c := s.PendingChoice; c != nil && c.Kind == "move-path" && canReroll(s, gd, c.PlayerID) {
+		return []Action{{Type: ActResolveChoice, PlayerID: c.PlayerID, ChoiceID: c.ID, OptionID: "reroll"}}
+	}
+	return nil
+}
+
 func ResolveMovementChoice(s *domain.GameState, gd *domain.GameData, a Action, eventSinks ...*[]EngineEvent) error {
 	choice := s.PendingChoice
+	if choice != nil && choice.Kind == "move-path" && choice.Movement != nil && a.ChoiceID == choice.ID && a.OptionID == "reroll" && len(a.Path) == 0 && len(a.CardIDs) == 0 {
+		return rerollMovement(s, gd, phaseEventSink(eventSinks))
+	}
 	if choice == nil || choice.Kind != "move-path" || choice.Movement == nil || a.ChoiceID != choice.ID || a.OptionID != "move" {
 		return fmt.Errorf("choose the current rolled movement path or stop")
 	}
@@ -193,7 +223,10 @@ func ResolveMovementChoice(s *domain.GameState, gd *domain.GameData, a Action, e
 		*events = append(*events, EngineEvent{Type: "pawn-moved", PlayerID: choice.PlayerID, PawnID: choice.PawnID, Coord: &coord, SpaceID: pawn.SpaceID})
 	}
 	s.PendingChoice = nil
-	if len(a.Path) > 0 {
+	if err := missionMoved(s, gd, choice.PawnID, m.Origin.Coord, a.Path, phaseEventSink(eventSinks)); err != nil {
+		return err
+	}
+	if len(a.Path) > 0 && s.WinnerID == "" {
 		AwakenThreats(s, gd, choice.PawnID, m.Stealth)
 		if err := OfferSpaceEffect(s, gd, choice.PawnID); err != nil {
 			return err

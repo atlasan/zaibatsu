@@ -14,7 +14,7 @@ func PreventionCards(s *domain.GameState, gd *domain.GameData, pawnID string) []
 		return cards
 	}
 	for _, att := range pawn.Attachments {
-		card := cardByID(gd, att.CardID)
+		card := attachedCard(gd, att)
 		if card != nil && card.Attach != nil && card.Attach.EliminationPrevention != nil && boundOp(OpSurfaceEliminationPrevention, card.Attach.EliminationPrevention.Kind) != nil && !containsString(cards, att.CardID) {
 			cards = append(cards, att.CardID)
 		}
@@ -55,13 +55,14 @@ func preventionOpContext(s *domain.GameState, gd *domain.GameData, cardID, actor
 	return &OpContext{State: s, Data: gd, Surface: OpSurfaceEliminationPrevention, Trigger: "on-elimination", SourceID: cardID, Actor: actor, Events: events}
 }
 
-// attemptEliminatePawn defers final cleanup only for a source-defined replacement.
+// attemptEliminatePawn defers final cleanup only for a source-defined replacement. An optional second sink takes what
+// the elimination earns when the journal derives the elimination itself from the state change.
 func attemptEliminatePawn(s *domain.GameState, gd *domain.GameData, pawnID, cause string, events ...*[]EngineEvent) (bool, error) {
 	offered, err := offerEliminationPrevention(s, gd, pawnID, cause)
 	if err != nil || offered {
 		return false, err
 	}
-	return finalizePawnElimination(s, pawnID, gd, phaseEventSink(events)), nil
+	return finalizePawnElimination(s, pawnID, gd, phaseEventSink(events), events[min(1, len(events)):]...)
 }
 
 // PreventionResponses lists the open prevent-elimination choice's responses: prevent with each attached prevention
@@ -100,5 +101,6 @@ func ResolveEliminationChoice(s *domain.GameState, gd *domain.GameData, a Action
 	}
 	s.PendingChoice = nil
 	s.PendingEliminations = nil
+	s.AttackCredit = nil
 	return nil
 }

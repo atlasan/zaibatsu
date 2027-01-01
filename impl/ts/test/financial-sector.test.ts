@@ -25,10 +25,10 @@ function golden(value:unknown){const url=new URL("../../../golden/financial-sect
 
 test("Financial Sector: capture takes the control card",()=>{
  const f=fixture(),b=f.gd.blocks.find(b=>b.id==="financial-sector")!;
- expect(b.iceValue).toBe("black");expect(b.blackIce).toBe(true);expect(b.iceFaces).toEqual([6]);expect(b.bonusFragments).toBe(3);expect(b.bonusCorners).toEqual([true,true,false,false,true,false]);expect(b.edges).toEqual([true,false,true,false,false,true]);expect(b.nonPlayableZoneIds).toEqual(["h4","h6","h7"]);expect(b.spaceArrows).toBeUndefined();expect(b.provisional).toBeUndefined();
+ expect(b.iceValue).toBe("black");expect(b.blackIce).toBe(true);expect(b.iceFaces).toEqual([6]);expect(b.bonusFragments).toBe(3);expect(b.bonusCorners).toEqual([true,true,false,false,true,false]);expect(b.edges).toEqual([true,false,true,false,true,true]);expect(b.nonPlayableZoneIds).toEqual(["h4","h6"]);expect(b.spaceArrows).toBeUndefined();expect(b.provisional).toBeUndefined();
  expect(b.effects).toEqual({underControl:{kind:"gain-control-card",text:"Place the Financial Sector card under your control."}});
- expect(b.boundarySpaces).toEqual([["dial"],[],["towers"],[],[],["logo"]]);
- expect(b.spaces!.map(s=>[s.id,s.type,s.zoneIds,s.capacity])).toEqual([["logo","normal",["h2"],1],["dial","normal",["h3"],1],["towers","special",["h1","h5"],"unlimited"]]);
+ expect(b.boundarySpaces).toEqual([["dial"],[],["towers"],[],["left"],["logo"]]);
+ expect(b.spaces!.map(s=>[s.id,s.type,s.zoneIds,s.capacity])).toEqual([["logo","normal",["h2"],1],["dial","normal",["h3"],1],["towers","special",["h1","h5"],"unlimited"],["left","normal",["h7"],1]]);
  expect(f.gd.controlCards!.find(c=>c.id===cardId)).toEqual({id:cardId,name:"Financial Sector",expansion:"speedrunners",subject:{kind:"block",id:"financial-sector"},handSize:2});
  expect(card(f)).toEqual({cardId,subject:{kind:"block",id:"financial-sector"},ownerId:"",zone:"common"});
  const initial=snapshot(fixture().s),opened=open(f),captured=capture(f,f.actor,"worm");
@@ -43,8 +43,15 @@ test("Financial Sector: capture takes the control card",()=>{
 
 test("Financial Sector: entrances face Core",()=>{
  const f=fixture();accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});
- // Rotation r turns local edge e toward direction (e+r) mod 6; E1, E3 and E6 face the Core at rotations 3, 1 and 4.
- expect(availableActions(f.s,f.gd)[0]!.responses!.filter(a=>a.optionId!.startsWith("place:0:")).map(a=>a.optionId)).toEqual(["place:0:1","place:0:3","place:0:4"]);
+ // Rotation r turns local edge e toward direction (e+r) mod 6; E1, E3, E5 and E6 face the Core at rotations 3, 1, 5 and 4.
+ expect(availableActions(f.s,f.gd)[0]!.responses!.filter(a=>a.optionId!.startsWith("place:0:")).map(a=>a.optionId)).toEqual(["place:0:1","place:0:3","place:0:4","place:0:5"]);
+});
+
+test("Financial Sector: the left disc is entered through E5 and touches logo and towers, not the dial",()=>{
+ const f=fixture();accept(f,{type:"play-search",pawnId:f.actor,cardId:"dj"});accept(f,{type:"resolve-choice",choiceId:f.s.pendingChoice!.id,optionId:"place:0:5"});
+ const move=(spaceId:string):Action=>({type:"play-move",pawnId:f.actor,cardId:"move-2",path:[{coord:at,spaceId:"left"},{coord:at,spaceId}]});
+ const before=snapshot(f.s);expect(applyActionWithEvents(f.s,f.gd,move("dial")).accepted).toBe(false);expect(snapshot(f.s)).toBe(before);
+ for(const spaceId of ["logo","towers"])expect(applyActionWithEvents(cloneGameState(f.s),f.gd,move(spaceId)).accepted).toBe(true);
 });
 
 test("Financial Sector: takeover moves the card and its hand size",()=>{

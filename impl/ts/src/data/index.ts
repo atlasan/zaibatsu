@@ -50,7 +50,7 @@ interface SourcePath { rel: string; full: string }
 
 /** Where an emitted record was authored: its file (or the pack.json of an extend) and its path in that file, the
  *  prefix of behaviour-expansion sites. */
-interface RecordOrigin { path: string; site: string }
+interface RecordOrigin { path: string; site: string; pack: string }
 
 /**
  * Walks up from a starting directory to locate the repo's spec/data directory,
@@ -253,10 +253,10 @@ class PackSource {
     const out: RecordOrigin[] = [];
     for (const id of comp.playPacks) {
       const path = this.paths.get(id)?.get(collection);
-      if (path) (records.get(id)?.[collection] ?? []).forEach((_, index) => out.push({ path: path.full, site: `${collection}[${index}]` }));
+      if (path) (records.get(id)?.[collection] ?? []).forEach((_, index) => out.push({ path: path.full, site: `${collection}[${index}]`, pack: id }));
       const descriptor = this.path(id, "pack.json");
       (byId.get(id)?.patches ?? []).forEach((patch, index) => {
-        if (patch.collection === collection) out.push({ path: descriptor.full, site: `patches[${index}].set` });
+        if (patch.collection === collection) out.push({ path: descriptor.full, site: `patches[${index}].set`, pack: id });
       });
     }
     return out;
@@ -322,12 +322,18 @@ export function loadGameData(specDataDir: string, pack: string, modeId?: string)
   }
   // Behaviours are expanded on the raw trees and not kept: GameData never holds a {use} reference.
   const library = behaviourLibrary(libraries);
-  const collection = <T>(name: "blocks" | "pawns" | "cards" | "controlCards" | "threats" | "missions"): T[] =>
-    expandRecords(comp.collections[name], source.origins(packs, records, comp, name), name, library) as T[];
-  const blocks = collection<Block>("blocks");
+  const mode = comp.mode as Mode;
+  const collection = <T>(name: "blocks" | "pawns" | "cards" | "controlCards" | "threats" | "missions"): T[] => {
+    const origins = source.origins(packs, records, comp, name);
+    for (const [pack, parts] of Object.entries(mode.components ?? {})) for (const id of parts[name] ?? []) {
+      if (!comp.collections[name].some((record, i) => origins[i]!.pack === pack && recordId(record) === id)) throw new Error(`mode "${mode.id}" lists unknown ${name} component ${pack}/${id}`);
+    }
+    const lent = (id: string, index: number) => { const parts = mode.components?.[origins[index]!.pack]; return !parts || (parts[name] ?? []).includes(id); };
+    return (expandRecords(comp.collections[name], origins, name, library) as Array<{ id: string }>).filter((record, index) => lent(record.id, index)) as T[];
+  };
+  const blocks = playedCores(collection<Block>("blocks"), mode);
   const pawns = collection<Pawn>("pawns");
   const cards = collection<ActionCard>("cards");
-  const mode = comp.mode as Mode;
   const controlCards = collection<ControlCard>("controlCards");
   const threats = collection<Threat>("threats");
   const missions = collection<MissionCard>("missions");
@@ -397,6 +403,12 @@ export function loadMode(pack: string, modeId: string): GameData {
   return loadGameData(findSpecDir(), pack, modeId);
 }
 
+/** Keeps the Central Cores a mode names; a mode that names none plays every Core of its packs. */
+function playedCores(blocks: Block[], mode: Mode): Block[] {
+  const named = mode.centralCores;
+  return named ? blocks.filter((block) => !block.isCentralCore || named.includes(block.id)) : blocks;
+}
+
 /** Light structural checks the loader guarantees to the engine. */
 function validate(data: GameData): void {
   // Go's typed decode rejects malformed effect vocabulary nodes and unexpanded {use} references
@@ -404,9 +416,9 @@ function validate(data: GameData): void {
   for (const block of data.blocks) for (const effect of [block.effects?.inCybernet, block.effects?.underControl]) checkEffectEntry(effect);
   for (const card of data.cards) for (const effect of card.effects ?? []) checkEffectEntry(effect);
   if (data.blocks.length === 0) throw new Error("no blocks loaded");
-  const cores = data.blocks.filter((b) => b.isCentralCore).length;
-  if (cores !== 1) {
-    throw new Error(`expected exactly one Central Core block, found ${cores}`);
+  const cores = data.blocks.filter((b) => b.isCentralCore).length, wanted = data.mode.centralCores?.length ?? 1;
+  if (cores !== wanted) {
+    throw new Error(wanted === 1 ? `expected exactly one Central Core block, found ${cores}` : `expected ${wanted} Central Core blocks, found ${cores}`);
   }
   if (data.pawns.filter((p) => p.isStarter).length === 0) {
     throw new Error("no starter pawns found");

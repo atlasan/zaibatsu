@@ -115,11 +115,12 @@ describe("coverage catalog", () => {
     expect(catalog.surfaces.map((surface) => surface.id)).toEqual(["block-editor", "action-card-editor", "play-workbench"]);
     expect(catalog.sharedGaps.some((item) => item.label.includes("Bonus-counter economy"))).toBe(true);
   });
-  test("marks the workbench as a partial runtime surface", () => {
+  test("marks the workbench as implemented, including the Shadowraiders modes", () => {
     const surface = coverageSurface("play-workbench");
-    expect(surface.status).toBe("partial");
+    expect(surface.status).toBe("implemented");
     expect(surface.items.some((item) => item.detail.includes("granted slots"))).toBe(true);
-    expect(surface.items.some((item) => item.status === "planned")).toBe(true);
+    expect(surface.items.filter((item) => item.status !== "implemented")).toEqual([]);
+    expect(surface.items.some((item) => item.label.includes("Shadowraiders"))).toBe(true);
   });
 });
 
@@ -237,7 +238,7 @@ test("Combat Prototypes authoring preserves two excluded zones, four entrances, 
 });
 
 test("Military Development editor retains the matching Turret, hand-space and excluded art",()=>{
- const source:AssetRecord={assetId:"sp-en-blocks-a4-p05-c03",artifactId:"sp-en-blocks-a4",page:5,kind:"block",game:"speedrunners"},d=draftForAsset(source,layout);d.block=structuredClone(blockDefinitions.blocks.find(b=>b.id==="military-development")) as any;expect(validateDocument(d,[source],layout)).toEqual([]);const b=JSON.parse(JSON.stringify(buildPatch(d,"source",BLOCK_TARGET))).operations[0].value;expect(b.nonPlayableZoneIds).toEqual(["h2","h3","h5","h6"]);expect(b.spaces[0].modifier).toEqual({kind:"hand-size",amount:1});expect(b.effects.underControl).toEqual({kind:"place-controlled-pawn",target:"drone-turret"});d.block.effects={underControl:{kind:"place-controlled-pawn",target:"drone-probe"}};expect(validateDocument(d,[source],layout).length).toBeGreaterThan(0);
+ const source:AssetRecord={assetId:"sp-en-blocks-a4-p05-c03",artifactId:"sp-en-blocks-a4",page:5,kind:"block",game:"speedrunners"},d=draftForAsset(source,layout);d.block=structuredClone(blockDefinitions.blocks.find(b=>b.id==="military-development")) as any;expect(validateDocument(d,[source],layout)).toEqual([]);const b=JSON.parse(JSON.stringify(buildPatch(d,"source",BLOCK_TARGET))).operations[0].value;expect(b.nonPlayableZoneIds).toEqual(["h2","h6"]);expect(b.spaces[0].modifier).toEqual({kind:"hand-size",amount:1});expect(b.effects.underControl).toEqual({kind:"place-controlled-pawn",target:"drone-turret"});d.block.effects={underControl:{kind:"place-controlled-pawn",target:"drone-probe"}};expect(validateDocument(d,[source],layout).length).toBeGreaterThan(0);
 });
 
 test("Arms Industry authoring retains the paired physical-counter effects and rejects extra or misplaced collection policies",()=>{

@@ -5,8 +5,9 @@ import {defenseProfile} from "../../impl/ts/src/engine/defense.ts";
 import {useMarkerAllocations} from "../../impl/ts/src/engine/use-markers.ts";
 import {movementChoicePreview} from "../../impl/ts/src/engine/movement-choice.ts";
 import {playerView,eventsForPlayer} from "../../impl/ts/src/engine/player-view.ts";
+import {cardMoveIsStealth} from "../../impl/ts/src/engine/pawn-traits.ts";
 import {deleteActivationOptions,deleteProfile} from "../../impl/ts/src/engine/delete-profile.ts";
-// Local-only Speedrunners play sessions. This module owns no files: it loads
+// Local-only play sessions. This module owns no files: it loads
 // canonical data once and keeps all commands/state in memory for the Bun host.
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -24,6 +25,7 @@ import { neighbor } from "../../impl/ts/src/domain/hex.ts";
 import { canActivateMovementOption, canEndOn, effectiveMovementOptions, stepTargets, type MovementOption, type SpaceRef } from "../../impl/ts/src/engine/movement.ts";
 import { coverageSurface } from "./coverage.ts";
 import { sha256 } from "./model.ts";
+import { engineDriven, modeActions, modeChecksum, playMode, responseLabels } from "./play-modes.ts";
 
 export type PlayCommand = { kind: "phase" } | { kind: "action"; action: Action };
 /** startingRoll false marks a match trace recorded without the starting-player roll (engine golden traces, pre-roll sandbox exports). */
@@ -46,9 +48,9 @@ const data = loadRegression("speedrunners");
 const regressionChecksum = sha256([
   "blocks.json", "pawns.json", "action-cards.json", "mode.json", "modes.json",
 ].map((file) => readFileSync(join(repoRoot, "spec/fixtures/provisional-v1/spec/data/speedrunners", file), "utf8")).join("\n") + readFileSync(join(repoRoot, "spec/fixtures/provisional-v1/spec/data/shadowraiders/threats.json"), "utf8"));
-const canonicalChecksum = sha256("source-v25/cleaner-d\n"+["blocks.json", "pawns.json", "action-cards.json", "control-cards.json", "mode.json", "modes.json"].map(file => readFileSync(join(repoRoot, "spec/data/speedrunners", file), "utf8")).join("\n"));
+const canonicalChecksum = modeChecksum(playMode("speedrunners")!);
 function checksumFor(setup: PlaySetup, scenarioId?: string): string {
-  return ["cleaner-d","cleaner-c","armament-research","cleaner-a","cleaner-b","arms-industry","drone-turret","drone-probe","engineering-mk2","black-clinic","corporate-scandal","yakuza-attack","pink-control","gynoid-theft","chatsubo-automata","broadcast-reboot","copyleft-bonus","emp-sacrifice","antro-discard","sprawl-discard","internal-arrows","idoru-marker-victory","toyeku-neutral","zero-step-movement","physical-use-markers","rolled-movement","source-search","trojan-reveal","virus-control","lima-flag","printed-delete","attachment-slots","attachment-restrictions","source-foundation","phase-choices","phase-jetpack","phase-insider-trading","phase-electric-sheep","elimination-prevention"].includes(scenarioId ?? "") || (!scenarioId && setup.modeId === "speedrunners") ? canonicalChecksum : regressionChecksum;
+  return ["cleaner-d","cleaner-c","armament-research","cleaner-a","cleaner-b","arms-industry","drone-turret","drone-probe","engineering-mk2","black-clinic","corporate-scandal","yakuza-attack","pink-control","gynoid-theft","chatsubo-automata","broadcast-reboot","copyleft-bonus","emp-sacrifice","antro-discard","sprawl-discard","internal-arrows","idoru-marker-victory","toyeku-neutral","zero-step-movement","physical-use-markers","rolled-movement","source-search","trojan-reveal","virus-control","lima-flag","printed-delete","attachment-slots","attachment-restrictions","source-foundation","phase-choices","phase-jetpack","phase-insider-trading","phase-electric-sheep","elimination-prevention"].includes(scenarioId ?? "") || (!scenarioId && setup.modeId === "speedrunners") ? canonicalChecksum : !scenarioId && playMode(setup.modeId) ? modeChecksum(playMode(setup.modeId)!) : regressionChecksum;
 }
 const layout = JSON.parse(readFileSync(join(repoRoot, "spec/data/block-layouts.json"), "utf8")).layouts[0];
 const sessions = new Map<string, PlaySession>();
@@ -56,10 +58,12 @@ let nextSessionID = 1;
 // Transport identity must not be reused when the host restarts. This never seeds game RNG.
 const hostIdentity = `${Date.now().toString(36)}-${process.pid}`;
 
-function cleanNames(names: unknown): string[] {
+function cleanNames(names: unknown, modeId?: string): string[] {
   if (!Array.isArray(names)) throw new Error("playerNames must be an array");
   const cleaned = names.map((name) => typeof name === "string" ? name.trim() : "").filter(Boolean);
-  if (cleaned.length < 2 || cleaned.length > 4) throw new Error("Speedrunners requires 2–4 named players");
+  const { name, min, max } = playMode(modeId) ?? { name: "Speedrunners", min: 2, max: 4 };
+  if (cleaned.length < min || cleaned.length > max) throw new Error(`${name} requires ${min === max ? min : `${min}–${max}`} named player${max > 1 ? "s" : ""}`);
+  if (modeId === "cyber-revolution" && cleaned.length % 2) throw new Error("Cyber-Revolution needs two equal teams");
   return cleaned;
 }
 
@@ -71,9 +75,9 @@ function matchConfig(data: GameData, setup: PlaySetup) {
 
 function cleanSetup(setup: PlaySetup): PlaySetup {
   if (!Number.isSafeInteger(setup?.seed) || setup.seed < 0) throw new Error("seed must be a nonnegative whole number");
-  if (setup.modeId !== undefined && !["speedrunners", "speedrunners-quick-match"].includes(setup.modeId)) throw new Error("Unknown match mode");
+  if (setup.modeId !== undefined && setup.modeId !== "speedrunners-quick-match" && !playMode(setup.modeId)) throw new Error("Unknown match mode");
   if (setup.startingRoll !== undefined && setup.startingRoll !== false) throw new Error("startingRoll may only be false");
-  return { playerNames: cleanNames(setup.playerNames), seed: setup.seed, ...(setup.modeId ? { modeId: setup.modeId } : {}), ...(setup.startingRoll === false ? { startingRoll: false as const } : {}) };
+  return { playerNames: cleanNames(setup.playerNames, setup.modeId), seed: setup.seed, ...(setup.modeId ? { modeId: setup.modeId } : {}), ...(setup.startingRoll === false ? { startingRoll: false as const } : {}) };
 }
 
 const scenarios: PlayScenario[] = [
@@ -183,7 +187,7 @@ function playDataForScenario(id?: string, modeId?: string): GameData {
     return gd;
   }
   // The official mode plays the printed inventory: unsourced pilot records stay out, unaccepted printed ones refuse (ADR-0044).
-  if (!id && modeId) return modeId === "speedrunners-quick-match" ? loadRegression("speedrunners", modeId) : officialBundle(loadMode("speedrunners", modeId));
+  if (!id && modeId) return modeId === "speedrunners-quick-match" ? loadRegression("speedrunners", modeId) : officialBundle(loadMode(playMode(modeId)!.pack, modeId));
   if (id === "threat-combat") {
     const cloned = structuredClone(data);
     cloned.threats = loadThreats("shadowraiders", true);
@@ -583,7 +587,10 @@ function movementLabel(name: string, option: MovementOption, movementIndex: numb
 function legalOptions(state: GameState, gd: GameData, scenarioId?: string) {
   state = cloneGameState(state); // Some granted-use gates roll; projection must never advance live RNG.
   const player = currentPlayer(state);
-  if (state.pendingChoice) return {phase:state.phase,activePlayerId:state.pendingChoice.playerId,actions:[],choiceTargets:availableActions(state,gd)[0]?.targets??[],choiceResponses:availableActions(state,gd)[0]?.responses??[],unresolvedTargets:availableActions(state,gd)[0]?.unresolvedTargets??[],cardsInHand:state.players.find(p=>p.id===state.pendingChoice!.playerId)!.hand};
+  if (state.pendingChoice) {
+    const choice = state.pendingChoice, option = availableActions(state, gd)[0], choiceResponses = option?.responses ?? [];
+    return { phase: state.phase, activePlayerId: choice.playerId, actions: [], choiceTargets: option?.targets ?? [], choiceResponses, choiceLabels: responseLabels(state, gd, choiceResponses), unresolvedTargets: option?.unresolvedTargets ?? [], cardsInHand: state.players.find((p) => p.id === choice.playerId)!.hand };
+  }
   const owned = state.cybernet.pawns.filter((pawn) => pawn.ownerId === player.id);
   const actions: Array<Record<string, unknown>> = [];
   const addAction = (type: string, label: string, extra: Record<string, unknown> = {}) => {
@@ -604,8 +611,9 @@ function legalOptions(state: GameState, gd: GameData, scenarioId?: string) {
                   : "basics";
     actions.push({ type, label, family, ...extra });
   };
-  if (state.pendingAttack) {const owner=state.players.find(p=>p.id===state.pendingAttack!.playerId)!;return { phase: state.phase, activePlayerId: owner.id, actions: [], cardsInHand: owner.hand };}
+  if (state.pendingAttack) {const owner=state.players.find(p=>p.id===state.pendingAttack!.playerId)!;return { phase: state.phase, activePlayerId: owner.id, actions: [], cardsInHand: owner.hand, reroll: availableActions(state, gd).some(({ action }) => action.type === "reroll") };}
   if (state.pendingThreats?.stage === "retaliation") return { phase: state.phase, activePlayerId: player.id, actions: [], cardsInHand: player.hand };
+  if (engineDriven(gd)) return { phase: state.phase, activePlayerId: player.id, actions: modeActions(state, gd), cardsInHand: player.hand };
   addAction("pass", "Pass");
   for (const pawn of owned) {
     const pawnDef = pawnById(gd, pawn.pawnId);
@@ -833,7 +841,7 @@ export function getMovementOptions(id: string, pawnId: string, rawPath: unknown,
       throw new Error("choose a movement-valued card in the active player's hand");
     }
     if (!effectiveMovementOptions(session.data, definition, pawn.attachments).length) throw new Error("pawn cannot move");
-    maximum = Math.max(0, card.movement! + movementStepModifier(session.data, pawn));
+    maximum = Math.max(0, card.movement! + movementStepModifier(session.data, pawn, cardMoveIsStealth(session.data, pawn, cardId)));
     movement = { type: "steps", steps: maximum, activation: "card" };
   } else {
     const option = effectiveMovementOptions(session.data, definition, pawn.attachments)[movementIndex];
@@ -843,7 +851,7 @@ export function getMovementOptions(id: string, pawnId: string, rawPath: unknown,
     const gate = canActivateMovementOption(previewState, currentPlayer(previewState), pawnId, option);
     if (gate) throw new Error(gate);
     if (option.movement.type === "hex") throw new Error("guided path preview supports only space movement; use the hex move action");
-    maximum = Math.max(0, maxSelectableSteps(option.movement.type, option.movement.steps) + movementStepModifier(session.data, pawn));
+    maximum = Math.max(0, maxSelectableSteps(option.movement.type, option.movement.steps) + movementStepModifier(session.data, pawn, option.stealth));
     movement = option.movement;
     movementKey = option.key;
     stealth = option.stealth;

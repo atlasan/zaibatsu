@@ -6,6 +6,7 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -61,6 +62,14 @@ const (
 	ActAttachBlock      ActionType = "attach-block"
 	// ActActivateAttachment activates an attached card's printed text (Kamikaze, SR-CARD-030).
 	ActActivateAttachment ActionType = "activate-attachment"
+	// ActDiscardAttachment discards an attached card whose text allows it at any time (Runner A, C, D).
+	ActDiscardAttachment ActionType = "discard-attachment"
+	// ActCompleteMission takes the reward of a mission the player may complete by choice (SH-MISSION-004).
+	ActCompleteMission ActionType = "complete-mission"
+	// ActHirePawn pays for a mercenary in the acting pawn's block (Shadowraiders p.11).
+	ActHirePawn ActionType = "hire-pawn"
+	// ActReroll repeats the attack roll waiting for assignment (Arkadia).
+	ActReroll ActionType = "reroll"
 )
 
 // Action is a single player intent â€” a tagged union whose Type selects which
@@ -246,16 +255,18 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			}
 		}
 	}
-	if len(mode.Setup) > 0 {
-		return nil, fmt.Errorf("unsupported mode setup step %q", mode.Setup[0])
+	if err := validateModeRecipe(mode); err != nil {
+		return nil, err
 	}
-	for _, condition := range mode.Win {
-		if condition != "all-control-markers-placed" {
-			return nil, fmt.Errorf("unsupported win condition %q", condition)
+	for _, step := range mode.Setup {
+		if !setupSteps[step] {
+			return nil, fmt.Errorf("unsupported mode setup step %q", step)
 		}
 	}
-	if len(mode.Lose) > 0 {
-		return nil, fmt.Errorf("unsupported lose condition %q", mode.Lose[0])
+	for _, condition := range mode.Win {
+		if !winConditions[condition] || condition == "team-all-control-markers-assigned" && !mode.Teams {
+			return nil, fmt.Errorf("unsupported win condition %q", condition)
+		}
 	}
 	if n < mode.Players.Min || n > mode.Players.Max {
 		return nil, fmt.Errorf("mode %q supports %d-%d players, got %d", mode.ID, mode.Players.Min, mode.Players.Max, n)
@@ -306,7 +317,7 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 	if cfg.Data.RegressionFixture == "" {
 		for _, pawn := range cfg.Data.Pawns {
 			// The kind must have an op bound on the control-marker surface (T-DATA-022).
-			if e := pawn.ControlMarkerEffect; e != nil && (boundOp(OpSurfaceControlMarker, e.Kind) == nil || e.Amount != 1) {
+			if e := pawn.ControlMarkerEffect; e != nil && (boundOp(OpSurfaceControlMarker, e.Kind) == nil || e.Amount != 1 && e.Amount != 2) {
 				return nil, fmt.Errorf("unsupported control-marker effect")
 			}
 		}
@@ -347,6 +358,10 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 		return nil, fmt.Errorf("not enough starter pawns (%d) for %d players", len(starters), n)
 	}
 	rng.Shuffle(starters)
+	seats, err := startingPawns(cfg.Data, starters, n)
+	if err != nil {
+		return nil, err
+	}
 
 	markers := ControlMarkersFor(mode, n)
 	maxHand := mode.MaxHandSize
@@ -357,14 +372,21 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 	players := make([]*domain.Player, n)
 	for i, name := range names {
 		color := colors[i%len(colors)]
-		if pawn, ok := cfg.Data.PawnByID(starters[i]); ok && pawn.Color != "" {
-			color = pawn.Color
+		team := ""
+		if pawn, ok := cfg.Data.PawnByID(seats[i][0]); ok {
+			if pawn.Color != "" {
+				color = pawn.Color
+			}
+			if mode.Teams {
+				team = string(pawn.Expansion)
+			}
 		}
 		players[i] = &domain.Player{
 			ID:                  fmt.Sprintf("p%d", i+1),
 			Name:                name,
 			Color:               color,
-			PawnID:              starters[i],
+			PawnID:              seats[i][0],
+			Team:                team,
 			ControlMarkersTotal: markers,
 			MaxHandSize:         maxHand,
 			Hand:                []string{},
@@ -377,8 +399,21 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 	blockPile := buildBlockPile(cfg.Data)
 	rng.Shuffle(blockPile)
 
-	// Seed the Cybernet with the Central Core at the origin. All pawns start here.
+	// Seed the Cybernet with the Central Core at the origin; of two Cores, the one with direction dice (SH-MODE-004).
 	core, ok := cfg.Data.CentralCore()
+	var far *domain.Block
+	for i := range cfg.Data.Blocks {
+		if block := &cfg.Data.Blocks[i]; block.IsCentralCore && len(block.DirectionDice) > 0 {
+			core = block
+			break
+		}
+	}
+	for i := range cfg.Data.Blocks {
+		if block := &cfg.Data.Blocks[i]; block.IsCentralCore && block != core {
+			far = block
+			break
+		}
+	}
 	if !ok {
 		return nil, fmt.Errorf("no Central Core block in data")
 	}
@@ -389,19 +424,29 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 		Rotation: 0,
 		Coord:    origin,
 	})
-	// Each player's starting pawn begins on the Central Core. Its (special) space
-	// has unlimited capacity, so all starting pawns share it.
-	coreSpace := ""
-	if len(core.Spaces) > 0 {
-		coreSpace = core.Spaces[0].ID
+	row, farCoord := containsString(mode.Setup, "central-core-row"), domain.Coord{Q: coreRow + 1}
+	if row && far == nil {
+		return nil, fmt.Errorf("the Core row needs two Central Cores")
 	}
-	for _, p := range players {
-		cybernet.PlacePawn(&domain.PawnOnBoard{
-			PawnID:  p.PawnID,
-			OwnerID: p.ID,
-			Coord:   origin,
-			SpaceID: coreSpace,
-		})
+	if (mode.Rival != nil || len(mode.Setup) > 0) && len(core.DirectionDice) != 6 {
+		return nil, fmt.Errorf("the starting layout needs a Core with direction dice")
+	}
+	if row {
+		cybernet.Blocks = append(cybernet.Blocks, &domain.PlacedBlock{BlockID: far.ID, Coord: farCoord})
+	}
+	// Starting pawns begin on the Central Core, or with two Cores on the one of their own pack (p.41). Its (special)
+	// space has unlimited capacity, so all of them share it.
+	for i, p := range players {
+		for _, pawnID := range seats[i] {
+			home, coord, space := core, origin, ""
+			if pawn, ok := cfg.Data.PawnByID(pawnID); ok && row && pawn.Expansion == far.Expansion {
+				home, coord = far, farCoord
+			}
+			if len(home.Spaces) > 0 {
+				space = home.Spaces[0].ID
+			}
+			cybernet.PlacePawn(&domain.PawnOnBoard{PawnID: pawnID, OwnerID: p.ID, Coord: coord, SpaceID: space})
+		}
 	}
 
 	state := &domain.GameState{
@@ -454,15 +499,17 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 			}
 		}
 		rng.Shuffle(state.ThreatPile)
-		if err := DeployThreats(state, cfg.Data, origin); err != nil {
-			return nil, err
+		for _, placed := range cybernet.Blocks {
+			if err := DeployThreats(state, cfg.Data, placed.Coord); err != nil {
+				return nil, err
+			}
 		}
 	}
 	for _, card := range cfg.Data.ControlCards {
 		ownerID := ""
-		for _, player := range players {
-			if card.Subject.Kind == "pawn" && card.Subject.ID == player.PawnID {
-				ownerID = player.ID
+		if card.Subject.Kind == "pawn" {
+			if pawn := cybernet.PawnByID(card.Subject.ID); pawn != nil {
+				ownerID = pawn.OwnerID
 			}
 		}
 		zone := ""
@@ -476,8 +523,87 @@ func NewGame(cfg Config) (*domain.GameState, error) {
 		}
 		state.ControlCards = append(state.ControlCards, domain.ControlCardState{CardID: card.ID, Subject: card.Subject, OwnerID: ownerID, Zone: zone})
 	}
+	state.MixedCounters = mode.MixedCounters
 	dealOpeningHands(state, mode)
+	if row {
+		for q := 1; q <= coreRow; q++ {
+			if err := layFaceDown(state, domain.Coord{Q: q}); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if containsString(mode.Setup, "face-down-arms") {
+		if err := layArms(state, mode.Rival.Arm); err != nil {
+			return nil, err
+		}
+	}
+	if mode.Rival != nil {
+		setupRival(state, cfg.Data, mode.Rival)
+	}
+	if containsString(mode.Setup, "opening-blocks") {
+		state.PendingSetup = &domain.PendingSetup{BlocksLeft: 4}
+		if err := continueOpening(state, cfg.Data); err != nil {
+			return nil, err
+		}
+	}
 	return state, nil
+}
+
+// setupSteps are the setup steps with engine support (T-PLAY-004); NewGame refuses any other.
+var setupSteps = map[string]bool{"opening-blocks": true, "central-core-row": true, "face-down-arms": true, "face-down-ring": true}
+
+var winConditions = map[string]bool{"all-control-markers-placed": true, "all-control-markers-assigned": true, "team-all-control-markers-assigned": true}
+
+// loseConditions is the loss each automated rival brings.
+var loseConditions = map[string]string{chaosID: "chaos-wins", outbreakID: "outbreak-reaches-core"}
+
+// validateModeRecipe checks the parts of a mode recipe that need each other; anything else fails before play.
+func validateModeRecipe(mode domain.Mode) error {
+	for _, condition := range mode.Lose {
+		if mode.Rival == nil || loseConditions[mode.Rival.Kind] != condition {
+			return fmt.Errorf("unsupported lose condition %q", condition)
+		}
+	}
+	if containsString(mode.Setup, "face-down-arms") && (mode.Rival == nil || mode.Rival.Kind != outbreakID) {
+		return fmt.Errorf("the Cybernet arms need the Outbreak rival")
+	}
+	if containsString(mode.Setup, "face-down-ring") && !containsString(mode.Setup, "opening-blocks") {
+		return fmt.Errorf("the face-down ring follows the opening blocks")
+	}
+	return nil
+}
+
+// startingPawns gives each seat its starting pawns from the shuffled starters: one, one of each pack, or one of the
+// seat's team pack.
+func startingPawns(gd *domain.GameData, starters []string, n int) ([][]string, error) {
+	packs, own := []domain.Expansion{}, map[domain.Expansion][]string{}
+	for _, pawn := range gd.Pawns {
+		if pawn.IsStarter && !slices.Contains(packs, pawn.Expansion) {
+			packs = append(packs, pawn.Expansion)
+		}
+	}
+	for _, id := range starters {
+		pawn, _ := gd.PawnByID(id)
+		own[pawn.Expansion] = append(own[pawn.Expansion], id)
+	}
+	seats := make([][]string, n)
+	for i := range seats {
+		from, at := packs, i
+		switch {
+		case gd.Mode.Teams:
+			from, at = packs[i%len(packs):i%len(packs)+1], i/len(packs)
+		case gd.Mode.Starters == "":
+			seats[i] = []string{starters[i]}
+			continue
+		}
+		for _, pack := range from {
+			if at >= len(own[pack]) {
+				return nil, fmt.Errorf("not enough starter pawns for %d players", n)
+			}
+			seats[i] = append(seats[i], own[pack][at])
+		}
+	}
+	return seats, nil
 }
 
 // dealOpeningHands applies the (asymmetric) opening deal by seat order.
@@ -532,9 +658,13 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 	case ActRollMovement:
 		return BeginRolledMovement(s, gd, a)
 	case ActRollDelete:
-		return RollDelete(s, gd, a.PawnID, a.CardID, a.Joint, pid)
+		extra, err := discardForSkulls(s, gd, a, pid)
+		if err != nil {
+			return nil, err
+		}
+		return rollDelete(s, gd, a.PawnID, a.CardID, a.Joint, pid, extra)
 	case ActAssignDelete:
-		return nil, AssignDelete(s, gd, a.TargetIDs)
+		return nil, AssignDelete(s, gd, a.TargetIDs, effects)
 	case ActAssignThreatAttack:
 		return AssignThreatAttack(s, gd, a.TargetIDs)
 	case ActCollectThreat:
@@ -573,13 +703,21 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 		result, err := MoveStepsWithOption(s, gd, a.PawnID, a.Path, a.MovementIndex)
 		return result, err
 	case ActDelete:
-		result, err := Delete(s, gd, a.PawnID, a.TargetID, a.ExtraSkulls)
+		extra, err := discardForSkulls(s, gd, a, pid)
+		if err != nil {
+			return nil, err
+		}
+		result, err := deleteWithEvents(s, gd, a.PawnID, a.TargetID, a.ExtraSkulls+extra, effects)
 		return result, err
 	case ActDeleteArea:
-		result, err := DeleteArea(s, gd, a.PawnID, a.ExtraSkulls)
+		result, err := deleteAreaWithEvents(s, gd, a.PawnID, a.ExtraSkulls, effects)
 		return result, err
 	case ActDeleteMulti:
-		result, err := DeleteMulti(s, gd, a.PawnID, a.TargetIDs, a.ExtraSkulls)
+		extra, err := discardForSkulls(s, gd, a, pid)
+		if err != nil {
+			return nil, err
+		}
+		result, err := deleteMultiWithEvents(s, gd, a.PawnID, a.TargetIDs, a.ExtraSkulls+extra, effects)
 		return result, err
 	case ActIcebreakBlk:
 		c, err := coord()
@@ -589,14 +727,14 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 		result, err := IcebreakBlock(s, gd, a.PawnID, c, a.ExtraRollDice, effects)
 		return result, err
 	case ActIcebreakPawn:
-		result, err := IcebreakPawn(s, gd, a.PawnID, a.TargetID, a.ExtraRollDice)
+		result, err := icebreakPawn(s, gd, a.PawnID, a.TargetID, a.ExtraRollDice, true, effects)
 		return result, err
 	case ActSearch:
 		if gd.RegressionFixture != "provisional-v1" {
 			if a.CardID != "" {
 				return nil, fmt.Errorf("free Search cannot use a hand card")
 			}
-			return nil, BeginSearch(s, gd, pid, a.PawnID, "", effects)
+			return nil, beginSearch(s, gd, pid, a.PawnID, "", a.Coord, effects)
 		}
 		result, err := Search(s, gd, a.PawnID, a.Dir, a.Rotation)
 		return result, err
@@ -604,12 +742,20 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 		result, err := rebootAction(s, gd, a, pid)
 		return result, err
 	case ActPlayDelete:
-		result, err := PlayDelete(s, gd, pid, a.CardID, a.PawnID, a.TargetID, a.ExtraSkulls)
+		extra, err := discardForSkulls(s, gd, a, pid)
+		if err != nil {
+			return nil, err
+		}
+		result, err := PlayDelete(s, gd, pid, a.CardID, a.PawnID, a.TargetID, a.ExtraSkulls+extra, effects)
 		return result, err
 	case ActPlayDeleteMulti:
-		return PlayDeleteMulti(s, gd, pid, a.CardID, a.PawnID, a.TargetIDs, a.ExtraSkulls)
+		extra, err := discardForSkulls(s, gd, a, pid)
+		if err != nil {
+			return nil, err
+		}
+		return PlayDeleteMulti(s, gd, pid, a.CardID, a.PawnID, a.TargetIDs, a.ExtraSkulls+extra, effects)
 	case ActPlayDeleteArea:
-		result, err := PlayDeleteArea(s, gd, pid, a.CardID, a.PawnID, a.ExtraSkulls)
+		result, err := PlayDeleteArea(s, gd, pid, a.CardID, a.PawnID, a.ExtraSkulls, effects)
 		return result, err
 	case ActPlayMove:
 		result, err := PlayMove(s, gd, pid, a.CardID, a.PawnID, a.Path)
@@ -622,14 +768,14 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 		result, err := PlayIcebreakBlock(s, gd, pid, a.CardID, a.PawnID, c, a.ExtraRollDice, effects)
 		return result, err
 	case ActPlayIcebreakPawn:
-		result, err := PlayIcebreakPawn(s, gd, pid, a.CardID, a.PawnID, a.TargetID, a.ExtraRollDice)
+		result, err := PlayIcebreakPawn(s, gd, pid, a.CardID, a.PawnID, a.TargetID, a.ExtraRollDice, effects)
 		return result, err
 	case ActPlaySearch:
 		if gd.RegressionFixture != "provisional-v1" {
 			if a.CardID == "" {
 				return nil, fmt.Errorf("Search requires one action card from the controller's hand")
 			}
-			return nil, BeginSearch(s, gd, pid, a.PawnID, a.CardID, effects)
+			return nil, beginSearch(s, gd, pid, a.PawnID, a.CardID, a.Coord, effects)
 		}
 		result, err := PlaySearch(s, gd, pid, a.CardID, a.PawnID, a.Dir, a.Rotation)
 		return result, err
@@ -648,11 +794,62 @@ func applyResult(s *domain.GameState, gd *domain.GameData, a Action, eventSinks 
 			return nil, err
 		}
 		return nil, AttachToBlock(s, gd, pid, a.CardID, a.PawnID, c, a.Dir, effects)
+	case ActDiscardAttachment:
+		pawn := s.Cybernet.PawnByID(a.PawnID)
+		if pawn != nil {
+			for i, att := range pawn.Attachments {
+				if att.CardID != a.CardID {
+					continue
+				}
+				if rules := attachRules(gd, []domain.Attachment{att}); len(rules) > 0 && rules[0].Discardable {
+					DiscardPawnAttachment(s, gd, pawn, i, effects)
+					return nil, nil
+				}
+				break
+			}
+		}
+		return nil, fmt.Errorf("this attached card cannot be discarded by choice")
+	case ActCompleteMission:
+		return nil, completeByChoice(s, gd, a, effects)
+	case ActHirePawn:
+		return nil, hirePawn(s, gd, pid, a.PawnID, a.TargetID, effects)
+	case ActReroll:
+		return rerollAttack(s, gd, pid)
 	case ActActivateAttachment:
+		if pawn := s.Cybernet.PawnByID(a.PawnID); pawn != nil {
+			if a.CardID == "" {
+				return nil, sacrificePawnAttack(s, gd, pawn, pid, effects)
+			}
+			if activatedMissionCard(gd, pawn, a.CardID) {
+				return nil, sacrificeCargo(s, gd, pawn, a.CardID, effects)
+			}
+		}
 		return nil, ActivateSacrificeAttack(s, gd, pid, a.PawnID, a.CardID, effects)
 	default:
 		return nil, fmt.Errorf("unknown action %q", a.Type)
 	}
+}
+
+// discardForSkulls discards the declared hand cards for extra skulls on this Delete (Sara Jane) and returns the skulls.
+func discardForSkulls(s *domain.GameState, gd *domain.GameData, a Action, playerID string) (int, error) {
+	if len(a.CardIDs) == 0 {
+		return 0, nil
+	}
+	each := 0
+	if pawn := s.Cybernet.PawnByID(a.PawnID); pawn != nil {
+		for _, rule := range attachRules(gd, pawn.Attachments) {
+			each += rule.SkullsPerDiscard
+		}
+	}
+	if each == 0 {
+		return 0, fmt.Errorf("this pawn gains no skulls from discarded cards")
+	}
+	for _, id := range a.CardIDs {
+		if err := consumeCard(s, s.PlayerByID(playerID), id, true); err != nil {
+			return 0, err
+		}
+	}
+	return each * len(a.CardIDs), nil
 }
 
 // Apply is the compatibility reducer entry point. It deliberately does not
@@ -883,10 +1080,10 @@ func CloneState(s *domain.GameState) *domain.GameState {
 }
 
 func validateLiveAction(s *domain.GameState, gd *domain.GameData, a Action) (string, error) {
-	if s.PendingAttack != nil && a.Type != ActAssignDelete {
+	if s.PendingAttack != nil && a.Type != ActAssignDelete && a.Type != ActReroll {
 		return "", fmt.Errorf("assign the attack dice first")
 	}
-	if s.PendingThreats != nil && a.Type != ActRollDelete && a.Type != ActAssignDelete && a.Type != ActAssignThreatAttack {
+	if s.PendingThreats != nil && a.Type != ActRollDelete && a.Type != ActAssignDelete && a.Type != ActAssignThreatAttack && a.Type != ActReroll {
 		return "", fmt.Errorf("resolve the threat combat first")
 	}
 	if s.WinnerID != "" {
@@ -907,7 +1104,9 @@ func validateLiveAction(s *domain.GameState, gd *domain.GameData, a Action) (str
 	}
 	if a.Type == ActDelete || a.Type == ActDeleteMulti || a.Type == ActDeleteArea || a.Type == ActPlayDelete || a.Type == ActPlayDeleteMulti || a.Type == ActPlayDeleteArea {
 		actor := s.Cybernet.PawnByID(a.PawnID)
-		if actor != nil {
+		target := s.Cybernet.PawnByID(a.TargetID)
+		ranged := actor != nil && target != nil && actor.Coord != target.Coord && deleteReach(gd, actor) != nil
+		if actor != nil && !ranged {
 			for _, t := range threatsAt(s, actor.Coord) {
 				if t.Status != "eliminated" {
 					return "", fmt.Errorf("use a public Delete roll to resolve threat combat")
@@ -916,22 +1115,13 @@ func validateLiveAction(s *domain.GameState, gd *domain.GameData, a Action) (str
 		}
 	}
 	if a.Type == ActPlayMove || a.Type == ActMoveSteps {
-		placed := s.Cybernet.PawnByID(a.PawnID)
-		def, _ := gd.PawnByID(a.PawnID)
-		stealth := false
-		if a.Type != ActPlayMove && placed != nil && def != nil {
-			option, err := MovementOptionAt(gd, def, placed.Attachments, a.MovementIndex)
-			if err == nil {
-				stealth = option.Stealth
-			}
-		}
-		if !stealth && def != nil && def.Special != "does-not-activate-threats" {
+		if !moveIsStealth(s, gd, a) && !wakesNoThreats(gd, a.PawnID, s.Cybernet.PawnByID(a.PawnID)) {
 			for i, step := range a.Path {
 				if i == len(a.Path)-1 {
 					break
 				}
 				for _, t := range threatsAt(s, step.Coord) {
-					if t.Status != "eliminated" {
+					if threatAnswers(gd, *t) {
 						return "", fmt.Errorf("movement must stop at the first threatening block")
 					}
 				}
@@ -987,6 +1177,21 @@ func validateLiveAction(s *domain.GameState, gd *domain.GameData, a Action) (str
 	return "", nil
 }
 
+// moveIsStealth reports whether the declared movement is stealth: a stealth ability, or a stealth card on a
+// card-activated stealth badge.
+func moveIsStealth(s *domain.GameState, gd *domain.GameData, a Action) bool {
+	placed := s.Cybernet.PawnByID(a.PawnID)
+	def, ok := gd.PawnByID(a.PawnID)
+	if placed == nil || !ok {
+		return false
+	}
+	if a.Type == ActPlayMove {
+		return cardMoveIsStealth(gd, placed, a.CardID)
+	}
+	option, err := MovementOptionAt(gd, def, placed.Attachments, a.MovementIndex)
+	return err == nil && option.Stealth
+}
+
 // ApplyWithEvents enforces live action authority and rolls back rejected actions.
 func ApplyWithEvents(s *domain.GameState, gd *domain.GameData, a Action) TransitionResult {
 	if s.PlayedCardOwners != nil {
@@ -1015,7 +1220,7 @@ func ApplyWithEvents(s *domain.GameState, gd *domain.GameData, a Action) Transit
 		playerID = s.CurrentPlayerPtr().ID
 	}
 	permission, assignment := PermittedAbilityTurn(s, gd, a), permittedAttackAssignment(s, a)
-	phaseCombat := s.PendingPhase != "" && (s.PendingAttack != nil || s.PendingThreats != nil) && (a.Type == ActRollDelete || a.Type == ActAssignDelete || a.Type == ActAssignThreatAttack)
+	phaseCombat := s.PendingPhase != "" && (s.PendingAttack != nil || s.PendingThreats != nil) && (a.Type == ActRollDelete || a.Type == ActAssignDelete || a.Type == ActAssignThreatAttack || a.Type == ActReroll)
 	if !permission && !assignment && !phaseCombat && ((a.Type == ActRecycle && s.Phase != domain.PhaseRecycle) || (a.Type != ActRecycle && s.Phase != domain.PhaseAction)) {
 		message := fmt.Sprintf("actions are only accepted during the action phase (current: %s)", s.Phase)
 		return TransitionResult{Phase: s.Phase, Error: message, Events: []EngineEvent{{Type: EventValidationFail, PlayerID: playerID, ActionType: a.Type, Message: message}}}
@@ -1031,6 +1236,11 @@ func ApplyWithEvents(s *domain.GameState, gd *domain.GameData, a Action) Transit
 		return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: EventValidationFail, PlayerID: playerID, ActionType: a.Type, Message: err.Error()}}}
 	}
 	effects := []EngineEvent{}
+	moving := a.Type == ActPlayMove || a.Type == ActMoveSteps || a.Type == ActMoveHex
+	stealth, from := moving && moveIsStealth(s, gd, a), domain.Coord{}
+	if mover := s.Cybernet.PawnByID(a.PawnID); moving && mover != nil {
+		from = mover.Coord
+	}
 	result, err := applyResult(s, gd, a, &effects)
 	if err != nil {
 		*s = *backup
@@ -1039,18 +1249,18 @@ func ApplyWithEvents(s *domain.GameState, gd *domain.GameData, a Action) Transit
 	if movementCard != "" {
 		consumeCard(s, s.CurrentPlayerPtr(), movementCard)
 	}
-	if (a.Type == ActPlayMove || a.Type == ActMoveSteps || a.Type == ActMoveHex) && (gd.RegressionFixture == "provisional-v1" || a.Type == ActMoveHex || len(a.Path) > 0) {
+	if moving && (gd.RegressionFixture == "provisional-v1" || a.Type == ActMoveHex || len(a.Path) > 0) {
 		placed := s.Cybernet.PawnByID(a.PawnID)
-		def, _ := gd.PawnByID(a.PawnID)
-		stealth := false
-		if a.Type != ActPlayMove && placed != nil && def != nil {
-			option, err := MovementOptionAt(gd, def, placed.Attachments, a.MovementIndex)
-			if err == nil {
-				stealth = option.Stealth
-			}
+		path := a.Path
+		if len(path) == 0 {
+			path = []SpaceRef{{Coord: placed.Coord, SpaceID: placed.SpaceID}}
 		}
-		AwakenThreats(s, gd, a.PawnID, stealth)
-		if err := OfferSpaceEffect(s, gd, a.PawnID); err != nil {
+		err := missionMoved(s, gd, a.PawnID, from, path, &effects)
+		if err == nil && s.WinnerID == "" {
+			AwakenThreats(s, gd, a.PawnID, stealth)
+			err = OfferSpaceEffect(s, gd, a.PawnID)
+		}
+		if err != nil {
 			*s = *backup
 			return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: EventValidationFail, PlayerID: playerID, ActionType: a.Type, Message: err.Error()}}}
 		}
@@ -1063,7 +1273,12 @@ func ApplyWithEvents(s *domain.GameState, gd *domain.GameData, a Action) Transit
 			}
 		}
 	}
-	if err := ResumePhaseEffects(s, gd, &effects); err != nil {
+	err = ResumePhaseEffects(s, gd, &effects)
+	if err == nil {
+		err = settleMissions(s, gd, &effects)
+		shareTeamMarkers(s, gd)
+	}
+	if err != nil {
 		*s = *backup
 		return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: EventValidationFail, PlayerID: playerID, ActionType: a.Type, Message: err.Error()}}}
 	}
@@ -1108,6 +1323,16 @@ func AdvancePhase(s *domain.GameState, gd *domain.GameData) TransitionResult {
 	effects := []EngineEvent{}
 	switch s.Phase {
 	case domain.PhaseBeginning:
+		if s.PendingSetup != nil {
+			err = fmt.Errorf("finish placing the opening blocks first")
+			break
+		}
+		if s.PendingPhase == "" {
+			err = advanceSurvival(s, gd, &effects)
+		}
+		if err != nil || s.WinnerID != "" {
+			break
+		}
 		if SkipsBeginningPhase(s, gd) {
 			s.Phase = domain.PhaseAction
 		} else {
@@ -1122,9 +1347,19 @@ func AdvancePhase(s *domain.GameState, gd *domain.GameData) TransitionResult {
 			checkWin(s)
 		}
 	case domain.PhaseEnd:
-		s.CurrentPlayer = (s.CurrentPlayer + 1) % len(s.Players)
-		s.Turn++
-		s.Phase = domain.PhaseBeginning
+		clearTraversed(s, gd)
+		over := true
+		if rivalPlays(s) {
+			s.Rival.Acting = true
+			over, err = continueRival(s, gd, &effects)
+		}
+		if err == nil && over {
+			passTurn(s)
+		}
+	}
+	if err == nil {
+		err = settleMissions(s, gd, &effects)
+		shareTeamMarkers(s, gd)
 	}
 	if err != nil {
 		*s = *backup
@@ -1145,6 +1380,13 @@ func AdvancePhase(s *domain.GameState, gd *domain.GameData) TransitionResult {
 		events = append(events, EngineEvent{Type: EventChoiceRequired, PlayerID: s.PendingChoice.PlayerID, ElementID: s.PendingChoice.ID, CardID: s.PendingChoice.CardID})
 	}
 	return TransitionResult{Accepted: true, Phase: s.Phase, Events: events}
+}
+
+// passTurn begins the next player's turn.
+func passTurn(s *domain.GameState) {
+	s.CurrentPlayer = (s.CurrentPlayer + 1) % len(s.Players)
+	s.Turn++
+	s.Phase = domain.PhaseBeginning
 }
 
 // RunTurn executes the four phases of the current player's turn, applying the

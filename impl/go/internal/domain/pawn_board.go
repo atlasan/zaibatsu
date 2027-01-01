@@ -14,6 +14,12 @@ type Attachment struct {
 	Slot       string      `json:"slot,omitempty"`
 	SlotRef    string      `json:"slotRef,omitempty"`
 	BonusPaid  int         `json:"bonusPaid,omitempty"`
+	// MissionTag is the active mission tag, 1-based; 0 while the mission is inactive (Shadowraiders pp.15-16).
+	MissionTag int `json:"missionTag,omitempty"`
+	// MissionCount is the eliminations or turns counted toward the mission.
+	MissionCount int `json:"missionCount,omitempty"`
+	// MissionVisited is the blocks or spaces a traverse mission entered this turn.
+	MissionVisited []string `json:"missionVisited,omitempty"`
 	// Side is the grid direction of the block edge a block attachment sits against (ADR-0035); nil for pawn
 	// attachments and legacy block attachments. The card covers the neighbouring cell and adds one space.
 	Side *int `json:"side,omitempty"`

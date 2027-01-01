@@ -120,3 +120,15 @@ func TestHacktivismWithNoPlacedMarkersOpensNoBatch(t *testing.T) {
 		t.Fatal("no marker, no decision", f.s.PendingBlockSacrifices)
 	}
 }
+
+func TestHacktivismLeavesCompletedMissions(t *testing.T) {
+	f := hacktivismFixture(t, false)
+	f.s.CompletedMissions = []domain.CompletedMission{{CardID: "wetwork", OwnerID: "p1", Markers: 2}, {CardID: "fragged", OwnerID: "p2", Markers: 1}}
+	f.s.Players[0].ControlMarkersPlaced += 2
+	f.s.Players[1].ControlMarkersPlaced++
+	hacktivismPlace(t, f)
+	batch := f.s.PendingBlockSacrifices
+	if !reflect.DeepEqual(batch.Decisions[0].CandidateMarkerIDs, []string{"block:0,0", "control-card:idoru-control"}) || !reflect.DeepEqual(batch.Decisions[1].CandidateMarkerIDs, []string{"block:0,1"}) {
+		t.Fatal("candidates", batch.Decisions)
+	}
+}

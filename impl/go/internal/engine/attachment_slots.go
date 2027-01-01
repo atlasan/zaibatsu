@@ -25,7 +25,7 @@ func PawnAttachmentSlots(gd *domain.GameData, pawn *domain.PawnOnBoard) []PawnAt
 	if gd.RegressionFixture == "provisional-v1" {
 		kinds := append([]string{}, def.Slots...)
 		for _, att := range pawn.Attachments {
-			if c := cardByID(gd, att.CardID); c != nil && c.Attach != nil {
+			if c := attachedCard(gd, att); c != nil && c.Attach != nil {
 				kinds = append(kinds, c.Attach.GrantsSlot...)
 			}
 		}
@@ -63,7 +63,7 @@ func PawnAttachmentSlots(gd *domain.GameData, pawn *domain.PawnOnBoard) []PawnAt
 			if bound[i] {
 				continue
 			}
-			card := cardByID(gd, att.CardID)
+			card := attachedCard(gd, att)
 			kind := att.Slot
 			if kind == "" && card != nil && card.Attach != nil {
 				kind = card.Attach.Slot

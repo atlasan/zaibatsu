@@ -16,7 +16,7 @@ function cube(){
 
 test("Black Cube: bilingual record",()=>{
  const f=cube(),card=f.gd.cards.find(c=>c.id==="black-cube")!;
- expect(card).toEqual({id:"black-cube",name:"Black Cube",type:"add-on",copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",skipsBeginningPhase:true},assetRefs:["sp-en-action-cards-p05-c04"],summary:card.summary});
+ expect(card).toEqual({id:"black-cube",name:"Black Cube",type:"add-on",copies:1,movement:3,activates:["delete"],attach:{as:"pawn",slot:"add-on",cost:1,skipsBeginningPhase:true},assetRefs:["sp-en-action-cards-p05-c04"],summary:card.summary});
 });
 
 test("Black Cube: the controller's beginning phase is skipped whole until the cube is gone",()=>{

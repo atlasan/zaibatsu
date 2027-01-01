@@ -113,7 +113,7 @@ interface CatalogVector {
 interface CatalogOp {
   id: string; class: string; status: string; params: Json; rules: string[]; data: string[]; dependsOn?: string[]; nodeParams?: string[]; suspends: string;
   actorScoped: boolean; selectors?: string[]; resolution: string | null; choice: string | null;
-  eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null;
+  eligibility: { search: string | null }; demand: boolean; validator: { go: string; ts: string } | null; validatesNodes?: true;
   handlers: { go: string; ts: string } | null; tests: { go: CatalogEvidence[]; ts: CatalogEvidence[] }; goldens: string[];
   vectors: CatalogVector[]; port?: CatalogPort;
 }
@@ -318,7 +318,7 @@ interface NodeContext {
  * selectors and then one of them (T-DATA-013), a `when` naming a catalogued predicate with params matching its
  * schema (no 0/false/""), no trigger on a block slot node or a composer step, composer steps that never suspend
  * and, under a composer with selectors (for-each), are actor-scoped, an effect choice (`choice`, `optional`) on a
- * block only in the underControl slot (T-DATA-014), no primitive owned by a whole-block validator, and the op's
+ * block only in the underControl slot (T-DATA-014), no primitive owned by a whole-block validator that does not check nodes, and the op's
  * data list names the record (unless the record is exempt, ADR-0028).
  */
 export function nodeErrors(context: NodeContext, node: unknown, parent?: CatalogOp): string[] {
@@ -374,7 +374,7 @@ export function nodeErrors(context: NodeContext, node: unknown, parent?: Catalog
   if (trigger === undefined || !binding.triggers.includes(trigger)) errors.push(`${where} op ${id} is not bound on ${String(trigger)}`);
   const fields = nodeParamFieldNames(read, surface);
   for (const name of Object.keys(params)) if (!fields.has(name)) errors.push(`${where} op ${id} param ${name} is not a ${surface} descriptor field`);
-  if (op.validator) errors.push(`${where} op ${id} is policed by a whole-block validator and cannot be authored as an effect node yet`);
+  if (op.validator && !op.validatesNodes) errors.push(`${where} op ${id} is policed by a whole-block validator and cannot be authored as an effect node yet`);
   return errors;
 }
 

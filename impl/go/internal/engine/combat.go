@@ -53,7 +53,7 @@ func effectiveAbility(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Atta
 		return nil
 	}
 	for _, a := range atts {
-		if card := cardByID(gd, a.CardID); card != nil && card.Attach != nil && abilityListHas(card.Attach.Removes, name) {
+		if card := attachedCard(gd, a); card != nil && card.Attach != nil && abilityListHas(card.Attach.Removes, name) {
 			return nil
 		}
 	}
@@ -61,7 +61,7 @@ func effectiveAbility(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Atta
 		return ab
 	}
 	for _, a := range atts {
-		if card := cardByID(gd, a.CardID); card != nil && card.Attach != nil && abilityListHas(card.Attach.Grants, name) {
+		if card := attachedCard(gd, a); card != nil && card.Attach != nil && abilityListHas(card.Attach.Grants, name) {
 			return &domain.Ability{Ability: name, Activation: "card"}
 		}
 	}
@@ -81,20 +81,17 @@ func AttackRoll(rng *domain.RNG, skulls int) []int {
 	return out
 }
 
-// EffectiveAttackSkulls adds the pawn's attachment and space skull modifiers to its base Delete strength (at
-// least 1); the modifier of its space answers the attack-skulls query through its bound space-modifier op
+// EffectiveAttackSkulls adds the pawn's attachment and space skull modifiers to its base Delete strength (never
+// below 0); the modifier of its space answers the attack-skulls query through its bound space-modifier op
 // (space-attack-bonus, T-DATA-020).
 func EffectiveAttackSkulls(gd *domain.GameData, s *domain.GameState, pawnID string, base int) int {
 	p := s.Cybernet.PawnByID(pawnID)
-	skulls := base
-	if skulls < 1 {
-		skulls = 1
-	}
+	skulls := max(0, base)
 	if p == nil {
 		return skulls
 	}
 	for _, att := range p.Attachments {
-		c := cardByID(gd, att.CardID)
+		c := attachedCard(gd, att)
 		if c != nil && c.Attach != nil {
 			skulls += c.Attach.AttackModifier
 		}
@@ -110,10 +107,15 @@ func EffectiveAttackSkulls(gd *domain.GameData, s *domain.GameState, pawnID stri
 			}
 		}
 	}
+	return max(0, skulls)
+}
+
+// requireSkulls: a Delete needs at least one skull (a badge without printed skulls has none of its own).
+func requireSkulls(skulls int) error {
 	if skulls < 1 {
-		skulls = 1
+		return fmt.Errorf("this Delete has no skulls")
 	}
-	return skulls
+	return nil
 }
 
 // Defeats reports whether an attack roll eliminates a pawn with the given defense
@@ -141,6 +143,12 @@ type DeleteResult struct {
 // auto-sourced). On elimination the target is removed from the board and added to
 // the Eliminated pool.
 func Delete(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraSkulls int, activations ...string) (DeleteResult, error) {
+	return deleteWithEvents(s, gd, attackerID, targetID, extraSkulls, nil, activations...)
+}
+
+// deleteWithEvents is Delete with a sink for what the elimination earns (mission events); the journal derives the
+// elimination's own events from the state change.
+func deleteWithEvents(s *domain.GameState, gd *domain.GameData, attackerID, targetID string, extraSkulls int, missionEvents *[]EngineEvent, activations ...string) (DeleteResult, error) {
 	var res DeleteResult
 	res.TargetPawnID = targetID
 
@@ -155,8 +163,11 @@ func Delete(s *domain.GameState, gd *domain.GameData, attackerID, targetID strin
 	if tgtPob == nil {
 		return res, fmt.Errorf("target %q is not on the board", targetID)
 	}
+	var reach *domain.DeleteRange
 	if atkPob.Coord != tgtPob.Coord {
-		return res, fmt.Errorf("attacker and target are not in the same block")
+		if reach = deleteReach(gd, atkPob); reach == nil {
+			return res, fmt.Errorf("attacker and target are not in the same block")
+		}
 	}
 	if DeleteImmune(gd, tgtPob) {
 		return res, fmt.Errorf("target %q cannot be targeted by Delete abilities", targetID)
@@ -195,7 +206,13 @@ func Delete(s *domain.GameState, gd *domain.GameData, attackerID, targetID strin
 	}
 
 	skulls := EffectiveAttackSkulls(gd, s, attackerID, ability.Skulls)
-	skulls += extraSkulls
+	skulls += extraSkulls + len(limitedDice(gd, atkPob, func(name string) bool { return targetHasClass(s, gd, targetID, name) }))
+	if reach != nil && reach.MaxSkulls > 0 {
+		skulls = min(skulls, reach.MaxSkulls)
+	}
+	if err := requireSkulls(skulls); err != nil {
+		return res, err
+	}
 
 	if s.RulesVersion != "" && ability.Activation == "once-per-turn" {
 		SpendAbilityUse(s, gd, owner, attackerID, "delete")
@@ -206,11 +223,16 @@ func Delete(s *domain.GameState, gd *domain.GameData, attackerID, targetID strin
 		return res, err
 	}
 	if Defeats(res.Roll, defense) {
-		eliminated, err := attemptEliminatePawn(s, gd, targetID, "attack")
-		if err != nil {
+		if err := withAttackCredit(s, gd, owner.ID, []string{attackerID}, func() (err error) {
+			res.Eliminated, err = attemptEliminatePawn(s, gd, targetID, "attack", nil, missionEvents)
+			return err
+		}); err != nil {
 			return res, err
 		}
-		res.Eliminated = eliminated
+	}
+	// The ability still wakes the threats of the attacker's block (Shadowraiders p.20); none of its dice reached them.
+	if reach != nil && AwakenThreats(s, gd, attackerID, false) {
+		s.PendingThreats.AttackerIDs, s.PendingThreats.Stage = []string{attackerID}, "retaliation"
 	}
 	if s.RulesVersion == "" && ability.Activation == "once-per-turn" {
 		SpendAbilityUse(s, gd, owner, attackerID, "delete")
@@ -226,18 +248,33 @@ func eliminatePawn(s *domain.GameState, pawnID string, definitions ...*domain.Ga
 	if len(definitions) > 0 {
 		gd = definitions[0]
 	}
-	return finalizePawnElimination(s, pawnID, gd, nil)
+	eliminated, err := finalizePawnElimination(s, pawnID, gd, nil)
+	if err != nil {
+		panic(err)
+	}
+	return eliminated
 }
 
-func finalizePawnElimination(s *domain.GameState, pawnID string, gd *domain.GameData, events *[]EngineEvent) bool {
+// finalizePawnElimination runs only after replacement decisions have finished. missionEvents (default: events) takes
+// what the elimination earns.
+func finalizePawnElimination(s *domain.GameState, pawnID string, gd *domain.GameData, events *[]EngineEvent, missionEvents ...*[]EngineEvent) (bool, error) {
 	pawn := s.Cybernet.PawnByID(pawnID)
 	if pawn == nil {
-		return false
+		return false, nil
 	}
 	if s.RulesVersion != "" && gd == nil {
 		panic("source lifecycle elimination requires GameData")
 	}
 	journal := phaseEventSink([]*[]EngineEvent{events})
+	if gd != nil {
+		earned := journal
+		if len(missionEvents) > 0 && missionEvents[0] != nil {
+			earned = missionEvents[0]
+		}
+		if err := creditElimination(s, gd, pawn, earned); err != nil {
+			return false, err
+		}
+	}
 	retained := s.RulesVersion == ""
 	if gd != nil {
 		if def, ok := gd.PawnByID(pawnID); ok && effectiveAbility(gd, def, pawn.Attachments, "reboot") != nil {
@@ -283,7 +320,7 @@ func finalizePawnElimination(s *domain.GameState, pawnID string, gd *domain.Game
 			*journal = append(*journal, EngineEvent{Type: "control-card-released", PlayerID: previousOwner, CardID: cardID, PawnID: pawnID})
 		}
 	}
-	return true
+	return true, nil
 }
 
 // MultiTargetResult is the outcome for one target of a multi-target Delete assignment.
@@ -314,7 +351,8 @@ type DeleteAreaResult struct {
 	Targets []AreaTargetResult `json:"targets"`
 }
 
-func resolveDeleteAreaAtCoord(s *domain.GameState, gd *domain.GameData, coord domain.Coord, skulls int) (DeleteAreaResult, error) {
+// classes are those of the attack's source, which some pawns ignore; missionEvents takes what the eliminations earn.
+func resolveDeleteAreaAtCoord(s *domain.GameState, gd *domain.GameData, coord domain.Coord, skulls int, classes []string, missionEvents *[]EngineEvent) (DeleteAreaResult, error) {
 	// Targets starts empty, not nil, so an attack on an empty block marshals "targets":[] as TS does.
 	res := DeleteAreaResult{Coord: coord, Targets: []AreaTargetResult{}}
 	res.Roll = AttackRoll(s.RNG, skulls)
@@ -328,14 +366,15 @@ func resolveDeleteAreaAtCoord(s *domain.GameState, gd *domain.GameData, coord do
 		if err != nil {
 			return res, err
 		}
-		eliminated := ok && Defeats(res.Roll, defense)
+		eliminated := ok && !ignoresAttack(gd, pawn, classes) && Defeats(res.Roll, defense)
 		res.Targets = append(res.Targets, AreaTargetResult{TargetPawnID: pawn.PawnID, Eliminated: eliminated})
 		if eliminated {
 			eliminatedIDs = append(eliminatedIDs, pawn.PawnID)
 		}
 	}
+	areaHitsChaos(s, gd, res.Roll, &coord, phaseEventSink([]*[]EngineEvent{missionEvents}))
 	for _, pawnID := range eliminatedIDs {
-		eliminated, err := attemptEliminatePawn(s, gd, pawnID, "attack")
+		eliminated, err := attemptEliminatePawn(s, gd, pawnID, "attack", nil, missionEvents)
 		if err != nil {
 			return res, err
 		}
@@ -357,6 +396,10 @@ func resolveDeleteAreaAtCoord(s *domain.GameState, gd *domain.GameData, coord do
 //
 // SCOPE: area attacks are a later refinement — tracked in tasks/BACKLOG.md.
 func DeleteMulti(s *domain.GameState, gd *domain.GameData, attackerID string, targetIDs []string, extraSkulls int, activations ...string) (DeleteMultiResult, error) {
+	return deleteMultiWithEvents(s, gd, attackerID, targetIDs, extraSkulls, nil, activations...)
+}
+
+func deleteMultiWithEvents(s *domain.GameState, gd *domain.GameData, attackerID string, targetIDs []string, extraSkulls int, missionEvents *[]EngineEvent, activations ...string) (DeleteMultiResult, error) {
 	var res DeleteMultiResult
 	if len(targetIDs) == 0 {
 		return res, fmt.Errorf("no targets given")
@@ -394,13 +437,29 @@ func DeleteMulti(s *domain.GameState, gd *domain.GameData, attackerID string, ta
 
 	skulls := EffectiveAttackSkulls(gd, s, attackerID, ability.Skulls)
 	skulls += extraSkulls
+	limited := limitedDice(gd, atkPob, func(name string) bool {
+		for _, id := range targetIDs {
+			if targetHasClass(s, gd, id, name) {
+				return true
+			}
+		}
+		return false
+	})
+	dieClasses := append(make([]string, max(0, skulls)), limited...)
+	skulls += len(limited)
+	if err := requireSkulls(skulls); err != nil {
+		return res, err
+	}
 	if len(targetIDs) > skulls {
 		return res, fmt.Errorf("cannot attack %d targets with only %d skull(s)", len(targetIDs), skulls)
 	}
 
 	// Validate targets: on the board, co-located, not the attacker. A target
 	// may appear more than once to concentrate several dice on it.
-	for _, tid := range targetIDs {
+	for i, tid := range targetIDs {
+		if dieClasses[i] != "" && !targetHasClass(s, gd, tid, dieClasses[i]) {
+			return res, fmt.Errorf("an extra die may only target the class %q", dieClasses[i])
+		}
 		if tid == attackerID {
 			return res, fmt.Errorf("a pawn cannot Delete itself")
 		}
@@ -437,11 +496,12 @@ func DeleteMulti(s *domain.GameState, gd *domain.GameData, attackerID string, ta
 		eliminated := s.Cybernet.PawnByID(tid) != nil && Defeats(dice, defense)
 		res.Targets = append(res.Targets, MultiTargetResult{TargetPawnID: tid, Dice: dice, Eliminated: eliminated})
 		if eliminated {
-			eliminated, err := attemptEliminatePawn(s, gd, tid, "attack")
-			if err != nil {
+			if err := withAttackCredit(s, gd, owner.ID, []string{attackerID}, func() (err error) {
+				res.Targets[len(res.Targets)-1].Eliminated, err = attemptEliminatePawn(s, gd, tid, "attack", nil, missionEvents)
+				return err
+			}); err != nil {
 				return res, err
 			}
-			res.Targets[len(res.Targets)-1].Eliminated = eliminated
 		}
 	}
 	if s.RulesVersion == "" && ability.Activation == "once-per-turn" {
@@ -454,6 +514,10 @@ func DeleteMulti(s *domain.GameState, gd *domain.GameData, attackerID string, ta
 // attacker's block. The same attack roll is applied to every pawn in the area of
 // effect, including the attacker when present in that block.
 func DeleteArea(s *domain.GameState, gd *domain.GameData, attackerID string, extraSkulls int, activations ...string) (DeleteAreaResult, error) {
+	return deleteAreaWithEvents(s, gd, attackerID, extraSkulls, nil, activations...)
+}
+
+func deleteAreaWithEvents(s *domain.GameState, gd *domain.GameData, attackerID string, extraSkulls int, missionEvents *[]EngineEvent, activations ...string) (DeleteAreaResult, error) {
 	var res DeleteAreaResult
 	atkPob := s.Cybernet.PawnByID(attackerID)
 	if atkPob == nil {
@@ -492,12 +556,16 @@ func DeleteArea(s *domain.GameState, gd *domain.GameData, attackerID string, ext
 
 	skulls := EffectiveAttackSkulls(gd, s, attackerID, ability.Skulls)
 	skulls += extraSkulls
-	var err error
+	if err := requireSkulls(skulls); err != nil {
+		return res, err
+	}
 	if s.RulesVersion != "" && ability.Activation == "once-per-turn" {
 		SpendAbilityUse(s, gd, owner, attackerID, "delete")
 	}
-	res, err = resolveDeleteAreaAtCoord(s, gd, atkPob.Coord, skulls)
-	if err != nil {
+	if err := withAttackCredit(s, gd, owner.ID, []string{attackerID}, func() (err error) {
+		res, err = resolveDeleteAreaAtCoord(s, gd, atkPob.Coord, skulls, EffectivePawnClasses(gd, atkPob), missionEvents)
+		return err
+	}); err != nil {
 		return res, err
 	}
 	if s.RulesVersion == "" && ability.Activation == "once-per-turn" {

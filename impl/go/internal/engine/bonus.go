@@ -87,7 +87,7 @@ func blockHasFragmentAtKey(gd *domain.GameData, placed *domain.PlacedBlock, key 
 // Candidates require the proposed block in the supplied virtual or live board.
 func bonusCandidates(s *domain.GameState, gd *domain.GameData, placed *domain.PlacedBlock) []*domain.BonusIcon {
 	block, ok := gd.BlockByID(placed.BlockID)
-	if !ok {
+	if !ok || gd.Mode.NoBonusIcons {
 		return nil
 	}
 	created := []*domain.BonusIcon{}

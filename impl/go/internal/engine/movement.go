@@ -40,8 +40,10 @@ type MovementOption struct {
 	Key             string
 	Movement        domain.Movement
 	Stealth         bool
-	PerTurnUses     int
-	RolledPerTurn   string
+	// Blocked is a stealth movement the pawn cannot use while an attachment forbids stealth (Shadowraiders p.12).
+	Blocked       bool
+	PerTurnUses   int
+	RolledPerTurn string
 }
 
 type MovementExecutionResult struct {
@@ -107,7 +109,7 @@ func EffectiveMovementOptions(gd *domain.GameData, pawn *domain.Pawn, atts []dom
 			return nil
 		}
 	}
-	options := []MovementOption{{Key: "base", Movement: pawn.Movement}}
+	options := []MovementOption{{Key: "base", Movement: pawn.Movement, Stealth: pawn.Movement.Stealth && pawn.Movement.Activation == "once-per-turn"}}
 	for attachIndex, card := range attachments {
 		if card.Attach == nil {
 			continue
@@ -119,7 +121,7 @@ func EffectiveMovementOptions(gd *domain.GameData, pawn *domain.Pawn, atts []dom
 			if gd.RegressionFixture != "provisional-v1" {
 				known := 0
 				for i, att := range atts {
-					if cardByID(gd, att.CardID) == nil {
+					if attachedCard(gd, att) == nil {
 						continue
 					}
 					if known == attachIndex {
@@ -140,6 +142,11 @@ func EffectiveMovementOptions(gd *domain.GameData, pawn *domain.Pawn, atts []dom
 			})
 		}
 	}
+	for _, rule := range attachRules(gd, atts) {
+		for i := range options {
+			options[i].Blocked = options[i].Blocked || rule.BlocksStealth && options[i].Stealth
+		}
+	}
 	return options
 }
 
@@ -152,6 +159,9 @@ func MovementOptionAt(gd *domain.GameData, pawn *domain.Pawn, atts []domain.Atta
 }
 
 func CanActivateMovementOption(s *domain.GameState, p *domain.Player, pawnID string, option MovementOption) error {
+	if option.Blocked {
+		return fmt.Errorf("this pawn cannot use stealth movement")
+	}
 	if s != nil && s.RulesVersion != "" {
 		if option.RolledPerTurn != "" {
 			return fmt.Errorf("unsupported source rolled movement-use budget")
@@ -370,7 +380,7 @@ func MovementEntryError(gd *domain.GameData, cy *domain.Cybernet, pawnID string,
 		}
 		if pawn := cy.PawnByID(pawnID); pawn != nil {
 			for _, att := range pawn.Attachments {
-				card := cardByID(gd, att.CardID)
+				card := attachedCard(gd, att)
 				if card != nil && card.Attach != nil && containsString(card.Attach.Removes, "move") {
 					return fmt.Errorf("pawn cannot move")
 				}
@@ -391,7 +401,7 @@ func MovementEntryError(gd *domain.GameData, cy *domain.Cybernet, pawnID string,
 	pawn := cy.PawnByID(pawnID)
 	if pawn != nil {
 		for _, att := range pawn.Attachments {
-			card := cardByID(gd, att.CardID)
+			card := attachedCard(gd, att)
 			if card != nil && card.Attach != nil && containsString(card.Attach.ForbiddenDestinations, "central-core") {
 				return fmt.Errorf("pawn %q cannot enter Central Core", pawnID)
 			}
@@ -548,17 +558,24 @@ func IgnoresDirectionArrows(gd *domain.GameData, pawn *domain.PawnOnBoard) bool 
 	return false
 }
 
-func MovementStepModifier(gd *domain.GameData, pawn *domain.PawnOnBoard) int {
+func MovementStepModifier(gd *domain.GameData, pawn *domain.PawnOnBoard, stealth ...bool) int {
 	amount := 0
 	for _, card := range attachmentCards(gd, pawn.Attachments) {
 		if card.Attach != nil {
 			amount += card.Attach.MovementModifier
+			if len(stealth) > 0 && stealth[0] {
+				amount += card.Attach.StealthModifier
+			}
 		}
 	}
 	return amount
 }
 
 func MovePathWithBudget(s *domain.GameState, gd *domain.GameData, pawnID string, path []SpaceRef, budget int, applyModifiers ...bool) (*domain.PawnOnBoard, error) {
+	return movePath(s, gd, pawnID, path, budget, len(applyModifiers) == 0 || applyModifiers[0], false)
+}
+
+func movePath(s *domain.GameState, gd *domain.GameData, pawnID string, path []SpaceRef, budget int, applyModifiers, stealth bool) (*domain.PawnOnBoard, error) {
 	pawn := s.Cybernet.PawnByID(pawnID)
 	if pawn == nil {
 		return nil, fmt.Errorf("pawn cannot move")
@@ -573,8 +590,8 @@ func MovePathWithBudget(s *domain.GameState, gd *domain.GameData, pawnID string,
 			return nil, fmt.Errorf("pawn cannot move")
 		}
 	}
-	if len(applyModifiers) == 0 || applyModifiers[0] {
-		budget += MovementStepModifier(gd, pawn)
+	if applyModifiers {
+		budget += MovementStepModifier(gd, pawn, stealth)
 	}
 	if budget < 0 {
 		budget = 0
@@ -634,7 +651,7 @@ func MoveStepsWithOption(s *domain.GameState, gd *domain.GameData, pawnID string
 		return nil, err
 	}
 	// Then resolve the budget (d6/2d6 draw the RNG) and apply the walk.
-	result, err := MovePathWithBudget(s, gd, pawnID, path, ResolveSteps(option.Movement, s.RNG, MovementStepModifier(gd, pob)), false)
+	result, err := MovePathWithBudget(s, gd, pawnID, path, ResolveSteps(option.Movement, s.RNG, MovementStepModifier(gd, pob, option.Stealth)), false)
 	if err != nil {
 		return nil, err
 	}

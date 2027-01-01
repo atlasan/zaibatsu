@@ -1,5 +1,12 @@
 import {validateControlCardPhaseEffects} from "./control-card-phase.ts";
 import {validateBlockContent} from "./block-validation.ts";
+import {activatedMissionCard,advanceSurvival,clearTraversed,completeByChoice,missionMoved,sacrificeCargo,sacrificePawnAttack,settleMissions} from "./missions.ts";
+import {cardMoveIsStealth,deleteReach,attachRules,threatAnswers,wakesNoThreats} from "./pawn-traits.ts";
+import {hirePawn} from "./mercenaries.ts";
+import {rerollAttack,resolveIcebreakReroll} from "./rerolls.ts";
+import {continueOpening,resolveOpening} from "./opening-blocks.ts";
+import {discardPawnAttachment} from "./attachment-slots.ts";
+import {resolveTakeMission} from "./completed-missions.ts";
 import {boundOp,choiceOp,validateDeclaredOps} from "./ops-registry.ts";
 import {handSizeProfile} from "./hand-size.ts";
 export {rollStartingPlayer,startingSeatOrder,type StartingRoll} from "./starting-player.ts";
@@ -28,7 +35,10 @@ import {blockDiscardChoice,resolveBlockDiscard} from "./block-discards.ts";
 import {useMarkerAllocations,useMarkerEvents} from "./use-markers.ts";
 export * from "./defense.ts";
 import {beginRolledMovement,resolveMovementChoice} from "./movement-choice.ts";
-import {beginSearch,resolveSearchPlacement,supportsSearchBlockEffect} from "./search-choice.ts";
+import {continueRival,rivalPlays,setupRival} from "./rival.ts";
+import {CORE_ROW,layArms,layFaceDown} from "./cybernet-layouts.ts";
+import {shareTeamMarkers} from "./teams.ts";
+import {beginSearch,resolveFlip,resolveSearchPlacement,supportsSearchBlockEffect} from "./search-choice.ts";
 import {supportsAttachmentTiming,validateAttachmentRules} from "./attachment-timing.ts";
 import {validateDeleteAttachment,requireDeleteActivation} from "./delete-profile.ts";
 // The Zaibatsu rules engine: setup and the turn-phase state machine. A pure
@@ -39,6 +49,7 @@ import { newRng } from "../domain/rng.ts";
 import { newCybernet, type Coord } from "../domain/hex.ts";
 import {
   centralCore,
+  controlMarkersFor,
   currentPlayer,
   markersRemaining,
   playerById,
@@ -138,7 +149,15 @@ export type ActionType =
   | "attach-enemy"
   | "attach-block"
   /** Activates an attached card's printed text (Kamikaze, SR-CARD-030). */
-  | "activate-attachment";
+  | "activate-attachment"
+  /** Discards an attached card whose text allows it at any time (Runner A, C, D). */
+  | "discard-attachment"
+  /** Takes the reward of a mission the player may complete by choice (SH-MISSION-004). */
+  | "complete-mission"
+  /** Pays for a mercenary in the acting pawn's block (Shadowraiders p.11). */
+  | "hire-pawn"
+  /** Repeats the attack roll waiting for assignment (Arkadia). */
+  | "reroll";
 
 /**
  * A single player intent â€” a tagged union whose `type` selects which fields are
@@ -150,7 +169,7 @@ export interface Action {
   type: ActionType;
   slotRef?: string;
   choiceId?: string;
-  optionId?: "attack" | "steal" | "search" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | `place:${number}:${number}` | `option:${number}` | `${number}:${string}`;
+  optionId?: "take" | "attack" | "steal" | "search" | "skip" | "discard" | "sacrifice" | "relocate" | "prevent" | "allow" | "move" | "reroll" | "keep" | `place:${number}:${number}` | `flip:${number}` | `option:${number}` | `${number}:${string}`;
   // `${number}:${string}`: a due phase-effect id answering a phase-order choice (ADR-0029).
   spaceId?: string;
   playerId?: string;
@@ -172,6 +191,16 @@ export interface Action {
 /** Trusted engine journal. Project with eventsForPlayer before exposing player history. */
 export type EngineEventType =
   | "block-hand-discarded"
+  | "threats-placed"
+  | "rival-card"
+  | "rival-moved"
+  | "rival-marker-placed"
+  | "rival-marker-returned"
+  | "rival-captured"
+  | "black-ice-placed"
+  | "black-ice-removed"
+  | "mission-activated"
+  | "mission-completed"
   | "block-attachments-discarded"
   | "block-attack-targeted"
   | "card-stolen"
@@ -220,7 +249,7 @@ export interface EngineEvent {
   toPhase?: import("../domain/types.ts").Phase;
   roll?: number[];
   pawnId?: string;
-  element?: "pawn" | "block" | "bonus-icon" | "control-card";
+  element?: "pawn" | "block" | "bonus-icon" | "control-card" | "mission";
   elementId?: string;
   fromOwnerId?: string;
   toOwnerId?: string;
@@ -247,13 +276,7 @@ const COLORS = [
 ];
 
 /** Control-marker allotment for a player count under the given mode. */
-export function controlMarkersFor(mode: Mode, n: number): number {
-  const byCount = mode.controlMarkers[String(n)];
-  if (byCount !== undefined) return byCount;
-  const def = mode.controlMarkers["default"];
-  if (def !== undefined) return def;
-  return 8;
-}
+export { controlMarkersFor };
 
 function starterPawnIds(data: GameData): string[] {
   return data.pawns.filter((p) => p.isStarter).map((p) => p.id);
@@ -288,9 +311,9 @@ export function newGame(cfg: Config): GameState {
     for (const effect of card.attach?.phaseEffects ?? []) validatePhaseEffect(effect);
   }
   if(!cfg.allowProvisional && cfg.data.regressionFixture!=="provisional-v1" && cfg.data.blocks.some(block=>!supportsSearchBlockEffect(block))) throw new Error("unsupported block placement effects in official content");
-  if (mode.setup?.length) throw new Error(`unsupported mode setup step "${mode.setup[0]}"`);
-  for (const condition of mode.win ?? []) if (condition !== "all-control-markers-placed") throw new Error(`unsupported win condition "${condition}"`);
-  if (mode.lose?.length) throw new Error(`unsupported lose condition "${mode.lose[0]}"`);
+  if (mode.setup?.length || mode.lose?.length) validateModeRecipe(mode);
+  for (const step of mode.setup ?? []) if (!SETUP_STEPS.has(step)) throw new Error(`unsupported mode setup step "${step}"`);
+  for (const condition of mode.win ?? []) if (!WIN_CONDITIONS.has(condition) || condition === "team-all-control-markers-assigned" && !mode.teams) throw new Error(`unsupported win condition "${condition}"`);
   if (n < mode.players.min || n > mode.players.max) {
     throw new Error(
       `mode "${mode.id}" supports ${mode.players.min}-${mode.players.max} players, got ${n}`,
@@ -306,7 +329,7 @@ export function newGame(cfg: Config): GameState {
   if (!cfg.allowProvisional && !mode.provisional && cfg.data.cards.some(card=>!supportsAttachmentTiming(card))) throw new Error("unsupported attachment-time effects in official content");
   if(!cfg.data.regressionFixture) {const strict=!cfg.allowProvisional && !mode.provisional;for(const block of cfg.data.blocks)validateBlockContent(block,cfg.data,strict);}
   // The kind must have an op bound on the control-marker surface (T-DATA-022).
-  if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (!boundOp("control-marker",pawn.controlMarkerEffect.kind) || pawn.controlMarkerEffect.amount!==1)) throw new Error("unsupported control-marker effect");
+  if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns) if(pawn.controlMarkerEffect && (!boundOp("control-marker",pawn.controlMarkerEffect.kind) || ![1,2].includes(pawn.controlMarkerEffect.amount))) throw new Error("unsupported control-marker effect");
   if(!cfg.data.regressionFixture && !cfg.allowProvisional && !mode.provisional && mode.bonusCounterSupply===undefined)throw new Error("official mode requires a configured physical bonus-counter supply");
   if(!cfg.data.regressionFixture) for(const pawn of cfg.data.pawns){validateAbilityTurn(pawn);validatePawnPhaseEffects(pawn,cfg.data,!cfg.allowProvisional && !mode.provisional);}
   if(!cfg.data.regressionFixture) for(const card of cfg.data.controlCards??[])validateControlCardPhaseEffects(card);
@@ -321,6 +344,7 @@ export function newGame(cfg: Config): GameState {
     );
   }
   rng.shuffle(starters);
+  const seats = startingPawns(cfg.data, starters, n);
 
   const markers = controlMarkersFor(mode, n);
   const maxHand = mode.maxHandSize && mode.maxHandSize >= 1 ? mode.maxHandSize : 5;
@@ -328,8 +352,9 @@ export function newGame(cfg: Config): GameState {
   const players: Player[] = names.map((name, i) => ({
     id: `p${i + 1}`,
     name,
-    color: pawnById(cfg.data, starters[i]!)?.color ?? COLORS[i % COLORS.length]!,
-    pawnId: starters[i]!,
+    color: pawnById(cfg.data, seats[i]![0]!)?.color ?? COLORS[i % COLORS.length]!,
+    pawnId: seats[i]![0]!,
+    ...(mode.teams ? {team: pawnById(cfg.data, seats[i]![0]!)!.expansion} : {}),
     controlMarkersTotal: markers,
     controlMarkersPlaced: 0,
     bonusCounters: 0,
@@ -343,23 +368,30 @@ export function newGame(cfg: Config): GameState {
   const blockPile = buildBlockPile(cfg.data);
   rng.shuffle(blockPile);
 
-  // Seed the Cybernet with the Central Core at the origin. All pawns start here.
-  const core = centralCore(cfg.data);
+  // Seed the Cybernet with the Central Core at the origin; of two Cores, the one with direction dice (SH-MODE-004).
+  const cores = cfg.data.blocks.filter((b) => b.isCentralCore);
+  const core = cores.find((b) => b.directionDice) ?? centralCore(cfg.data);
   if (!core) throw new Error("no Central Core block in data");
   const cybernet = newCybernet();
   const origin = { q: 0, r: 0 };
   cybernet.blocks.push({ blockId: core.id, rotation: 0, coord: origin });
-  // Each player's starting pawn begins on the Central Core. Its (special) space
-  // has unlimited capacity, so all starting pawns share it.
-  const coreSpace = core.spaces?.[0]?.id ?? "";
-  for (const p of players) {
-    cybernet.placePawn({
-      pawnId: p.pawnId,
-      ownerId: p.id,
-      coord: origin,
-      spaceId: coreSpace,
-    });
-  }
+  const row = mode.setup?.includes("central-core-row"), far = cores.find((b) => b !== core);
+  if (row && !far) throw new Error("the Core row needs two Central Cores");
+  if ((mode.rival || mode.setup?.length) && core.directionDice?.length !== 6) throw new Error("the starting layout needs a Core with direction dice");
+  if (row) cybernet.blocks.push({ blockId: far!.id, rotation: 0, coord: { q: CORE_ROW + 1, r: 0 } });
+  // Starting pawns begin on the Central Core, or with two Cores on the one of their own pack (p.41). Its (special)
+  // space has unlimited capacity, so all of them share it.
+  players.forEach((p, i) => {
+    for (const pawnId of seats[i]!) {
+      const home = row && pawnById(cfg.data, pawnId)!.expansion === far!.expansion ? far! : core;
+      cybernet.placePawn({
+        pawnId,
+        ownerId: p.id,
+        coord: home === core ? origin : { q: CORE_ROW + 1, r: 0 },
+        spaceId: home.spaces?.[0]?.id ?? "",
+      });
+    }
+  });
 
   const state: GameState = {
     players,
@@ -383,14 +415,45 @@ export function newGame(cfg: Config): GameState {
   }
   if (cfg.data.threats?.length) {
     state.threats = []; state.threatPile = cfg.data.threats.filter(t => t.type === "token").flatMap(t => Array.from({length: Math.max(1, t.copies ?? 1)}, () => t.id));
-    rng.shuffle(state.threatPile); deployThreats(state, cfg.data, origin);
+    rng.shuffle(state.threatPile); for (const placed of [...cybernet.blocks]) deployThreats(state, cfg.data, placed.coord);
   }
   if (cfg.data.controlCards?.length) state.controlCards = cfg.data.controlCards.map(card => {
-    const ownerId=card.subject.kind==="pawn"?players.find(player=>player.pawnId===card.subject.id)?.id??"":"";
+    const ownerId=card.subject.kind==="pawn"?cybernet.pawnById(card.subject.id)?.ownerId??"":"";
     return {cardId:card.id,subject:{...card.subject},ownerId,...(state.rulesVersion?{zone:ownerId?"control" as const:state.outOfGame!.includes(card.subject.id)?"out-of-game" as const:"common" as const}:{})};
   });
+  if (mode.mixedCounters) state.mixedCounters = true;
   dealOpeningHands(state, mode);
+  if (row) for (let q = 1; q <= CORE_ROW; q++) layFaceDown(state, { q, r: 0 });
+  if (mode.setup?.includes("face-down-arms")) layArms(state, mode.rival!.arm!);
+  if (mode.rival) setupRival(state, cfg.data, mode.rival);
+  if (mode.setup?.includes("opening-blocks")) {
+    state.pendingSetup = {blocksLeft: 4, seat: 0};
+    continueOpening(state, cfg.data);
+  }
   return state;
+}
+
+/** Setup steps with engine support (T-PLAY-004); newGame refuses any other. */
+const SETUP_STEPS = new Set(["opening-blocks", "central-core-row", "face-down-arms", "face-down-ring"]);
+const WIN_CONDITIONS = new Set(["all-control-markers-placed", "all-control-markers-assigned", "team-all-control-markers-assigned"]);
+/** The loss each automated rival brings. */
+const LOSE_CONDITIONS = { chaos: "chaos-wins", outbreak: "outbreak-reaches-core" };
+
+/** The parts of a mode recipe that need each other; anything else fails before play. */
+function validateModeRecipe(mode: Mode): void {
+  for (const condition of mode.lose ?? []) if (!mode.rival || LOSE_CONDITIONS[mode.rival.kind] !== condition) throw new Error(`unsupported lose condition "${condition}"`);
+  if (mode.setup?.includes("face-down-arms") && mode.rival?.kind !== "outbreak") throw new Error("the Cybernet arms need the Outbreak rival");
+  if (mode.setup?.includes("face-down-ring") && !mode.setup.includes("opening-blocks")) throw new Error("the face-down ring follows the opening blocks");
+}
+
+/** Each seat's starting pawns from the shuffled starters: one, one of each pack, or one of the seat's team pack. */
+function startingPawns(data: GameData, starters: readonly string[], n: number): string[][] {
+  const { mode } = data, packs = [...new Set(data.pawns.filter((p) => p.isStarter).map((p) => p.expansion))];
+  const of = (pack: string) => starters.filter((id) => pawnById(data, id)!.expansion === pack);
+  const pick = (from: string[], at: number) => { const id = from[at]; if (!id) throw new Error(`not enough starter pawns for ${n} players`); return id; };
+  return Array.from({ length: n }, (_, i) => mode.teams
+    ? [pick(of(packs[i % packs.length]!), Math.floor(i / packs.length))]
+    : mode.starters ? packs.map((pack) => pick(of(pack), i)) : [starters[i]!]);
 }
 
 /** Applies the (asymmetric) opening deal by seat order. */
@@ -420,8 +483,8 @@ function executeAction(s: GameState, gd: GameData, a: Action, effects:EngineEven
 
   switch (a.type) {
     case "roll-movement": return beginRolledMovement(s,gd,a);
-    case "roll-delete": return rollDelete(s, gd, a.pawnId!, a.cardId, a.joint,pid);
-    case "assign-delete": return assignDelete(s, gd, a.targetIds ?? []);
+    case "roll-delete": return rollDelete(s, gd, a.pawnId!, a.cardId, a.joint,pid,discardForSkulls(s,gd,a,pid));
+    case "assign-delete": return assignDelete(s, gd, a.targetIds ?? [], effects);
     case "assign-threat-attack": return assignThreatAttack(s, gd, a.targetIds ?? []);
     case "collect-threat": return collectThreat(s, gd, a.pawnId!, a.targetId!);
     case "recycle": {
@@ -456,37 +519,37 @@ function executeAction(s: GameState, gd: GameData, a: Action, effects:EngineEven
       moveStepsWithOption(s, gd, a.pawnId!, a.path ?? [], a.movementIndex ?? 0);
       return;
     case "delete":
-      return deleteAbility(s, gd, a.pawnId!, a.targetId!, a.extraSkulls ?? 0);
+      return deleteAbility(s, gd, a.pawnId!, a.targetId!, (a.extraSkulls ?? 0)+discardForSkulls(s,gd,a,pid), "once-per-turn", effects);
     case "delete-area":
-      return deleteArea(s, gd, a.pawnId!, a.extraSkulls ?? 0);
+      return deleteArea(s, gd, a.pawnId!, a.extraSkulls ?? 0, "once-per-turn", effects);
     case "delete-multi":
-      return deleteMulti(s, gd, a.pawnId!, a.targetIds ?? [], a.extraSkulls ?? 0);
+      return deleteMulti(s, gd, a.pawnId!, a.targetIds ?? [], (a.extraSkulls ?? 0)+discardForSkulls(s,gd,a,pid), "once-per-turn", effects);
     case "icebreak-block":
       return icebreakBlock(s, gd, a.pawnId!, coord(), a.extraRollDice ?? 0,effects);
     case "icebreak-pawn":
-      return icebreakPawn(s, gd, a.pawnId!, a.targetId!, a.extraRollDice ?? 0);
+      return icebreakPawn(s, gd, a.pawnId!, a.targetId!, a.extraRollDice ?? 0, true, effects);
     case "search":
-      if(gd.regressionFixture!=="provisional-v1") {if(a.cardId) throw new Error("free Search cannot use a hand card");return beginSearch(s,gd,pid,a.pawnId!,undefined,effects);}
+      if(gd.regressionFixture!=="provisional-v1") {if(a.cardId) throw new Error("free Search cannot use a hand card");return beginSearch(s,gd,pid,a.pawnId!,undefined,effects,a.coord);}
       search(s, gd, a.pawnId!, a.dir ?? 0, a.rotation ?? 0);
       return;
     case "reboot":
       reboot(s, gd, a.pawnId!, pid, rebootTarget(a));
       return;
     case "play-delete":
-      return playDelete(s, gd, pid, a.cardId!, a.pawnId!, a.targetId!, a.extraSkulls ?? 0);
+      return playDelete(s, gd, pid, a.cardId!, a.pawnId!, a.targetId!, (a.extraSkulls ?? 0)+discardForSkulls(s,gd,a,pid), effects);
     case "play-delete-multi":
-      return playDeleteMulti(s, gd, pid, a.cardId!, a.pawnId!, a.targetIds ?? [], a.extraSkulls ?? 0);
+      return playDeleteMulti(s, gd, pid, a.cardId!, a.pawnId!, a.targetIds ?? [], (a.extraSkulls ?? 0)+discardForSkulls(s,gd,a,pid), effects);
     case "play-delete-area":
-      return playDeleteArea(s, gd, pid, a.cardId!, a.pawnId!, a.extraSkulls ?? 0);
+      return playDeleteArea(s, gd, pid, a.cardId!, a.pawnId!, a.extraSkulls ?? 0, effects);
     case "play-move":
       playMove(s, gd, pid, a.cardId!, a.pawnId!, a.path ?? []);
       return;
     case "play-icebreak-block":
       return playIcebreakBlock(s, gd, pid, a.cardId!, a.pawnId!, coord(), a.extraRollDice ?? 0,effects);
     case "play-icebreak-pawn":
-      return playIcebreakPawn(s, gd, pid, a.cardId!, a.pawnId!, a.targetId!, a.extraRollDice ?? 0);
+      return playIcebreakPawn(s, gd, pid, a.cardId!, a.pawnId!, a.targetId!, a.extraRollDice ?? 0, effects);
     case "play-search":
-      if(gd.regressionFixture!=="provisional-v1") {if(!a.cardId) throw new Error("Search requires one action card from the controller's hand");return beginSearch(s,gd,pid,a.pawnId!,a.cardId,effects);}
+      if(gd.regressionFixture!=="provisional-v1") {if(!a.cardId) throw new Error("Search requires one action card from the controller's hand");return beginSearch(s,gd,pid,a.pawnId!,a.cardId,effects,a.coord);}
       playSearch(s, gd, pid, a.cardId!, a.pawnId!, a.dir ?? 0, a.rotation ?? 0);
       return;
     case "play-reboot-card": return playRebootCard(s, gd, pid, a.cardId!, a.pawnId!,rebootTarget(a));
@@ -502,12 +565,37 @@ function executeAction(s: GameState, gd: GameData, a: Action, effects:EngineEven
     case "attach-block":
       attachToBlock(s, gd, pid, a.cardId!, a.pawnId!, coord(), a.dir ?? 0, effects);
       return;
+    case "discard-attachment": {
+      const pawn = s.cybernet.pawnById(a.pawnId!)!, index = pawn.attachments?.findIndex((att) => att.cardId === a.cardId) ?? -1;
+      if (index < 0 || !attachRules(gd, [pawn.attachments![index]!])[0]?.discardable) throw new Error("this attached card cannot be discarded by choice");
+      discardPawnAttachment(s, gd, pawn, index, effects);
+      return;
+    }
+    case "complete-mission":
+      completeByChoice(s, gd, a, effects);
+      return;
+    case "hire-pawn":
+      hirePawn(s, gd, pid, a.pawnId!, a.targetId!, effects);
+      return;
+    case "reroll":
+      return rerollAttack(s, gd, pid);
     case "activate-attachment":
+      if (!a.cardId) return sacrificePawnAttack(s, gd, s.cybernet.pawnById(a.pawnId!)!, pid, effects);
+      if (activatedMissionCard(gd, s.cybernet.pawnById(a.pawnId!)!, a.cardId)) return sacrificeCargo(s, gd, s.cybernet.pawnById(a.pawnId!)!, a.cardId, effects);
       activateSacrificeAttack(s, gd, pid, a.pawnId!, a.cardId!, effects);
       return;
     default:
       throw new Error(`unknown action "${(a as Action).type}"`);
   }
+}
+
+/** Discards the declared hand cards for extra skulls on this Delete (Sara Jane) and returns the skulls. */
+function discardForSkulls(s: GameState, gd: GameData, a: Action, playerId: string): number {
+  if (!a.cardIds?.length) return 0;
+  const each = attachRules(gd, s.cybernet.pawnById(a.pawnId!)?.attachments).reduce((sum, rule) => sum + (rule.skullsPerDiscard ?? 0), 0);
+  if (!each) throw new Error("this pawn gains no skulls from discarded cards");
+  for (const cardId of a.cardIds) consumeCard(s, playerById(s, playerId)!, cardId, true);
+  return each * a.cardIds.length;
 }
 
 /** Source states use live authority; only explicit historical fixtures retain phase-free dispatch. */
@@ -645,11 +733,12 @@ export function cloneGameState(s: GameState): GameState {
   cybernet.blocks = structuredClone(s.cybernet.blocks);
   cybernet.pawns = structuredClone(s.cybernet.pawns);
   cybernet.bonusIcons = structuredClone(s.cybernet.bonusIcons);
-  return { ...s, pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices),pendingBlockDiscards:structuredClone(s.pendingBlockDiscards),controlCardMarkers:structuredClone(s.controlCardMarkers),nativeUseMarkers:structuredClone(s.nativeUseMarkers),controlledBonusGrants:structuredClone(s.controlledBonusGrants),unresolvedUseCards:structuredClone(s.unresolvedUseCards),attachmentSerial:s.attachmentSerial,outOfGame:s.outOfGame?[...s.outOfGame]:undefined, decisionSerial:s.decisionSerial, pendingEliminations:structuredClone(s.pendingEliminations), reserve: s.reserve ? [...s.reserve] : undefined, pendingEffects: structuredClone(s.pendingEffects), pendingChoice: structuredClone(s.pendingChoice), effectContinuations: structuredClone(s.effectContinuations), controlCards: structuredClone(s.controlCards), players: structuredClone(s.players), deck: [...s.deck], discard: [...s.discard], playedCardOwners:s.playedCardOwners?[...s.playedCardOwners]:undefined,playedCards: [...s.playedCards ?? []], blockPile: [...s.blockPile], eliminated: [...s.eliminated], threats: structuredClone(s.threats), threatPile: s.threatPile ? [...s.threatPile] : undefined, clearedEvents: s.clearedEvents ? [...s.clearedEvents] : undefined, pendingAttack: structuredClone(s.pendingAttack), pendingThreats: structuredClone(s.pendingThreats), cybernet, rng: s.rng.clone() };
+  cybernet.faceDown = structuredClone(s.cybernet.faceDown);
+  return { ...s, rival:structuredClone(s.rival),pendingSetup:structuredClone(s.pendingSetup),attackCredit:structuredClone(s.attackCredit),pendingBlockSacrifices:structuredClone(s.pendingBlockSacrifices),pendingBlockDiscards:structuredClone(s.pendingBlockDiscards),controlCardMarkers:structuredClone(s.controlCardMarkers),nativeUseMarkers:structuredClone(s.nativeUseMarkers),controlledBonusGrants:structuredClone(s.controlledBonusGrants),unresolvedUseCards:structuredClone(s.unresolvedUseCards),attachmentSerial:s.attachmentSerial,outOfGame:s.outOfGame?[...s.outOfGame]:undefined, decisionSerial:s.decisionSerial, pendingEliminations:structuredClone(s.pendingEliminations), reserve: s.reserve ? [...s.reserve] : undefined, pendingEffects: structuredClone(s.pendingEffects), pendingChoice: structuredClone(s.pendingChoice), effectContinuations: structuredClone(s.effectContinuations), controlCards: structuredClone(s.controlCards), players: structuredClone(s.players), deck: [...s.deck], discard: [...s.discard], playedCardOwners:s.playedCardOwners?[...s.playedCardOwners]:undefined,playedCards: [...s.playedCards ?? []], blockPile: [...s.blockPile], eliminated: [...s.eliminated], threats: structuredClone(s.threats), threatPile: s.threatPile ? [...s.threatPile] : undefined, clearedEvents: s.clearedEvents ? [...s.clearedEvents] : undefined, collectedTokens: s.collectedTokens ? [...s.collectedTokens] : undefined, completedMissions: structuredClone(s.completedMissions), pendingAttack: structuredClone(s.pendingAttack), pendingThreats: structuredClone(s.pendingThreats), cybernet, rng: s.rng.clone() };
 }
 
 /** Remove fields created by a rejected resolution as well as restoring existing ones. */
-function restoreGameState(s: GameState, backup: GameState): void {
+export function restoreGameState(s: GameState, backup: GameState): void {
   for (const key of Object.keys(s)) if (!(key in backup)) delete (s as unknown as Record<string,unknown>)[key];
   Object.assign(s,backup);
 }
@@ -657,20 +746,20 @@ function restoreGameState(s: GameState, backup: GameState): void {
 function validateLiveAction(s: GameState, gd: GameData, a: Action): string | undefined {
   if(a.slotRef && !["attach-pawn","attach-enemy"].includes(a.type)) throw new Error("slotRef is only valid for pawn attachment actions");
   if (s.winnerId) throw new Error("the match has finished");
-  if (s.pendingAttack && a.type !== "assign-delete") throw new Error("assign the attack dice first");
-  if (s.pendingThreats && !["roll-delete", "assign-delete", "assign-threat-attack"].includes(a.type)) throw new Error("resolve the threat combat first");
+  if (s.pendingAttack && !["assign-delete","reroll"].includes(a.type)) throw new Error("assign the attack dice first");
+  if (s.pendingThreats && !["roll-delete", "assign-delete", "assign-threat-attack", "reroll"].includes(a.type)) throw new Error("resolve the threat combat first");
   if (a.type === "place-marker") throw new Error("control markers are placed by Icebreaker, not as a free action");
   if (a.extraSkulls || a.extraRollDice) throw new Error("combat modifiers must come from game effects");
   const player = playerById(s,a.playerId??currentPlayer(s).id);
   if(!player) throw new Error("unknown acting player");
   if (["delete", "delete-multi", "delete-area", "play-delete", "play-delete-multi", "play-delete-area"].includes(a.type)) {
     const actor = s.cybernet.pawnById(a.pawnId!);
-    if (actor && (s.threats ?? []).some(t => t.coord.q === actor.coord.q && t.coord.r === actor.coord.r && t.status !== "eliminated")) throw new Error("use a public Delete roll to resolve threat combat");
+    const target = s.cybernet.pawnById(a.targetId ?? "");
+    const ranged = !!actor && !!target && (actor.coord.q !== target.coord.q || actor.coord.r !== target.coord.r) && !!deleteReach(gd, actor);
+    if (actor && !ranged && (s.threats ?? []).some(t => t.coord.q === actor.coord.q && t.coord.r === actor.coord.r && t.status !== "eliminated")) throw new Error("use a public Delete roll to resolve threat combat");
   }
   if (["play-move", "move-steps"].includes(a.type)) {
-    const placed = s.cybernet.pawnById(a.pawnId!); const def = pawnById(gd, a.pawnId!);
-    const stealth = a.type !== "play-move" && !!placed && !!def && movementOptionAt(gd, def, placed.attachments, a.movementIndex ?? 0).stealth;
-    if (!stealth && def?.special !== "does-not-activate-threats") for (const step of (a.path ?? []).slice(0, -1)) if ((s.threats ?? []).some(t => t.status !== "eliminated" && t.coord.q === step.coord.q && t.coord.r === step.coord.r)) throw new Error("movement must stop at the first threatening block");
+    if (!moveIsStealth(s, gd, a) && !wakesNoThreats(gd, a.pawnId!, s.cybernet.pawnById(a.pawnId!))) for (const step of (a.path ?? []).slice(0, -1)) if ((s.threats ?? []).some(t => threatAnswers(gd,t) && t.coord.q === step.coord.q && t.coord.r === step.coord.r)) throw new Error("movement must stop at the first threatening block");
   }
   if (a.pawnId && a.type !== "reboot" && a.type !== "play-reboot" && a.type !== "play-reboot-card") {
     const pawn = s.cybernet.pawnById(a.pawnId);
@@ -690,11 +779,19 @@ function validateLiveAction(s: GameState, gd: GameData, a: Action): string | und
     if (!pawn || !placed) throw new Error("unknown moving pawn");
     const option = movementOptionAt(gd, pawn, placed.attachments, a.movementIndex ?? 0);
     if (option.movement.activation === "card") {
-      if (!a.cardId || !player.hand.includes(a.cardId) || !(gd.cards.find((card) => card.id === a.cardId)?.movement! > 0)) throw new Error("this movement requires a movement card in hand");
+      if (!a.cardId || !player.hand.includes(a.cardId) || !(gd.cards.find(card=>card.id===a.cardId)?.movement! > 0)) throw new Error("this movement requires a movement card in hand");
       return a.cardId;
     }
     if(gd.regressionFixture!=="provisional-v1" && a.cardId) throw new Error("free movement cannot also spend an action card");
   }
+}
+
+/** Whether the declared movement is stealth: a stealth ability, or a stealth card on a card-activated stealth badge. */
+function moveIsStealth(s: GameState, gd: GameData, a: Action): boolean {
+  const placed = s.cybernet.pawnById(a.pawnId!), def = pawnById(gd, a.pawnId!);
+  if (!placed || !def) return false;
+  if (a.type === "play-move") return cardMoveIsStealth(gd, placed, a.cardId);
+  return movementOptionAt(gd, def, placed.attachments, a.movementIndex ?? 0).stealth;
 }
 
 /** Applies a legal live action or authorized pending response, with atomic rollback. */
@@ -713,13 +810,21 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
       if(answered) resolveOpChoice(s,gd,answered.op,a,effects); // a registry op's choice (T-DATA-018), ahead of the legacy chain
       else if(choice.kind===PHASE_ORDER_CHOICE_KIND) resolvePhaseOrder(s,gd,a,effects);
       else if(choice.kind==="block-detach") {resolveBlockDetach(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
+      else if(choice.kind==="take-mission") {resolveTakeMission(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-attack") {resolveBlockAttack(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="effect-choice") {resolveEffectChoice(s,gd,a,effects);resumeEffectContinuations(s,gd,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-sacrifice") {resolveBlockSacrifice(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if(choice.kind==="block-discard") {resolveBlockDiscard(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
       else if (choice.kind==="move-path") resolveMovementChoice(s,gd,a,effects);
       else if (choice.kind==="place-block") resolveSearchPlacement(s,gd,a,effects);
+      else if (choice.kind==="icebreak-reroll") {resolveIcebreakReroll(s,gd,a,effects);resumePhaseEffects(s,gd,effects);}
+      else if (choice.kind==="opening-block") resolveOpening(s,gd,a,effects);
+      else if (choice.kind==="flip-block") resolveFlip(s,gd,a,effects);
       else resolvePhaseChoice(s,gd,a.choiceId,a.optionId,a.cardIds,a.coord,a.spaceId,effects);
+      if (s.pendingSetup && !s.pendingChoice && !s.pendingBlockSacrifices && !s.pendingBlockDiscards) continueOpening(s,gd);
+      if (s.rival?.acting && continueRival(s,gd,effects)) passTurn(s);
+      settleMissions(s,gd,effects);
+      shareTeamMarkers(s,gd);
       reconcileControlledBonus(s,gd,effects);
       const events: EngineEvent[]=[{type:"choice-resolved",playerId,...(choice.cardId?{cardId:choice.cardId}:{}),elementId:choice.id},...effects];
       appendUnreportedDeltas(events,deltaEvents(s,before));
@@ -733,7 +838,7 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
   }
   const playerId = a.playerId ?? currentPlayer(s).id;
   const permission=permittedAbilityTurn(s,gd,a),assignment=permittedAttackAssignment(s,a);
-  const phaseCombat = !!s.pendingPhase && !!(s.pendingAttack || s.pendingThreats) && ["roll-delete", "assign-delete", "assign-threat-attack"].includes(a.type);
+  const phaseCombat = !!s.pendingPhase && !!(s.pendingAttack || s.pendingThreats) && ["roll-delete", "assign-delete", "assign-threat-attack", "reroll"].includes(a.type);
   if (!permission && !assignment && !phaseCombat && (a.type === "recycle" ? s.phase !== "recycle" : s.phase !== "action")) {
     return { accepted: false, phase: s.phase, error: `actions are only accepted during the action phase (current: ${s.phase})`, events: [{ type: "validation-failed", playerId, actionType: a.type, message: `actions are only accepted during the action phase (current: ${s.phase})` }] };
   }
@@ -745,16 +850,22 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
   try {
     const movementCard = validateLiveAction(s, gd, a);
     const effects:EngineEvent[]=[];
+    const moving=["move-steps", "move-hex", "play-move"].includes(a.type), mover=moving?s.cybernet.pawnById(a.pawnId!):undefined;
+    const from=mover && {coord:{...mover.coord},spaceId:mover.spaceId}, stealth=moving && moveIsStealth(s,gd,a);
     const result = executeAction(s, gd, a,effects);
     if (movementCard) consumeCard(s, currentPlayer(s), movementCard);
-    if (["move-steps", "move-hex", "play-move"].includes(a.type) && (gd.regressionFixture==="provisional-v1" || a.type==="move-hex" || !!a.path?.length)) {
-      const placed = s.cybernet.pawnById(a.pawnId!); const def = pawnById(gd, a.pawnId!);
-      const stealth = a.type !== "play-move" && !!placed && !!def && movementOptionAt(gd, def, placed.attachments, a.movementIndex ?? 0).stealth;
-      awakenThreats(s, gd, a.pawnId!, stealth);
-      offerSpaceEffect(s,gd,a.pawnId!);
+    if (moving && (gd.regressionFixture==="provisional-v1" || a.type==="move-hex" || !!a.path?.length)) {
+      const placed = s.cybernet.pawnById(a.pawnId!)!;
+      missionMoved(s, gd, a.pawnId!, from!, a.path?.length ? a.path : [{coord:{...placed.coord},spaceId:placed.spaceId}], effects);
+      if (!s.winnerId) {
+        awakenThreats(s, gd, a.pawnId!, stealth);
+        offerSpaceEffect(s,gd,a.pawnId!);
+      }
     }
     if (gd.regressionFixture==="provisional-v1" && ["search", "play-search"].includes(a.type)) for (const b of s.cybernet.blocks) deployThreats(s, gd, b.coord);
     resumePhaseEffects(s, gd, effects);
+    settleMissions(s,gd,effects);
+    shareTeamMarkers(s,gd);
     reconcileControlledBonus(s,gd,effects);
     const events: EngineEvent[] = [{ type: "action-accepted", playerId, actionType: a.type },...useMarkerEvents(s,before.useMarkers).filter(event=>event.type==="ability-use-marked")];
     const roll = rollFrom(result);
@@ -772,6 +883,13 @@ export function applyActionWithEvents(s: GameState, gd: GameData, a: Action): Tr
   }
 }
 
+/** The next player's turn begins. */
+function passTurn(s: GameState): void {
+  s.currentPlayer = (s.currentPlayer + 1) % s.players.length;
+  s.turn++;
+  s.phase = "beginning";
+}
+
 /** Advances one live turn phase and executes that phase's mandatory bookkeeping. */
 export function advancePhase(s: GameState, gd: GameData): TransitionResult {
   try{bonusCounterPool(s);}catch(error){return {accepted:false,phase:s.phase,error:(error as Error).message,events:[]};}
@@ -785,6 +903,9 @@ export function advancePhase(s: GameState, gd: GameData): TransitionResult {
   try {
   switch (s.phase) {
     case "beginning":
+      if (s.pendingSetup) throw new Error("finish placing the opening blocks first");
+      if (!s.pendingPhase) advanceSurvival(s,gd,effects);
+      if (s.winnerId) break;
       if (skipsBeginningPhase(s,gd)) s.phase="action";
       else startPhaseEffects(s,gd,"beginning",effects);
       break;
@@ -797,13 +918,14 @@ export function advancePhase(s: GameState, gd: GameData): TransitionResult {
       checkWin(s);
       break;
     case "end":
-      if (!s.winnerId) {
-        s.currentPlayer = (s.currentPlayer + 1) % s.players.length;
-        s.turn++;
-        s.phase = "beginning";
-      }
+      clearTraversed(s,gd);
+      if (s.winnerId) break;
+      if (rivalPlays(s)) {s.rival!.acting=true;if (!continueRival(s,gd,effects)) break;}
+      passTurn(s);
       break;
   }
+  settleMissions(s,gd,effects);
+  shareTeamMarkers(s,gd);
   reconcileControlledBonus(s,gd,effects);
   const events: EngineEvent[]=[...effects];
   if(s.rulesVersion) appendUnreportedDeltas(events,deltaEvents(s,before));

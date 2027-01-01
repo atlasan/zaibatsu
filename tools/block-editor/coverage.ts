@@ -101,13 +101,13 @@ const catalog: CoverageCatalog = {
       id: "play-workbench",
       title: "Play workbench",
       route: "/play/",
-      status: "partial",
-      summary: "Local hotseat quick matches reach a four-block victory with the current content, plus a separate Test Lab. Full official content, broader phase effects, missions and mode loops remain incomplete.",
+      status: "implemented",
+      summary: "Local matches in all eight official modes, played to their printed win and loss conditions with the printed components, plus the quick match and a separate Test Lab.",
       items: [
         {
           label: "Local session orchestration",
           status: "implemented",
-          detail: "Supports seeded quick matches, card/runner selection, board paths, placement previews, hotseat handoff, browser-local replay saves, undo/reset, trace import/export, cumulative events, and separate Test Lab fixtures.",
+          detail: "Supports seeded official and quick matches, card/runner selection, board paths, placement previews, hotseat handoff, browser-local replay saves, undo/reset, trace import/export, cumulative events, and separate Test Lab fixtures.",
         },
         {
           label: "Current implemented action families",
@@ -130,9 +130,9 @@ const catalog: CoverageCatalog = {
           detail: "Shows which runtime slices are implemented today so authored data coverage and runnable rules coverage are not conflated.",
         },
         {
-          label: "Modeled or planned-but-not-runnable slices",
-          status: "planned",
-          detail: "The broader effect registry, broader non-move attachment ability-use execution, Shadowraiders-only systems, and full source-complete content remain outside the current runnable subset.",
+          label: "Shadowraiders missions, threats and modes",
+          status: "implemented",
+          detail: "Exercises missions and medals, stealth, mercenaries, threats, the direction dice, face-down blocks, the Chaos and Outbreak rivals, and team marker supplies.",
         },
       ],
     },
@@ -145,18 +145,18 @@ const catalog: CoverageCatalog = {
     },
     {
       label: "Typed effect execution",
-      status: "partial",
-      detail: "Typed block `area-attack` and `place-pawn`, plus card-triggered `place-pawn`, now execute in both mirrors and `/play/`; six single-card phase obligations and physical discard/destination choices also execute. Simultaneous ordering, underfilled forced discards, Jetpack threat semantics and the broader effect registry remain open.",
+      status: "implemented",
+      detail: "Every printed block, card, pawn and space effect runs through the shared effect catalogue in both mirrors and `/play/`.",
     },
     {
       label: "Attachment completion",
-      status: "partial",
-      detail: "Granted slots, recycle modifiers, ICE modifiers, armor-style defense override/nullify, granted movement, and stealth reporting resolve now; Dummy adds a defender-owned optional elimination-prevention window with paid-counter refund. Broader class/slot cascades and non-move ability-use execution remain open; public/joint attacks include typed skull modifiers.",
+      status: "implemented",
+      detail: "Slots, class grants, costs, refunds, granted movement and abilities, defense and ICE changes, elimination prevention and mission cards all resolve.",
     },
     {
-      label: "Source-complete Speedrunners content",
-      status: "planned",
-      detail: "The editors can author the current record shapes, while the sandbox remains limited to the accepted and implemented subset of transcribed content.",
+      label: "Source-complete content",
+      status: "implemented",
+      detail: "Every printed component of both boxes is transcribed, checked in English and Spanish, and used by the official modes.",
     },
   ],
 };

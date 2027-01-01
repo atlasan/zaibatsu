@@ -157,19 +157,19 @@ of guessing a game from an asset-id prefix or a path convention (T-DATA-040).
   still succeeds for review, and its response carries a `note`, shown in the
   status line, naming `bun tools/scaffold.ts pack-file <pack> <collection>`
   (queue item `pack-file:<pack>/<collection>`): `tools/promote.ts apply`
-  refuses the patch until the pack declares the file. Today that is every
-  Shadowraiders block and card export.
+  refuses the patch until the pack declares the file. Both official packs
+  declare their blocks and cards.
 - Deck validation compares each grouped source asset's `game` with the card's
   expansion (`Source asset … cannot be grouped into a <pack> deck: it belongs
   to pack <game>.`).
 - Effect kinds stay global (`/api/effect-kinds`, from `spec/engine/ops.json`):
   a pack composes the existing vocabulary and cannot add kinds.
-- `play.ts` is deliberately unchanged: its trace checksums hash literal file
-  lists. `play-files.test.ts` fails if the canonical list stops being exactly
-  the six Speedrunners files `spec/data/speedrunners/pack.json` declares, or the
-  frozen list stops being exactly the six provisional-v1 files the legacy
-  loader reads. Deriving the lists from packs is T-DATA-048, with a trace-format
-  bump.
+- Match trace checksums are derived from the packs (`play-modes.ts`,
+  `modeChecksum`): every file the mode's packs declare plus the shared
+  behaviours library, under the version tag `source-v26` (T-DATA-026,
+  T-DATA-048). Traces and saves recorded before `source-v26` are refused with
+  the data/rules-version error. The frozen provisional-v1 list stays literal,
+  so old quick-match traces keep working; `play-files.test.ts` guards both.
 
 ## Tests
 
@@ -178,7 +178,7 @@ bun test
 ```
 
 `model.test.ts`, `packs.test.ts` (pack listing, targets, asset games) and
-`play-files.test.ts` (the checksum-list guard) run under `bun test`;
+`play-files.test.ts` (the checksum guard) run under `bun test`;
 `bun run test:play` runs the Playwright suite, including the pack-driven
 source groups and Expansion selects. `run-playwright.ts` runs it on Node when
 Node is installed, else on Bun: Bun 1.4 on Windows cannot keep Playwright's
@@ -202,10 +202,7 @@ draft. Perceptual/OCR similarity can suggest physical copy groups, but only an
 author confirmation derives `copies` from source asset IDs. Deck checks catch
 duplicate IDs, cross-game groups, duplicate source ownership, missing
 provenance, unresolved review data, and unconfirmed groups before the editor
-exports one review patch/report per expansion pack. Shadowraiders retains explicit
-`targetAbsent` handling until its canonical target exists; its pack does not
-declare `cards` yet, so each Shadowraiders deck output carries the `pack-file`
-note and promote refuses it until then. Existing v1 block
+exports one review patch/report per expansion pack. Existing v1 block
 sessions are accepted and saved as v4 data-editor sessions.
 The action-card editor also shows the shared coverage map so the authored
 `ActionCardRecord` contract and the current `/play/` runtime subset are visible
@@ -248,11 +245,21 @@ work.
 
 ### Play a match
 
-Run `run-sandbox.bat`, open `/play/`, enter 2–4 names and a seed, then choose
-**Start official match** or **Start quick match**. The official match plays the
-printed inventory (24 blocks, 54 action cards, 16 pawns, 18 control cards) with
-10/8/6 control markers; the pilot records stay out (ADR-0044). Placing all your
-markers wins. The quick match is the experimental four-marker profile on the
+Run `run-sandbox.bat`, open `/play/`, choose a **mode**, enter the names it asks
+for and a seed, then choose **Start official match** or **Start quick match**.
+All eight official modes are available: Speedrunners, Shadowraiders, Total War,
+Strategic Alliance, Cyber-Revolution, Chaos, Outbreak and Total War–Chaos
+(ADR-0044, ADR-0048). Each plays its printed inventory and setup; the
+Speedrunners pilot records stay out. In the solitaire modes the engine plays
+the rival after your turn, face-down blocks show only their backs, and the
+event log lists each rival step. Total War seats more than four players. In
+Cyber-Revolution the names alternate between the two teams.
+
+Shadowraiders decisions (mission targets, cargo, marks, mercenary offers,
+discards for extra skulls, rerolls, direction dice) appear as labelled buttons
+taken from the engine's own options. The match panel shows each player's
+medals, completed missions and markers. Placing all your markers wins, counting
+those on completed missions. The quick match is the experimental four-marker profile on the
 current seven-block pilot corpus. Pressing Enter starts the official match.
 
 Both match modes run the printed starting-player roll (SR-SETUP-005): the names
@@ -300,8 +307,7 @@ Public Delete rolls before target assignment; repeat targets to concentrate
 dice. Test Lab’s **Shadowraiders threat combat** uses the sourced Guard drone
 profile and demonstrates awakening, response and priority-constrained fixed
 retaliation. All ordinary phase controls are disabled until combat resolves.
-Test Lab opens its checkpoint/save disclosure automatically. Source-complete
-missions and solo/team modes remain open under T-PLAY-002.
+Test Lab opens its checkpoint/save disclosure automatically.
 
 The action-card editor also exposes **Delete skull modifier**, persisted as
 `attach.attackModifier` and combined with printed pawn/space skulls by both engines.
@@ -314,7 +320,7 @@ Action-card authoring includes **Ignores direction arrows** and **Movement step 
 
 The content coverage panel has a searchable **Rule and component checklist** with independent source/runtime status and remaining gaps. Rebuild with `bun tools/rules-coverage.ts`; verify the checked-in output with `--check`.
 
-Quick matches and older Test Lab scenarios use the frozen provisional corpus. Canonical source-foundation traces have a separate checksum; importing a trace against the wrong corpus is rejected. Official matches use the canonical checksum and the official bundle (ADR-0044). The canonical checksum hashes the speedrunners data files only, not the shared behaviours library (`spec/data/shared/behaviours.json`, T-DATA-012). No canonical record uses a `{use}` reference yet, so this changes nothing today; the first record that adopts one must add the library to the checksum (T-DATA-026).
+Quick matches and older Test Lab scenarios use the frozen provisional corpus. Canonical source-foundation traces have a separate checksum; importing a trace against the wrong corpus is rejected. Official matches use the canonical checksum and the official bundle (ADR-0044). Each official mode's checksum covers every file its packs declare and the shared behaviours library, so a match saved before a data change is refused.
 
 The **Beginning-turn choices** Test Lab scenario exercises Toxin. Start the action phase, then explicitly discard one physical card or sacrifice the pawn. Phase controls stay disabled until the choice resolves; save/replay and undo preserve the pending decision. The action-card editor exposes typed **Turn effects** controls. Rootkit and Selective Disclosure also execute their single phase obligation. Multiple simultaneous obligations remain a visible provisional gap.
 
@@ -455,7 +461,7 @@ Choose **Let Ada use permitted abilities**, pass the device to Ada, then **I'm r
 
 Face-up played cards show their paying controller. Other players' recycling preserves those cards; their payer discards them at their own recycling. Export/import/Undo/reset retain pending controller, roll, card allocation and active turn. Import temporarily disables old decision controls until the restored view loads, preventing stale choices from being submitted. Source traces use source-v25/cleaner-d and reject earlier checksums; frozen traces retain their original corpus.
 
-Editor source p5c3 uses existing **place-controlled-pawn**, target `drone-turret`, h1 unlimited matching home, h7 hand+1 and h4 single spaces, excluded h2/h3/h5/h6 and only E2/E5 entrances. Exact ICE is4/6 at V5, with the other five bonus corners. Save/load/export preserve source data/target. This focused fixture does not accept a complete official match.
+Editor source p5c3 uses existing **place-controlled-pawn**, target `drone-turret`, h1 unlimited matching home, h7 hand+1 and h4 single spaces, excluded h2/h3/h5/h6 and only E2/E5 entrances. Exact ICE is 5/6 at V5, with the other five bonus corners. Save/load/export preserve source data/target. This focused fixture does not accept a complete official match.
 
 **Test Lab → Arms Industry physical counter** stages two controlled synthetic peers and22 free counters, leaving exactly two reserve pieces. Play DJ Search, choose **Edge 0 · rotation 0**, and place. The board holds one three-tile icon counter plus Arms Industry's separate counter; the supply display now says **on board**, covering both locations. Its **1 BONUS** badge and block inspector show the held piece. Center storage is not a movement space.
 

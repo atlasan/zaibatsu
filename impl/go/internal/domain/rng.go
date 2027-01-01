@@ -38,7 +38,10 @@ func (r *RNG) Intn(n int) int {
 
 // Shuffle performs an in-place Fisher–Yates shuffle driven by this RNG.
 // It mirrors rng.ts shuffle exactly (same loop direction and index math).
-func (r *RNG) Shuffle(s []string) {
+func (r *RNG) Shuffle(s []string) { ShuffleSlice(r, s) }
+
+// ShuffleSlice is Shuffle for any element type.
+func ShuffleSlice[T any](r *RNG, s []T) {
 	for i := len(s) - 1; i > 0; i-- {
 		j := r.Intn(i + 1)
 		s[i], s[j] = s[j], s[i]

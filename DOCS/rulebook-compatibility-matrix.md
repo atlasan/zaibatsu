@@ -33,18 +33,18 @@ is the working compatibility ledger for full-stack delivery.
 
 | Topic | Speedrunners source | Shadowraiders source | Rules docs | Shared data/spec | Go | TS | `/play/` / tools | Current status |
 |---|---|---|---|---|---|---|---|---|
-| Setup and victory | full transcript | full transcript | `DOCS/rules/speedrunners/setup-and-victory.md`, `DOCS/rules/shadowraiders/setup-and-components.md` | `spec/data/speedrunners/mode.json`, `spec/data/shadowraiders/modes.json` | yes (base) | yes (base) | yes (base) | `partial` |
-| Board growth and placement | full transcript | full transcript | `DOCS/rules/speedrunners/board-and-movement.md`, `DOCS/rules/shadowraiders/setup-and-components.md` | Speedrunners blocks live; Shadowraiders block data still pending | yes (base) | yes (base) | yes (base) | `partial` |
-| Movement and phase flow | full transcript | full transcript | `DOCS/rules/speedrunners/turns-and-actions.md`, `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | Speedrunners base movement, explicit attachment-granted movement activation, granted-move `perTurn` / `d6` budgets, and granted stealth reporting are live; mode-specific movement remains pending | yes (base) | yes (base) | yes (partial) | `partial` |
-| Combat and elimination | full transcript | full transcript | `DOCS/rules/speedrunners/pawns-abilities-and-cards.md`, `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | Speedrunners targeted combat, concentrated multi-target dice, Bomb-class area attacks, and typed block `area-attack` dispatch are live; public rolls, joint attacks and fixed threat retaliation execute; Chaos combat remains pending | yes (base) | yes (base) | yes (base) | `partial` |
-| Icebreaker and control | full transcript | full transcript | same as above | ICE faces, black-ICE penalties, attachment/space ICE modifiers, and the typed `place-pawn` capability now resolves in regression scenarios; the revoked page-one block pilot rules still require replacement; exact source-backed ICE data and Shadowraiders control variants remain pending | yes (base) | yes (base) | yes (partial) | `partial` |
-| Attachments and card costs | full transcript | inherited + expansion additions | `DOCS/rules/speedrunners/pawns-abilities-and-cards.md`, `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | attach schema/data live; Speedrunners bonus-counter costs/pay-refund flow now execute; Shadowraiders mission costs remain incomplete | yes (partial) | yes (partial) | yes (partial) | `partial` |
-| Currency and rewards | bonus counters | threat tokens, medals, mission rewards | `DOCS/rules/speedrunners/pawns-abilities-and-cards.md`, `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | Speedrunners bonus-icon creation/collection and spendable bonus counters are live; expansion reward data remains mostly shell-only | yes (base) | yes (base) | yes (partial) | `partial` |
-| Threats and event spaces | n/a | full transcript | `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | Guard profile reviewed; finite event deployment, activation, post-roll assignments, retaliation, recovery and collection execute; remaining corpus pending | yes (partial) | yes (partial) | Guard Test Lab | `partial` |
-| Stealth movement | n/a | full transcript | `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | schema hooks needed across pawn/card data | no | no | no | `planned` |
-| Missions and tags | n/a | full transcript | `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | `spec/schema/mission-card.schema.json` exists; `spec/data/shadowraiders/missions.json` is still empty shell | no | no | no | `planned` |
-| Solo and mixed modes | n/a | full transcript | `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | `spec/data/shadowraiders/modes.json` exists, but engine support is absent | no | no | no | `planned` |
-| Symbology and source interpretation | full transcript | full transcript | all rule modules | schema/data/provenance split exists | partial | partial | coverage-only | `partial` |
+| Setup and victory | full transcript | full transcript | `DOCS/rules/speedrunners/setup-and-victory.md`, `DOCS/rules/shadowraiders/setup-and-components.md` | `spec/data/speedrunners/mode.json` and `modes.json` of both packs: every setup recipe, win and loss condition (ADR-0044, ADR-0048) | yes | yes | yes | `implemented` |
+| Board growth and placement | full transcript | full transcript | `DOCS/rules/speedrunners/board-and-movement.md`, `DOCS/rules/shadowraiders/setup-and-components.md` | 48 printed blocks; opening blocks, direction dice, face-down blocks and two Cores | yes | yes | yes | `implemented` |
+| Movement and phase flow | full transcript | full transcript | `DOCS/rules/speedrunners/turns-and-actions.md`, `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | fixed, rolled, granted and stealth movement; the rival turns of Chaos and Outbreak | yes | yes | yes | `implemented` |
+| Combat and elimination | full transcript | full transcript | `DOCS/rules/speedrunners/pawns-abilities-and-cards.md`, `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | targeted, split, joint, area, ranged and block attacks; threat retaliation; the four Chaos sections | yes | yes | yes | `implemented` |
+| Icebreaker and control | full transcript | full transcript | same as above | printed ICE faces, Black ICE, attachment and space modifiers; control of pawns, blocks and Chaos | yes | yes | yes | `implemented` |
+| Attachments and card costs | full transcript | inherited + expansion additions | `DOCS/rules/speedrunners/pawns-abilities-and-cards.md`, `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | 108 printed action cards with costs, slots, refunds and mission costs | yes | yes | yes | `implemented` |
+| Currency and rewards | bonus counters | threat tokens, medals, mission rewards | `DOCS/rules/speedrunners/pawns-abilities-and-cards.md`, `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | bonus counters, threat tokens, mercenary payments, medals and reward pawns | yes | yes | yes | `implemented` |
+| Threats and event spaces | n/a | full transcript | `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | all printed drones and tokens, activation, assignment, retaliation, recovery and collection execute (SH-THREAT-001 to 003) | yes | yes | yes | `implemented` |
+| Stealth movement | n/a | full transcript | `DOCS/rules/shadowraiders/pawns-threats-and-combat.md` | stealth cards, free and rolled stealth moves and mixed movement execute | yes | yes | yes | `implemented` |
+| Missions and tags | n/a | full transcript | `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | 32 mission cards as typed action cards (ADR-0047); tags, marks, rewards and completed missions execute | yes | yes | yes | `implemented` |
+| Solo and mixed modes | n/a | full transcript | `DOCS/rules/shadowraiders/missions-modes-and-symbology.md` | all seven modes play from recipes (ADR-0048), with Chaos and Outbreak as automated rivals | yes | yes | yes | `implemented` |
+| Symbology and source interpretation | full transcript | full transcript | all rule modules | typed fields per symbol, provenance per record, vector reader scorecard (`tools/hexvision`) | yes | yes | yes | `implemented` |
 
 ## Known source-review hotspots
 
@@ -52,9 +52,8 @@ The [asset review register](artifacts/asset-review.md) now saves individual
 visual observations for all English component assets and distinct supporting
 print variants: 228 asset records and 557 sheet parts. All originals and
 archive members are inventoried and checksum linked. This expands review
-evidence, not executable coverage. Spanish record verification, exact block
-topology, flagged interpretations and canonical promotion remain open under
-T-SOURCE-REVIEW-002; the topic matrix retains its existing partial/planned states.
+evidence, not executable coverage. Every record was then checked against the
+Spanish sheets and promoted (T-SOURCE-REVIEW-002).
 
 These pages should not be treated as plain raw-OCR authority; use the linked
 page images and reviewed transcript overrides:
@@ -75,24 +74,13 @@ card activation, atomic state/RNG rollback, combat roll events, and winner
 freeze are enforced by live APIs. The play interface adds card/runner
 selection, board paths, placement previews, split attacks, copy-aware Reboot,
 handoff, and replay resume. The four-marker profile is provisional
-([ADR-0005](adr/0005-local-quick-match.md)); broader phase-triggered effects,
-broader effects, exact component data, and Shadowraiders remain open.
+([ADR-0005](adr/0005-local-quick-match.md)); the official modes do not use it.
 
-To reach full compatibility, the repository must close all of the following:
-
-1. Finish source-complete Speedrunners content and exact-rule data.
-2. Replace remaining Speedrunners provisional mechanics with source-backed
-   behavior.
-3. Fill the Shadowraiders content shells with source-complete records.
-4. Complete threat content, cannot-stealth modifiers, missions, medals, and mode framework in both
-   mirrors.
-5. Keep docs, parity, backlog, and tooling coverage aligned with the real
-   executable surface at every step.
-
-Tabletop wave: basic recycle choices and the played/discard distinction are
-implemented against Speedrunners p.8/p.31; the earlier general discard-per-pawn
-reading was incorrect. Guard is reviewed from Shadowraiders p.21. Mode metadata
-remains broader than runtime mode readiness; T-PLAY-002 is still in progress.
+Full compatibility with both rulebooks was reached on 2026-12-31: every printed
+rule and component is implemented and every official mode plays to its printed
+end conditions. The [coverage checklist](../spec/knowledge/coverage.json) has no
+planned or partial row. New work must keep docs, parity, backlog and tool
+coverage aligned with what actually runs.
 
 T-PLAY-003 repairs local host lifetime and client reconnection. Source coverage
 and engine compatibility do not change; transport recovery replays existing
@@ -221,7 +209,7 @@ Current source protocol/checksum: source-v18 / source-v18/probe-free-search. Nex
 
 | Rule/component | Primary evidence | Mirrored execution and UI | Remaining gate |
 |---|---|---|---|
-| SR-BOARD-020 / Military Development | EN/ES blocks p5 tile3; rules spaces/control/hand-symbol pages | Three spaces, hand+1, only E2/E5 entrances, ICE4/6 at V5, five fragments; physical matching deployment/cleanup/victory; Search/capture/editor persistence | Implemented component; full corpus/setup/modes remain open. |
+| SR-BOARD-020 / Military Development | EN/ES blocks p5 tile3; rules spaces/control/hand-symbol pages | Five spaces, hand+1, entrances E1/E2/E3/E5 (corrected by T-RULES-072), ICE5/6 at V5, five fragments; physical matching deployment/cleanup/victory; Search/capture/editor persistence | Implemented component; full corpus/setup/modes remain open. |
 | SR-PAWN-008 / Drone Turret | EN/ES control p2c8; EN pawn p2 separate unit8; rules pp18/20/24/26/28/30/33/35/38 | Typed any-turn ability permission, paid one-skull Delete, no movement, Module/free use, exact faces/ownership, authorized public assignment/private handoff/replay | Native record implemented; Shadowraiders joint-threat composition and T-RULES-014/021 remain separate. |
 | SR-TURN-009 / played-card controller | EN/ES p8; p20 Turret, p24 indivisible movement | Parallel public physical owner allocation, source phase-independent payment, own-only recycling and duplicate conservation;13 equivalent tests per mirror and golden/drone-turret.json | Implemented owned played zone; attached marked-card lifetime follows ADR-0038. |
 
@@ -388,3 +376,5 @@ Delivery note: SR-PAWN-015 corrects and promotes the Cracker pawn and adds its c
 Delivery note (ADR-0044, ADR-0045, T-MODE-001): the official Speedrunners mode is accepted. It plays the printed inventory through `OfficialBundle` / `officialBundle`, and the recipe plays official matches to a winner in both mirrors. Deja Vu on an Arms Industry tile whose counter was already placed adds nothing (SR-CARD-031, SR-BOARD-021).
 
 Delivery note (ADR-0046): T-RULES-009 and T-RULES-012 are closed. The eleven overview rules are implemented through their specific rules, and every Speedrunners coverage row is implemented or informational print material.
+
+Delivery note (ADR-0047, ADR-0048, T-PLAY-004 to T-PLAY-012): every Shadowraiders record is transcribed and non-provisional, and all seven modes play in both mirrors under strict official construction. Shared scenarios are in `golden/shadowraiders-missions.json` and `golden/shadowraiders-modes.json`. The sandbox offers every mode. This supersedes earlier notes in this file that call expansion content or modes planned, partial or pending.

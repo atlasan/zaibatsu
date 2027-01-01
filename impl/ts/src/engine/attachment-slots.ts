@@ -1,3 +1,4 @@
+import {attachedCard} from "./attached-card.ts";
 import type {Attachment, PawnOnBoard} from "../domain/pawn_board.ts";
 import {pawnById, type GameData, type GameState} from "../domain/types.ts";
 import type {EngineEvent} from "./index.ts";
@@ -17,7 +18,7 @@ export function pawnAttachmentSlots(gd:GameData,pawn:PawnOnBoard):PawnAttachment
   const slots:PawnAttachmentSlot[]=[];
   const definition=pawnById(gd,pawn.pawnId);
   if(!definition) return slots;
-  const cards=(pawn.attachments??[]).map(att=>gd.cards.find(card=>card.id===att.cardId));
+  const cards=(pawn.attachments??[]).map(att=>attachedCard(gd,att));
   if(gd.regressionFixture==="provisional-v1") {
     const kinds=[...(definition.slots??[]),...cards.flatMap(card=>card?.attach?.grantsSlot??[])];
     for(const slot of new Set(kinds)) {

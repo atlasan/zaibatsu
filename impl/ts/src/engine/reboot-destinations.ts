@@ -18,7 +18,7 @@ export function rebootDestinations(s:GameState,gd:GameData,playerId:string,pawnI
   return s.cybernet.blocks.flatMap(placed=>{
     const block=blockById(gd,placed.blockId);if(!block)return [];
     const effect=block.effects?.underControl;
-    const spaceId=block.isCentralCore?block.spaces?.[0]?.id:placed.ownerId===playerId && typeof effect==="object" && effect.kind==="controller-core"?effect.target:undefined;
+    const spaceId=block.isCentralCore?block.spaces?.[0]?.id:placed.ownerId===playerId && typeof effect==="object" && effect.kind==="controller-core"?effect.target:block.spaces?.find(space=>space.countsAsCore)?.id;
     if(!spaceId || canEndOn(gd,s.cybernet,placed.coord,spaceId,pawnId)) return [];
     return [{coord:{...placed.coord},spaceId}];
   });

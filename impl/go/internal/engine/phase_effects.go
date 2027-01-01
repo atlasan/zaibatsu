@@ -176,7 +176,7 @@ func StartPhaseEffects(s *domain.GameState, gd *domain.GameData, phase string, s
 			continue
 		}
 		for index, att := range pawn.Attachments {
-			card := cardByID(gd, att.CardID)
+			card := attachedCard(gd, att)
 			if card == nil || card.Attach == nil {
 				continue
 			}
@@ -346,6 +346,20 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 		err = resolveOpChoice(s, gd, op, a, &effects) // a registry op's choice (T-DATA-018), ahead of the legacy chain
 	} else if choice.Kind == PhaseOrderChoiceKind {
 		err = ResolvePhaseOrder(s, gd, a, &effects)
+	} else if choice.Kind == "take-mission" {
+		err = ResolveTakeMission(s, a, &effects)
+		if err == nil {
+			err = ResumePhaseEffects(s, gd, &effects)
+		}
+	} else if choice.Kind == "icebreak-reroll" {
+		err = resolveIcebreakReroll(s, gd, a, &effects)
+		if err == nil {
+			err = ResumePhaseEffects(s, gd, &effects)
+		}
+	} else if choice.Kind == "opening-block" {
+		err = resolveOpening(s, gd, a, &effects)
+	} else if choice.Kind == "flip-block" {
+		err = resolveFlip(s, gd, a, &effects)
 	} else if choice.Kind == "block-detach" {
 		err = ResolveBlockDetach(s, gd, a, &effects)
 		if err == nil {
@@ -381,6 +395,19 @@ func applyPendingChoice(s *domain.GameState, gd *domain.GameData, a Action) Tran
 	} else {
 		err = ResolvePhaseChoice(s, gd, a.ChoiceID, a.OptionID, a.CardIDs, a.Coord, a.SpaceID, &effects)
 	}
+	if err == nil && s.PendingSetup != nil && s.PendingChoice == nil && s.PendingBlockSacrifices == nil && s.PendingBlockDiscards == nil {
+		err = continueOpening(s, gd)
+	}
+	if err == nil && s.Rival != nil && s.Rival.Acting {
+		var over bool
+		if over, err = continueRival(s, gd, &effects); over {
+			passTurn(s)
+		}
+	}
+	if err == nil {
+		err = settleMissions(s, gd, &effects)
+		shareTeamMarkers(s, gd)
+	}
 	if err != nil {
 		*s = *backup
 		return TransitionResult{Phase: s.Phase, Error: err.Error(), Events: []EngineEvent{{Type: "validation-failed", PlayerID: playerID, Message: err.Error()}}}
@@ -406,7 +433,7 @@ func SkipsBeginningPhase(s *domain.GameState, gd *domain.GameData) bool {
 			continue
 		}
 		for _, att := range pawn.Attachments {
-			if card := cardByID(gd, att.CardID); card != nil && card.Attach != nil && card.Attach.SkipsBeginningPhase {
+			if card := attachedCard(gd, att); card != nil && card.Attach != nil && card.Attach.SkipsBeginningPhase {
 				return true
 			}
 		}

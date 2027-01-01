@@ -47,6 +47,12 @@ func BonusCounterPool(s *domain.GameState) (*BonusPool, error) {
 			return nil, err
 		}
 	}
+	for _, c := range s.ControlCards {
+		if c.BonusPaid < 0 {
+			return nil, fmt.Errorf("invalid physical bonus-counter allocation")
+		}
+		p.Invested += c.BonusPaid
+	}
 	for _, icon := range s.Cybernet.BonusIcons {
 		if icon.CounterPlaced && icon.CollectedBy != "" || !icon.CounterPlaced && icon.CollectedBy == "" {
 			return nil, fmt.Errorf("a source bonus icon needs exactly one uncollected physical counter")

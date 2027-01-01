@@ -44,6 +44,13 @@ func RebootDestinations(s *domain.GameState, gd *domain.GameData, playerID, pawn
 			spaceID = block.Spaces[0].ID
 		} else if placed.OwnerID == playerID && block.Effects.UnderControl != nil && block.Effects.UnderControl.Kind == "controller-core" {
 			spaceID = block.Effects.UnderControl.Target
+		} else {
+			for _, space := range block.Spaces {
+				if space.CountsAsCore {
+					spaceID = space.ID
+					break
+				}
+			}
 		}
 		if spaceID != "" && CanEndOn(gd, s.Cybernet, placed.Coord, spaceID, pawnID) == nil {
 			out = append(out, SpaceRef{Coord: placed.Coord, SpaceID: spaceID})

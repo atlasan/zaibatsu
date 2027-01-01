@@ -113,14 +113,14 @@ func googleProfile(t *testing.T, f malwareFixture, playerID string) HandSizeProf
 func TestGoogleExMachinaCaptureTakesControlCard(t *testing.T) {
 	f := googleFixture(t)
 	b, ok := f.gd.BlockByID("google-ex-machina")
-	if !ok || b.IceValue != domain.IceBlack || !b.BlackIce || !slices.Equal(b.IceFaces, []int{6}) || b.BonusFragments != 4 || !reflect.DeepEqual(b.BonusCorners, []bool{true, true, false, false, true, true}) || !reflect.DeepEqual(b.Edges, []bool{false, true, false, false, true, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h3", "h5", "h6"}) || len(b.SpaceArrows) != 0 || b.Effects.InCybernet != nil || b.Effects.UnderControl == nil || b.Effects.UnderControl.Kind != "gain-control-card" || b.Effects.UnderControl.Text != "Place the Google Ex Machina card under your control." || b.Provisional {
+	if !ok || b.IceValue != domain.IceBlack || !b.BlackIce || !slices.Equal(b.IceFaces, []int{6}) || b.BonusFragments != 5 || !reflect.DeepEqual(b.BonusCorners, []bool{true, true, false, true, true, true}) || !reflect.DeepEqual(b.Edges, []bool{false, true, false, true, true, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h3", "h5"}) || len(b.SpaceArrows) != 0 || b.Effects.InCybernet != nil || b.Effects.UnderControl == nil || b.Effects.UnderControl.Kind != "gain-control-card" || b.Effects.UnderControl.Text != "Place the Google Ex Machina card under your control." || b.Provisional {
 		t.Fatal("printed Google ex Machina record", b)
 	}
-	if !reflect.DeepEqual(b.BoundarySpaces, [][]string{{}, {"capsule"}, {}, {}, {"dice"}, {"disc"}}) || len(b.Spaces) != 3 {
+	if !reflect.DeepEqual(b.BoundarySpaces, [][]string{{}, {"capsule"}, {}, {"lower-left"}, {"dice"}, {"disc"}}) || len(b.Spaces) != 4 {
 		t.Fatal("entrances", b.BoundarySpaces)
 	}
 	disc, capsule, dice := b.Spaces[0], b.Spaces[1], b.Spaces[2]
-	if disc.ID != "disc" || disc.Capacity != 1 || !slices.Equal(disc.ZoneIDs, []string{"h2"}) || capsule.ID != "capsule" || capsule.Type != "normal" || capsule.Capacity != 2 || !slices.Equal(capsule.ZoneIDs, []string{"h1", "h4"}) || dice.ID != "dice" || dice.Capacity != 1 || !slices.Equal(dice.ZoneIDs, []string{"h7"}) {
+	if disc.ID != "disc" || disc.Capacity != 1 || !slices.Equal(disc.ZoneIDs, []string{"h2"}) || capsule.ID != "capsule" || capsule.Type != "normal" || capsule.Capacity != 2 || !slices.Equal(capsule.ZoneIDs, []string{"h1", "h4"}) || dice.ID != "dice" || dice.Capacity != 1 || !slices.Equal(dice.ZoneIDs, []string{"h7"}) || b.Spaces[3].ID != "lower-left" || b.Spaces[3].Type != "normal" || b.Spaces[3].Capacity != 1 || !slices.Equal(b.Spaces[3].ZoneIDs, []string{"h6"}) {
 		t.Fatal("printed spaces", b.Spaces)
 	}
 	if m := dice.Modifier; m == nil || m.Kind != "defense" || len(m.Dice) != 2 || m.Dice[0].Value != 1 || m.Dice[0].Shielded || m.Dice[1].Value != 2 || m.Dice[1].Shielded {
@@ -158,9 +158,25 @@ func TestGoogleExMachinaEntrancesFaceCore(t *testing.T) {
 		}
 	}
 	// Rotation r turns local edge e toward direction (e+r) mod 6; the Core lies in direction 3 from (1,0).
-	// Entrances E2, E5 and E6 (indices 1, 4, 5) face it at rotations 2, 5 and 4.
-	if !slices.Equal(ids, []string{"place:0:2", "place:0:4", "place:0:5"}) {
-		t.Fatal("three entrances", ids)
+	// Entrances E2, E4, E5 and E6 (indices 1, 3, 4, 5) face it at rotations 2, 0, 5 and 4.
+	if !slices.Equal(ids, []string{"place:0:0", "place:0:2", "place:0:4", "place:0:5"}) {
+		t.Fatal("four entrances", ids)
+	}
+}
+
+// The lower-left disc is entered through E4 and touches capsule and dice, not the title disc.
+func TestGoogleExMachinaLowerLeftDiscEntranceAndLinks(t *testing.T) {
+	f := googleFixture(t)
+	antroAccept(t, f, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"})
+	antroAccept(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:0"})
+	move := func(space string) Action {
+		return Action{Type: ActPlayMove, PawnID: f.actor, CardID: "move-2", Path: []SpaceRef{{Coord: googleCoord, SpaceID: "lower-left"}, {Coord: googleCoord, SpaceID: space}}}
+	}
+	restrictionReject(t, f.s, f.gd, move("disc"))
+	for _, space := range []string{"capsule", "dice"} {
+		if r := ApplyWithEvents(CloneState(f.s), f.gd, move(space)); !r.Accepted {
+			t.Fatal("lower-left touches", space, r)
+		}
 	}
 }
 

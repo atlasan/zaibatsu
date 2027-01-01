@@ -160,7 +160,10 @@
           ]
         },
         "amount": {
-          "const": 1,
+          "enum": [
+            1,
+            2
+          ],
           "type": "integer"
         }
       }
@@ -206,6 +209,84 @@
         "any-player-turn"
       ],
       "description": "Printed permission to activate this controlled pawn’s abilities during any player’s turn. It does not permit movement, attaching cards, other pawns or interleaving an unresolved action."
+    },
+    "wakesNoThreats": {
+      "const": true,
+      "description": "The pawn's movement and Delete activate no threats (Merc B, Cyberninja)."
+    },
+    "skullsAgainst": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "skulls"
+        ],
+        "properties": {
+          "class": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skulls": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "Extra Delete dice that may only be assigned to a target of the class."
+    },
+    "deleteRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope"
+      ],
+      "properties": {
+        "scope": {
+          "const": "cybernet"
+        },
+        "maxSkulls": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "Delete may target any pawn in the Cybernet. maxSkulls limits the dice of such an attack (Merc D, Valkyrie)."
+    },
+    "sacrificeAttack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skulls"
+      ],
+      "properties": {
+        "skulls": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "Activated: sacrifice this pawn, then attack each pawn left in its block (Bot-Bombs)."
+    },
+    "controlledBonus": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Bonus counters its controller holds while controlling this pawn (Deviser B)."
+    },
+    "controllerDefense": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/defenseDie"
+      },
+      "minItems": 1,
+      "description": "Defense faces changed on every pawn its controller controls (Deviser A)."
+    },
+    "handModifier": {
+      "type": "integer",
+      "not": {
+        "const": 0
+      },
+      "description": "Hand-size change for the controller (Deviser D)."
     }
   },
   "$defs": {
@@ -313,6 +394,10 @@
             "once-per-turn",
             "none"
           ]
+        },
+        "stealth": {
+          "type": "boolean",
+          "description": "The badge gives stealth movement: a free activation is stealth, and a card activation is stealth when the card shows a stealth step (rulebook p.12)."
         }
       }
     },
@@ -341,8 +426,8 @@
         },
         "skulls": {
           "type": "integer",
-          "minimum": 1,
-          "description": "Attack dice for Delete."
+          "minimum": 0,
+          "description": "Attack dice for Delete; 0 when the card prints the Delete badge without a skull, which needs a weapon (Deviser D)."
         }
       }
     }

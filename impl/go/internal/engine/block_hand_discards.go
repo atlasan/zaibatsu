@@ -11,7 +11,7 @@ func ValidateMarkerHandDiscard(block *domain.Block) error {
 			continue
 		}
 		if e.Kind != "discard-hands-above-markers" {
-			if e.MarkerThreshold != 0 {
+			if e.MarkerThreshold != 0 && !isBoardEffect(e.Kind) {
 				return fmt.Errorf("misplaced marker hand discard threshold")
 			}
 			continue
@@ -23,11 +23,12 @@ func ValidateMarkerHandDiscard(block *domain.Block) error {
 	return nil
 }
 
-// CybernetControlMarkerCount includes physical blocks and Idoru's counted control-card marker.
+// CybernetControlMarkerCount includes physical blocks and Idoru's counted control-card marker; a completed
+// mission is not in the Cybernet.
 func CybernetControlMarkerCount(s *domain.GameState, playerID string) int {
 	count := 0
 	for _, a := range ControlMarkerAllocations(s) {
-		if a.PlayerID == playerID {
+		if a.PlayerID == playerID && a.Kind != "mission" {
 			count += a.Amount
 		}
 	}

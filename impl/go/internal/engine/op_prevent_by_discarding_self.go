@@ -64,7 +64,9 @@ func resolvePreventElimination(ctx *OpContext, _ OpEffect, choice *domain.Pendin
 		if a.CardID != "" {
 			return OpChoiceOutcome{}, fmt.Errorf("allowing elimination does not also spend a prevention card")
 		}
-		finalizePawnElimination(s, pawn.PawnID, gd, events)
+		if _, err := finalizePawnElimination(s, pawn.PawnID, gd, events); err != nil {
+			return OpChoiceOutcome{}, err
+		}
 	default:
 		return OpChoiceOutcome{}, fmt.Errorf("choose prevent or allow elimination")
 	}

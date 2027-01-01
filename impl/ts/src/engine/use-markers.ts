@@ -1,3 +1,4 @@
+import {attachedCard} from "./attached-card.ts";
 import {pawnById,type ActionCard,type GameData,type GameState,type Player,type UseMarker} from "../domain/types.ts";
 import type {Attachment} from "../domain/pawn_board.ts";
 import type {EngineEvent} from "./index.ts";
@@ -26,7 +27,7 @@ function providers(s:GameState,gd:GameData,pawnId:string,ability:string):(Attach
   const out:(Attachment|undefined)[]=[];
   if(pawnById(gd,pawnId)?.abilities?.some(a=>a.ability===ability && a.activation==="once-per-turn")) out.push(undefined);
   if(ability==="delete" || ability==="icebreaker") for(const att of s.cybernet.pawnById(pawnId)?.attachments??[]) {
-    const rule=gd.cards.find(card=>card.id===att.cardId)?.attach;
+    const rule=attachedCard(gd,att)?.attach;
     if(ability==="delete" && rule?.delete?.activation==="once-per-turn" || rule?.abilityUses?.some(use=>use.ability===ability && use.activation==="once-per-turn")) out.push(att);
   }
   if(!out.length) throw new Error("the physical free-ability source is unavailable");

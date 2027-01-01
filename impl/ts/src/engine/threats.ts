@@ -1,3 +1,7 @@
+import {limitedDice,targetHasClass,threatAnswers,threatDefinition,threatHasClass,wakesNoThreats} from "./pawn-traits.ts";
+import {chaosSection,woundChaos} from "./rival.ts";
+import {creditThreats,withAttackCredit} from "./missions.ts";
+import {effectivePawnClasses} from "./attach.ts";
 import {grantBonusCounters} from "./bonus-pool.ts";
 import {defenseProfile} from "./defense.ts";
 import {abilityUseSpent,spendAbilityUse} from "./use-markers.ts";
@@ -6,8 +10,9 @@ import {deleteProfile,requireDeleteActivation} from "./delete-profile.ts";
 // Mirrors threats.go. Component definitions and defense faces are shared data.
 import { coordEqual, coordKey, type Coord } from "../domain/hex.ts";
 import { currentPlayer, playerById, pawnById, type GameData, type GameState } from "../domain/types.ts";
-import { attackRoll, abilityUsedKey, defeats, effectiveAbility, effectiveAttackSkulls, eliminatePawn } from "./combat.ts";
+import { attackRoll, abilityUsedKey, defeats, effectiveAbility, effectiveAttackSkulls, eliminatePawn, requireSkulls } from "./combat.ts";
 import { consumeCard } from "./cards.ts";
+import type {EngineEvent} from "./index.ts";
 
 export function deployThreats(s: GameState, gd: GameData, coord: Coord): void {
   const pb = s.cybernet.at(coord);
@@ -32,9 +37,8 @@ export function threatsAt(s: GameState, coord: Coord) {
 export function awakenThreats(s: GameState, gd: GameData, pawnId: string, stealth = false): boolean {
   const pawn = s.cybernet.pawnById(pawnId);
   if (!pawn) return false;
-  const definition = pawnById(gd, pawnId);
-  if (stealth || definition?.special === "does-not-activate-threats") return false;
-  const threats = threatsAt(s, pawn.coord).filter(t => t.status !== "eliminated");
+  if (stealth || wakesNoThreats(gd, pawnId, pawn)) return false;
+  const threats = threatsAt(s, pawn.coord).filter(t => threatAnswers(gd,t));
   if (!threats.length) return false;
   for (const threat of threats) threat.status = "active";
   s.pendingThreats = { coord: { ...pawn.coord }, attackerIds: [], stage: "response" };
@@ -42,7 +46,7 @@ export function awakenThreats(s: GameState, gd: GameData, pawnId: string, stealt
 }
 
 /** Pay once, roll once, then let the player assign the known faces. */
-export function rollDelete(s: GameState, gd: GameData, pawnId: string, cardId?: string, joint = false,playerId=currentPlayer(s).id): { roll: number[] } {
+export function rollDelete(s: GameState, gd: GameData, pawnId: string, cardId?: string, joint = false,playerId=currentPlayer(s).id,extraSkulls=0): { roll: number[] } {
   if (s.pendingAttack) throw new Error("assign the previous roll first");
   if (s.pendingThreats?.stage === "retaliation") throw new Error("resolve the threat attack first");
   const player = playerById(s,playerId);
@@ -54,8 +58,10 @@ export function rollDelete(s: GameState, gd: GameData, pawnId: string, cardId?: 
   if(source && joint && !threatsAt(s,actor.coord).some(threat=>threat.status!=="eliminated")) throw new Error("joint attacks require threats in the block");
   const activation=cardId?"card":"once-per-turn";
   if(source) requireDeleteActivation(gd,pawnById(gd,pawnId)!,actor.attachments,activation);
-  const attackers = joint ? s.cybernet.pawns.filter(p => p.ownerId === player.id && coordEqual(p.coord, actor.coord) && (source ? deleteProfile(gd,pawnById(gd,p.pawnId)!,p.attachments).skulls>0 : effectiveAbility(gd, pawnById(gd, p.pawnId)!, p.attachments, "delete"))) : [actor];
-  let skulls = 0;
+  const attackers = joint ? s.cybernet.pawns.filter(p => p.ownerId === player.id && coordEqual(p.coord, actor.coord) && (source ? hasSkulls(s,gd,p.pawnId) : effectiveAbility(gd, pawnById(gd, p.pawnId)!, p.attachments, "delete"))) : [actor];
+  let skulls = extraSkulls;
+  const present=(name:string)=>threatsAt(s,actor.coord).some(t=>t.status!=="eliminated" && threatHasClass(gd,t,name)) || s.cybernet.pawnsAt(actor.coord).some(p=>!attackers.includes(p) && effectivePawnClasses(gd,p).includes(name));
+  const limited=source?attackers.flatMap(p=>limitedDice(gd,p,present)):[];
   for (const p of attackers) {
     const def = pawnById(gd, p.pawnId);
     const ability = def && (source ? {ability:"delete",activation:p.pawnId===pawnId?activation:"none",skulls:deleteProfile(gd,def,p.attachments).skulls} : effectiveAbility(gd, def, p.attachments, "delete"));
@@ -73,14 +79,21 @@ export function rollDelete(s: GameState, gd: GameData, pawnId: string, cardId?: 
     const ability = source ? {activation:p.pawnId===pawnId?activation:"none"} : effectiveAbility(gd, pawnById(gd, p.pawnId)!, p.attachments, "delete")!;
     if (ability.activation === "once-per-turn") spendAbilityUse(s,gd,player,p.pawnId,"delete");
   }
-  const roll = attackRoll(s.rng, skulls);
+  const roll = attackRoll(s.rng, requireSkulls(skulls+limited.length));
   awakenThreats(s, gd, pawnId);
-  s.pendingAttack = { playerId: player.id, attackerIds: attackers.map(p => p.pawnId), coord: { ...actor.coord }, roll };
+  s.pendingAttack = { playerId: player.id, attackerIds: attackers.map(p => p.pawnId), coord: { ...actor.coord }, roll, ...(limited.length?{dieClasses:[...Array<string>(skulls).fill(""),...limited]}:{}) };
   if (s.pendingThreats) s.pendingThreats.attackerIds = attackers.map(p => p.pawnId);
   return { roll };
 }
 
-export function assignDelete(s: GameState, gd: GameData, targetIds: string[]): void {
+/** Whether the pawn joins a joint attack: it prints a Delete and has a skull to roll. */
+export function hasSkulls(s:GameState,gd:GameData,pawnId:string):boolean {
+  const pawn=s.cybernet.pawnById(pawnId),definition=pawnById(gd,pawnId);if(!pawn || !definition) return false;
+  const {skulls}=deleteProfile(gd,definition,pawn.attachments);
+  return (skulls>0 || !!definition.abilities?.some(a=>a.ability==="delete")) && effectiveAttackSkulls(gd,s,pawnId,skulls)>0;
+}
+
+export function assignDelete(s: GameState, gd: GameData, targetIds: string[], events:EngineEvent[]=[]): void {
   const pending = s.pendingAttack;
   if (!pending || !playerById(s,pending.playerId)) throw new Error("no attack roll to assign");
   if (targetIds.length !== pending.roll.length) throw new Error("assign every rolled die; use an empty target to discard it");
@@ -88,22 +101,28 @@ export function assignDelete(s: GameState, gd: GameData, targetIds: string[]): v
   for (let i = 0; i < targetIds.length; i++) {
     const id = targetIds[i]!;
     if (!id) continue;
+    if (pending.dieClasses?.[i] && !targetHasClass(s,gd,id,pending.dieClasses[i]!)) throw new Error(`this die may only be assigned to the class "${pending.dieClasses[i]}"`);
     const pawn = s.cybernet.pawnById(id);
     const threat = threatsAt(s, pending.coord).find(t => t.id === id && t.status !== "eliminated");
     if (pawn && coordEqual(pawn.coord, pending.coord) && !pending.attackerIds.includes(id)) {
       if (defeats([pending.roll[i]!], defenseProfile(s,gd,pawn))) hits.add(id);
     } else if (threat) {
-      const def = gd.threats?.find(t => t.id === threat.threatId);
+      const def = threatDefinition(gd, threat);
       if (!def?.defense?.length) throw new Error("threat has no defense data");
       if (defeats([pending.roll[i]!], def.defense)) hits.add(id);
     } else throw new Error("each target must be in the attack block");
   }
-  for (const id of hits) {
-    const threat = (s.threats ?? []).find(t => t.id === id);
-    if (threat) threat.status = "eliminated";
-    else eliminatePawn(s, id, gd);
-  }
+  const killed=(s.threats??[]).filter(t=>hits.has(t.id));
+  withAttackCredit(s,gd,{playerId:pending.playerId,pawnIds:pending.attackerIds},()=>{
+    for (const id of hits) {
+      const threat = killed.find(t => t.id === id);
+      if (threat) threat.status = "eliminated";
+      else eliminatePawn(s, id, gd, "attack", [], events);
+    }
+  });
   delete s.pendingAttack;
+  woundChaos(s,killed.map(t=>t.id),events);
+  creditThreats(s,gd,pending.attackerIds,killed,events);
   if (s.pendingThreats) {
     if (threatsAt(s, pending.coord).some(t => t.status === "active")) s.pendingThreats.stage = "retaliation";
     else delete s.pendingThreats;
@@ -125,7 +144,7 @@ export function assignThreatAttack(s: GameState, gd: GameData, targetIds: string
   if (targetIds.length < attackers.length && targetIds.some(id => !attackers.includes(id))) throw new Error("attacking pawns take priority");
   if (new Set(targetIds.filter(id => own.includes(id))).size < Math.min(own.length, targetIds.length)) throw new Error("distribute one die per controlled pawn before concentrating");
   const hits = new Set<string>();
-  const roll = active.map(t => gd.threats?.find(def => def.id === t.threatId)?.attackDie ?? 0);
+  const roll = active.map(t => threatDefinition(gd, t)?.attackDie ?? 0);
   for (let i = 0; i < targetIds.length; i++) {
     const target = s.cybernet.pawnById(targetIds[i]!);
     if (!target || !coordEqual(target.coord, pending.coord)) throw new Error("threat targets must be pawns in this block");
@@ -144,7 +163,8 @@ export function collectThreat(s: GameState, gd: GameData, pawnId: string, target
   if (!pawn || pawn.ownerId !== currentPlayer(s).id || !target || !coordEqual(pawn.coord, target.coord)) throw new Error("select a defeated token in your pawn's block");
   if (target.status !== "eliminated" || gd.threats?.find(t => t.id === target.threatId)?.type !== "token") throw new Error("only defeated threat tokens can be collected");
   if (threatsAt(s, target.coord).some(t => t.status !== "eliminated")) throw new Error("clear the other threats before collecting");
-  grantBonusCounters(s,currentPlayer(s).id,1);
+  if(s.mixedCounters) s.bonusCounterSupply!++;
+  if(grantBonusCounters(s,currentPlayer(s).id,1)) (s.collectedTokens ??= []).push(target.threatId);
   s.threats = s.threats!.filter(t => t.id !== targetId);
   const eventKey = `${coordKey(target.coord)}:${target.spaceId}`;
   if (!(s.clearedEvents ??= []).includes(eventKey)) s.clearedEvents.push(eventKey);
@@ -152,5 +172,5 @@ export function collectThreat(s: GameState, gd: GameData, pawnId: string, target
 }
 
 export function resetThreats(s: GameState): void {
-  for (const t of s.threats ?? []) t.status = "inactive";
+  for (const t of s.threats ?? []) if (t.status !== "eliminated" || !chaosSection(t.id)) t.status = "inactive";
 }

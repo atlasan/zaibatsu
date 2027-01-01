@@ -5,6 +5,7 @@ import { visionCandidatePaths } from "../ingest-lib.ts";
 import { readPackRegistry } from "../pack-lib.ts";
 import { assetGame, catalogGames as readCatalogGames, editorPacks, promotionTarget, undeclaredTargetNote, type EditorResource, type EditorTarget } from "./packs.ts";
 import { buildActionCardPatch, buildPatch, effectKindCatalog, migrateSession, sha256, validateActionDeck, validateDocument, type ActionCardDocument, type AssetRecord, type BlockLayout, type EditorDocument, type EditorSession, type HexVisionTile } from "./model";
+import { listPlayModes } from "./play-modes.ts";
 import { createPlayScenario, createPlaySession, exportPlayTrace, getMovementOptions, getPlaySession, getPlayPlayerView, importPlayTrace, listPlayScenarios, resetPlaySession, submitPlayCommand, undoPlayCommand, type PlayCommand, type PlaySetup, type PlayTrace } from "./play";
 
 const editorRoot = import.meta.dir;
@@ -129,7 +130,7 @@ const server = Bun.serve({
       if (url.pathname === "/api/play/sessions" && request.method === "POST") {
         try { return json(createPlaySession(await body<PlaySetup>(request)), 201); } catch (error) { return json({ error: error instanceof Error ? error.message : "Invalid play setup" }, 400); }
       }
-      if (url.pathname === "/api/play/scenarios" && request.method === "GET") return json({ scenarios: listPlayScenarios() });
+      if (url.pathname === "/api/play/scenarios" && request.method === "GET") return json({ scenarios: listPlayScenarios(), modes: listPlayModes() });
       if (url.pathname.startsWith("/api/play/scenarios/") && request.method === "POST") {
         const id = safeName(url.pathname.slice("/api/play/scenarios/".length));
         if (!id) return json({ error: "Invalid Test Lab scenario id" }, 400);

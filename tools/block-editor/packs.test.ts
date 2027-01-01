@@ -21,8 +21,8 @@ describe("editor content packs (T-DATA-040)", () => {
         actionCard: { path: "spec/data/neon-heist/action-cards.json", declared: true },
       } },
       { id: "shadowraiders", name: "Shadowraiders", kind: "expansion", rulesPrefix: "SH", targets: {
-        block: { path: "spec/data/shadowraiders/blocks.json", declared: false },
-        actionCard: { path: "spec/data/shadowraiders/action-cards.json", declared: false },
+        block: { path: "spec/data/shadowraiders/blocks.json", declared: true },
+        actionCard: { path: "spec/data/shadowraiders/action-cards.json", declared: true },
       } },
     ]);
   });

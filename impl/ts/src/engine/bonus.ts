@@ -56,7 +56,7 @@ function blockHasFragmentAtKey(gd: GameData, placed: PlacedBlock, key: string): 
 
 /** Pure candidate calculation; the virtual/real placed block must be present. */
 function bonusCandidates(s:GameState,gd:GameData,placed:PlacedBlock):BonusIcon[] {
- const block=blockById(gd,placed.blockId);if(!block)return [];
+ const block=blockById(gd,placed.blockId);if(!block || gd.mode.noBonusIcons)return [];
  return blockVertexKeys(block,placed).filter(candidate=>!s.cybernet.bonusIcons.some(i=>i.key===candidate.key) && candidate.coords.every(coord=>{const pb=s.cybernet.at(coord);return !!pb && blockHasFragmentAtKey(gd,pb,candidate.key);})).map(candidate=>({key:candidate.key,coords:candidate.coords}));
 }
 /** Preview allocation and the following global award without using state or RNG. */

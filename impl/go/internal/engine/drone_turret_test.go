@@ -68,7 +68,7 @@ func TestMilitaryDevelopmentTurretBilingualSourceOffTurnAndSharedByteEvidence(t 
 	f := turretFixture(t)
 	b, _ := f.gd.BlockByID("military-development")
 	p, _ := f.gd.PawnByID("drone-turret")
-	if !reflect.DeepEqual(b.Edges, []bool{false, true, false, false, true, false}) || !reflect.DeepEqual(b.BoundarySpaces, [][]string{{}, {"right"}, {}, {}, {"hand"}, {}}) || !slices.Equal(b.IceFaces, []int{4, 6}) || !reflect.DeepEqual(b.BonusCorners, []bool{true, true, true, true, false, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h2", "h3", "h5", "h6"}) || len(b.Spaces) != 3 || b.Spaces[1].Capacity != domain.UnlimitedCapacity || b.Spaces[0].Modifier.Kind != "hand-size" || b.Spaces[0].Modifier.Amount != 1 || !slices.Equal(p.Class, []string{"drone"}) || !slices.Equal(p.IceFaces, []int{1, 4}) || p.Movement.Activation != "none" || p.AbilityTurn != "any-player-turn" || !slices.Equal(p.Slots, []string{"module"}) || len(p.Abilities) != 1 || p.Abilities[0].Ability != "delete" || p.Abilities[0].Activation != "card" || p.Abilities[0].Skulls != 1 {
+	if !reflect.DeepEqual(b.Edges, []bool{true, true, true, false, true, false}) || !reflect.DeepEqual(b.BoundarySpaces, [][]string{{"upper-right"}, {"right"}, {"lower-right"}, {}, {"hand"}, {}}) || !slices.Equal(b.IceFaces, []int{5, 6}) || !reflect.DeepEqual(b.BonusCorners, []bool{true, true, true, true, false, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h2", "h6"}) || len(b.Spaces) != 5 || !slices.Equal(b.Spaces[3].ZoneIDs, []string{"h3"}) || !slices.Equal(b.Spaces[4].ZoneIDs, []string{"h5"}) || b.Spaces[1].Capacity != domain.UnlimitedCapacity || b.Spaces[0].Modifier.Kind != "hand-size" || b.Spaces[0].Modifier.Amount != 1 || !slices.Equal(p.Class, []string{"drone"}) || !slices.Equal(p.IceFaces, []int{1, 4}) || p.Movement.Activation != "none" || p.AbilityTurn != "any-player-turn" || !slices.Equal(p.Slots, []string{"module"}) || len(p.Abilities) != 1 || p.Abilities[0].Ability != "delete" || p.Abilities[0].Activation != "card" || p.Abilities[0].Skulls != 1 {
 		t.Fatal("printed source facts")
 	}
 	for i, d := range p.Defense {
@@ -393,7 +393,7 @@ func TestMilitaryMalformedDeploymentRollsBackAndVictoryStopsBeforeTurretPlacemen
 			options = append(options, a.OptionID)
 		}
 	}
-	if !slices.Equal(options, []string{"place:0:2", "place:0:5"}) {
+	if !slices.Equal(options, []string{"place:0:1", "place:0:2", "place:0:3", "place:0:5"}) {
 		t.Fatal("entrance rotations")
 	}
 	antroAccept(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:5"})
@@ -410,6 +410,38 @@ func TestMilitaryMalformedDeploymentRollsBackAndVictoryStopsBeforeTurretPlacemen
 	for _, c := range g.s.ControlCards {
 		if c.Subject.ID == "drone-turret" && (c.Zone != "common" || c.OwnerID != "") {
 			t.Fatal("common card")
+		}
+	}
+}
+
+// The upper-right disc is entered through E1 and touches right and the Turret home, not the hand space.
+func TestMilitaryDevelopmentUpperRightEntranceAndLinks(t *testing.T) {
+	f := turretFixture(t)
+	antroAccept(t, f, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"})
+	antroAccept(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:3"})
+	move := func(space string) Action {
+		return Action{Type: ActPlayMove, PawnID: f.actor, CardID: "move-2", Path: []SpaceRef{{Coord: domain.Coord{Q: 1}, SpaceID: "upper-right"}, {Coord: domain.Coord{Q: 1}, SpaceID: space}}}
+	}
+	restrictionReject(t, f.s, f.gd, move("hand"))
+	for _, space := range []string{"right", "drone-turret"} {
+		if r := ApplyWithEvents(CloneState(f.s), f.gd, move(space)); !r.Accepted {
+			t.Fatal("upper-right touches", space, r)
+		}
+	}
+}
+
+// The lower-right disc is entered through E3 and touches right and the Turret home, not the hand space.
+func TestMilitaryDevelopmentLowerRightEntranceAndLinks(t *testing.T) {
+	f := turretFixture(t)
+	antroAccept(t, f, Action{Type: ActPlaySearch, PawnID: f.actor, CardID: "dj"})
+	antroAccept(t, f, Action{Type: ActResolveChoice, ChoiceID: f.s.PendingChoice.ID, OptionID: "place:0:1"})
+	move := func(space string) Action {
+		return Action{Type: ActPlayMove, PawnID: f.actor, CardID: "move-2", Path: []SpaceRef{{Coord: domain.Coord{Q: 1}, SpaceID: "lower-right"}, {Coord: domain.Coord{Q: 1}, SpaceID: space}}}
+	}
+	restrictionReject(t, f.s, f.gd, move("hand"))
+	for _, space := range []string{"right", "drone-turret"} {
+		if r := ApplyWithEvents(CloneState(f.s), f.gd, move(space)); !r.Accepted {
+			t.Fatal("lower-right touches", space, r)
 		}
 	}
 }

@@ -83,7 +83,7 @@ func corporateCapture(t *testing.T, f malwareFixture) TransitionResult {
 func TestCorporateScandalBilingualGeometryPhysicalThresholdsAndSharedByteEvidence(t *testing.T) {
 	f := corporateFixture(t, []int{5, 6}, false)
 	b, _ := f.gd.BlockByID("corporate-scandal")
-	if b.Name != "Corporate Scandal" || !slices.Equal(b.IceFaces, []int{5, 6}) || !reflect.DeepEqual(b.BonusCorners, []bool{false, true, true, false, true, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h1"}) || len(b.Spaces) != 6 || !reflect.DeepEqual(b.Spaces[3].Modifier.Dice, []domain.DefenseDie{{Value: 3, Shielded: true}}) || b.Effects.UnderControl.Kind != "discard-hands-above-markers" || b.Effects.UnderControl.MarkerThreshold != 5 {
+	if b.Name != "Corporate Scandal" || !slices.Equal(b.IceFaces, []int{5, 6}) || !reflect.DeepEqual(b.BonusCorners, []bool{false, true, true, true, true, true}) || !slices.Equal(b.NonPlayableZoneIDs, []string{"h1"}) || len(b.Spaces) != 6 || !reflect.DeepEqual(b.Spaces[3].Modifier.Dice, []domain.DefenseDie{{Value: 3, Shielded: true}}) || b.Effects.UnderControl.Kind != "discard-hands-above-markers" || b.Effects.UnderControl.MarkerThreshold != 5 {
 		t.Fatal("printed source attributes")
 	}
 	for _, sp := range b.Spaces {

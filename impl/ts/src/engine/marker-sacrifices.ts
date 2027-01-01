@@ -10,10 +10,11 @@ export const MARKER_SACRIFICE_BATCH="marker" as const;
 
 /**
  * A player's control-marker locations in the Cybernet, in allocation order: "block:q,r" for a controlled block and
- * "control-card:<id>" for a marked control card (ADR-0037 point 5).
+ * "control-card:<id>" for a marked control card (ADR-0037 point 5). A completed mission stands in front of its player,
+ * outside the Cybernet.
  */
 export function placedMarkerIds(s:GameState,playerId:string):string[] {
- return controlMarkerAllocations(s).filter(a=>a.playerId===playerId && a.amount>0).map(a=>`${a.kind}:${a.elementId}`);
+ return controlMarkerAllocations(s).filter(a=>a.playerId===playerId && a.kind!=="mission" && a.amount>0).map(a=>`${a.kind}:${a.elementId}`);
 }
 
 /** Opens Hacktivism's batch: every player with a placed marker sacrifices one of them. */

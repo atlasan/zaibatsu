@@ -44,5 +44,11 @@ func resolveAttackBlock(ctx *OpContext, e OpEffect, _ *domain.PendingChoice, a A
 		return OpChoiceOutcome{}, fmt.Errorf("no block is placed at %d,%d", a.Coord.Q, a.Coord.R)
 	}
 	discardPhaseSource(ctx.State, ctx.Data, *e.Phase, ctx.Events)
-	return OpChoiceOutcome{}, phaseAreaAttack(ctx, e.Phase.CardID, e.Phase.Amount, a.Coord)
+	var classes []string
+	if card := cardByID(ctx.Data, e.Phase.CardID); card != nil {
+		classes = card.Class
+	}
+	return OpChoiceOutcome{}, withAttackCredit(ctx.State, ctx.Data, ctx.Actor, nil, func() error {
+		return phaseAreaAttack(ctx, e.Phase.CardID, e.Phase.Amount, a.Coord, false, classes)
+	})
 }

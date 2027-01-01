@@ -1,4 +1,6 @@
+import {attachedCard,type AttachedRef} from "./attached-card.ts";
 import {arrowAllowsStep} from "./space-arrows.ts";
+import {attachRules} from "./pawn-traits.ts";
 import {placedBlockDef} from "./block-attachment-space.ts";
 // Movement resolution: step budgets, activation gating, occupancy, and hex
 // (block-to-block) execution. Mirrors impl/go/internal/engine/movement.go. See
@@ -38,6 +40,8 @@ export interface MovementOption {
   key: string;
   movement: Movement;
   stealth: boolean;
+  /** A stealth movement the pawn cannot use while an attachment forbids stealth (Shadowraiders p.12). */
+  blocked?: true;
   perTurnUses?: number;
   rolledPerTurn?: "d6";
 }
@@ -89,16 +93,16 @@ function movementFromGrant(
 export function effectiveMovementOptions(
   gd: GameData,
   pawn: Pawn,
-  atts: { cardId: string }[] | undefined,
+  atts: readonly AttachedRef[] | undefined,
 ): MovementOption[] {
   const attachmentIndices:number[]=[];
   const attached = (atts ?? [])
-    .map((att,index) => {const spec=gd.cards.find((card) => card.id === att.cardId)?.attach;if(spec) attachmentIndices.push(index);return spec;})
+    .map((att,index) => {const spec=attachedCard(gd,att)?.attach;if(spec) attachmentIndices.push(index);return spec;})
     .filter((attach): attach is Attach => !!attach);
   if(gd.regressionFixture!=="provisional-v1" && pawn.movement.activation==="none") return [];
   if (attached.some(removesMove)) return [];
 
-  const options: MovementOption[] = [{ key: "base", movement: pawn.movement, stealth: false }];
+  const options: MovementOption[] = [{ key: "base", movement: pawn.movement, stealth: !!pawn.movement.stealth && pawn.movement.activation==="once-per-turn" }];
   attached.forEach((attach, attachIndex) => {
     const grantedDirectly = grantsMove(attach);
     attach.grantsMovement?.forEach((grant, grantIndex) => {
@@ -114,13 +118,14 @@ export function effectiveMovementOptions(
       });
     });
   });
+  if (attached.some((attach) => attach.blocksStealth)) for (const option of options) if (option.stealth) option.blocked = true;
   return options;
 }
 
 export function movementOptionAt(
   gd: GameData,
   pawn: Pawn,
-  atts: { cardId: string }[] | undefined,
+  atts: readonly AttachedRef[] | undefined,
   movementIndex = 0,
 ): MovementOption {
   const options = effectiveMovementOptions(gd, pawn, atts);
@@ -136,6 +141,7 @@ export function canActivateMovementOption(
   pawnId: string,
   option: MovementOption,
 ): string | undefined {
+  if (option.blocked) return "this pawn cannot use stealth movement";
   if(s.rulesVersion) {
     if(option.rolledPerTurn) return "unsupported source rolled movement-use budget";
     const limit=option.perTurnUses??(option.movement.activation==="once-per-turn"?1:undefined);
@@ -314,10 +320,10 @@ export interface SpaceRef {
 
 /** Entry restrictions apply to movement, not occupancy or explicit placement. */
 export function movementEntryError(gd:GameData,cy:Cybernet,pawnId:string,from:Coord,to:Coord):string|undefined {
-  if(gd.regressionFixture!=="provisional-v1" && (pawnById(gd,pawnId)?.movement.activation==="none" || cy.pawnById(pawnId)?.attachments?.some(att=>gd.cards.find(card=>card.id===att.cardId)?.attach?.removes?.includes("move")))) return "pawn cannot move";
+  if(gd.regressionFixture!=="provisional-v1" && (pawnById(gd,pawnId)?.movement.activation==="none" || cy.pawnById(pawnId)?.attachments?.some(att=>attachedCard(gd,att)?.attach?.removes?.includes("move")))) return "pawn cannot move";
   if(from.q===to.q && from.r===to.r) return undefined;
   const placed=cy.at(to),block=placed && blockById(gd,placed.blockId);
-  if(block?.isCentralCore && cy.pawnById(pawnId)?.attachments?.some(att=>gd.cards.find(card=>card.id===att.cardId)?.attach?.forbiddenDestinations?.includes("central-core"))) return `pawn "${pawnId}" cannot enter Central Core`;
+  if(block?.isCentralCore && cy.pawnById(pawnId)?.attachments?.some(att=>attachedCard(gd,att)?.attach?.forbiddenDestinations?.includes("central-core"))) return `pawn "${pawnId}" cannot enter Central Core`;
   return undefined;
 }
 
@@ -369,11 +375,12 @@ export function stepTargets(
 }
 
 export function ignoresDirectionArrows(gd: GameData, pawn: PawnOnBoard | undefined): boolean {
-  return !!pawn?.attachments?.some(att => gd.cards.find(card => card.id === att.cardId)?.attach?.ignoresDirectionArrows);
+  return !!pawn?.attachments?.some(att => attachedCard(gd,att)?.attach?.ignoresDirectionArrows);
 }
 
-export function movementStepModifier(gd: GameData, pawn: PawnOnBoard): number {
-  return (pawn.attachments ?? []).reduce((sum, att) => sum + (gd.cards.find(card => card.id === att.cardId)?.attach?.movementModifier ?? 0), 0);
+export function movementStepModifier(gd: GameData, pawn: PawnOnBoard, stealth = false): number {
+  const extra = stealth ? attachRules(gd, pawn.attachments).reduce((sum, rule) => sum + (rule.stealthModifier ?? 0), 0) : 0;
+  return (pawn.attachments ?? []).reduce((sum, att) => sum + (attachedCard(gd,att)?.attach?.movementModifier ?? 0), extra);
 }
 
 /**
@@ -452,11 +459,12 @@ export function movePathWithBudget(
   path: SpaceRef[],
   budget: number,
   applyModifiers = true,
+  stealth = false,
 ): PawnOnBoard {
   const pawn = s.cybernet.pawnById(pawnId);
   if(gd.regressionFixture!=="provisional-v1" && pawn && pawnById(gd,pawnId)?.movement.activation==="none") throw new Error("pawn cannot move");
-  if (!pawn || (pawn.attachments ?? []).some(att => gd.cards.find(card => card.id === att.cardId)?.attach?.removes?.includes("move"))) throw new Error("pawn cannot move");
-  if (applyModifiers) budget = Math.max(0, budget + movementStepModifier(gd, pawn));
+  if (!pawn || (pawn.attachments ?? []).some(att => attachedCard(gd,att)?.attach?.removes?.includes("move"))) throw new Error("pawn cannot move");
+  if (applyModifiers) budget = Math.max(0, budget + movementStepModifier(gd, pawn, stealth));
   budget=Math.max(0,budget);
   const result = validatePath(s, gd, pawnId, path);
   if (path.length > budget) throw new Error(`path of ${path.length} steps exceeds the movement budget of ${budget}`);
@@ -504,7 +512,7 @@ export function moveStepsWithOption(
   // Frozen dice validate here before RNG; source dice use the committed decision API.
   validatePath(s, gd, pawnId, path);
   // Then resolve the budget (d6/2d6 draw the RNG) and apply the walk.
-  const budget = resolveSteps(option.movement, s.rng, movementStepModifier(gd, pob));
+  const budget = resolveSteps(option.movement, s.rng, movementStepModifier(gd, pob, option.stealth));
   movePathWithBudget(s, gd, pawnId, path, budget, false);
   if (option.perTurnUses !== undefined || option.rolledPerTurn === "d6") {
     consumeGrantedMovementUse(s, owner, pawnId, option);

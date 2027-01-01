@@ -10,7 +10,7 @@ export interface CatalogOp{
   /** How the op composes as a vocabulary node (T-DATA-011). */
   class:"primitive"|"composer";suspends:"never"|"pending-choice"|"batch";nodeParams?:string[];
   /** How the op runs under a for-each (T-DATA-013). */
-  actorScoped:boolean;selectors?:string[];
+  actorScoped:boolean;validatesNodes?:true;selectors?:string[];
   /** The op's params schema; its property names (minus trigger) must equal OpDef.params. */
   params:{properties?:Record<string,Record<string,unknown>>};
   /** The op's owning whole-block constructor validator (null: none). */

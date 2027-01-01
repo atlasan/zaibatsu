@@ -63,6 +63,12 @@ export interface PlacedBlock {
   attachments?: Attachment[];
 }
 
+/** A block no player has seen yet, at its place in the Cybernet. */
+export interface FaceDownBlock {
+  blockId: string;
+  coord: Coord;
+}
+
 /** A formed bonus icon keyed by the three incident block coordinates. */
 export interface BonusIcon {
   counterPlaced?:boolean;
@@ -80,14 +86,20 @@ export class Cybernet {
   blocks: PlacedBlock[] = [];
   pawns: PawnOnBoard[] = [];
   bonusIcons: BonusIcon[] = [];
+  /** Blocks lying face down (Shadowraiders pp.28-29): no pawn enters them and nothing on them is in play. */
+  faceDown: FaceDownBlock[] = [];
 
   at(c: Coord): PlacedBlock | undefined {
     return this.blocks.find((pb) => coordEqual(pb.coord, c));
   }
 
-  /** A block, or a card attached to a neighbouring block's side, holds cell c (ADR-0035). */
+  faceDownAt(c: Coord): FaceDownBlock | undefined {
+    return this.faceDown.find((b) => coordEqual(b.coord, c));
+  }
+
+  /** A block, face down too, or a card attached to a neighbouring block's side, holds cell c (ADR-0035). */
   occupied(c: Coord): boolean {
-    return this.at(c) !== undefined || this.blocks.some((pb) => (pb.attachments ?? []).some((att) => att.side !== undefined && coordEqual(neighbor(pb.coord, att.side), c)));
+    return this.at(c) !== undefined || this.faceDownAt(c) !== undefined || this.blocks.some((pb) => (pb.attachments ?? []).some((att) => att.side !== undefined && coordEqual(neighbor(pb.coord, att.side), c)));
   }
 
   pawnById(pawnId: string): PawnOnBoard | undefined {
