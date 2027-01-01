@@ -108,7 +108,7 @@ func GainPawnControl(s *domain.GameState, gd *domain.GameData, pawnID, ownerID s
 		return fmt.Errorf("no control marker remains for the control card")
 	}
 	for _, m := range marked {
-		s.PlayerByID(m.PlayerID).ControlMarkersPlaced -= m.Amount
+		returnMarkers(s, s.PlayerByID(m.PlayerID), m.Amount)
 		if events != nil {
 			*events = append(*events, EngineEvent{Type: "control-marker-returned", PlayerID: m.PlayerID, CardID: m.CardID, Element: "control-card", ElementID: m.CardID})
 		}

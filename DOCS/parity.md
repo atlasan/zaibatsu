@@ -1364,7 +1364,7 @@ ChatsuBo, the Automata pawn and `automata-control` are shared data; no engine co
 | Opening blocks, direction dice | `opening_blocks.go`, `cybernet_layouts.go` | `opening-blocks.ts`, `cybernet-layouts.ts` |
 | Whole-board block effects | `board_effects.go`, one `op_<id>.go` each | `board-effects.ts`, one `op-<id>.ts` each |
 | Automated rivals | `rival.go` | `rival.ts` |
-| Team marker supply | `teams.go` | `teams.ts` |
+| Team marker supply (`shareTeamMarkers`, `returnMarkers`) | `teams.go` | `teams.ts` |
 | Win and loss conditions | `engine.go`, `rival.go` | `win.ts`, `rival.ts` |
 | Rerolls (Arkadia) | `rerolls.go` | `rerolls.ts` |
 

@@ -2,6 +2,7 @@ import { pawnById, playerById, type GameData, type GameState } from "../domain/t
 import { setPawnControl } from "./control.ts";
 import type {EngineEvent} from "./index.ts";
 import { boundOp } from "./ops-registry.ts";
+import {returnMarkers} from "./teams.ts";
 
 /** Public, detached locations of physical markers; block ownership already records its marker. */
 export interface ControlMarkerAllocation {playerId:string;kind:"block"|"control-card"|"mission";elementId:string;amount:number;}
@@ -36,7 +37,7 @@ export function gainPawnControl(s: GameState, gd: GameData, pawnId: string, owne
   if(marked.some(m=>m.playerId===ownerId)) {setPawnControl(s,pawnId,ownerId);changed();return;}
   if(marked.some(m=>m.amount<1 || !playerById(s,m.playerId) || playerById(s,m.playerId)!.controlMarkersPlaced<m.amount)) throw new Error("invalid control-card marker allocation");
   if(effect && owner.controlMarkersPlaced>=owner.controlMarkersTotal) throw new Error("no control marker remains for the control card");
-  for(const marker of marked) {playerById(s,marker.playerId)!.controlMarkersPlaced-=marker.amount;events?.push({type:"control-marker-returned",playerId:marker.playerId,cardId:marker.cardId,element:"control-card",elementId:marker.cardId});}
+  for(const marker of marked) {returnMarkers(s,playerById(s,marker.playerId)!,marker.amount);events?.push({type:"control-marker-returned",playerId:marker.playerId,cardId:marker.cardId,element:"control-card",elementId:marker.cardId});}
   if(marked.length) s.controlCardMarkers=s.controlCardMarkers!.filter(m=>!marked.includes(m));
   setPawnControl(s,pawnId,ownerId);changed();
   // a caller without a sink reads the placement from the state delta

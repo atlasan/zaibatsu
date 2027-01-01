@@ -10,6 +10,7 @@ import {applyBlockEffectForTrigger} from "./effects.ts";
 import {seedEventSpaces} from "./board-effects.ts";
 import {defeats} from "./combat.ts";
 import {draw} from "./deck.ts";
+import {returnMarkers} from "./teams.ts";
 import {checkWin} from "./win.ts";
 
 export const CHAOS="chaos";
@@ -104,7 +105,7 @@ function activateChaos(s:GameState,gd:GameData,cardId:string,events:EngineEvent[
 /** Removes the controller's marker and any additional markers from a block (SR-BOARD-027). */
 function releaseBlock(s:GameState,placed:PlacedBlock|undefined,toOwnerId:string,events:EngineEvent[]):void {
   const owner=placed?.ownerId?playerById(s,placed.ownerId):undefined;if(!placed || !owner) return;
-  owner.controlMarkersPlaced-=Math.min(owner.controlMarkersPlaced,1+(placed.extraMarkers??0));
+  returnMarkers(s,owner,1+(placed.extraMarkers??0));
   delete placed.extraMarkers;delete placed.ownerId;
   events.push({type:"control-changed",element:"block",elementId:`${placed.coord.q},${placed.coord.r}`,fromOwnerId:owner.id,toOwnerId});
 }

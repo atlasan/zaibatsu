@@ -11,6 +11,7 @@ import {advancePhase,applyActionWithEvents,deployThreats,newGame,snapshot,type A
 import {availableActions} from "../src/engine/options.ts";
 import {setPawnControl} from "../src/engine/control.ts";
 import {settleMissions} from "../src/engine/missions.ts";
+import {shareTeamMarkers} from "../src/engine/teams.ts";
 
 interface Arrange {
   blocks?:Array<{id:string;q:number;r:number;rotation?:number;owner?:string}>;
@@ -106,7 +107,7 @@ export function playScenario(sc:Scenario):{state:GameState;gd:GameData;problems:
   const pack=sc.pack??"shadowraiders",gd=sc.mode?loadMode(pack,sc.mode):loadDefault(pack);
   if(!sc.opening)gd.mode={...gd.mode,setup:[]};
   const s=newGame({data:gd,allowProvisional:true,playerNames:Array.from({length:sc.players??2},(_,i)=>`P${i+1}`),seed:sc.seed??1}),problems:string[]=[],events:unknown[]=[];
-  if(sc.arrange){arrange(s,gd,sc.arrange);arrangeRival(s,sc.arrange);settleMissions(s,gd,[]);}
+  if(sc.arrange){arrange(s,gd,sc.arrange);arrangeRival(s,sc.arrange);shareTeamMarkers(s,gd);settleMissions(s,gd,[]);}
   sc.steps.forEach((step,i)=>{
     if(step.dice)setDice(s,step.dice);
     if(!step.action && !step.advance && !step.first)return;

@@ -351,7 +351,7 @@ func gainBlock(s *domain.GameState, gd *domain.GameData, owner *domain.Player, a
 	// Steal: return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
 	if pb.OwnerID != "" {
 		if prev := s.PlayerByID(pb.OwnerID); prev != nil {
-			prev.ControlMarkersPlaced -= min(prev.ControlMarkersPlaced, 1+pb.ExtraMarkers)
+			returnMarkers(s, prev, 1+pb.ExtraMarkers)
 		}
 	}
 	pb.ExtraMarkers = 0

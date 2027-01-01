@@ -3,6 +3,7 @@
 import {playerById,type CompletedMission,type GameData,type GameState} from "../domain/types.ts";
 import type {Action,EngineEvent} from "./index.ts";
 import type {OpContext} from "./ops-define.ts";
+import {returnMarkers} from "./teams.ts";
 import {checkWin} from "./win.ts";
 
 /** Places up to amount of the player's remaining control markers on a mission and returns how many it placed. */
@@ -44,7 +45,7 @@ export function resolveTakeMission(s:GameState,_gd:GameData,a:Action,events:Engi
   if(c?.kind!=="take-mission" || a.choiceId!==c.id || a.cardIds?.length || a.targetId || a.targetIds?.length || a.pawnId || a.coord || a.spaceId || a.path?.length || a.attachmentId || a.slotRef || a.joint || a.movementIndex || a.dir || a.rotation || a.extraSkulls || a.extraRollDice)throw new Error("choose one completed mission without another action, target or cost");
   if(!takeMissionResponses(s).some(r=>r.optionId===a.optionId && r.cardId===a.cardId))throw new Error("choose a completed mission of another player");
   const mission=s.completedMissions!.find(m=>m.cardId===a.cardId && m.ownerId!==c.playerId)!,from=mission.ownerId,markers=mission.markers;
-  playerById(s,from)!.controlMarkersPlaced-=markers;
+  returnMarkers(s,playerById(s,from)!,markers);
   if(markers)events.push({type:"control-marker-returned",playerId:from,cardId:mission.cardId,element:"mission",elementId:mission.cardId,amount:markers});
   mission.ownerId=c.playerId;
   events.push({type:"control-changed",element:"mission",elementId:mission.cardId,cardId:mission.cardId,fromOwnerId:from,toOwnerId:c.playerId});

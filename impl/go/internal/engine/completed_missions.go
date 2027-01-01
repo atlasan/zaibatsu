@@ -89,7 +89,7 @@ func ResolveTakeMission(s *domain.GameState, a Action, events *[]EngineEvent) er
 		return fmt.Errorf("choose a completed mission of another player")
 	}
 	from, markers := mission.OwnerID, mission.Markers
-	s.PlayerByID(from).ControlMarkersPlaced -= markers
+	returnMarkers(s, s.PlayerByID(from), markers)
 	if markers > 0 {
 		*events = append(*events, EngineEvent{Type: "control-marker-returned", PlayerID: from, CardID: mission.CardID, Element: "mission", ElementID: mission.CardID, Amount: markers})
 	}

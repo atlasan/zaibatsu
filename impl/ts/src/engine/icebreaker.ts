@@ -39,6 +39,7 @@ import { discardAttachments, targetIceNullified } from "./attach.ts";
 import { collectControlledBonusIcons } from "./bonus.ts";
 import { applyBlockEffectForTrigger } from "./effects.ts";
 import { checkWin } from "./win.ts";
+import {returnMarkers} from "./teams.ts";
 
 /** The d6 faces that count as a successful Icebreak. Empty for "none". */
 export function iceFaces(ice: IceValue | undefined): number[] {
@@ -270,7 +271,7 @@ function gainBlock(s: GameState, gd: GameData, owner: Player, attackerId: string
     if (pb.ownerId) {
       const prev = playerById(s, pb.ownerId);
       // Return the previous controller's marker and any additional markers on the block (SR-BOARD-027).
-      if (prev) prev.controlMarkersPlaced -= Math.min(prev.controlMarkersPlaced, 1 + (pb.extraMarkers ?? 0));
+      if (prev) returnMarkers(s, prev, 1 + (pb.extraMarkers ?? 0));
     }
     delete pb.extraMarkers;
     const previousOwner=pb.ownerId;

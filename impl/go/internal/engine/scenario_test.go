@@ -374,6 +374,7 @@ func playScenario(t *testing.T, sc scenario) {
 	if sc.Arrange != nil {
 		arrangeScenario(t, s, gd, sc.Arrange)
 		arrangeRival(t, s, sc.Arrange)
+		shareTeamMarkers(s, gd)
 		if err := settleMissions(s, gd, &[]EngineEvent{}); err != nil {
 			t.Fatal(err)
 		}

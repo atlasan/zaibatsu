@@ -218,7 +218,9 @@ Interpretations:
   one hand and one turn.
 - Teams sit alternately. A team shares its supply of markers and wins together when
   the last one is assigned. Each member keeps their own hand, counters and pawns;
-  teammates' pawns and blocks still count as another player's.
+  teammates' pawns and blocks still count as another player's. Taking a teammate's
+  block or completed mission moves its markers within the team, so the team's count
+  does not grow (T-RULES-085).
 - One player in Total War - Chaos uses 8 markers, as for two to four players.
 
 ## SH-MODE-008 — The Outbreak

@@ -220,7 +220,7 @@ func releaseBlock(s *domain.GameState, placed *domain.PlacedBlock, toOwnerID str
 	if owner == nil {
 		return
 	}
-	owner.ControlMarkersPlaced -= min(owner.ControlMarkersPlaced, 1+placed.ExtraMarkers)
+	returnMarkers(s, owner, 1+placed.ExtraMarkers)
 	placed.ExtraMarkers, placed.OwnerID = 0, ""
 	*events = append(*events, EngineEvent{Type: EventControlChanged, Element: "block", ElementID: fmt.Sprintf("%d,%d", placed.Coord.Q, placed.Coord.R), FromOwnerID: owner.ID, ToOwnerID: toOwnerID})
 }
